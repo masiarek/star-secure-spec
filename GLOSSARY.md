@@ -3,12 +3,38 @@
 One name per concept.
 Use these terms in every page, and add a term here before using a new one.
 
+<a id="contests"></a>
+## One election, several contests
+
+**Election** is the event. **Contest** is one decision within it. **Race** is a familiar word for a candidate contest and is also the name used in [BetterVoting's model](RELATED.md#terms). We use contest throughout the FSD. The [NIST election results reporting model](https://pages.nist.gov/ElectionResultsReporting/) distinguishes candidate contests and ballot measures. This vocabulary does not imply support for every type of contest.
+
+Imagine an HOA holding one annual election. Assume each member belongs to exactly one of two neighborhoods.
+
+| Contest | Eligible voters | Seats | Illustrative method |
+|---|---|---|---|
+| C1 · President | All members | 1 | Single-winner STAR |
+| C2 · Treasurer | All members | 1 | Single-winner STAR |
+| C3 · North representative | North members | 1 | Single-winner STAR |
+| C4 · South representative | South members | 1 | Single-winner STAR |
+
+That gives **one event, four contests and two ballot styles**. A North voter sees C1, C2 and C3. A South voter sees C1, C2 and C4. Each voter participates in the same association-wide president contest. North and South do not select separate finalists for president.
+
+- President and treasurer are two distinct contests.
+- Two interchangeable board positions filled together by Bloc STAR are one contest with two seats.
+- The scoring round and automatic runoff are two stages of one STAR contest.
+
+This example illustrates a [future scope decision](QUESTIONS.md#q-11). The current research draft covers a single contest only.
+
+## Terms
+
 | Term | Meaning |
 |---|---|
 | Abandoned | Disposition of a committed attempt that the voter neither cast nor challenged. Never counted ([Q-07](QUESTIONS.md#q-07)). |
 | Activation | A poll worker enabling a device for exactly one attempt, with a token that carries no voter identity. |
 | Aggregate | The homomorphic sum of one column of ciphertexts, such as all scores for Ash. |
 | Attempt | One ballot session on a device, from activation to disposition. Its ID, such as K92, identifies the attempt, not the voter. |
+| Ballot | The set of choices a voter is presented with or records. A ballot may contain several contests in the future model. |
+| Ballot style | The selection of contests and options presented to a particular group of eligible voters. |
 | Bloc STAR | A majoritarian multi-winner method that repeats STAR for each seat, excluding prior winners and retaining every ballot at full weight. See the [two-seat example](ROADMAP.md#bloc). |
 | Ballot accounting | Reconciling check-ins, activations, dispositions and paper records at each polling place ([FR-06](FSD.md#fr-06)). |
 | Cast | Disposition of an attempt the voter chose to count. |
@@ -16,9 +42,14 @@ Use these terms in every page, and add a term here before using a new one.
 | Challenge | The voter's choice to open a committed attempt instead of casting it, to check that the device encrypted the choices shown. Called spoiling in ElectionGuard and a Benaloh challenge in the literature. |
 | Checkpoint | A signed digest of the election record at a moment in time, cosigned by witnesses. |
 | Commitment | The encrypted ballot and its fingerprint, fixed before the voter chooses cast or challenge. |
+| Contest | One decision with its own eligible voters, options, counting rule and result. |
+| Counting round | A step in deciding a contest, such as the automatic runoff. |
 | Directional aggregate | The encrypted count of ballots that score one finalist higher than the other. |
 | Disclosure policy | The frozen list of aggregates that may be opened, at which level and when ([Q-08](QUESTIONS.md#q-08)). |
 | Disposition | The final state of an attempt: CAST, CHALLENGED or ABANDONED. |
+| District | A geographic or organizational area that can determine eligibility for a particular contest. |
+| Election event | A coordinated voting event that can contain one or more contests. |
+| Electorate | The voters eligible to participate in a particular contest. |
 | Election context | The frozen configuration of one election ([FR-01](FSD.md#fr-01)). Any change before voting needs a new context. |
 | Election record | Everything published: the context, commitments, dispositions, aggregates, openings, proofs and checkpoints. |
 | Finalists | The two candidates with the highest score totals. |
@@ -30,8 +61,11 @@ Use these terms in every page, and add a term here before using a new one.
 | Parallel testing | Running scripted ballots during voting on devices taken from service at random ([FR-07](FSD.md#fr-07)). |
 | Plaintext equivalence test | A joint trustee check that two ciphertexts hold the same value, revealing nothing else ([Q-21](QUESTIONS.md#q-21)). |
 | Preference | A ballot's support in the runoff for the finalist it scored higher. |
+| Race | A common name for a candidate contest. Use contest as the general term. |
 | Receipt | What the voter keeps: election ID, fingerprint and the system's signature. It never shows choices. |
+| Reporting unit | A grouping used to present approved statistics. It need not define a separate contest or electorate. |
 | Risk-limiting audit | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
+| Seat | One position to fill. Several equivalent positions can be filled through a single multi-winner contest. |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
 | Tally-hiding | A design that reveals only the winner, not the counts ([Q-21](QUESTIONS.md#q-21)). |

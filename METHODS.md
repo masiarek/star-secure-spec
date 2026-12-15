@@ -32,6 +32,8 @@ Run these in the [voting library](https://github.com/masiarek/star-voting-librar
 
 ## What belongs on each report?
 
+For a future [multi-contest election](GLOSSARY.md#contests), summarize participation once per event and show one result per contest. Use that contest's own electorate and denominator. A voter who submits three contest responses is still one participant. Never add contest counts to infer unique turnout.
+
 Every report identifies the election, contest, method and version, seats, stage, reporting scope, counted ballots, exclusions, applied tie rules and separate verification and certification statuses. Each percentage identifies its numerator and denominator. Preserve raw counts, show an unavailable percentage for a zero denominator and explain suppressed values. Generate exports from the same reviewed data.
 
 | Method | Result fields | Mistake the reviewer should catch |

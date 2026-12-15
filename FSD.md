@@ -22,6 +22,8 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 
 ## Scope
 
+[Election, contest, race or seat? See the HOA glossary example.](GLOSSARY.md#contests)
+
 **In scope.** One single-winner STAR contest per election context, voted in person at supervised polling places, with a voter-verifiable paper record.
 
 [Bloc STAR is planned as a future extension](ROADMAP.md#bloc). It does not change this single-winner baseline.
