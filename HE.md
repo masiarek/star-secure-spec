@@ -22,6 +22,8 @@ If the tie protocol counts five-star scores, add one bit per candidate that is 1
 Require a publicly checkable zero-knowledge proof that all scores are integers from 0 through 5 and that all bits follow from those same scores.
 Proving only that each bit is binary would allow a ballot to contradict its own scores.
 For each unordered pair, the two scores and the two bits must form one of 36 allowed combinations, which a disjunctive proof can show.
+Anyone can compute an encryption of the score difference from the two score ciphertexts, so the proof can cover that difference and the two bits instead: 11 allowed combinations.
+Bind each proof to its own ballot's score ciphertexts and to its ordered pair ([Q-21](QUESTIONS.md#q-21)).
 
 The encryption randomness must come from a source the voting device cannot steer, or be fixed in a way that a challenge checks, so that the device cannot hide choices in it ([SEC-017](FSD.md#sec-017)).
 
@@ -50,11 +52,12 @@ The encryption randomness must come from a source the voting device cannot steer
 5. Derive the finalists using [FR-04](FSD.md#fr-04) and the frozen tie protocol.
    If a runoff is required, independently recompute both directional aggregates from the original verified set.
    Verify their opening proofs, and require nonnegative counts whose sum is at most M.
+   This bound is necessary but not sufficient: one ballot with both bits set can still turn a win into a tie ([FT-23](TESTS.md#ft-23)).
    The neither count is M minus that sum.
    Compare the derived outcome with every published result field.
 6. Reject any opening outside the frozen disclosure policy ([Q-08](QUESTIONS.md#q-08)), including comparisons of other pairs that the tie protocol did not trigger.
    Report arithmetic, evidence completeness and paper reconciliation separately, and combine them into one verdict under the [status rules](FSD.md#status-values).
-7. Verify every challenged opening against its commitment, and publish the results so that each challenging voter can find theirs.
+7. Verify every challenged opening against its commitment, recomputing its indicators from its opened scores, and publish the results so that each challenging voter can find theirs.
 
 [Compare ElectionGuard 2.1.0 Verifications 1–11 and 13–14 with the STAR requirements](ELECTIONGUARD.md).
 

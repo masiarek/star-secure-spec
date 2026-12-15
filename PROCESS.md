@@ -23,7 +23,7 @@
 | Decision | Current evidence | Still needed before the affected work |
 |---|---|---|
 | Counting rules | Synthetic examples and conservative tie policy | Rules owner selects tie, blank-score and withdrawal rules. Review Q-03, Q-04 and Q-12. |
-| Second round | FT-21 and FT-22 distinguish counting from proof obligations | Resolve Q-21, disclosure limits and proof design. Obtain independent technical review. |
+| Second round | FT-21 to FT-23 distinguish counting from proof obligations. Q-21 proposes six checks and a disclosure rule. | Reviewers confirm or change the Q-21 proposals, disclosure limits and proof design. Obtain independent technical review. |
 | Eligibility and dispositions | Separate terminal states and external evidence requirement | Resolve authorization, replacement, abandonment and chain of custody. Specify signed records and privacy assumptions. |
 | Verification and audit | Review verdicts and contradiction precedence | Define canonical format, paper authority, emergency route, audit escalation and trustee loss. |
 | Human factors | Five planned user tasks and quality checks | Select study method, representative users, accessible equipment, thresholds and applicable standards. |

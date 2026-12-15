@@ -22,7 +22,7 @@ Even a perfect decryption of the score totals returns exactly the same numbers. 
 ## One candidate design
 
 1. **Before the finalists are known**, the device compares the scores for each possible pair. For Ash and Birch it creates two indicators. Higher Ash gives (1,0), higher Birch gives (0,1), equal gives (0,0).
-2. **At commitment**, encrypt the scores and indicators. Require a proof that the hidden scores and comparisons agree for every pair and belong to this ballot. A check that each bit is zero or one would also accept a reversed preference.
+2. **At commitment**, encrypt the scores and indicators. Require a proof that the hidden scores and comparisons agree for every pair and belong to this ballot. A check that each bit is zero or one would also accept a reversed preference, or the bits (1,1) that turn Y's Birch win into a tie ([FT-23](TESTS.md#ft-23)).
 3. **First round**, add the encrypted score columns over the authenticated cast set. Check the permitted openings and derive finalists. Stop if the draft rule cannot select two.
 4. **Second round**, add the two matching encrypted preference columns over exactly that set. For X the plaintext equivalents are 1+1+0 and 0+0+1. Open the permitted aggregate results with proofs. Neither is 3 − 2 − 1 = 0.
 5. **Verify**, independently recomputing both rounds and checking dispositions against evidence outside the device. Block unauthorized openings. Do not open individual cast choices.
@@ -36,6 +36,8 @@ Here additive homomorphic encryption adds numbers. The device does the compariso
 | Precomputed pairwise indicators | Round two needs encrypted additions. | Can we prove the comparisons at realistic cost and limit disclosures? |
 | Secure computation of comparisons after finalist selection | Could support different disclosure choices, such as a winner-only result. | Which parties are trusted, how is correctness verified, and what changes to public reporting and paper auditing follow? |
 | Open individual scores | Useful only as a plaintext teaching control. | Violates SEC-004 for cast ballots. Exclude from the current design. |
+
+[Q-21](QUESTIONS.md#q-21) proposes six checks that any design must pass, compares these candidates, and recommends publishing the three finalist counts.
 
 A unanimous aggregate reveals the group's shared preference. A one-ballot aggregate reveals the preference directly. Set a disclosure policy for small contests and related reports before claiming privacy. The three-ballot examples teach arithmetic only.
 
