@@ -1,3 +1,6 @@
+---
+title: What problem are we solving?
+---
 # What problem is STAR Secure trying to solve?
 
 **Draft for review** · [Project map](../PROJECT_MAP.md) · [Goals and scope](../FSD.md#goals)

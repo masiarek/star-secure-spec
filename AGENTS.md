@@ -20,3 +20,5 @@ Distinguish publishing a proposal from approving a security claim, changing elec
 ## Working independently
 
 Adam authorizes proactive work within the requested scope. Choose sensible defaults, follow through on routine decisions, fix issues, verify changes and report outcomes without asking for repeated approval. Flag consequential assumptions. Pause for significant irreversible risk, unclear authority or a required approval. This preference preserves the research and human review boundaries above.
+
+Commit small verified documentation changes frequently and publish drafts for Adam’s review without waiting for separate confirmation. Share verified GitHub Pages HTML links and use Safari when opening them locally.
