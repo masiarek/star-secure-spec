@@ -69,8 +69,10 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
 | Tally-hiding | A design that reveals only the winner, not the counts ([Q-21](QUESTIONS.md#q-21)). |
-| Threshold | The number of distinct trustees, k of n, needed for an opening. |
+| Trustee threshold (cryptographic quorum) | The number of distinct trustees, k of n, needed for an opening. |
 | Tie protocol | The frozen rule that settles ties in the scoring round and the runoff ([Q-03](QUESTIONS.md#q-03)). |
 | Trustee | A holder of one share of the decryption key. Called a guardian in ElectionGuard. |
 | Verifier | Software that checks the election record and reports a verdict: VERIFIED, INCOMPLETE or REJECTED. |
+| Voter quorum | Minimum participation required by a specified election or contest rule. [Deferred policy](ROADMAP.md#participation). |
+| Winning threshold | Minimum support required to qualify a winner under a specified rule. Define the denominator and whether equality qualifies. [Deferred policy](ROADMAP.md#participation). |
 | Witness | An independent party that cosigns checkpoints and compares what different observers were shown. |
