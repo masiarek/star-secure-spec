@@ -204,7 +204,9 @@ If fewer than k trustees appear, the paper count decides ([Q-01](#q-01)).
 
 **Challenge.** A homomorphic tally cannot add free text, so a write-in needs a separate path, and many US offices must offer a write-in line by law.
 Real ballots carry many contests.
-Each STAR contest would need its own context, and the combination of contests on one paper record makes pattern voting easier.
+Each contest needs a distinct identity within the event. A rare combination of contests on one paper record can also identify a small group. See the [HOA example](GLOSSARY.md#contests).
+
+**Proposed future checks.** Use separate contest IDs for all results, proof contexts and reports. Verify that North and South receive only their eligible contests, a neighborhood contest absent because the voter is ineligible does not become an abstention, and an unanswered treasurer contest does not discard a valid presidential vote. Recompute association-wide finalists from the full eligible cast set. Review privacy before publishing subtotals by ballot style.
 
 **Proposal.** Keep both out of scope for this research draft, and list them as blockers for real use in the [threat model](THREAT-MODEL.md#decisions-blocking-real-use).
 
