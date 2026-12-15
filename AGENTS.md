@@ -8,3 +8,9 @@ This repository contains a research specification and its documentation checks. 
 - Record ambiguity in QUESTIONS.md or the design register. Never silently pick a jurisdiction, proof suite, certification rule or usability threshold.
 - After changes run `python3 traceability/check.py --write`, review the RTM diff and run `python3 traceability/check.py`. Edit source tables rather than generated RTM.md.
 - In change summaries identify affected IDs, assumptions, checks actually performed, missing evidence and required decisions. No agent can grant approval or treat specification checks as executed system tests.
+
+## Owner's review preference
+
+For routine, reversible STAR Secure documentation improvements, act on recommendations proactively. Check the work, commit it, publish through the normal GitHub review workflow and verify the live GitHub Pages links. Give the owner a direct link to read and correct the published draft. Avoid repeated confirmation requests for work already authorized.
+
+Distinguish publishing a proposal from approving a security claim, changing election rules or authorizing implementation. Keep open decisions explicit. Do not send material to external reviewers or services on the owner's behalf without explicit authorization.

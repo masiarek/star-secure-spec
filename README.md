@@ -1,5 +1,7 @@
 # STAR Secure · Election specification library
 
+**[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
+
 **Research draft 0.2 · Unsuitable for real elections.**
 This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
