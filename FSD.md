@@ -179,7 +179,8 @@ The verification interface shall distinguish a fingerprint match from confirmati
 The system shall publish sufficient evidence for an independent verifier to check the cast set, the exclusion of challenged ballots, the inclusion of each cast ballot exactly once, the challenged openings, the encrypted totals, the decryption proofs, the finalists, the tie resolution and the winner, without opening individual cast ballots.
 The verifier shall accept a complete, honest record.
 
-[See Verification 9, equations (9.A) and (9.B), and the illustrated expected verdicts](ELECTIONGUARD.md#one-ballot-two-different-questions).
+**Design reference.** Microsoft Research, [ElectionGuard Design Specification v2.1.0 (PDF)](https://github.com/microsoft/electionguard/releases/download/v2.1/EG_Spec_2_1.pdf), Verification 9, equations (9.A) and (9.B), covers aggregation over recorded cast ballots.
+[Compare the four expected verdicts](ELECTIONGUARD.md#one-ballot-two-different-questions) to see why STAR also requires independent disposition evidence.
 
 **Acceptance test.** First verify the honest base record, which must pass.
 Then substitute challenged B17 for cast K92 in the report while leaving the published records untouched.
