@@ -9,7 +9,8 @@
 | Must · current | One supervised, single-winner STAR contest | Reproduce the [plaintext examples](SCENARIOS.md), resolve the [encrypted runoff](QUESTIONS.md#q-21) and document paper reconciliation, verification and disclosure decisions. |
 | Should · next extension | One Bloc STAR contest with two seats | Reuse the single-winner checks, independently reproduce both seats, review additional disclosures and agree on tie and stopping rules. |
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
-| Separate scope decisions | Proportional STAR, multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
+| Deferred · future methods | [Proportional STAR, Approval and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
+| Separate scope decisions | Multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
 <a id="bloc"></a>
 ## Bloc STAR · One board, two seats
@@ -61,3 +62,24 @@ These are backlog cases. Keep them outside the single-winner [traceability matri
 In the [precomputed design](HE.md), three candidates still require nine ciphertexts per ballot, or 45 for five ballots. Keeping the cast set and weights unchanged lets the verifier reuse score totals and encrypted comparison columns. The ordinary two-seat example opens two pairs instead of one. A verifier must reconstruct the remaining candidates before checking each seat. Opening every pair would disclose more than these runoffs require.
 
 [Q-34](QUESTIONS.md#q-34) tracks what must be decided before promoting the extension into the FSD.
+
+<a id="future-methods"></a>
+## Future voting methods
+
+All three belong in the backlog. Keep them outside the current FSD, implementation milestones and active test coverage. The questions below are starting points for future review. They do not require building a general-purpose voting engine now.
+
+| Method and learning resource | First decision | First example to study |
+|---|---|---|
+| [Proportional STAR](https://masiarek.github.io/star-voting-library/03_STAR_PR/index.html) | Which representation goal and counting rule should the association adopt? | Compare the library's 02a, 02b and 02c cases. They use the same 63 ballots. Explain how support for the first winner affects the next seat. |
+| [Approval Voting](https://masiarek.github.io/star-voting-library/04_Approval/index.html) | How many seats are filled and how are ties and blank ballots handled? | Start with explicit approve or do-not-approve marks. Check a ballot approving several candidates and one approving none. Avoid silently converting STAR scores into approvals. |
+| [Ranked Robin](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/index.html) | How do equal ranks, omitted candidates and tied pairwise results count? | Compare a clear head-to-head winner with a three-way cycle. Record which comparisons are needed to verify the outcome and which results can be published. |
+
+### Why Proportional STAR needs a separate decision
+
+The library compares **Allocated Score**, **Sequentially Spent Score** and **Reweighted Range Voting**. They can use the same score grid. They differ in how a seat changes the influence of each ballot in later rounds. No variant has been selected for STAR Secure.
+
+For the two-seat Bloc STAR example, removing the first winner leaves every ballot at full weight. A proportional method may require new calculations on individual encrypted ballots. Before choosing a variant, work a small election by hand, document intermediate quantities and rounding, and ask what an independent verifier could check without revealing individual choices.
+
+### When to bring a method forward
+
+Choose one concrete user need, name the exact voting rule and version, and derive a positive case and a counterexample independently. Review privacy, proof, audit and reporting implications before proposing new FSD clauses and traceable tests. A runnable library example alone does not establish encrypted support.
