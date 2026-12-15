@@ -9,6 +9,7 @@ Use these terms in every page, and add a term here before using a new one.
 | Activation | A poll worker enabling a device for exactly one attempt, with a token that carries no voter identity. |
 | Aggregate | The homomorphic sum of one column of ciphertexts, such as all scores for Ash. |
 | Attempt | One ballot session on a device, from activation to disposition. Its ID, such as K92, identifies the attempt, not the voter. |
+| Bloc STAR | A majoritarian multi-winner method that repeats STAR for each seat, excluding prior winners and retaining every ballot at full weight. See the [two-seat example](ROADMAP.md#bloc). |
 | Ballot accounting | Reconciling check-ins, activations, dispositions and paper records at each polling place ([FR-06](FSD.md#fr-06)). |
 | Cast | Disposition of an attempt the voter chose to count. |
 | Cast set | All cast attempts that pass every check. The only input to the count. Older drafts also said "accepted casts", "eligible cast ballots" and "counted". |

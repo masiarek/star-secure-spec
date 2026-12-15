@@ -9,6 +9,7 @@ Keep Q IDs stable.
 |---|---|
 | Records and audit | [Q-01](#q-01) Which record wins · [Q-02](#q-02) Who marks the paper · [Q-09](#q-09) Which audit |
 | Encrypted runoff | [Q-21](#q-21) Can the second round be verified without opening individual scores? |
+| Future scope | [Q-34](#q-34) Bloc STAR and multiple seats |
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
 | Voter flow | [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
@@ -485,6 +486,17 @@ The rules, privacy and cryptography reviewers confirm or change the three propos
 Record their rationale and the affected tests here.
 
 **Affects.** FR-04.2–11, SEC-003–006, SEC-018, Q-03, Q-08, Q-09, Q-10, Q-17, Q-20, ADR-04, FT-21, FT-22 and FT-23.
+
+<a id="q-34"></a>
+## Q-34 · How should Bloc STAR award and verify multiple seats?
+
+**Open · future extension.** [BLOC-01](ROADMAP.md#bloc) uses one contest and one electorate to fill two equivalent seats. Keep separate offices and district-specific electorates outside this example.
+
+**Proposed rule.** Freeze the seat count and method before voting. Use the same verified cast set and full ballot weights for every seat. Exclude earlier winners and independently verify the next pair, runoff and winner. Publish the seat order, remaining candidates, counts including neither and evidence for each authorized opening.
+
+**Questions for review.** What happens if the seat count equals or exceeds the number of candidates? If seat two ties, is the first result provisional? When an earlier result changes, how are all dependent seats recomputed and reverified? Which additional openings are permitted and what does their combination reveal? How does the paper audit support the full set of winners?
+
+**Affects.** FR-01, FR-04, SEC-003–005, Q-03, Q-08, Q-09, Q-17 and Q-21. Resolve the scope, privacy and audit questions before drafting binding clauses or adding the proposed cases to active coverage.
 
 ## Ideas worth trying
 
