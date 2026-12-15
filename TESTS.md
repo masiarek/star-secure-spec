@@ -11,6 +11,8 @@ A verifier or control that rejects everything would pass every rejection test, s
 
 **Method.** T is a test, I an inspection of documents or procedures, A an analysis, and D a demonstration in front of observers.
 
+[Compare AT-03, AT-03a, AT-03b and AT-18 side by side](ELECTIONGUARD.md#one-ballot-two-different-questions).
+
 ## Security tests
 
 | Test | Requirement | Method | Exercise | Required observation |

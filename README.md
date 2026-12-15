@@ -19,6 +19,7 @@ Then inspect [SEC-003](FSD.md#sec-003) to see what an independent verifier must 
 | What must the system do? | [Functional specification](FSD.md) |
 | Whom must we trust? | [Threat model](THREAT-MODEL.md) |
 | What can we add while encrypted? | [Homomorphic tally specification](HE.md) |
+| How does ElectionGuard 2.1.0 apply? | [Verification references and illustrated results](ELECTIONGUARD.md) |
 | What would disprove each claim? | [Acceptance tests](TESTS.md) |
 | What is still undecided? | [Open questions and challenged assumptions](QUESTIONS.md) |
 | What do the words mean? | [Glossary](GLOSSARY.md) |

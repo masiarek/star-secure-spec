@@ -54,6 +54,8 @@ The encryption randomness must come from a source the voting device cannot steer
    Report arithmetic, evidence completeness and paper reconciliation separately, and combine them into one verdict under the [status rules](FSD.md#status-values).
 7. Verify every challenged opening against its commitment, and publish the results so that each challenging voter can find theirs.
 
+[Compare ElectionGuard 2.1.0 Verifications 1–11 and 13–14 with the STAR requirements](ELECTIONGUARD.md).
+
 ## Evidence still needed
 
 A future protocol must specify canonical bytes, domain separation, group validation, randomness, key ceremony, single-use authorization, proof statements, transcript binding, threshold recovery and public test vectors.
