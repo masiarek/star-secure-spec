@@ -8,6 +8,7 @@ Keep Q IDs stable.
 | Area | Questions |
 |---|---|
 | Records and audit | [Q-01](#q-01) Which record wins · [Q-02](#q-02) Who marks the paper · [Q-09](#q-09) Which audit |
+| Encrypted runoff | [Q-21](#q-21) Can the second round be verified without opening individual scores? |
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
 | Voter flow | [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
@@ -337,11 +338,26 @@ The runoff's pairwise bits and their consistency proof have to be checked agains
 
 **Affects.** HE, SEC-005, SEC-013.
 
+<a id="q-21"></a>
+## Q-21 · What must we prove about the encrypted second round?
+
+**Open.** Discuss the voter-visible rule here before selecting a cryptographic mechanism. [Work through X and Y](RUNOFF.md) and bring counterexamples to the [project issues](https://github.com/masiarek/star-secure-spec/issues) with Q-21 in the title. Use invented data only.
+
+**Assumption.** The automatic runoff compares each voter's original scores for the two finalists. It uses the same cast set and requires no second ballot.
+
+**Challenge.** Adding encrypted scores loses the within-ballot comparisons. A ballot can contain valid scores and valid binary indicators that contradict one another. Even perfectly proved totals may reveal individual preferences in tiny groups.
+
+**Proposal for review.** Require equivalence to the plaintext rule on the same verified cast set. Require publicly checkable evidence of comparison consistency and authorized disclosure. Keep precomputed indicators as a candidate. Decide whether releasing finalist preference totals is acceptable or whether to investigate a result-only design that would change FR-04.11.
+
+**Decision record.** The rules, privacy and cryptography reviewers should document the disclosed outputs, leakage assumptions, tie cases, proof obligations and independent vectors. Keep this open until those are reviewed. Record rationale and affected tests here.
+
+**Affects.** FR-04.2–11, SEC-003–005, SEC-018, Q-03, Q-08, Q-20, FT-21 and FT-22.
+
 ## Ideas worth trying
 
 - **A reference counter and verifier in [STAR Toy](https://masiarek.github.io/star-toy/)** that runs every case in [the data](data/README.md) and every mutated report, so a reviewer can watch each check pass or fail.
 - **A JSON Schema** for [expected results](data/expected.json) and, later, for the election record, checked automatically on every change.
-- **A traceability check**, as in STAR Toy, that fails when a requirement has no test or a test names a requirement that does not exist.
+- **Extend the [traceability check](traceability/RTM.md)** to record independent review evidence when available.
 - **Mutation testing for verifiers.** Change one field of the honest record at a time; a verifier must reject every change. This generalizes AT-03c.
 - **A transparency log for SEC-008**: an append-only Merkle log, as in Certificate Transparency, whose checkpoints independent witnesses cosign.
 - **A "what this proves" card** on every receipt-check and verifier screen, saying in one line what was checked and what was not ([NFR-05](FSD.md#nfr)).

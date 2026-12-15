@@ -1,8 +1,14 @@
 # STAR Secure · Election specification library
 
 **Research draft 0.2 · Unsuitable for real elections.**
-This public collection contains requirements, scenarios and synthetic reference data only.
+This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
+
+**Before writing Rust** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
+
+[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)
+
+[How does the encrypted runoff work?](RUNOFF.md) · [Join the Q-21 review](QUESTIONS.md#q-21)
 
 ## Start with a puzzle
 
@@ -38,6 +44,12 @@ This library requires independent evidence for each security claim.
 - Write one sentence per line in prose, so that a review comment can point at one sentence.
 - Use the terms in [the glossary](GLOSSARY.md).
 - Use invented data only. Never submit voter records, operational credentials, secret keys or live election logs.
+
+## Compare STAR voting examples
+
+[STAR voting test library](https://github.com/masiarek/star-voting-library) · [STAR voting rules](https://www.starvoting.org/star) · [BetterVoting](https://bettervoting.com/)
+
+Check the tie policy first. Compare the same ballots under each rule and explain any disagreement before changing an expected result.
 
 ## Reading
 

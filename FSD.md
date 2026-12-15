@@ -8,6 +8,8 @@ None has passed system validation.
 Undecided points link to [open questions](QUESTIONS.md), and terms are defined in the [glossary](GLOSSARY.md).
 
 <a id="goals"></a>
+[Project map](PROCESS.md) · [User stories](requirements/STORIES.md) · [Traceability matrix](traceability/RTM.md) · [Learn to write requirements](https://masiarek.github.io/requirements-guide/#write)
+
 ## Goals
 
 | ID | Goal | Main requirements |
@@ -62,54 +64,56 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 <a id="fr-01"></a>
 ### FR-01 · Configure
 
-- **FR-01.1** Before voting, freeze and authenticate the election context: election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
-- **FR-01.2** Reject an incomplete context.
-- **FR-01.3** Publish the frozen context before the polls open, so that verifiers and observers can check it in advance.
-- **FR-01.4** Any change before voting requires a new context with a new election ID.
-- **FR-01.5** Predeclare what happens if a candidate withdraws after the freeze ([Q-12](QUESTIONS.md#q-12)).
-- **FR-01.6** State the capacity as the maximum number of cast ballots M and of candidates N ([Q-17](QUESTIONS.md#q-17)).
+- <a id="fr-01-1"></a>**FR-01.1** Before voting, freeze and authenticate the election context: election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
+- <a id="fr-01-2"></a>**FR-01.2** Reject an incomplete context.
+- <a id="fr-01-3"></a>**FR-01.3** Publish the frozen context before the polls open, so that verifiers and observers can check it in advance.
+- <a id="fr-01-4"></a>**FR-01.4** Any change before voting requires a new context with a new election ID.
+- <a id="fr-01-5"></a>**FR-01.5** Predeclare what happens if a candidate withdraws after the freeze ([Q-12](QUESTIONS.md#q-12)).
+- <a id="fr-01-6"></a>**FR-01.6** State the capacity as the maximum number of cast ballots M and of candidates N ([Q-17](QUESTIONS.md#q-17)).
   Reject a context whose encoding cannot represent a total of 5M ([HE step 4](HE.md#verifier-steps)).
 
 <a id="fr-02"></a>
 ### FR-02 · Vote
 
-- **FR-02.1** Accept one integer score from 0 through 5 for each candidate.
+- <a id="fr-02-1"></a>**FR-02.1** Accept one integer score from 0 through 5 for each candidate.
   The range is fixed by the STAR method, not configured.
-- **FR-02.2** Require an explicit score for every candidate, including zero.
+- <a id="fr-02-2"></a>**FR-02.2** Require an explicit score for every candidate, including zero.
   This draft rule is under review ([Q-04](QUESTIONS.md#q-04)).
-- **FR-02.3** Before commitment, show every score in an accessible review that lets the voter correct any of them.
-- **FR-02.4** Print a paper record that shows every score in human-readable form ([Q-02](QUESTIONS.md#q-02)).
-- **FR-02.5** Encrypt and fingerprint the ballot, which commits it, before the voter chooses cast or challenge.
-- **FR-02.6** Give the device no signal of the voter's choice between cast and challenge before it commits.
+- <a id="fr-02-3"></a>**FR-02.3** Before commitment, show every score in an accessible review that lets the voter correct any of them.
+- <a id="fr-02-4"></a>**FR-02.4** Print a paper record that shows every score in human-readable form ([Q-02](QUESTIONS.md#q-02)).
+- <a id="fr-02-5"></a>**FR-02.5** Encrypt and fingerprint the ballot, which commits it, before the voter chooses cast or challenge.
+- <a id="fr-02-6"></a>**FR-02.6** Give the device no signal of the voter's choice between cast and challenge before it commits.
 
 <a id="fr-03"></a>
 ### FR-03 · Decide
 
-- **FR-03.1** Give each commitment exactly one disposition: CAST, CHALLENGED or ABANDONED.
-- **FR-03.2** Record CAST only with evidence created outside the voting device, for example the ballot box scanning the paper record ([SEC-018](#sec-018)).
-- **FR-03.3** A challenge reveals that attempt's selections and the encryption evidence needed to check its commitment, and nothing about any other attempt ([Q-06](QUESTIONS.md#q-06)).
+- <a id="fr-03-1"></a>**FR-03.1** Give each commitment exactly one disposition: CAST, CHALLENGED or ABANDONED.
+- <a id="fr-03-2"></a>**FR-03.2** Record CAST only with evidence created outside the voting device, for example the ballot box scanning the paper record ([SEC-018](#sec-018)).
+- <a id="fr-03-3"></a>**FR-03.3** A challenge reveals that attempt's selections and the encryption evidence needed to check its commitment, and nothing about any other attempt ([Q-06](QUESTIONS.md#q-06)).
   Mark its paper record as spoiled and keep it out of the ballot box.
-- **FR-03.4** After a challenge, the voter may start a new attempt, which needs a fresh commitment with fresh randomness.
-- **FR-03.5** After a cast, the voter cannot start another attempt in this election.
-- **FR-03.6** Never count an abandoned attempt.
+- <a id="fr-03-4"></a>**FR-03.4** After a challenge, the voter may start a new attempt, which needs a fresh commitment with fresh randomness.
+- <a id="fr-03-5"></a>**FR-03.5** After a cast, the voter cannot start another attempt in this election.
+- <a id="fr-03-6"></a>**FR-03.6** Never count an abandoned attempt.
   Handle it under the predeclared rule ([Q-07](QUESTIONS.md#q-07)) and report abandoned attempts separately.
-- **FR-03.7** Block closing while any attempt has no disposition or conflicting dispositions.
+- <a id="fr-03-7"></a>**FR-03.7** Block closing while any attempt has no disposition or conflicting dispositions.
 
 <a id="fr-04"></a>
 ### FR-04 · Count
 
-- **FR-04.1** At close, freeze one election record and have independent witnesses sign it.
-- **FR-04.2** Count only the cast set.
-- **FR-04.3** Add up each candidate's scores over the cast set.
-- **FR-04.4** The two candidates with the highest totals become finalists.
-- **FR-04.5** If exactly two candidates share the highest total, both become finalists.
-- **FR-04.6** If the second finalist place cannot be filled without a tie, stop with UNRESOLVED_TIE before any runoff count is opened.
+[How does the encrypted second round work?](RUNOFF.md) · [Discuss Q-21](QUESTIONS.md#q-21)
+
+- <a id="fr-04-1"></a>**FR-04.1** At close, freeze one election record and have independent witnesses sign it.
+- <a id="fr-04-2"></a>**FR-04.2** Count only the cast set.
+- <a id="fr-04-3"></a>**FR-04.3** Add up each candidate's scores over the cast set.
+- <a id="fr-04-4"></a>**FR-04.4** The two candidates with the highest totals become finalists.
+- <a id="fr-04-5"></a>**FR-04.5** If exactly two candidates share the highest total, both become finalists.
+- <a id="fr-04-6"></a>**FR-04.6** If the second finalist place cannot be filled without a tie, stop with UNRESOLVED_TIE before any runoff count is opened.
   This happens when three or more candidates share the highest total, or two or more share the second highest.
-- **FR-04.7** Each cast ballot prefers the finalist it scored higher, or neither finalist if it scored them equally.
-- **FR-04.8** The finalist preferred on more ballots wins.
-- **FR-04.9** If both finalists are preferred on equally many ballots, stop with UNRESOLVED_TIE.
-- **FR-04.10** An empty cast set yields NO_BALLOTS.
-- **FR-04.11** Publish every candidate's score total and the finalists' preference counts, including neither.
+- <a id="fr-04-7"></a>**FR-04.7** Each cast ballot prefers the finalist it scored higher, or neither finalist if it scored them equally.
+- <a id="fr-04-8"></a>**FR-04.8** The finalist preferred on more ballots wins.
+- <a id="fr-04-9"></a>**FR-04.9** If both finalists are preferred on equally many ballots, stop with UNRESOLVED_TIE.
+- <a id="fr-04-10"></a>**FR-04.10** An empty cast set yields NO_BALLOTS.
+- <a id="fr-04-11"></a>**FR-04.11** Publish every candidate's score total. Publish the finalists' preference counts, including neither, only when a runoff occurs. Otherwise report no runoff and leave preferences null.
 
 FR-04.6 and FR-04.9 are this draft's conservative tie policy.
 STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIONS.md#q-03)).
@@ -117,43 +121,43 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 <a id="fr-05"></a>
 ### FR-05 · Review
 
-- **FR-05.1** Run independent verifiers on the frozen record ([SEC-016](#sec-016)).
-- **FR-05.2** Reconcile the record with the voter-verifiable paper under the predeclared audit procedure ([Q-01](QUESTIONS.md#q-01), [Q-09](QUESTIONS.md#q-09)).
-- **FR-05.3** Report arithmetic, evidence completeness and paper reconciliation separately, then combine them into one verdict under the [status rules](#status-values).
-- **FR-05.4** Missing evidence yields INCOMPLETE, and contradictory evidence yields REJECTED.
+- <a id="fr-05-1"></a>**FR-05.1** Run independent verifiers on the frozen record ([SEC-016](#sec-016)).
+- <a id="fr-05-2"></a>**FR-05.2** Reconcile the record with the voter-verifiable paper under the predeclared audit procedure ([Q-01](QUESTIONS.md#q-01), [Q-09](QUESTIONS.md#q-09)).
+- <a id="fr-05-3"></a>**FR-05.3** Report arithmetic, evidence completeness and paper reconciliation separately, then combine them into one verdict under the [status rules](#status-values).
+- <a id="fr-05-4"></a>**FR-05.4** Missing evidence yields INCOMPLETE, and contradictory evidence yields REJECTED.
   Both block certification.
-- **FR-05.5** Preserve every discrepancy for adjudication.
-- **FR-05.6** Never certify automatically.
+- <a id="fr-05-5"></a>**FR-05.5** Preserve every discrepancy for adjudication.
+- <a id="fr-05-6"></a>**FR-05.6** Never certify automatically.
 
 <a id="fr-06"></a>
 ### FR-06 · Account
 
-- **FR-06.1** For each polling place, reconcile check-ins, device activations, dispositions and paper records.
-- **FR-06.2** The number of cast attempts must equal the number of cast paper records in the ballot box.
-- **FR-06.3** Report every difference and block certification until each one is explained.
+- <a id="fr-06-1"></a>**FR-06.1** For each polling place, reconcile check-ins, device activations, dispositions and paper records.
+- <a id="fr-06-2"></a>**FR-06.2** The number of cast attempts must equal the number of cast paper records in the ballot box.
+- <a id="fr-06-3"></a>**FR-06.3** Report every difference and block certification until each one is explained.
 
 <a id="fr-07"></a>
 ### FR-07 · Test
 
-- **FR-07.1** Before the polls open, test every device configuration with the synthetic cases, including every boundary case, and publish the results.
-- **FR-07.2** During voting, take devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
+- <a id="fr-07-1"></a>**FR-07.1** Before the polls open, test every device configuration with the synthetic cases, including every boundary case, and publish the results.
+- <a id="fr-07-2"></a>**FR-07.2** During voting, take devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
   Challenge every scripted attempt.
-- **FR-07.3** No test attempt may ever enter the cast set of a real election.
+- <a id="fr-07-3"></a>**FR-07.3** No test attempt may ever enter the cast set of a real election.
 
 <a id="fr-08"></a>
 ### FR-08 · Continue
 
-- **FR-08.1** If a device, the record service or the network fails, voting continues on emergency paper ballots.
-- **FR-08.2** Emergency and provisional ballots enter the record by a predeclared route as separately reported batches ([Q-13](QUESTIONS.md#q-13)).
-- **FR-08.3** If fewer trustees than the threshold can take part, the paper decides the outcome ([Q-10](QUESTIONS.md#q-10)).
+- <a id="fr-08-1"></a>**FR-08.1** If a device, the record service or the network fails, voting continues on emergency paper ballots.
+- <a id="fr-08-2"></a>**FR-08.2** Emergency and provisional ballots enter the record by a predeclared route as separately reported batches ([Q-13](QUESTIONS.md#q-13)).
+- <a id="fr-08-3"></a>**FR-08.3** If fewer trustees than the threshold can take part, report the paper determination separately and leave cryptographic verification INCOMPLETE unless contradictory evidence requires REJECTED. Certification remains blocked pending [ADR-03](architecture/DESIGN.md#decisions) ([Q-10](QUESTIONS.md#q-10)).
 
 <a id="fr-09"></a>
 ### FR-09 · Dispute
 
-- **FR-09.1** Let a voter report a missing fingerprint, a wrong status or a failed challenge check without revealing the choices on a cast ballot.
-- **FR-09.2** Log each report and resolve it from evidence.
+- <a id="fr-09-1"></a>**FR-09.1** Let a voter report a missing fingerprint, a wrong status or a failed challenge check without revealing the choices on a cast ballot.
+- <a id="fr-09-2"></a>**FR-09.2** Log each report and resolve it from evidence.
   The signed receipt ([SEC-002](#sec-002)) lets a third party tell a true report from a false one.
-- **FR-09.3** Publish the number of reports and how each was resolved.
+- <a id="fr-09-3"></a>**FR-09.3** Publish the number of reports and how each was resolved.
 
 ## Security requirements
 
@@ -194,18 +198,18 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 
 | ID | The system shall | Test |
 |---|---|---|
-| SEC-004 | Prohibit opening any individual cast ballot, and decrypt only the aggregates that the frozen disclosure policy allows ([Q-08](QUESTIONS.md#q-08)). | AT-04 |
-| SEC-005 | Verify proofs that every score is in range and that every encrypted preference is consistent with those scores. | AT-05 |
-| SEC-006 | Require distinct authorized trustees meeting the approved threshold, and verify each contribution ([Q-10](QUESTIONS.md#q-10)). | AT-06 |
-| SEC-007 | Separate authorization, publication, decryption and audit roles, and require independent approval of critical transitions. | AT-07 |
-| SEC-008 | Bind the final record to independently witnessed checkpoints and detect conflicting views. | AT-08 |
-| SEC-009 | Bind each authorization to one election and enforce atomic single-use casting without publishing voter identities. | AT-09 |
-| SEC-010 | Exclude vote choices and transferable opening evidence from cast receipts, and document the remaining coercion risks, including pattern voting through audits and published challenges. | AT-10 |
-| SEC-011 | Document and independently witness key generation, custody, recovery, retirement and destruction. | AT-11 |
-| SEC-012 | Recover only to an authenticated consistent state, and reconcile all accepted casts before resuming. | AT-12 |
-| SEC-013 | Verify signed release provenance and independently reproduced builds before use. | AT-13 |
-| SEC-014 | Minimize metadata and test for linkage across logs, publication batches, backups and support systems. | AT-14 |
-| SEC-015 | Assess the exposure of retained ciphertexts to future cryptanalysis before publication, and require an approved retention and disclosure policy ([Q-14](QUESTIONS.md#q-14)). | AT-15 |
+| <a id="sec-004"></a>SEC-004 | Prohibit opening any individual cast ballot, and decrypt only the aggregates that the frozen disclosure policy allows ([Q-08](QUESTIONS.md#q-08)). | AT-04 |
+| <a id="sec-005"></a>SEC-005 | Verify proofs that every score is in range and that every encrypted preference is consistent with those scores. | AT-05 |
+| <a id="sec-006"></a>SEC-006 | Require distinct authorized trustees meeting the approved threshold, and verify each contribution ([Q-10](QUESTIONS.md#q-10)). | AT-06 |
+| <a id="sec-007"></a>SEC-007 | Separate authorization, publication, decryption and audit roles, and require independent approval of critical transitions. | AT-07 |
+| <a id="sec-008"></a>SEC-008 | Bind the final record to independently witnessed checkpoints and detect conflicting views. | AT-08 |
+| <a id="sec-009"></a>SEC-009 | Bind each authorization to one election and enforce atomic single-use casting without publishing voter identities. | AT-09 |
+| <a id="sec-010"></a>SEC-010 | Exclude vote choices and transferable opening evidence from cast receipts, and document the remaining coercion risks, including pattern voting through audits and published challenges. | AT-10 |
+| <a id="sec-011"></a>SEC-011 | Document and independently witness key generation, custody, recovery, retirement and destruction. | AT-11 |
+| <a id="sec-012"></a>SEC-012 | Recover only to an authenticated consistent state, and reconcile all accepted casts before resuming. | AT-12 |
+| <a id="sec-013"></a>SEC-013 | Verify signed release provenance and independently reproduced builds before use. | AT-13 |
+| <a id="sec-014"></a>SEC-014 | Minimize metadata and test for linkage across logs, publication batches, backups and support systems. | AT-14 |
+| <a id="sec-015"></a>SEC-015 | Assess the exposure of retained ciphertexts to future cryptanalysis before publication, and require an approved retention and disclosure policy ([Q-14](QUESTIONS.md#q-14)). | AT-15 |
 | <a id="sec-016"></a>SEC-016 | Publish a record format and verifier specification complete enough for independently built verifiers to reach the same verdict on every record ([Q-15](QUESTIONS.md#q-15)). | AT-16 |
 | <a id="sec-017"></a>SEC-017 | Prevent a voting device from hiding choices in encryption randomness, proofs or fingerprints. | AT-17 |
 | <a id="sec-018"></a>SEC-018 | Back each CAST and CHALLENGED disposition with evidence created outside the voting device, so that a swapped disposition in the published record is detectable. | AT-18 |
@@ -216,10 +220,10 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 
 | ID | Requirement |
 |---|---|
-| NFR-01 | **Accessibility.** Meet VVSG 2.0 accessibility requirements and WCAG 2.2 AA on every screen. Provide audio and tactile input for scoring each candidate and an accessible way to review the paper record. |
-| NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and on the paper, and how long voting takes for 3, 6 and 10 candidates. |
-| NFR-03 | **Capacity.** At the configured maximum M and N, encryption, proofs and verification finish within stated times on stated hardware ([Q-17](QUESTIONS.md#q-17)). |
-| NFR-04 | **Timeliness.** Verification, reconciliation, audit and dispute handling finish before the legal certification deadline. |
-| NFR-05 | **Plain language.** Every receipt check and verifier result says in plain language what was checked and what was not. |
+| <a id="nfr-01"></a>NFR-01 | **Accessibility.** Meet VVSG 2.0 accessibility requirements and WCAG 2.2 AA on every screen. Provide audio and tactile input for scoring each candidate and an accessible way to review the paper record. |
+| <a id="nfr-02"></a>NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and on the paper, and how long voting takes for 3, 6 and 10 candidates. |
+| <a id="nfr-03"></a>NFR-03 | **Capacity.** At the configured maximum M and N, encryption, proofs and verification finish within stated times on stated hardware ([Q-17](QUESTIONS.md#q-17)). |
+| <a id="nfr-04"></a>NFR-04 | **Timeliness.** Verification, reconciliation, audit and dispute handling finish before the legal certification deadline. |
+| <a id="nfr-05"></a>NFR-05 | **Plain language.** Every receipt check and verifier result says in plain language what was checked and what was not. |
 
 [Threat model](THREAT-MODEL.md) · [Proof obligations](HE.md) · [Test matrix](TESTS.md) · [Open questions](QUESTIONS.md) · [Glossary](GLOSSARY.md)
