@@ -33,12 +33,19 @@ Three things can still catch it.
 The K92 voter finds their cast receipt listed as challenged.
 The B17 voter finds their challenged ballot listed as cast, with no opening.
 Evidence created outside the device, such as the ballot box scanning K92's paper, contradicts the record ([SEC-018](FSD.md#sec-018)).
-The paper also still says Ash wins, so a risk-limiting audit would find the wrong outcome.
+The paper also still says Ash wins, so the audit must address the discrepancy under its escalation rules. A sample alone does not guarantee detection.
 Rebuilding the aggregates is necessary but not sufficient.
 
 </details>
 
+[How does the encrypted second round work?](RUNOFF.md) · [Discuss Q-21](QUESTIONS.md#q-21)
+
 ## Boundary cases
+
+[STAR voting test library](https://github.com/masiarek/star-voting-library) · [STAR voting rules](https://www.starvoting.org/star) · [BetterVoting](https://bettervoting.com/)
+
+- **all_equal** gives each candidate five points. No pair can be selected under the draft rule. Do not open a runoff.
+- **mixed** gives Ash 14, Birch 10 and Cedar 1. T07 and T09 favor Ash. T08 scores both finalists 4. Preferences total 2 + 0 + 1 = 3. Ash wins.
 
 - **cutoff** tests one leader and a tie for second. Stop before opening runoff totals.
 - **runoff** tests two tied leaders and an equal preference. Count one neither and declare no winner.

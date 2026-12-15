@@ -1,5 +1,7 @@
 # Homomorphic tally specification
 
+[How does the encrypted second round work?](RUNOFF.md) · [Discuss Q-21](QUESTIONS.md#q-21)
+
 ## Why homomorphic?
 
 A STAR ballot reveals a lot.

@@ -36,7 +36,7 @@ footer{justify-content:space-between}
 <body>
 <header><nav aria-label="Library">
 <a href="{{ '/' | relative_url }}"><span>★</span> STAR Secure</a>
-{% assign links = 'FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
+{% assign links = 'PROCESS.html|Project map,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
 {% for link in links %}{% assign bits = link | split: '|' %}{% assign path = bits[0] | prepend: '/' %}
 <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ bits[1] }}</a>
 {% endfor %}
@@ -45,6 +45,6 @@ footer{justify-content:space-between}
 <small>Research draft · Unsuitable for real elections</small>
 {{ content | replace: 'data/README.md', 'data/' | replace: 'data/README.html', 'data/' | replace: '.md"', '.html"' | replace: '.md#', '.html#' }}
 </main>
-<footer><a href="https://github.com/masiarek/star-secure-spec">View the library on GitHub</a><a href="https://masiarek.github.io/star-toy/">Learn with STAR Toy ↗</a></footer>
+<footer><a href="https://masiarek.github.io/requirements-guide/">Requirements Lab ↗</a><a href="https://github.com/masiarek/star-secure-spec">View the library on GitHub</a><a href="https://masiarek.github.io/star-toy/">Learn with STAR Toy ↗</a></footer>
 </body>
 </html>
