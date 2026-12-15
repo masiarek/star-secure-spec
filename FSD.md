@@ -24,6 +24,8 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 
 **In scope.** One single-winner STAR contest per election context, voted in person at supervised polling places, with a voter-verifiable paper record.
 
+[Bloc STAR is planned as a future extension](ROADMAP.md#bloc). It does not change this single-winner baseline.
+
 **Out of scope.** Remote and mail voting, multi-winner STAR, write-in candidates, ballots with several contests, and voter registration.
 Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q-11)).
 

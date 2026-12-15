@@ -6,6 +6,8 @@
 
 **Start with the difficult question.** [How can we count a second round under encryption?](RUNOFF.md) Compare two elections with identical totals, then review [Q-21](QUESTIONS.md#q-21) before selecting a design.
 
+[See the roadmap and the two-seat Bloc STAR exercise](ROADMAP.md).
+
 ## Learn the process by applying it
 
 | Area | STAR Secure work product | Requirements Lab |

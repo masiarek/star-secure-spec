@@ -4,6 +4,8 @@
 This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
 
+[Roadmap · Single-winner STAR first, then Bloc STAR](ROADMAP.md#bloc)
+
 **Before writing Rust** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
 
 [Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)
