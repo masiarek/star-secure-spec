@@ -14,6 +14,8 @@ That rules out write-ins, limits the tie protocol to predeclared openings ([Q-03
 ## What is encrypted?
 
 For each ballot encrypt each score and one bit for each ordered pair of distinct candidates.
+[Explore how the ballot grows from 3 to 61 candidates](CAPACITY.md).
+
 For N candidates that is N scores and N(N − 1) bits: 9 ciphertexts for three candidates and 100 for ten.
 The bit for A over B is 1 exactly when A scores higher.
 Equal scores set both directions to 0.

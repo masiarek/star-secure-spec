@@ -46,5 +46,6 @@ footer{justify-content:space-between}
 {{ content | replace: 'data/README.md', 'data/' | replace: 'data/README.html', 'data/' | replace: '.md"', '.html"' | replace: '.md#', '.html#' }}
 </main>
 <footer><a href="https://masiarek.github.io/requirements-guide/">Requirements Lab ↗</a><a href="https://github.com/masiarek/star-secure-spec">View the library on GitHub</a><a href="https://masiarek.github.io/star-toy/">Learn with STAR Toy ↗</a></footer>
+{% if page.name == 'CAPACITY.md' %}<script src="{{ '/capacity.js' | relative_url }}"></script>{% endif %}
 </body>
 </html>

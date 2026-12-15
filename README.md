@@ -45,6 +45,8 @@ This library requires independent evidence for each security claim.
 - Use the terms in [the glossary](GLOSSARY.md).
 - Use invented data only. Never submit voter records, operational credentials, secret keys or live election logs.
 
+[How big is a 61-candidate encrypted ballot? Try the BV2181 calculator.](CAPACITY.md)
+
 ## Compare STAR voting examples
 
 [Related voting projects](RELATED.md) covers BetterVoting, Helios and the difference between an election, a contest and a counting round.

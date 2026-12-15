@@ -289,12 +289,13 @@ A false report must be distinguishable from a true one, or a single person could
 
 **Assumption.** FR-01 sets a capacity, but nothing limits the number of candidates.
 
-**Challenge.** Each ballot carries N scores and N(N − 1) pairwise bits: 9 ciphertexts for 3 candidates and 100 for 10.
+**Challenge.** In the precomputed design each ballot carries N scores and N(N − 1) pairwise bits: 9 ciphertexts for 3 candidates and 100 for 10.
 Each of the N(N − 1)/2 pairs needs a proof that its two bits follow from its two scores.
 Review screens and paper records grow too.
 
 **Proposal.** Set the maximum N in the context ([FR-01.6](FSD.md#fr-01)).
-Measure proof size, voting time and verification time at N = 3, 6, 10 and 20 for [NFR-03](FSD.md#nfr).
+Measure proof size, voting time and verification time at N = 3, 6, 10, 20 and 61 for [NFR-03](FSD.md#nfr-03).
+Use the [BV2181 calculator and benchmark plan](CAPACITY.md) to separate per-ballot delay from total verification cost. Treat 1,000 as a thought experiment. Keep Q-17 open until measured results and agreed budgets justify a limit.
 
 **Affects.** FR-01, NFR-02, NFR-03, HE.
 

@@ -27,7 +27,7 @@
 | Eligibility and dispositions | Separate terminal states and external evidence requirement | Resolve authorization, replacement, abandonment and chain of custody. Specify signed records and privacy assumptions. |
 | Verification and audit | Review verdicts and contradiction precedence | Define canonical format, paper authority, emergency route, audit escalation and trustee loss. |
 | Human factors | Five planned user tasks and quality checks | Select study method, representative users, accessible equipment, thresholds and applicable standards. |
-| Performance and time | Boundary arithmetic and measurement plan | Set workload, equipment, legal deadlines and performance budgets. |
+| Performance and time | [BV2181 capacity calculator and measurement plan](CAPACITY.md) | Set workload, equipment, legal deadlines and performance budgets. |
 | Authorization | Draft roles and review process | Assign accountable people. Agree on a scoped baseline and record approval before implementation. |
 
 ## Your first review exercise

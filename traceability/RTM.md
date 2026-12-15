@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**71 requirement IDs · 58 test definitions · 106 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**71 requirement IDs · 59 test definitions · 108 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -15,7 +15,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-01.3](../FSD.md#fr-01-3) | [FT-01](../TESTS.md#ft-01) |
 | [FR-01.4](../FSD.md#fr-01-4) | [FT-02](../TESTS.md#ft-02) |
 | [FR-01.5](../FSD.md#fr-01-5) | [FT-02](../TESTS.md#ft-02) |
-| [FR-01.6](../FSD.md#fr-01-6) | [FT-03](../TESTS.md#ft-03) |
+| [FR-01.6](../FSD.md#fr-01-6) | [FT-03](../TESTS.md#ft-03), [NT-06](../TESTS.md#nt-06) |
 | [FR-02.1](../FSD.md#fr-02-1) | [FT-04](../TESTS.md#ft-04) |
 | [FR-02.2](../FSD.md#fr-02-2) | [FT-04](../TESTS.md#ft-04) |
 | [FR-02.3](../FSD.md#fr-02-3) | [FT-05](../TESTS.md#ft-05), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
@@ -78,7 +78,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [SEC-018](../FSD.md#sec-018) | [AT-18](../TESTS.md#at-18) |
 | [SEC-019](../FSD.md#sec-019) | [AT-19](../TESTS.md#at-19) |
 | [NFR-02](../FSD.md#nfr-02) | [NT-02](../TESTS.md#nt-02), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
-| [NFR-03](../FSD.md#nfr-03) | [NT-03](../TESTS.md#nt-03) |
+| [NFR-03](../FSD.md#nfr-03) | [NT-03](../TESTS.md#nt-03), [NT-06](../TESTS.md#nt-06) |
 | [NFR-04](../FSD.md#nfr-04) | [NT-04](../TESTS.md#nt-04) |
 | [NFR-05](../FSD.md#nfr-05) | [NT-05](../TESTS.md#nt-05), [UAT-02](../testing/ACCEPTANCE.md#uat-02), [UAT-06](../testing/ACCEPTANCE.md#uat-06) |
 
@@ -136,6 +136,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FT-26](../TESTS.md#ft-26) | T | [SEC-003](../FSD.md#sec-003), [SEC-004](../FSD.md#sec-004) |
 | [NT-02](../TESTS.md#nt-02) | T, A | [NFR-02](../FSD.md#nfr-02) |
 | [NT-03](../TESTS.md#nt-03) | T | [NFR-03](../FSD.md#nfr-03) |
+| [NT-06](../TESTS.md#nt-06) | A, T | [FR-01.6](../FSD.md#fr-01-6), [NFR-03](../FSD.md#nfr-03) |
 | [NT-04](../TESTS.md#nt-04) | D | [NFR-04](../FSD.md#nfr-04) |
 | [NT-05](../TESTS.md#nt-05) | D | [NFR-05](../FSD.md#nfr-05) |
 | [UAT-01](../testing/ACCEPTANCE.md#uat-01) | D | [FR-02.3](../FSD.md#fr-02-3), [FR-02.4](../FSD.md#fr-02-4), [NFR-02](../FSD.md#nfr-02) |
