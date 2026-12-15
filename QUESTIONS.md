@@ -361,12 +361,14 @@ The table describes the precomputed-indicator design. Other designs may require 
 
 | Check | What must hold | How it is shown | Tests |
 |---|---|---|---|
-| Same ballots | Round two adds exactly the cast set of round one. | The verifier rebuilds both rounds from the same authenticated set. No proof is needed. | [AT-03b](TESTS.md#at-03b), [AT-18](TESTS.md#at-18) |
+| Same ballots | Round two adds exactly the cast set of round one. | The verifier rebuilds both rounds from the same authenticated set. No proof is needed. | [AT-03](TESTS.md#at-03), [AT-03b](TESTS.md#at-03b), [AT-18](TESTS.md#at-18) |
 | Consistent indicators | Each ballot's indicators follow from that ballot's own scores, for the ordered pair they claim. | A zero-knowledge proof for each ballot and pair, bound to that ballot's score ciphertexts. A proof that each bit is 0 or 1 is not enough. | [AT-05](TESTS.md#at-05), [FT-22](TESTS.md#ft-22), [FT-23](TESTS.md#ft-23) |
 | Correct sums | Each directional aggregate is the sum of its indicators. | The verifier combines the ciphertexts itself. No proof is needed. | [FT-21](TESTS.md#ft-21) |
-| Correct openings | Each opened count is the decryption of its aggregate. | Threshold decryption proofs for exactly the two finalist aggregates. Both counts are nonnegative and add up to at most M. Neither is M minus that sum. | [AT-03c](TESTS.md#at-03c) |
+| Correct openings | Each opened count is the decryption of its aggregate. | Threshold decryption proofs for the two finalist aggregates and for any conditional opening that the frozen tie protocol triggers ([Q-03](#q-03)). Both counts are nonnegative and add up to at most M. Neither is M minus that sum. | [AT-03c](TESTS.md#at-03c), [FT-26](TESTS.md#ft-26) |
 | Correct reading | The published winner follows from the counts. | The verifier applies FR-04.8, FR-04.9 and the frozen tie protocol, and compares every published field. | [FT-12](TESTS.md#ft-12), [FT-21](TESTS.md#ft-21) |
-| No extra openings | No published opening falls outside the disclosure policy. | Every published decryption matches an aggregate that the frozen policy allows. | [AT-04](TESTS.md#at-04), [FT-22](TESTS.md#ft-22) |
+| No extra openings | No published opening falls outside the disclosure policy. | Every published decryption matches an aggregate that the frozen policy allows. A conditional opening needs the tie that triggers it. | [AT-04](TESTS.md#at-04), [FT-22](TESTS.md#ft-22), [FT-26](TESTS.md#ft-26) |
+
+[AT-03](TESTS.md#at-03), the honest record, is the positive control for every row: a verifier that rejects everything fails it.
 
 **Why the arithmetic follows under the stated assumptions.** Combining encryptions homomorphically gives an encryption of the sum.
 The consistency proof makes each summand 1 exactly when that ballot scores Ash above Birch.
@@ -391,8 +393,11 @@ Check the full relation even when simpler constraints catch some errors.
 
 - They are the STAR result as plaintext STAR reports it. Observers expect "Ash preferred on 2 ballots, Birch on 1, neither on 0".
 - A risk-limiting audit of the runoff ([Q-09](#q-09)) plans its sample from the reported runoff margin. A winner-only report leaves it nothing to plan from.
-- The small-group leak already exists in the score totals: with one cast ballot they reveal the whole ballot. One proposed safeguard is a minimum reporting size for every opening in both rounds ([Q-08](#q-08)), not a special runoff design.
+- The small-group leak already exists in the score totals: with one cast ballot they reveal the whole ballot. One proposed safeguard is a minimum size for every report below contest level, in both rounds ([Q-08](#q-08)), not a special runoff design.
+  The contest result itself is always published, whatever its size. In a tiny contest the result is the leak, and the policy must say so.
 - Precinct runoff counts leak the most. Allow them only above that minimum, and only where law requires precinct results.
+- A minimum for each report alone fails when reports are subtracted ([FT-25](TESTS.md#ft-25)). One proposed rule: fix reporting groups that do not overlap, each meet the minimum and together cover the cast set, and make every published report, including early and cumulative ones, a union of whole groups. No subtraction can then isolate less than one group.
+  A correction is a report too: the difference between two versions of the same report must also meet the minimum, or the report waits until its values are final.
 
 Tally-hiding designs reveal only the winner, using secure computation among the trustees.
 [Ordinos](https://eprint.iacr.org/2020/405) (Küsters et al., IEEE EuroS&P 2020) is one.
@@ -423,7 +428,7 @@ The verifier can reject only what is published.
 **Original proposal for review.**
 
 1. Adopt the claim and the six checks as the acceptance criteria for any runoff design.
-2. Keep FR-04.11: publish the three finalist counts at contest level, under a minimum reporting size for every opening ([Q-08](#q-08)).
+2. Keep FR-04.11: publish the three finalist counts at contest level, under a minimum size for every report below contest level ([Q-08](#q-08)).
 3. Carry both designs to [ADR-04](architecture/DESIGN.md#decisions). Choose after measuring cost ([Q-17](#q-17)) and checking what ElectionGuard 2.x already provides ([Q-20](#q-20)). Record tally-hiding as the alternative not taken.
 
 <a id="q-21-review"></a>

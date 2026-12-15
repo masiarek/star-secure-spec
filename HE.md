@@ -23,6 +23,8 @@ Require a publicly checkable zero-knowledge proof that all scores are integers f
 Proving only that each bit is binary would allow a ballot to contradict its own scores.
 For each unordered pair, the two scores and the two bits must form one of 36 allowed combinations, which a disjunctive proof can show.
 Anyone can compute an encryption of the score difference from the two score ciphertexts, so the proof can cover that difference and the two bits instead: 11 allowed combinations.
+This needs a group order q above 10, so that the differences −5 through 5 stay distinct: in a group of order 7, −5 and 2 are the same value.
+Every group used in practice meets this, but a toy group for teaching may not, so the verifier checks it in step 4.
 Bind each proof to its own ballot's score ciphertexts and to its ordered pair ([Q-21](QUESTIONS.md#q-21)).
 
 The encryption randomness must come from a source the voting device cannot steer, or be fixed in a way that a challenge checks, so that the device cannot hide choices in it ([SEC-017](FSD.md#sec-017)).
@@ -47,6 +49,7 @@ The encryption randomness must come from a source the voting device cannot steer
 4. Verify threshold opening proofs against the exact score aggregates.
    Decode only within 0 through 5M for M cast ballots.
    For an exponent encoding in a group of order q, require 5M < q before accepting the configured maximum turnout.
+   If ballots prove consistency over score differences, also reject a context whose q is 10 or less.
    This is a correctness bound only.
    The practical bound is the cost of decoding: a discrete-logarithm search over 0 through 5M, about √(5M) steps with baby-step giant-step.
 5. Derive the finalists using [FR-04](FSD.md#fr-04) and the frozen tie protocol.
@@ -54,6 +57,7 @@ The encryption randomness must come from a source the voting device cannot steer
    Verify their opening proofs, and require nonnegative counts whose sum is at most M.
    This bound is necessary but not sufficient: one ballot with both bits set can still turn a win into a tie ([FT-23](TESTS.md#ft-23)).
    The neither count is M minus that sum.
+   Treat every conditional aggregate that the frozen tie protocol triggers, such as the finalists' five-star counts, the same way: recompute it from the same verified set and verify its opening proof against that aggregate ([FT-26](TESTS.md#ft-26)).
    Compare the derived outcome with every published result field.
 6. Reject any opening outside the frozen disclosure policy ([Q-08](QUESTIONS.md#q-08)), including comparisons of other pairs that the tie protocol did not trigger.
    Report arithmetic, evidence completeness and paper reconciliation separately, and combine them into one verdict under the [status rules](FSD.md#status-values).

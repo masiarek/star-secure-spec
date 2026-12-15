@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**72 requirement IDs · 58 test definitions · 106 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**72 requirement IDs · 59 test definitions · 108 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -60,8 +60,8 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-09.3](../FSD.md#fr-09-3) | [FT-20](../TESTS.md#ft-20) |
 | [SEC-001](../FSD.md#sec-001) | [AT-01](../TESTS.md#at-01) |
 | [SEC-002](../FSD.md#sec-002) | [AT-02](../TESTS.md#at-02), [UAT-02](../testing/ACCEPTANCE.md#uat-02) |
-| [SEC-003](../FSD.md#sec-003) | [AT-03](../TESTS.md#at-03), [AT-03a](../TESTS.md#at-03a), [AT-03b](../TESTS.md#at-03b), [AT-03c](../TESTS.md#at-03c), [FT-21](../TESTS.md#ft-21) |
-| [SEC-004](../FSD.md#sec-004) | [AT-04](../TESTS.md#at-04), [FT-22](../TESTS.md#ft-22), [FT-25](../TESTS.md#ft-25) |
+| [SEC-003](../FSD.md#sec-003) | [AT-03](../TESTS.md#at-03), [AT-03a](../TESTS.md#at-03a), [AT-03b](../TESTS.md#at-03b), [AT-03c](../TESTS.md#at-03c), [FT-21](../TESTS.md#ft-21), [FT-26](../TESTS.md#ft-26) |
+| [SEC-004](../FSD.md#sec-004) | [AT-04](../TESTS.md#at-04), [FT-22](../TESTS.md#ft-22), [FT-25](../TESTS.md#ft-25), [FT-26](../TESTS.md#ft-26) |
 | [SEC-005](../FSD.md#sec-005) | [AT-05](../TESTS.md#at-05), [FT-22](../TESTS.md#ft-22), [FT-23](../TESTS.md#ft-23), [FT-24](../TESTS.md#ft-24) |
 | [SEC-006](../FSD.md#sec-006) | [AT-06](../TESTS.md#at-06) |
 | [SEC-007](../FSD.md#sec-007) | [AT-07](../TESTS.md#at-07) |
@@ -134,6 +134,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FT-23](../TESTS.md#ft-23) | T, A | [SEC-005](../FSD.md#sec-005), [FR-04.7](../FSD.md#fr-04-7) |
 | [FT-24](../TESTS.md#ft-24) | T, A | [SEC-005](../FSD.md#sec-005), [FR-04.7](../FSD.md#fr-04-7) |
 | [FT-25](../TESTS.md#ft-25) | A | [SEC-004](../FSD.md#sec-004), [SEC-014](../FSD.md#sec-014) |
+| [FT-26](../TESTS.md#ft-26) | T | [SEC-003](../FSD.md#sec-003), [SEC-004](../FSD.md#sec-004) |
 | [NT-01](../TESTS.md#nt-01) | I, D | [NFR-01](../FSD.md#nfr-01) |
 | [NT-02](../TESTS.md#nt-02) | T, A | [NFR-02](../FSD.md#nfr-02) |
 | [NT-03](../TESTS.md#nt-03) | T | [NFR-03](../FSD.md#nfr-03) |
