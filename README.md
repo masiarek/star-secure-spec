@@ -47,6 +47,8 @@ This library requires independent evidence for each security claim.
 
 ## Compare STAR voting examples
 
+[Related voting projects](RELATED.md) covers BetterVoting, Helios and the difference between an election, a contest and a counting round.
+
 [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) · [BetterVoting case mapping](testing/BPML.md#bettervoting-test-catalogue)
 
 [STAR voting test library](https://github.com/masiarek/star-voting-library) · [STAR voting rules](https://www.starvoting.org/star) · [BetterVoting](https://bettervoting.com/)

@@ -30,6 +30,8 @@ In Y, Birch has one preference, Ash has zero and two ballots favor neither. Birc
 
 ## BetterVoting test catalogue
 
+[Compare election and contest terminology in BetterVoting](../RELATED.md#terms).
+
 Use the [test catalogue](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit?gid=0#gid=0) for scenario discovery and the [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) for explanations and examples. The BPML describes workflows. The catalogue identifies concrete cases. The FSD defines STAR Secure behavior.
 
 These are thematic matches. Search by BV ID if the sheet is reordered. The links point to the rows at review time. No BetterVoting pass or failure is a STAR Secure result.
