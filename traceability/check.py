@@ -68,6 +68,24 @@ def check_examples():
     print(len(groups), "arithmetic cases and", len(variants), "altered reports checked")
 
 
+def check_capacity():
+    """Check the worked tables independently from the browser calculator."""
+    rows = {}
+    for line in read("CAPACITY.md").splitlines():
+        if re.match(r"^\| (?:[0-9]|BV2181-)", line):
+            key, *values = [cell.strip().replace(",", "") for cell in line.strip("|").split("|")]
+            rows[key] = list(map(int, values))
+    for n in (3, 6, 10, 20, 61, 100, 1000):
+        pairs = sum(range(n))
+        size = n + 2 * pairs
+        require(rows[str(n)] == [pairs, size, 302 * size], f"capacity at N={n}")
+    for case, b in (("A", 302), ("B", 319)):
+        scores = 61 * b
+        checks = sum(range(61)) * b
+        require(rows["BV2181-" + case] == [b, scores, 2*checks, scores + 2*checks, checks], case)
+    print("BV2181 candidate and volume tables checked")
+
+
 def matrix():
     fsd = read("FSD.md")
     ids = re.findall(r'^(?:- (?:<a [^>]+></a>)?\*\*|### |\| (?:<a [^>]+></a>)?)'
@@ -118,6 +136,7 @@ def matrix():
 
 if __name__ == "__main__":
     check_examples()
+    check_capacity()
     output = matrix()
     if sys.argv[1:] == ["--write"]:
         (ROOT / "traceability/RTM.md").write_text(output, encoding="utf-8")
