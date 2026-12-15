@@ -23,6 +23,8 @@ Require a publicly checkable zero-knowledge proof that all scores are integers f
 Proving only that each bit is binary would allow a ballot to contradict its own scores.
 For each unordered pair, the two scores and the two bits must form one of 36 allowed combinations, which a disjunctive proof can show.
 Anyone can compute an encryption of the score difference from the two score ciphertexts, so the proof can cover that difference and the two bits instead: 11 allowed combinations.
+This needs a group order q above 10, so that the differences −5 through 5 stay distinct: in a group of order 7, −5 and 2 are the same value.
+Every group used in practice meets this, but a toy group for teaching may not.
 Bind each proof to its own ballot's score ciphertexts and to its ordered pair ([Q-21](QUESTIONS.md#q-21)).
 
 The encryption randomness must come from a source the voting device cannot steer, or be fixed in a way that a challenge checks, so that the device cannot hide choices in it ([SEC-017](FSD.md#sec-017)).
