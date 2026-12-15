@@ -1,0 +1,11 @@
+title: STAR Secure
+baseurl: /star-secure-spec
+url: https://masiarek.github.io
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+kramdown:
+  input: GFM
+  parse_block_html: true

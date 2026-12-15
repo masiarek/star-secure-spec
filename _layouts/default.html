@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | default: page.name | escape }} · STAR Secure</title>
+<meta name="description" content="Explore research specifications, security requirements and synthetic test cases for single-winner STAR voting with homomorphic encryption.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192e43;background:#f6f8fa;font:1.07rem/1.65 system-ui,sans-serif}
+header{background:#112b42;color:white;border-bottom:4px solid #39c6ae}
+nav,main,footer{width:min(94%,65rem);margin:auto}
+nav,footer{padding:1.2rem 0;display:flex;flex-wrap:wrap;gap:.65rem 1.2rem;align-items:center;font-size:.95rem}
+nav a{color:white;text-decoration:none}
+nav a:first-child{font-size:1.35rem;letter-spacing:-.04em;font-weight:800;margin-right:auto}
+nav span{color:#62e4cd}
+a{color:#005e77;text-underline-offset:.2em}
+a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #dc8615;outline-offset:4px}
+main{padding:clamp(1rem,4vw,3.3rem);margin-top:2rem;background:white;border:1px solid #dce3ea;border-radius:14px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.03em;color:#112b42}
+h1{font-size:clamp(2rem,5vw,3.3rem);margin:.5em 0}
+h2{margin-top:1.7em}
+p,li{max-width:76ch}
+li+li{margin-top:.55em}
+small{font-weight:700;color:#854910;background:#fff3dd;padding:.35em .6em;border-radius:5px}
+table{border-collapse:collapse;display:block;overflow-x:auto;text-align:left;font-size:.95rem;margin:1.6rem 0}
+td,th{padding:.75em;vertical-align:top;border-bottom:1px solid #d7e2e8}
+th{background:#153a52;color:white}
+tr:nth-child(even){background:#f2f7fa}
+details{background:#ebf8f6;padding:1.1rem;border-left:4px solid #168873}
+summary{cursor:pointer;font-weight:700}
+footer{justify-content:space-between}
+</style>
+</head>
+<body>
+<header><nav aria-label="Library">
+<a href="{{ '/' | relative_url }}"><span>★</span> STAR Secure</a>
+{% assign links = 'FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,data/|Data' | split: ',' %}
+{% for link in links %}{% assign bits = link | split: '|' %}{% assign path = bits[0] | prepend: '/' %}
+<a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ bits[1] }}</a>
+{% endfor %}
+</nav></header>
+<main>
+<small>Research draft · Unsuitable for real elections</small>
+{{ content | replace: 'data/README.md', 'data/' | replace: 'data/README.html', 'data/' | replace: '.md"', '.html"' | replace: '.md#', '.html#' }}
+</main>
+<footer><a href="https://github.com/masiarek/star-secure-spec">View the library on GitHub</a><a href="https://masiarek.github.io/star-toy/">Learn with STAR Toy ↗</a></footer>
+</body>
+</html>
