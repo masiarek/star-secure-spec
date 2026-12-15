@@ -49,7 +49,7 @@ Hand-marked paper avoids that, but then a scanner sees every choice and encrypts
 **Proposal.** Decide with usability data ([NFR-02](FSD.md#nfr)).
 Whatever is chosen, what is counted from the paper must be what the voter can read.
 
-**Affects.** FR-02.4, FR-03, NFR-01, NFR-02.
+**Affects.** FR-02.4, FR-03, NFR-02.
 
 <a id="q-03"></a>
 ## Q-03 · Should a tie stop the count?

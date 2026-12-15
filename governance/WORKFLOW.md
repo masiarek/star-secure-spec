@@ -15,7 +15,7 @@ These proposed assignments identify reviewer roles. No individual acceptance or 
 | Package | Origin and scope | Responsible reviewer | Critical failure and dependencies |
 |---|---|---|---|
 | WP-1 · Rules | G-1, G-2 · FR-01, FR-04, SEC-019 | Election rules lead | Wrong outcome. Depends on Q-03, Q-04, Q-11, Q-12, Q-19. |
-| WP-2 · Voting | G-3, G-4 · FR-02, FR-03, FR-09, SEC-001, SEC-002, SEC-009, SEC-010, SEC-014, SEC-017, NFR-01, NFR-02, NFR-05 | Accessibility and privacy leads | Exclusion, linkage or incorrect intent. Resolve Q-02, Q-05, Q-06, Q-07, Q-16. |
+| WP-2 · Voting | G-3, G-4 · FR-02, FR-03, FR-09, SEC-001, SEC-002, SEC-009, SEC-010, SEC-014, SEC-017, NFR-02, NFR-05 | Accessibility and privacy leads | Exclusion, linkage or incorrect intent. Resolve Q-02, Q-05, Q-06, Q-07, Q-16. |
 | WP-3 · Evidence | G-1, G-2, G-3 · FR-05, SEC-003–006, SEC-008, SEC-011, SEC-015, SEC-016, SEC-018 | Independent verifier and audit leads | False acceptance or unauthorized disclosure. Depends on WP-1, WP-2 and ADR-03 through ADR-05. |
 | WP-4 · Operations | G-1, G-5 · FR-06–08, SEC-007, SEC-012, SEC-013, NFR-03, NFR-04 | Operations lead | Lost votes, failed recovery or late verification. Depends on audit, batch, capacity and deadline decisions. |
 

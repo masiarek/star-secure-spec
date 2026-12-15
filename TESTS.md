@@ -79,8 +79,9 @@ Each row defines the input and expected observation for one test ID. Run each li
 
 | Test | Requirement | Method | Exercise | Required observation |
 |---|---|---|---|---|
-| <a id="nt-01"></a>NT-01 | NFR-01 | I, D | Map every screen to applicable accessibility criteria. Exercise audio, tactile scoring and independent paper review with assistive technology. | Record each criterion and barrier. Unmet criteria fail. Missing evaluation prevents a conformance claim. |
 | <a id="nt-02"></a>NT-02 | NFR-02 | T, A | With consenting representative participants, use 3, 6 and 10 candidate mock contests. Compare unchanged trials with a single seeded screen or paper discrepancy. | Report detection fractions by medium and size, false alarms, completion times and withdrawals. No usability pass until study design and thresholds are approved. |
 | <a id="nt-03"></a>NT-03 | NFR-03 | T | For fixed hardware and build measure encryption, proof creation and verification at M and N. Repeat at the agreed workload. | Compare each duration with its approved budget. Missing hardware, workload or budget blocks assessment. |
 | <a id="nt-04"></a>NT-04 | NFR-04 | D | Schedule verification, reconciliation, audit and dispute resolution against a declared deadline. Simulate completion before, at and after it. | Only completion strictly before the deadline meets the requirement. Jurisdiction and calendar must be selected first. |
 | <a id="nt-05"></a>NT-05 | NFR-05 | D | Show receipt match, mismatch and all three verifier verdicts. Ask users to describe what each establishes. | Each message states the check, limitation and next action. A receipt match implying certification fails. Record comprehension errors separately. |
+
+<a id="nt-01"></a>NT-01 was retired with [NFR-01](FSD.md#retired) on 2026-12-14. Its ID is not reused.

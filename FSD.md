@@ -17,7 +17,7 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 | G-1 | **Software independence.** An undetected change in software cannot cause an undetectable change in the outcome. | FR-02, FR-05, SEC-003 |
 | G-2 | **Evidence-based outcome.** The election publishes evidence that lets anyone check the outcome without trusting the election office. | SEC-003, SEC-008, SEC-016 |
 | G-3 | **Ballot secrecy.** No one learns how an identifiable voter voted, and no voter can prove to someone else how they voted. | SEC-001, SEC-004, SEC-010, SEC-014 |
-| G-4 | **Access.** Every eligible voter can vote, review and check independently. | FR-02, NFR-01 |
+| G-4 | **Access.** Every eligible voter can vote, review and check independently. | FR-02 |
 | G-5 | **Continuity.** No eligible voter is turned away because a device or a cryptographic service fails. | FR-08, SEC-012 |
 
 ## Scope
@@ -222,10 +222,16 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 
 | ID | Requirement |
 |---|---|
-| <a id="nfr-01"></a>NFR-01 | **Accessibility.** Meet VVSG 2.0 accessibility requirements and WCAG 2.2 AA on every screen. Provide audio and tactile input for scoring each candidate and an accessible way to review the paper record. |
 | <a id="nfr-02"></a>NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and on the paper, and how long voting takes for 3, 6 and 10 candidates. |
 | <a id="nfr-03"></a>NFR-03 | **Capacity.** At the configured maximum M and N, encryption, proofs and verification finish within stated times on stated hardware ([Q-17](QUESTIONS.md#q-17)). |
 | <a id="nfr-04"></a>NFR-04 | **Timeliness.** Verification, reconciliation, audit and dispute handling finish before the legal certification deadline. |
 | <a id="nfr-05"></a>NFR-05 | **Plain language.** Every receipt check and verifier result says in plain language what was checked and what was not. |
+
+<a id="retired"></a>
+## Retired requirements
+
+Retired IDs are never reused. Their former text is in the git history.
+
+- <a id="nfr-01"></a>NFR-01 · Accessibility. Retired on 2026-12-14 at the owner's request, with its test NT-01.
 
 [Threat model](THREAT-MODEL.md) · [Proof obligations](HE.md) · [Test matrix](TESTS.md) · [Open questions](QUESTIONS.md) · [Glossary](GLOSSARY.md)

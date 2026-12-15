@@ -22,7 +22,7 @@ Each row is a task specification. Never show the expected answer before the part
 
 | Test | Requirement | Method | Exercise | Required observation |
 |---|---|---|---|---|
-| <a id="uat-01"></a>UAT-01 | FR-02.3, FR-02.4, NFR-01, NFR-02 | D | Ask a voter using their preferred accessibility mode to change Birch from 3 to 4 in 0, 3, 5 and check the paper. | Independently confirm 0, 4, 5. In a separate seeded mismatch trial record detection and correction before casting. |
+| <a id="uat-01"></a>UAT-01 | FR-02.3, FR-02.4, NFR-02 | D | Ask a voter using their preferred accessibility mode to change Birch from 3 to 4 in 0, 3, 5 and check the paper. | Independently confirm 0, 4, 5. In a separate seeded mismatch trial record detection and correction before casting. |
 | <a id="uat-02"></a>UAT-02 | FR-09.1, SEC-002, NFR-05 | D | Present B17 and K92 receipt views. Ask what happened, what remains unknown and how to report a discrepancy. | Distinguish a challenged match from a cast match. Neither proves the outcome. Demonstrate dispute without revealing a cast choice. |
 | <a id="uat-03"></a>UAT-03 | FR-06.2, FR-06.3 | D | Give a poll worker five cast entries and four cast papers. Repeat with five papers. | Identify a one-paper shortfall and escalate it. The balanced control clears the count difference only. |
 | <a id="uat-04"></a>UAT-04 | FR-08.1, FR-08.2 | D | In a mock outage ask a worker to assist the next voter and account for the batch. | Continue privately on paper, keep the batch distinct and avoid repeated counting. Detailed admission awaits Q-13. |
