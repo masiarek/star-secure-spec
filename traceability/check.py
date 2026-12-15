@@ -86,7 +86,7 @@ def check_capacity():
     print("BV2181 candidate and volume tables checked")
 
 
-def matrix():
+def records():
     fsd = read("FSD.md")
     ids = re.findall(r'^(?:- (?:<a [^>]+></a>)?\*\*|### |\| (?:<a [^>]+></a>)?)'
                      r'(FR-\d+\.\d+|SEC-\d+|NFR-\d+)\b', fsd, re.M)
@@ -108,12 +108,19 @@ def matrix():
             for key in targets:
                 require(key in links, key)
                 links[key].append(tid)
-            tests[tid] = (source, targets, cells[2])
+            tests[tid] = (source, targets, *cells[2:])
     gaps = [k for k in ids if not links[k]]
     require(not gaps, f"unmapped requirements {gaps}")
     stories = read("requirements/STORIES.md")
     references = re.findall(r'\b(?:AT|FT|NT|UAT)-\d+[a-z]?\b', stories)
     require(set(references) <= tests.keys(), "unknown story test")
+    return fsd, links, tests
+
+
+def matrix():
+    fsd, links, tests = records()
+    ids = list(links)
+
     def requirement(key):
         anchor = key.lower().replace(".", "-")
         require(f'id="{anchor}"' in fsd, key)
@@ -129,7 +136,7 @@ def matrix():
     for key in ids:
         lines.append(f"| {requirement(key)} | {', '.join(map(test,links[key]))} |")
     lines += ["", "## Tests", "", "| Test | Method | Requirements |", "|---|---|---|"]
-    for tid, (_, targets, method) in tests.items():
+    for tid, (_, targets, method, _, _) in tests.items():
         lines.append(f"| {test(tid)} | {method} | {', '.join(map(requirement,targets))} |")
     return "\n".join(lines) + "\n"
 
