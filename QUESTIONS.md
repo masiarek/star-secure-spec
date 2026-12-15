@@ -341,17 +341,96 @@ The runoff's pairwise bits and their consistency proof have to be checked agains
 <a id="q-21"></a>
 ## Q-21 · What must we prove about the encrypted second round?
 
-**Open.** Discuss the voter-visible rule here before selecting a cryptographic mechanism. [Work through X and Y](RUNOFF.md) and bring counterexamples to the [project issues](https://github.com/masiarek/star-secure-spec/issues) with Q-21 in the title. Use invented data only.
+**Status.** Open.
+A worked proposal follows.
+Nothing moves into FR-04, SEC-005 or HE.md until the rules, privacy and cryptography reviewers have checked it.
+[Work through X and Y](RUNOFF.md) first.
+Bring counterexamples to the [project issues](https://github.com/masiarek/star-secure-spec/issues) with Q-21 in the title.
+Use invented data only.
 
-**Assumption.** The automatic runoff compares each voter's original scores for the two finalists. It uses the same cast set and requires no second ballot.
+**Assumption.** The automatic runoff compares each voter's original scores for the two finalists.
+It uses the same cast set and requires no second ballot.
 
-**Challenge.** Adding encrypted scores loses the within-ballot comparisons. A ballot can contain valid scores and valid binary indicators that contradict one another. Even perfectly proved totals may reveal individual preferences in tiny groups.
+**Challenge.** Adding encrypted scores loses the within-ballot comparisons, so [X and Y](RUNOFF.md#can-the-score-totals-tell-us) get the same totals and different winners.
+A ballot can contain valid scores and valid binary indicators that contradict one another.
+Even perfectly proved totals may reveal individual preferences in tiny groups.
 
-**Proposal for review.** Require equivalence to the plaintext rule on the same verified cast set. Require publicly checkable evidence of comparison consistency and authorized disclosure. Keep precomputed indicators as a candidate. Decide whether releasing finalist preference totals is acceptable or whether to investigate a result-only design that would change FR-04.11.
+**One claim, six checks.** The verifier must establish one sentence: the published runoff counts are what [FR-04.7](FSD.md#fr-04-7) gives on the verified cast set, and nothing else was opened.
+That sentence splits into six checks.
+Only the second needs a new kind of proof.
 
-**Decision record.** The rules, privacy and cryptography reviewers should document the disclosed outputs, leakage assumptions, tie cases, proof obligations and independent vectors. Keep this open until those are reviewed. Record rationale and affected tests here.
+| Check | What must hold | How it is shown | Tests |
+|---|---|---|---|
+| Same ballots | Round two adds exactly the cast set of round one. | The verifier rebuilds both rounds from the same authenticated set. No proof is needed. | [AT-03b](TESTS.md#at-03b), [AT-18](TESTS.md#at-18) |
+| Consistent indicators | Each ballot's indicators follow from that ballot's own scores, for the ordered pair they claim. | A zero-knowledge proof for each ballot and pair, bound to that ballot's score ciphertexts. A proof that each bit is 0 or 1 is not enough. | [AT-05](TESTS.md#at-05), [FT-22](TESTS.md#ft-22), [FT-23](TESTS.md#ft-23) |
+| Correct sums | Each directional aggregate is the sum of its indicators. | The verifier combines the ciphertexts itself. No proof is needed. | [FT-21](TESTS.md#ft-21) |
+| Correct openings | Each opened count is the decryption of its aggregate. | Threshold decryption proofs for exactly the two finalist aggregates. Both counts are nonnegative and add up to at most M. Neither is M minus that sum. | [AT-03c](TESTS.md#at-03c) |
+| Correct reading | The published winner follows from the counts. | The verifier applies FR-04.8, FR-04.9 and the frozen tie protocol, and compares every published field. | [FT-12](TESTS.md#ft-12), [FT-21](TESTS.md#ft-21) |
+| No extra openings | Nothing outside the disclosure policy was opened. | Every published decryption matches an aggregate that the frozen policy allows. | [AT-04](TESTS.md#at-04), [FT-22](TESTS.md#ft-22) |
 
-**Affects.** FR-04.2–11, SEC-003–005, SEC-018, Q-03, Q-08, Q-20, FT-21 and FT-22.
+**Why the six are enough.** Combining encryptions homomorphically gives an encryption of the sum.
+The consistency proof makes each summand 1 exactly when that ballot scores Ash above Birch.
+The sum is at most M, far below the group order q, so nothing wraps around.
+The opened counts are therefore the numbers of cast ballots that score Ash higher and Birch higher, which is FR-04.7 and FR-04.8 on the plaintext ballots.
+
+**Why the consistency proof carries the weight.** The paper record and a challenge show the voter scores, never indicators.
+Without the proof, a device could flip runoff preferences that no voter sees and no receipt reveals.
+With it, changing the runoff means changing scores, which voters can check on paper and by challenging ([G-1](FSD.md#goals)).
+None of the six checks shows that the scores are what the voter meant.
+That remains the job of challenges and paper ([Q-02](#q-02), [Q-16](#q-16)).
+
+**Counterexamples.** Each one passes a check that every bit is 0 or 1 and the bound on the sum of the counts.
+Only a consistency proof catches it.
+
+- In X, reverse X01's indicators from (1,0) to (0,1). Ash's 2–1 win becomes Birch's 2–1 win ([FT-22](TESTS.md#ft-22)).
+- In Y, give Y03, which scores Ash 0 and Birch 1, the indicators (1,1). Birch's 1–0 win becomes a 1–1 tie, and the counts still add up to 2, below M = 3 ([FT-23](TESTS.md#ft-23)).
+- Present a ballot's indicators for Birch and Ash with a valid proof for that order, labelled as the pair Ash and Birch. The proof is correct for the wrong statement. Bind each proof to its ordered pair.
+- Copy another ballot's indicators and proof. Bind each proof to its own ballot's score ciphertexts, which the verifier takes from the ballot, never from the proof.
+
+**What to publish.** Recommendation: keep [FR-04.11](FSD.md#fr-04-11) and publish the three finalist counts at contest level.
+
+- They are the STAR result as plaintext STAR reports it. Observers expect "Ash preferred on 2 ballots, Birch on 1, neither on 0".
+- A risk-limiting audit of the runoff ([Q-09](#q-09)) plans its sample from the reported runoff margin. A winner-only report leaves it nothing to plan from.
+- The small-group leak already exists in the score totals: with one cast ballot they reveal the whole ballot. The fix is a minimum reporting size for every opening in both rounds ([Q-08](#q-08)), not a special runoff design.
+- Precinct runoff counts leak the most. Allow them only above that minimum, and only where law requires precinct results.
+
+Tally-hiding designs reveal only the winner, using secure computation among the trustees.
+[Ordinos](https://eprint.iacr.org/2020/405) (Küsters et al., IEEE EuroS&P 2020) is one.
+[Cortier, Gaudry and Yang](https://eprint.iacr.org/2021/491) (ESORICS 2022) give building blocks and report leaks in several earlier tally-hiding schemes.
+For STAR such a design would change FR-04.11, add a comparison protocol to the trustees' work, and take away the margin the audit needs.
+Record it as the alternative not taken, and reopen it only if a jurisdiction requires winner-only results.
+
+**Two designs that meet the six checks.** They differ in who makes the comparison.
+
+| Design | Who compares | Consistency evidence | Cost and open risk |
+|---|---|---|---|
+| Precomputed indicators ([RUNOFF](RUNOFF.md#one-candidate-design)) | The device, before encryption, for every pair | A proof for each ballot and pair. Anyone can compute an encryption of the score difference from the two score ciphertexts, so the proof can cover that difference and two bits: 11 allowed combinations instead of 36 ([HE](HE.md#what-is-encrypted)). | N(N − 1) extra ciphertexts and N(N − 1)/2 proofs per ballot ([Q-17](#q-17)). Probably an extension to ElectionGuard ([Q-20](#q-20)). |
+| Comparison after the finalists are known | The trustees, from the finalists' score ciphertexts only | None needed from the device: each ballot's encrypted difference is computed publicly, shuffled with a verifiable mix, and only its sign is revealed, using plaintext equivalence tests (Jakobsson and Juels, [Mix and Match](https://link.springer.com/doi/10.1007/3-540-44448-3_13), ASIACRYPT 2000). | The ballot holds only N scores, and a tie-break pair is computed the same way on demand. Needs a verifiable shuffle and an interactive trustee step, both checked by the verifier. The sign test must not reveal the size of a difference. |
+
+Because the shuffle cuts each sign from its ballot, the signs together reveal exactly the three counts.
+
+**Ties.**
+
+- Cutoff tie ([FR-04.6](FSD.md#fr-04-6)): open no runoff aggregate. A record that contains one fails "No extra openings".
+- Runoff tie under this draft ([FR-04.9](FSD.md#fr-04-9)): stop with UNRESOLVED_TIE after the two counts are opened. Open nothing else.
+- Runoff tie under STAR's published protocol: the higher score total is already public and needs no opening. If those are equal too, it needs the finalists' five-star counts, a conditional opening the disclosure policy must list ([Q-03](#q-03)).
+- Scoring-round tie-break between two candidates: needs a pair other than the finalists. Precomputed indicators already hold it. The second design computes it on demand.
+
+**What the verifier cannot see.** Trustees who reach the threshold can decrypt any aggregate, or even one ballot, without publishing it.
+The verifier can reject only what is published.
+"No extra openings" therefore rests on the threshold assumption ([SEC-006](FSD.md#sec-006), [Q-10](#q-10)), and the disclosure policy must say so.
+
+**Proposal for review.**
+
+1. Adopt the claim and the six checks as the acceptance criteria for any runoff design.
+2. Keep FR-04.11: publish the three finalist counts at contest level, under a minimum reporting size for every opening ([Q-08](#q-08)).
+3. Carry both designs to [ADR-04](architecture/DESIGN.md#decisions). Choose after measuring cost ([Q-17](#q-17)) and checking what ElectionGuard 2.x already provides ([Q-20](#q-20)). Record tally-hiding as the alternative not taken.
+
+**Decision record.** Not decided.
+The rules, privacy and cryptography reviewers confirm or change the three proposals, and document the disclosed outputs, leakage assumptions, tie cases, proof statements and independent test vectors.
+Record their rationale and the affected tests here.
+
+**Affects.** FR-04.2–11, SEC-003–006, SEC-018, Q-03, Q-08, Q-09, Q-10, Q-17, Q-20, ADR-04, FT-21, FT-22 and FT-23.
 
 ## Ideas worth trying
 

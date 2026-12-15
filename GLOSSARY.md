@@ -22,15 +22,18 @@ Use these terms in every page, and add a term here before using a new one.
 | Election record | Everything published: the context, commitments, dispositions, aggregates, openings, proofs and checkpoints. |
 | Finalists | The two candidates with the highest score totals. |
 | Fingerprint | A hash of the commitment, printed on the receipt. Also called a tracking code. |
+| Indicator | One encrypted bit per ordered pair of candidates on a ballot: 1 exactly when the ballot scores the first candidate higher. Also called a pairwise bit. |
 | Neither | A ballot's preference when it gives both finalists the same score. |
 | Opening | A decryption, published with a proof that it is correct. |
 | Paper record | The voter-verifiable printout or hand-marked ballot of one attempt. |
 | Parallel testing | Running scripted ballots during voting on devices taken from service at random ([FR-07](FSD.md#fr-07)). |
+| Plaintext equivalence test | A joint trustee check that two ciphertexts hold the same value, revealing nothing else ([Q-21](QUESTIONS.md#q-21)). |
 | Preference | A ballot's support in the runoff for the finalist it scored higher. |
 | Receipt | What the voter keeps: election ID, fingerprint and the system's signature. It never shows choices. |
 | Risk-limiting audit | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
+| Tally-hiding | A design that reveals only the winner, not the counts ([Q-21](QUESTIONS.md#q-21)). |
 | Threshold | The number of distinct trustees, k of n, needed for an opening. |
 | Tie protocol | The frozen rule that settles ties in the scoring round and the runoff ([Q-03](QUESTIONS.md#q-03)). |
 | Trustee | A holder of one share of the decryption key. Called a guardian in ElectionGuard. |

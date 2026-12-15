@@ -70,6 +70,7 @@ Each row defines the input and expected observation for one test ID. Run each li
 | <a id="ft-20"></a>FT-20 | FR-09.1, FR-09.2, FR-09.3 | D, T | Submit forged evidence, genuine missing fingerprint, wrong status and failed challenge check. | Log four reports. Flag forgery, escalate supported discrepancies and publish counts and resolutions without cast choices. |
 | <a id="ft-21"></a>FT-21 | FR-04.3, FR-04.7, FR-04.8, SEC-003 | T | Run same_totals_x and same_totals_y separately. Then give X the preference report from Y. | Both score 10, 11, 0. X elects Ash 2–1. Y elects Birch 1–0 with two neither. Reject the transplanted report. |
 | <a id="ft-22"></a>FT-22 | SEC-004, SEC-005, FR-04.6 | T, A | With scores 5, 4, 0 compare truthful A/B indicators with reversed bits. For 4, 4, 0 try one nonzero bit. Request openings for an unrelated pair and after a cutoff tie under the draft policy. | Only (1,0) for the first comparison and (0,0) for equality are valid. Reject contradictory bits even when each is binary. Deny both opening requests. Proof vectors still required. |
+| <a id="ft-23"></a>FT-23 | SEC-005, FR-04.7 | T, A | In same_totals_y give Y03, which scores Ash 0 and Birch 1, the indicators (1,1). Check that each bit is 0 or 1 and that the counts add up to at most M. Then check consistency with Y03's scores. | Both weaker checks pass: every bit is binary, and the counts 1 and 1 add up to 2, below M = 3. Birch's 1–0 win has become a tie. Only the consistency check rejects the ballot. Proof vectors still required. |
 
 ## Non-functional checks
 
