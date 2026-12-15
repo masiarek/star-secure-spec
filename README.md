@@ -1,31 +1,50 @@
 # STAR Secure · Election specification library
 
-**Research draft 0.1 · Unsuitable for real elections.** This public collection contains requirements, scenarios and synthetic reference data only. No voting software, approved cryptographic suite or election certification is provided.
+**Research draft 0.2 · Unsuitable for real elections.**
+This public collection contains requirements, scenarios and synthetic reference data only.
+No voting software, approved cryptographic suite or election certification is provided.
 
 ## Start with a puzzle
 
-Five ballots were cast. The tally uses five records. Every receipt matches. Can the tally still be wrong?
+Five ballots were cast.
+The tally uses five records.
+Every receipt matches.
+Can the tally still be wrong?
 
-[Try the substitution scenario](SCENARIOS.md) before reading [the expected results](data/expected.json). Then inspect [SEC-003](FSD.md#sec-003) to see what an independent verifier must establish.
+[Try the substitution scenario](SCENARIOS.md) before reading [the expected results](data/expected.json).
+Then inspect [SEC-003](FSD.md#sec-003) to see what an independent verifier must establish, and question 4 of the scenario to see what it cannot.
 
 | Review question | Read |
 |---|---|
 | What must the system do? | [Functional specification](FSD.md) |
-| Whom must we trust? | [Threat model and open decisions](THREAT-MODEL.md) |
+| Whom must we trust? | [Threat model](THREAT-MODEL.md) |
 | What can we add while encrypted? | [Homomorphic tally specification](HE.md) |
 | What would disprove each claim? | [Acceptance tests](TESTS.md) |
+| What is still undecided? | [Open questions and challenged assumptions](QUESTIONS.md) |
+| What do the words mean? | [Glossary](GLOSSARY.md) |
 | Which inputs are shared across tests? | [Master data](data/master.json) · [Synthetic ballots](data/ballots.csv) · [Data dictionary](data/README.md) |
 
-For hands-on arithmetic, visit [STAR Toy](https://masiarek.github.io/star-toy/). Its small numbers, simulated checks and visible secrets are teaching aids. This library requires independent evidence for each security claim.
+For hands-on arithmetic, visit [STAR Toy](https://masiarek.github.io/star-toy/).
+Its small numbers, simulated checks and visible secrets are teaching aids.
+This library requires independent evidence for each security claim.
 
 ## Review policy
 
-Keep IDs stable. Update the requirement, test and affected data together. Document changes to expected outcomes and request independent recalculation. Use invented data only. Never submit voter records, operational credentials, secret keys or live election logs.
+- Keep IDs stable. Number new parts of a requirement as sub-IDs, such as FR-04.12.
+- Update the requirement, test and affected data together.
+- Document changes to expected outcomes and request an independent recount.
+- Record every undecided point in [the open questions](QUESTIONS.md) with a stable Q ID. When it is decided, move the answer into the requirement.
+- Write one sentence per line in prose, so that a review comment can point at one sentence.
+- Use the terms in [the glossary](GLOSSARY.md).
+- Use invented data only. Never submit voter records, operational credentials, secret keys or live election logs.
 
 ## Reading
 
-- [STAR Voting](https://www.starvoting.org/star) for the two-round voting rule.
-- [ElectionGuard specifications](https://electionguard.vote/spec/) for comparison with published cryptographic election protocols.
+- [STAR Voting](https://www.starvoting.org/star) for the two-round voting rule, and [BetterVoting's tie-breaker page](https://docs.bettervoting.com/help/ties.html) for the published tie protocol.
+- [STAR-Vote](https://www.usenix.org/jets/issues/0101/bell), the closest prior art: an in-person design with paper, cast or challenge, a homomorphic tally and risk-limiting audits.
+- [ElectionGuard specifications](https://electionguard.vote/spec/) and the [ElectionGuard 2.0 release notes](https://github.com/Election-Tech-Initiative/electionguard/releases/tag/v2.0) for comparison with published cryptographic election protocols.
+- [SHANGRLA](https://arxiv.org/abs/1911.10035) for risk-limiting audits of scoring rules and STAR-Voting.
 - [US Election Assistance Commission voting system guidelines](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) for broader assurance questions.
 
-These are references. No endorsement, compatibility or compliance is claimed.
+These are references.
+No endorsement, compatibility or compliance is claimed.

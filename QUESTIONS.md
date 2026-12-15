@@ -1,0 +1,347 @@
+# Open questions and challenged assumptions
+
+Each question names an assumption in this draft, says why it may be wrong, and proposes an answer.
+A proposal is a recommendation for review, not a decision.
+When a question is decided, move the answer into the requirement it affects and record the decision here under the question.
+Keep Q IDs stable.
+
+| Area | Questions |
+|---|---|
+| Records and audit | [Q-01](#q-01) Which record wins · [Q-02](#q-02) Who marks the paper · [Q-09](#q-09) Which audit |
+| Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
+| Voter flow | [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
+| Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
+| Scope and law | [Q-11](#q-11) Write-ins and many contests · [Q-13](#q-13) Provisional and emergency ballots · [Q-19](#q-19) Jurisdiction |
+| Engineering | [Q-15](#q-15) Verifier independence · [Q-17](#q-17) Number of candidates · [Q-18](#q-18) Name · [Q-20](#q-20) Cryptographic suite |
+
+<a id="q-01"></a>
+## Q-01 · Which record wins: paper or encryption?
+
+**Assumption.** [FR-05](FSD.md#fr-05) reconciles the encrypted tally with the paper, but nothing says which one prevails when they disagree.
+
+**Challenge.** Two records with no rule for disagreement invite a dispute exactly when trust is lowest.
+In US practice the voter-verified paper is usually the record of last resort.
+
+**Options.** (a) Paper prevails, and the encrypted tally is early public evidence.
+(b) The encrypted tally prevails, and paper is a backup.
+(c) Any disagreement triggers a full hand count of the paper.
+
+**Proposal.** (a) with the escalation of (c).
+Option (b) gives up software independence ([G-1](FSD.md#goals)) for every voter who never challenges.
+
+**Affects.** FR-05, G-1, SEC-003.
+
+<a id="q-02"></a>
+## Q-02 · Who marks the paper, and will voters really check it?
+
+**Assumption.** The draft requires a voter-verifiable paper record but not how it is made.
+
+**Challenge.** A device-printed record is only as good as the voters' review of it.
+In a study of ballot-marking devices that changed votes on purpose, few voters noticed the change on the printout (Bernhard et al., *Can Voters Detect Malicious Manipulation of Ballot Marking Devices?*, IEEE S&P 2020).
+A STAR record is long, because every candidate has a score, so a change from 4 to 3 is easy to miss.
+Hand-marked paper avoids that, but then a scanner sees every choice and encrypts it, and the voter cannot challenge the scanner.
+
+**Options.** (a) Device-printed record in plain text, never a barcode as the counted content.
+(b) Hand-marked paper, scanned and encrypted.
+(c) Hand-marked by default, with devices for voters who need them.
+
+**Proposal.** Decide with usability data ([NFR-02](FSD.md#nfr)).
+Whatever is chosen, what is counted from the paper must be what the voter can read.
+
+**Affects.** FR-02.4, FR-03, NFR-01, NFR-02.
+
+<a id="q-03"></a>
+## Q-03 · Should a tie stop the count?
+
+**Assumption.** [FR-04](FSD.md#fr-04) stops with UNRESOLVED_TIE when a tie spans the finalist cutoff or the runoff is tied.
+
+**Challenge.** A real contest must end with a winner, so stopping moves the decision outside the verifiable process, often to a coin toss nobody can check later.
+STAR's published tie-breaker, as [BetterVoting documents it](https://docs.bettervoting.com/help/ties.html), resolves both cases from the ballots.
+In the scoring round, a tie between two candidates goes to the one preferred on more ballots, then to the one with more five-star scores, then to a random draw.
+In the runoff, the finalist with the higher score total wins, then the one with more five-star scores, then a random draw.
+The same page says the election body must set its tie protocol before the election.
+
+**Cost.** Five-star counts are not in the encrypted data today.
+Each ballot would need one more encrypted bit per candidate, with a proof that the bit is 1 exactly when the score is 5.
+A head-to-head tie-break between two tied candidates opens a pair other than the finalists, which [HE step 6](HE.md#verifier-steps) now forbids.
+A random draw needs a procedure anyone can check ([SEC-019](FSD.md#sec-019)).
+
+**Example.** In case `scored_runoff_tie`, Ash scores 8 and Birch 4, and the runoff is 1 to 1.
+This draft returns UNRESOLVED_TIE, and the published protocol elects Ash.
+
+**Proposal.** Adopt one complete protocol, either the published one or the jurisdiction's law, and freeze it in the election context ([FR-01.1](FSD.md#fr-01)).
+List every conditional opening it can trigger in the disclosure policy ([Q-08](#q-08)).
+Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settle.
+
+**Affects.** FR-04, HE, SEC-004, SEC-019, data.
+
+<a id="q-04"></a>
+## Q-04 · Must the voter enter every zero?
+
+**Assumption.** [FR-02.2](FSD.md#fr-02) requires an explicit score for every candidate, including zero.
+
+**Challenge.** With ten candidates that is ten extra actions, and many more for voters using audio or switch input.
+Every forgotten candidate blocks the ballot, which may raise the number of abandoned attempts.
+On paper STAR ballots a blank counts as zero.
+The rule's benefit is that the voter, not the device, chooses each zero, but the review screen and the paper show every zero anyway.
+
+**Options.** (a) Keep explicit zeros.
+(b) A blank counts as zero, and the review screen lists the blank candidates before commitment.
+(c) Show 0 for every candidate from the start.
+
+**Proposal.** (b), confirmed by a usability test.
+Option (c) makes it look as if the device chose the zeros.
+
+**Affects.** FR-02.2, the FR-02 functional check.
+
+<a id="q-05"></a>
+## Q-05 · Do supervised voters need cryptographic credentials?
+
+**Assumption.** [SEC-001](FSD.md#sec-001), SEC-009 and HE step 1 ask for anonymous single-use authorizations, and the threat model lists a credential protocol as a blocking decision.
+
+**Challenge.** In a supervised polling place, eligibility is checked at check-in.
+The usual way to separate identity from ballot there is procedural.
+A poll worker activates a device for one attempt with a token that carries no identity, and ballot accounting ([FR-06](FSD.md#fr-06)) compares check-ins with casts.
+Anonymous credentials add cryptography, key management and new ways to fail.
+They earn their keep mainly in remote voting, which is out of scope.
+
+**Proposal.** Meet SEC-001 and SEC-009 with single-use activation and ballot accounting.
+Reconsider anonymous credentials only if remote voting comes into scope.
+
+**Affects.** SEC-001, SEC-009, HE step 1, the threat model.
+
+<a id="q-06"></a>
+## Q-06 · What does publishing a challenged ballot reveal?
+
+**Assumption.** A challenge reveals the attempt's selections ([FR-03.3](FSD.md#fr-03)).
+The draft does not say whether they are published, when, or with what metadata.
+
+**Challenge.** Voters usually challenge with their real choices and then cast nearly the same ballot moments later at the same device.
+A challenged ballot published with a timestamp or device ID is then a close copy of a cast ballot that someone saw the voter make.
+Yet a challenge that is never published can be checked by no one but the voter.
+
+**Proposal.** Publish challenged openings in batches after the polls close, without timestamps or device IDs.
+Tell voters they may challenge with any choices.
+Specify how a voter checks a challenge without trusting the voting device, for example with a printed opening and a checker from another supplier.
+
+**Affects.** FR-03.3, SEC-001, SEC-014.
+
+<a id="q-07"></a>
+## Q-07 · What happens to an abandoned attempt?
+
+**Assumption.** [FR-03](FSD.md#fr-03) accounts for abandoned attempts separately but does not say whether they are opened, kept or destroyed.
+
+**Challenge.** An abandoned attempt is the easiest one for an insider to cast after the voter has left.
+Opening it proves it was not counted and checks the device for free, but it publishes a real voter's choices.
+
+**Options.** (a) Treat it like a challenge: open it and publish it under Q-06.
+(b) Keep it sealed and never open it.
+(c) Destroy it.
+
+**Proposal.** (a).
+Two poll workers close each abandoned attempt ([SEC-007](FSD.md#sec)), and its paper is spoiled.
+Attempt J60 in the data stays uncounted under every option.
+
+**Affects.** FR-03.6, SEC-007.
+
+<a id="q-08"></a>
+## Q-08 · What exactly may be decrypted, and at what level?
+
+**Assumption.** SEC-004 suppresses "unauthorized partial tallies", and HE step 6 forbids opening any pair except the finalists.
+Neither says what is authorized.
+
+**Challenge.** Many jurisdictions must publish results by precinct, while small or one-sided precinct totals reveal individual votes.
+Because each ballot carries all pairwise bits, per-precinct runoff counts can be opened once the contest-wide finalists are known.
+Opening the full pairwise matrix would add transparency, for example by showing whether a candidate who beats every other head to head lost, at some privacy cost.
+
+**Proposal.** Freeze a disclosure policy in the election context ([FR-01.1](FSD.md#fr-01)).
+It lists which aggregates are opened (scores, the finalist pair, tie-break pairs), at which level (contest or polling place), the smallest batch that may be reported on its own, and when.
+The verifier rejects any opening outside the policy ([SEC-004](FSD.md#sec)).
+
+**Affects.** SEC-004, SEC-014, HE steps 5 and 6, FR-01.
+
+<a id="q-09"></a>
+## Q-09 · Which risk-limiting audit, and how does it reach the paper?
+
+**Assumption.** [FR-05](FSD.md#fr-05) requires "a predeclared audit procedure" but does not choose one.
+
+**Challenge.** A STAR outcome rests on two kinds of claim.
+Each finalist outscored each non-finalist, and the winner beat the other finalist in the runoff.
+Stark's [SHANGRLA](https://arxiv.org/abs/1911.10035) framework turns claims like these into risk-limiting audits and covers STAR-Voting.
+A ballot-polling audit needs no link between paper and encrypted records but needs more ballots, especially for a close runoff.
+A ballot-comparison audit needs fewer ballots, but it must match each sampled paper record to its encrypted record.
+That link must not expose fingerprints, or a voter who showed a coercer their receipt would expose their vote.
+STAR ballots carry many scores, so an audited ballot shown in full can work as a signature ([SEC-010](FSD.md#sec)).
+
+**Proposal.** Write down the audit claims and the risk limit, and start with ballot polling.
+Study comparison audits with a link that reveals nothing beyond the paper itself.
+Never publish full ballot images.
+
+**Affects.** FR-05, SEC-010, NFR-04.
+
+<a id="q-10"></a>
+## Q-10 · Who are the trustees, and what if too few turn up?
+
+**Assumption.** [SEC-006](FSD.md#sec) requires a threshold of distinct trustees but does not say who they are or how many.
+
+**Challenge.** Any k trustees who collude can decrypt every individual ballot outside the published process, without leaving a trace.
+Any n − k + 1 who refuse can block the result.
+The threshold trades secrecy against availability.
+
+**Proposal.** Name the organizations, not only the numbers.
+Choose trustees from bodies that distrust each other, such as parties, a university and the election office, so that no organization holds k shares.
+Tolerate at least two absences.
+If fewer than k trustees appear, the paper count decides ([Q-01](#q-01)).
+
+**Affects.** SEC-006, SEC-011, FR-08.
+
+<a id="q-11"></a>
+## Q-11 · Are write-ins and many-contest ballots really out of scope?
+
+**Assumption.** One contest per election context and no write-ins.
+
+**Challenge.** A homomorphic tally cannot add free text, so a write-in needs a separate path, and many US offices must offer a write-in line by law.
+Real ballots carry many contests.
+Each STAR contest would need its own context, and the combination of contests on one paper record makes pattern voting easier.
+
+**Proposal.** Keep both out of scope for this research draft, and list them as blockers for real use in the [threat model](THREAT-MODEL.md#decisions-blocking-real-use).
+
+**Affects.** Scope, SEC-010.
+
+<a id="q-12"></a>
+## Q-12 · What if a candidate withdraws after the freeze?
+
+**Assumption.** [FR-01.4](FSD.md#fr-01) requires a new election context for any change.
+
+**Challenge.** A candidate can withdraw or die after ballots are cast, when a new context is no longer possible.
+STAR copes well, because scores for the other candidates do not change and the withdrawn candidate can simply be kept out of the finalists.
+
+**Proposal.** Predeclare the rule in the context.
+The withdrawn candidate's score is still published, the candidate cannot become a finalist, and the next candidate by score advances under the tie protocol.
+Add a synthetic case.
+
+**Affects.** FR-01.5, FR-04, data.
+
+<a id="q-13"></a>
+## Q-13 · How do provisional and emergency ballots enter the tally?
+
+**Assumption.** The draft is silent.
+
+**Challenge.** A provisional ballot waits for an eligibility decision and must stay linked to its envelope until then.
+An emergency paper ballot is marked by hand while devices are down.
+Neither passes through cast or challenge.
+
+**Options.** (a) A central scanner encrypts them later as a separate batch, with its own evidence.
+(b) Count them by hand and add the plain totals, which exposes small batches.
+(c) Leave them out of the encrypted tally and rely on the paper audit.
+
+**Proposal.** (a), with the batch-size rule from [Q-08](#q-08) and a synthetic case.
+
+**Affects.** FR-08, SEC-014.
+
+<a id="q-14"></a>
+## Q-14 · How long must ballots stay secret?
+
+**Assumption.** [SEC-015](FSD.md#sec) asks for a retention and disclosure policy but leaves the design unchanged.
+
+**Challenge.** Exponential ElGamal ciphertexts on a public record will be readable by anyone with a large enough quantum computer, or after a break of the parameters.
+Every published ballot would then open at once, decades later, and voters who shared their receipts would be exposed.
+Deleting the record later does not help, because copies persist.
+
+**Options.** (a) Publish ciphertexts and accept the risk for a documented period.
+(b) Everlasting privacy: publish only perfectly hiding commitments, and give the encryptions to trustees and accredited verifiers (Moran and Naor, CRYPTO 2006; Cuvelier, Pereira and Peters, ESORICS 2013).
+(c) Post-quantum encryption, which is not yet mature for verifiable tallies with proofs.
+
+**Proposal.** Evaluate (b) before choosing a suite ([Q-20](#q-20)).
+
+**Affects.** SEC-015, HE.
+
+<a id="q-15"></a>
+## Q-15 · What makes a verifier independent?
+
+**Assumption.** [SEC-003](FSD.md#sec-003) relies on an "independent verifier" without defining independence.
+
+**Challenge.** A verifier written by the same team, or sharing a library with the tally software, shares its bugs.
+A verifier that rejects everything would also pass every rejection test.
+
+**Proposal.** [SEC-016](FSD.md#sec-016): publish a record format and verifier specification complete enough for two teams, working only from the documents, to build verifiers that agree on every test record.
+That includes accepting the honest record (AT-03) and rejecting every mutation.
+Invite parties, observers and universities to run them.
+
+**Affects.** SEC-003, SEC-016, TESTS.
+
+<a id="q-16"></a>
+## Q-16 · How many voters must check, and what if one finds a problem?
+
+**Assumption.** Receipts and challenges protect the count.
+
+**Challenge.** They deter cheating only if enough voters use them and a failed check leads somewhere.
+A voter who reports a problem cannot prove it without evidence the system signed.
+A false report must be distinguishable from a true one, or a single person could discredit an honest election.
+
+**Proposal.** Sign receipts ([SEC-002](FSD.md#sec-002)), define a dispute procedure ([FR-09](FSD.md#fr-09)), publish how many checks and disputes there were, and run parallel tests ([FR-07](FSD.md#fr-07)), so that integrity does not rest on voters alone.
+
+**Affects.** SEC-002, FR-07, FR-09.
+
+<a id="q-17"></a>
+## Q-17 · How many candidates can a ballot hold?
+
+**Assumption.** FR-01 sets a capacity, but nothing limits the number of candidates.
+
+**Challenge.** Each ballot carries N scores and N(N − 1) pairwise bits: 9 ciphertexts for 3 candidates and 100 for 10.
+Each of the N(N − 1)/2 pairs needs a proof that its two bits follow from its two scores.
+Review screens and paper records grow too.
+
+**Proposal.** Set the maximum N in the context ([FR-01.6](FSD.md#fr-01)).
+Measure proof size, voting time and verification time at N = 3, 6, 10 and 20 for [NFR-03](FSD.md#nfr).
+
+**Affects.** FR-01, NFR-02, NFR-03, HE.
+
+<a id="q-18"></a>
+## Q-18 · Should the name change?
+
+**Assumption.** "STAR Secure" is a clear name.
+
+**Challenge.** "STAR" already names two things in this field.
+STAR Voting is the Score Then Automatic Runoff method.
+[STAR-Vote](https://www.usenix.org/jets/issues/0101/bell) is a 2013 design for in-person verifiable voting in Travis County, Texas, by Bell, Benaloh, Stark, Wallach and others.
+STAR-Vote is also the closest prior art to this library: device-printed paper, cast or challenge, a homomorphic tally and risk-limiting audits.
+
+**Proposal.** Cite STAR-Vote as prior art, compare each requirement here with its choices, and consider a name that cannot be confused with it.
+
+**Affects.** README.
+
+<a id="q-19"></a>
+## Q-19 · Which jurisdiction and standard?
+
+**Assumption.** The draft targets no jurisdiction.
+
+**Challenge.** The ballot of record, tie rules, precinct reporting, provisional ballots, write-ins, recount triggers and certification deadlines all come from law.
+Without a target, Q-01, Q-03, Q-08, Q-11 and Q-13 cannot be settled.
+
+**Proposal.** Pick one model jurisdiction, real or a model statute, and one standard, such as VVSG 2.0 in the US, and trace each requirement to it.
+
+**Affects.** All.
+
+<a id="q-20"></a>
+## Q-20 · Build on a published suite or design a new one?
+
+**Assumption.** [HE.md](HE.md#evidence-still-needed) says no suite is selected.
+
+**Challenge.** Designing and proving a new protocol is the riskiest part of the project.
+ElectionGuard 2.0 added range proofs, and its [release notes](https://github.com/Election-Tech-Initiative/electionguard/releases/tag/v2.0) name STAR-voting among the methods they serve.
+The scoring round fits that directly.
+The runoff's pairwise bits and their consistency proof have to be checked against its specification and may need an extension.
+
+**Proposal.** Start from ElectionGuard 2.x, list exactly what STAR needs beyond it, and have cryptographers review those extensions.
+
+**Affects.** HE, SEC-005, SEC-013.
+
+## Ideas worth trying
+
+- **A reference counter and verifier in [STAR Toy](https://masiarek.github.io/star-toy/)** that runs every case in [the data](data/README.md) and every mutated report, so a reviewer can watch each check pass or fail.
+- **A JSON Schema** for [expected results](data/expected.json) and, later, for the election record, checked automatically on every change.
+- **A traceability check**, as in STAR Toy, that fails when a requirement has no test or a test names a requirement that does not exist.
+- **Mutation testing for verifiers.** Change one field of the honest record at a time; a verifier must reject every change. This generalizes AT-03c.
+- **A transparency log for SEC-008**: an append-only Merkle log, as in Certificate Transparency, whose checkpoints independent witnesses cosign.
+- **A "what this proves" card** on every receipt-check and verifier screen, saying in one line what was checked and what was not ([NFR-05](FSD.md#nfr)).

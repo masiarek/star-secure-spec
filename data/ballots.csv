@@ -9,3 +9,5 @@ base,J60,ABANDONED,5,5,5
 cutoff,T01,CAST,5,2,2
 runoff,T02,CAST,5,5,0
 empty,T03,CHALLENGED,1,2,3
+scored_runoff_tie,T04,CAST,5,0,0
+scored_runoff_tie,T05,CAST,3,4,0

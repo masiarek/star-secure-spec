@@ -1,49 +1,220 @@
 # Functional specification · Single-winner STAR
 
-Draft 0.1 covers a supervised election with a voter-verifiable paper record and an independently checked encrypted tally. Remote voting and multi-winner contests are outside scope. All requirements are proposed. None has passed system validation.
+Draft 0.2 covers one single-winner STAR contest in a supervised polling place.
+Voters score candidates on a voting device, check a printed paper record and decide whether to cast or challenge an encrypted ballot.
+Anyone can check the encrypted tally, and a risk-limiting audit checks the outcome against the paper.
+All requirements are proposed.
+None has passed system validation.
+Undecided points link to [open questions](QUESTIONS.md), and terms are defined in the [glossary](GLOSSARY.md).
+
+<a id="goals"></a>
+## Goals
+
+| ID | Goal | Main requirements |
+|---|---|---|
+| G-1 | **Software independence.** An undetected change in software cannot cause an undetectable change in the outcome. | FR-02, FR-05, SEC-003 |
+| G-2 | **Evidence-based outcome.** The election publishes evidence that lets anyone check the outcome without trusting the election office. | SEC-003, SEC-008, SEC-016 |
+| G-3 | **Ballot secrecy.** No one learns how an identifiable voter voted, and no voter can prove to someone else how they voted. | SEC-001, SEC-004, SEC-010, SEC-014 |
+| G-4 | **Access.** Every eligible voter can vote, review and check independently. | FR-02, NFR-01 |
+| G-5 | **Continuity.** No eligible voter is turned away because a device or a cryptographic service fails. | FR-08, SEC-012 |
+
+## Scope
+
+**In scope.** One single-winner STAR contest per election context, voted in person at supervised polling places, with a voter-verifiable paper record.
+
+**Out of scope.** Remote and mail voting, multi-winner STAR, write-in candidates, ballots with several contests, and voter registration.
+Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q-11)).
+
+**Undecided.** Who marks the paper ([Q-02](QUESTIONS.md#q-02)), provisional and emergency ballots ([Q-13](QUESTIONS.md#q-13)) and the target jurisdiction ([Q-19](QUESTIONS.md#q-19)).
+
+## Roles
+
+| Role | Does | Must never |
+|---|---|---|
+| Voter | Scores, reviews, casts or challenges, and may check the receipt | — |
+| Poll worker | Checks voters in, activates a device for one attempt, keeps ballot accounting | See choices or link a voter to an attempt |
+| Election administrator | Configures and freezes the election context, opens and closes the polls | Decrypt anything or approve their own critical transition |
+| Trustee | Holds one key share and joins authorized openings | Join an opening outside the disclosure policy |
+| Witness | Cosigns checkpoints of the election record and compares views | — |
+| Verifier | Anyone who runs verifier software on the public record | — |
+| Auditor | Runs the risk-limiting audit on the paper | — |
+| Certifying authority | Decides certification from the reported verdicts | Certify automatically |
+
+<a id="status-values"></a>
+## Status values
+
+The count and the review answer different questions, so they report separate values.
+
+| Field | Value | Meaning |
+|---|---|---|
+| Outcome | DECIDED | The count names one winner. |
+| Outcome | UNRESOLVED_TIE | The tie protocol cannot name a winner, so no winner is named. |
+| Outcome | NO_BALLOTS | The cast set is empty, so no winner is named. |
+| Verdict | VERIFIED | Every required check passed on complete evidence. |
+| Verdict | INCOMPLETE | Some required evidence is missing. |
+| Verdict | REJECTED | Some evidence contradicts the report or other evidence. |
+
+REJECTED takes precedence over INCOMPLETE.
+Only VERIFIED permits certification, and even VERIFIED never certifies automatically.
 
 ## Election lifecycle
 
-1. **FR-01 · Configure.** Before voting, freeze and authenticate the election ID, contest, ordered candidate IDs, scoring rules, tie policy, capacity, trustee roster, verification keys, proof suite and audit procedure. Reject an incomplete configuration. Changes require a new election context.
-2. **FR-02 · Vote.** Accept one integer from 0 through 5 per candidate. Show all scores for accessible review and correction before commitment. This draft requires explicit scores including zero. Bind the encrypted ballot before the voter chooses cast or challenge.
-3. **FR-03 · Decide.** Permit exactly one terminal disposition per commitment. A challenge discloses the synthetic or testable selection and encryption evidence for that attempt only. A replacement after challenge requires a fresh commitment and fresh randomness. No replacement after cast. Account for abandoned attempts separately. Block closure on unresolved attempts or conflicting decisions.
-4. **FR-04 · Count.** Freeze one witnessed record at close. Sum scores over accepted casts. Advance exactly two highest scorers. If a tie spans the cutoff, stop with UNRESOLVED_TIE. A tie between the top two alone advances both. Each ballot favors the higher-scored finalist or neither on equality. More preferences wins. Equal preferences yield UNRESOLVED_TIE. Zero casts yield NO_BALLOTS. Neither status names a winner. This conservative tie policy is specific to this draft.
-5. **FR-05 · Review.** Require independent verification and reconciliation with the voter-verifiable paper trail under a predeclared audit procedure. Preserve discrepancies for adjudication. Never certify automatically. Missing evidence yields INCOMPLETE, contradictory evidence yields REJECTED. Both block certification.
+<a id="fr-01"></a>
+### FR-01 · Configure
+
+- **FR-01.1** Before voting, freeze and authenticate the election context: election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
+- **FR-01.2** Reject an incomplete context.
+- **FR-01.3** Publish the frozen context before the polls open, so that verifiers and observers can check it in advance.
+- **FR-01.4** Any change before voting requires a new context with a new election ID.
+- **FR-01.5** Predeclare what happens if a candidate withdraws after the freeze ([Q-12](QUESTIONS.md#q-12)).
+- **FR-01.6** State the capacity as the maximum number of cast ballots M and of candidates N ([Q-17](QUESTIONS.md#q-17)).
+  Reject a context whose encoding cannot represent a total of 5M ([HE step 4](HE.md#verifier-steps)).
+
+<a id="fr-02"></a>
+### FR-02 · Vote
+
+- **FR-02.1** Accept one integer score from 0 through 5 for each candidate.
+  The range is fixed by the STAR method, not configured.
+- **FR-02.2** Require an explicit score for every candidate, including zero.
+  This draft rule is under review ([Q-04](QUESTIONS.md#q-04)).
+- **FR-02.3** Before commitment, show every score in an accessible review that lets the voter correct any of them.
+- **FR-02.4** Print a paper record that shows every score in human-readable form ([Q-02](QUESTIONS.md#q-02)).
+- **FR-02.5** Encrypt and fingerprint the ballot, which commits it, before the voter chooses cast or challenge.
+- **FR-02.6** Give the device no signal of the voter's choice between cast and challenge before it commits.
+
+<a id="fr-03"></a>
+### FR-03 · Decide
+
+- **FR-03.1** Give each commitment exactly one disposition: CAST, CHALLENGED or ABANDONED.
+- **FR-03.2** Record CAST only with evidence created outside the voting device, for example the ballot box scanning the paper record ([SEC-018](#sec-018)).
+- **FR-03.3** A challenge reveals that attempt's selections and the encryption evidence needed to check its commitment, and nothing about any other attempt ([Q-06](QUESTIONS.md#q-06)).
+  Mark its paper record as spoiled and keep it out of the ballot box.
+- **FR-03.4** After a challenge, the voter may start a new attempt, which needs a fresh commitment with fresh randomness.
+- **FR-03.5** After a cast, the voter cannot start another attempt in this election.
+- **FR-03.6** Never count an abandoned attempt.
+  Handle it under the predeclared rule ([Q-07](QUESTIONS.md#q-07)) and report abandoned attempts separately.
+- **FR-03.7** Block closing while any attempt has no disposition or conflicting dispositions.
+
+<a id="fr-04"></a>
+### FR-04 · Count
+
+- **FR-04.1** At close, freeze one election record and have independent witnesses sign it.
+- **FR-04.2** Count only the cast set.
+- **FR-04.3** Add up each candidate's scores over the cast set.
+- **FR-04.4** The two candidates with the highest totals become finalists.
+- **FR-04.5** If exactly two candidates share the highest total, both become finalists.
+- **FR-04.6** If the second finalist place cannot be filled without a tie, stop with UNRESOLVED_TIE before any runoff count is opened.
+  This happens when three or more candidates share the highest total, or two or more share the second highest.
+- **FR-04.7** Each cast ballot prefers the finalist it scored higher, or neither finalist if it scored them equally.
+- **FR-04.8** The finalist preferred on more ballots wins.
+- **FR-04.9** If both finalists are preferred on equally many ballots, stop with UNRESOLVED_TIE.
+- **FR-04.10** An empty cast set yields NO_BALLOTS.
+- **FR-04.11** Publish every candidate's score total and the finalists' preference counts, including neither.
+
+FR-04.6 and FR-04.9 are this draft's conservative tie policy.
+STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIONS.md#q-03)).
+
+<a id="fr-05"></a>
+### FR-05 · Review
+
+- **FR-05.1** Run independent verifiers on the frozen record ([SEC-016](#sec-016)).
+- **FR-05.2** Reconcile the record with the voter-verifiable paper under the predeclared audit procedure ([Q-01](QUESTIONS.md#q-01), [Q-09](QUESTIONS.md#q-09)).
+- **FR-05.3** Report arithmetic, evidence completeness and paper reconciliation separately, then combine them into one verdict under the [status rules](#status-values).
+- **FR-05.4** Missing evidence yields INCOMPLETE, and contradictory evidence yields REJECTED.
+  Both block certification.
+- **FR-05.5** Preserve every discrepancy for adjudication.
+- **FR-05.6** Never certify automatically.
+
+<a id="fr-06"></a>
+### FR-06 · Account
+
+- **FR-06.1** For each polling place, reconcile check-ins, device activations, dispositions and paper records.
+- **FR-06.2** The number of cast attempts must equal the number of cast paper records in the ballot box.
+- **FR-06.3** Report every difference and block certification until each one is explained.
+
+<a id="fr-07"></a>
+### FR-07 · Test
+
+- **FR-07.1** Before the polls open, test every device configuration with the synthetic cases, including every boundary case, and publish the results.
+- **FR-07.2** During voting, take devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
+  Challenge every scripted attempt.
+- **FR-07.3** No test attempt may ever enter the cast set of a real election.
+
+<a id="fr-08"></a>
+### FR-08 · Continue
+
+- **FR-08.1** If a device, the record service or the network fails, voting continues on emergency paper ballots.
+- **FR-08.2** Emergency and provisional ballots enter the record by a predeclared route as separately reported batches ([Q-13](QUESTIONS.md#q-13)).
+- **FR-08.3** If fewer trustees than the threshold can take part, the paper decides the outcome ([Q-10](QUESTIONS.md#q-10)).
+
+<a id="fr-09"></a>
+### FR-09 · Dispute
+
+- **FR-09.1** Let a voter report a missing fingerprint, a wrong status or a failed challenge check without revealing the choices on a cast ballot.
+- **FR-09.2** Log each report and resolve it from evidence.
+  The signed receipt ([SEC-002](#sec-002)) lets a third party tell a true report from a false one.
+- **FR-09.3** Publish the number of reports and how each was resolved.
 
 ## Security requirements
 
 <a id="sec-001"></a>
 ### SEC-001 · Voter identity and ballot unlinkability
 
-The system shall verify eligibility and prevent duplicate counted votes while preserving ballot unlinkability under a documented threat model. The design shall address shared identifiers, timing, logging, receipt lookups and replacement ballots.
+The system shall verify eligibility and prevent duplicate counted votes while preserving ballot unlinkability under a documented threat model.
+The design shall address shared identifiers, timing, logging, receipt lookups and replacement ballots.
+Single-use device activation with ballot accounting may meet this without cryptographic credentials ([Q-05](QUESTIONS.md#q-05)).
 
 <a id="sec-002"></a>
 ### SEC-002 · Ballot integrity
 
-The voter shall receive independently retainable evidence that binds the receipt to the encrypted record. The verification interface shall distinguish a fingerprint match from confirmation of cast status and verification of the final tally.
+The voter shall receive independently retainable evidence that binds the receipt to the encrypted record.
+The receipt shall carry a signature of the system, so that the voter can prove it was issued ([FR-09](#fr-09)).
+The verification interface shall distinguish a fingerprint match from confirmation of cast status and from verification of the final tally.
 
 <a id="sec-003"></a>
 ### SEC-003 · Independent tally verification
 
-The system shall publish sufficient evidence for an independent verifier to check the eligible ballot set, exclusion of challenged ballots, inclusion of each eligible cast ballot exactly once, encrypted totals, decryption proofs, finalist selection, tie resolution and the winner without opening individual cast ballots.
+The system shall publish sufficient evidence for an independent verifier to check the cast set, the exclusion of challenged ballots, the inclusion of each cast ballot exactly once, the challenged openings, the encrypted totals, the decryption proofs, the finalists, the tie resolution and the winner, without opening individual cast ballots.
+The verifier shall accept a complete, honest record.
 
-**Acceptance test.** Substitute challenged B17 for cast K92 while leaving the published records untouched. The verifier must reject the tally even though the total count and all individual hashes match. Repeat the substitution in the runoff alone to check that both rounds are verified.
+**Acceptance test.** First verify the honest base record, which must pass.
+Then substitute challenged B17 for cast K92 in the report while leaving the published records untouched.
+The verifier must reject the tally even though the total count and all individual hashes match.
+Repeat the substitution in the runoff alone to check that both rounds are verified.
+Finally, swap the dispositions in the published record itself ([AT-18](TESTS.md#security-tests)).
+The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#sec-018)), voter checks and the paper can catch it.
 
+<a id="sec"></a>
 ### Additional mandatory controls
 
-| ID | The system shall |
-|---|---|
-| SEC-004 | Prohibit individual cast openings and suppress unauthorized partial tallies. |
-| SEC-005 | Verify proofs of score ranges and consistency of every encrypted preference with those scores. |
-| SEC-006 | Require distinct authorized trustees meeting the approved threshold and verify each contribution. |
-| SEC-007 | Separate authorization, publication, decryption and audit roles. Require independent approval of critical transitions. |
-| SEC-008 | Bind the final record to independently witnessed checkpoints and detect conflicting views. |
-| SEC-009 | Bind each authorization to one election and enforce atomic single-use casting without publishing voter identities. |
-| SEC-010 | Exclude vote choices and transferable opening evidence from cast receipts. Document residual coercion risks. |
-| SEC-011 | Document and independently witness key generation, custody, recovery, retirement and destruction. |
-| SEC-012 | Recover only to an authenticated consistent state and reconcile all accepted casts before resumption. |
-| SEC-013 | Verify signed release provenance and independently reproduced builds before use. |
-| SEC-014 | Minimize metadata and test for linkage across logs, publication batches, backups and support systems. |
-| SEC-015 | Assess retained ciphertext exposure and future cryptanalysis before publication. Require an approved retention and disclosure policy. |
+| ID | The system shall | Test |
+|---|---|---|
+| SEC-004 | Prohibit opening any individual cast ballot, and decrypt only the aggregates that the frozen disclosure policy allows ([Q-08](QUESTIONS.md#q-08)). | AT-04 |
+| SEC-005 | Verify proofs that every score is in range and that every encrypted preference is consistent with those scores. | AT-05 |
+| SEC-006 | Require distinct authorized trustees meeting the approved threshold, and verify each contribution ([Q-10](QUESTIONS.md#q-10)). | AT-06 |
+| SEC-007 | Separate authorization, publication, decryption and audit roles, and require independent approval of critical transitions. | AT-07 |
+| SEC-008 | Bind the final record to independently witnessed checkpoints and detect conflicting views. | AT-08 |
+| SEC-009 | Bind each authorization to one election and enforce atomic single-use casting without publishing voter identities. | AT-09 |
+| SEC-010 | Exclude vote choices and transferable opening evidence from cast receipts, and document the remaining coercion risks, including pattern voting through audits and published challenges. | AT-10 |
+| SEC-011 | Document and independently witness key generation, custody, recovery, retirement and destruction. | AT-11 |
+| SEC-012 | Recover only to an authenticated consistent state, and reconcile all accepted casts before resuming. | AT-12 |
+| SEC-013 | Verify signed release provenance and independently reproduced builds before use. | AT-13 |
+| SEC-014 | Minimize metadata and test for linkage across logs, publication batches, backups and support systems. | AT-14 |
+| SEC-015 | Assess the exposure of retained ciphertexts to future cryptanalysis before publication, and require an approved retention and disclosure policy ([Q-14](QUESTIONS.md#q-14)). | AT-15 |
+| <a id="sec-016"></a>SEC-016 | Publish a record format and verifier specification complete enough for independently built verifiers to reach the same verdict on every record ([Q-15](QUESTIONS.md#q-15)). | AT-16 |
+| <a id="sec-017"></a>SEC-017 | Prevent a voting device from hiding choices in encryption randomness, proofs or fingerprints. | AT-17 |
+| <a id="sec-018"></a>SEC-018 | Back each CAST and CHALLENGED disposition with evidence created outside the voting device, so that a swapped disposition in the published record is detectable. | AT-18 |
+| <a id="sec-019"></a>SEC-019 | If the tie protocol ends in a random draw, use a predeclared procedure whose result anyone can recompute and no party can choose ([Q-03](QUESTIONS.md#q-03)). | AT-19 |
 
-[Threat assumptions](THREAT-MODEL.md) · [Proof obligations](HE.md) · [Test matrix](TESTS.md)
+<a id="nfr"></a>
+## Non-functional requirements
+
+| ID | Requirement |
+|---|---|
+| NFR-01 | **Accessibility.** Meet VVSG 2.0 accessibility requirements and WCAG 2.2 AA on every screen. Provide audio and tactile input for scoring each candidate and an accessible way to review the paper record. |
+| NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and on the paper, and how long voting takes for 3, 6 and 10 candidates. |
+| NFR-03 | **Capacity.** At the configured maximum M and N, encryption, proofs and verification finish within stated times on stated hardware ([Q-17](QUESTIONS.md#q-17)). |
+| NFR-04 | **Timeliness.** Verification, reconciliation, audit and dispute handling finish before the legal certification deadline. |
+| NFR-05 | **Plain language.** Every receipt check and verifier result says in plain language what was checked and what was not. |
+
+[Threat model](THREAT-MODEL.md) · [Proof obligations](HE.md) · [Test matrix](TESTS.md) · [Open questions](QUESTIONS.md) · [Glossary](GLOSSARY.md)

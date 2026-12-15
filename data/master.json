@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "election": "SYNTHETIC-01",
   "contest": "Garden",
   "candidates": {"A": "Ash", "B": "Birch", "C": "Cedar"},
