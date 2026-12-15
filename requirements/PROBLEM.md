@@ -7,7 +7,11 @@ title: What problem are we solving?
 
 Voters need to know that their choices were recorded correctly. The public needs enough evidence to check that the announced winner follows from the ballots actually cast. Both groups need those checks to preserve the secrecy of each vote.
 
-In a single-winner STAR election, the public has two results to check. The two candidates with the highest score totals advance.
+## How does STAR Voting work?
+
+[STAR Voting](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/STAR_start_here.html) stands for **Score Then Automatic Runoff**. Each voter gives each candidate a score from 0 (no support) to 5 (strongest support). Voters can give several candidates the same score.
+
+In the [scoring round](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Scoring_Round.html), the scores for each candidate are added up. In a single-winner election, the two candidates with the highest totals advance as finalists.
 
 The second round is an [automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html). Voters don’t need to vote again. Each original ballot counts as one vote for the finalist it scored higher. If it scored both finalists equally, it counts for neither. The finalist with more runoff votes wins.
 
@@ -22,20 +26,20 @@ Consider [two synthetic elections](../RUNOFF.md) with three ballots each. Both g
 | X | 2 | 1 | 0 | Ash |
 | Y | 0 | 1 | 2 | Birch |
 
-If someone attaches Y’s runoff to X, the ballot count, score totals and finalists all still match. The winner changes. An independent reviewer needs evidence that **both rounds used the same cast ballots**. Publishing individual ballots could expose private choices.
+If someone attaches Y’s runoff to X, the ballot count, score totals and finalists all still match. The winner changes. An independent reviewer needs evidence that **both rounds used the same [cast ballots](../GLOSSARY.md#cast)**. Publishing individual ballots could expose private choices.
 
-[FT-21](../TESTS.md#ft-21) tests this distinction. Even a perfect check of the published records leaves a separate question. How do we know that those records include every cast ballot exactly once and exclude challenged attempts? That requires evidence from the voting process as well as the tally.
+[FT-21](../TESTS.md#ft-21) tests this distinction. Even a perfect check of the published records leaves a separate question. How do we know that those records include every cast ballot exactly once and exclude [challenged attempts](../GLOSSARY.md#challenge)? That requires evidence from the voting process as well as the tally.
 
 ## What would count as success?
 
-- **Voters** can review and correct their scores before casting, understand what a receipt confirms and raise a discrepancy without revealing their choices.
+- **Voters** can review and correct their scores before casting, understand what a [receipt](../GLOSSARY.md#receipt) confirms and raise a discrepancy without revealing their choices.
 - **Poll workers** can keep voting available during a failure and account for cast, challenged and replacement records.
-- **Independent reviewers** can check both rounds, identify missing evidence and explain any disagreement with the paper audit. A voter’s identity must remain separate from their choices.
+- **Independent reviewers** can check both rounds, identify missing evidence and explain any disagreement with the [paper audit](../GLOSSARY.md#risk-limiting-audit). A voter’s identity must remain separate from their choices.
 
 These are proposed outcomes drawn from [G-1 through G-5](../FSD.md#goals) and the [user stories](STORIES.md). The [threat model](../THREAT-MODEL.md) describes the assumptions behind them.
 
 ## Scope and first decision
 
-The initial research covers one in-person, supervised, single-winner STAR contest with a voter-verifiable paper record. It excludes remote voting, registration and multi-winner contests. The target jurisdiction remains open.
+The initial research covers one in-person, supervised, single-winner STAR [contest](../GLOSSARY.md#contests) with a voter-verifiable paper record. It excludes remote voting, registration and multi-winner contests. The target jurisdiction remains open.
 
 The first policy question is [which record governs when paper and electronic evidence disagree](../QUESTIONS.md#q-01). The answer affects how officials resolve a dispute and what reviewers can conclude. The [audit procedure](../QUESTIONS.md#q-09) and [private runoff verification](../QUESTIONS.md#q-21) also remain open.

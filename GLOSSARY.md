@@ -37,9 +37,9 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Ballot style | The selection of contests and options presented to a particular group of eligible voters. |
 | Bloc STAR | A majoritarian multi-winner method that repeats STAR for each seat, excluding prior winners and retaining every ballot at full weight. See the [two-seat example](ROADMAP.md#bloc). |
 | Ballot accounting | Reconciling check-ins, activations, dispositions and paper records at each polling place ([FR-06](FSD.md#fr-06)). |
-| Cast | Disposition of an attempt the voter chose to count. |
+| <a id="cast"></a>Cast | Disposition of an attempt the voter chose to count. |
 | Cast set | All cast attempts that pass every check. The only input to the count. Older drafts also said "accepted casts", "eligible cast ballots" and "counted". |
-| Challenge | The voter's choice to open a committed attempt instead of casting it, to check that the device encrypted the choices shown. Called spoiling in ElectionGuard and a Benaloh challenge in the literature. |
+| <a id="challenge"></a>Challenge | The voter's choice to open a committed attempt instead of casting it, to check that the device encrypted the choices shown. Called spoiling in ElectionGuard and a Benaloh challenge in the literature. |
 | Checkpoint | A signed digest of the election record at a moment in time, cosigned by witnesses. |
 | Commitment | The encrypted ballot and its fingerprint, fixed before the voter chooses cast or challenge. |
 | Contest | One decision with its own eligible voters, options, counting rule and result. |
@@ -62,9 +62,9 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Plaintext equivalence test | A joint trustee check that two ciphertexts hold the same value, revealing nothing else ([Q-21](QUESTIONS.md#q-21)). |
 | Preference | A ballot's support in the runoff for the finalist it scored higher. |
 | Race | A common name for a candidate contest. Use contest as the general term. |
-| Receipt | What the voter keeps: election ID, fingerprint and the system's signature. It never shows choices. |
+| <a id="receipt"></a>Receipt | What the voter keeps: election ID, fingerprint and the system's signature. It never shows choices. |
 | Reporting unit | A grouping used to present approved statistics. It need not define a separate contest or electorate. |
-| Risk-limiting audit | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
+| <a id="risk-limiting-audit"></a>Risk-limiting audit | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
 | Seat | One position to fill. Several equivalent positions can be filled through a single multi-winner contest. |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
