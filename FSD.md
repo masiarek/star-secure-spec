@@ -17,7 +17,7 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 | G-1 | **Software independence.** An undetected change in software cannot cause an undetectable change in the outcome. | FR-02, FR-05, SEC-003 |
 | G-2 | **Evidence-based outcome.** The election publishes evidence that lets anyone check the outcome without trusting the election office. | SEC-003, SEC-008, SEC-016 |
 | G-3 | **Ballot secrecy.** No one learns how an identifiable voter voted, and no voter can prove to someone else how they voted. | SEC-001, SEC-004, SEC-010, SEC-014 |
-| G-4 | **Access.** Every eligible voter can vote, review and check independently. | FR-02 |
+| G-4 | **Review.** Every voter can review and correct each score before the ballot is committed, read every score on the paper record, and learn what a receipt check proves. Narrowed from "vote, review and check independently" when NFR-01 was [retired](#retired). | FR-02.3, FR-02.4, NFR-05 |
 | G-5 | **Continuity.** No eligible voter is turned away because a device or a cryptographic service fails. | FR-08, SEC-012 |
 
 ## Scope
@@ -232,6 +232,6 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 
 Retired IDs are never reused. Their former text is in the git history.
 
-- <a id="nfr-01"></a>NFR-01 · Accessibility. Retired on 2026-12-14 at the owner's request, with its test NT-01.
+- <a id="nfr-01"></a>NFR-01 · Accessibility. Retired on 2026-12-14 at the owner's request, with its test NT-01. [G-4](#goals) was narrowed to match.
 
 [Threat model](THREAT-MODEL.md) · [Proof obligations](HE.md) · [Test matrix](TESTS.md) · [Open questions](QUESTIONS.md) · [Glossary](GLOSSARY.md)
