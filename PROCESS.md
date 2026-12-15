@@ -1,5 +1,7 @@
 # Before we write Rust
 
+**[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
+
 **Readiness decision — hold implementation.** This is a proposed research baseline. The checks below review documents and invented arithmetic. No system, cryptographic implementation, participant study or independent assurance review has passed.
 
 [Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)

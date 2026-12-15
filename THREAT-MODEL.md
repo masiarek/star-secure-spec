@@ -1,5 +1,7 @@
 # Threat model and open decisions
 
+**[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
+
 Protect voter participation privacy, choices, ballot inclusion, result correctness and availability.
 Consider dishonest insiders, colluding services, compromised voting devices, coercers, observers correlating metadata and future readers of archived ciphertexts.
 
