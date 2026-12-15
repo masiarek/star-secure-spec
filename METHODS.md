@@ -1,0 +1,54 @@
+# Different voting rules need different reports
+
+[Roadmap](ROADMAP.md) · [Compare the pet polls](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/index.html) · [Reporting acceptance example](testing/ACCEPTANCE.md#uat-06)
+
+**Early exercises.** Use Plurality and Approval to learn how to validate and add encrypted binary marks. Single-winner STAR remains the first system in scope. These examples propose reporting checks for review. They add no binding election support.
+
+## Which question are we asking?
+
+- [Choose-one Plurality](https://masiarek.github.io/star-voting-library/06_Other/Plurality/index.html) asks each voter for one favorite. It fits a simple club poll when the group wants the option with the most first choices and accepts a winner below 50%. With two choices and one valid mark per voter, a unique winner has a majority of valid marks. With three or more, similar options can split support.
+- [Approval](https://masiarek.github.io/star-voting-library/04_Approval/index.html) asks which options are acceptable. For a single meeting date, let each member approve every date they can attend. The date with the most approvals wins under a single-winner rule. The marks do not say which of two approved dates a voter prefers.
+
+Both exercises use one mark per candidate, either 0 or 1. A complete proposed Plurality ballot has exactly one 1. Approval permits multiple 1s. Define blank, invalid, abstention and tie handling before using either method. Explicit approvals cannot be inferred from STAR scores without a separate conversion rule.
+
+## BV2132 · One electorate, different questions
+
+These are separate ballot files for 22 simulated voters. The candidate order is Dog, Cat, Fish.
+
+| Example | Ballots | Dog | Cat | Fish | Winner |
+|---|---|---|---|---|---|
+| Plurality | 9 Dog, 6 Cat, 7 Fish | 9 (40.9%) | 6 (27.3%) | 7 (31.8%) | Dog |
+| Approval | 9 Dog + Cat, 13 Cat + Fish | 9 (40.9%) | 22 (100%) | 13 (59.1%) | Cat |
+
+**Why does the second row add to 200%?** Each person approved two pets. Cat received 22 of 44 marks but was approved on all 22 ballots. A label saying “50% of voters approved Cat” fails the reporting check. Each percentage below uses ballots unless the report explicitly names another denominator.
+
+Run these in the [voting library](https://github.com/masiarek/star-voting-library) checkout.
+
+```bash
+./star run pets-plurality
+./star run pets-approval
+./star run pets-star
+```
+
+## What belongs on each report?
+
+Every report identifies the election, contest, method and version, seats, stage, reporting scope, counted ballots, exclusions, applied tie rules and separate verification and certification statuses. Each percentage identifies its numerator and denominator. Preserve raw counts, show an unavailable percentage for a zero denominator and explain suppressed values. Generate exports from the same reviewed data.
+
+| Method | Result fields | Mistake the reviewer should catch |
+|---|---|---|
+| Plurality | Votes per candidate, share of valid votes, margin in votes, blank and invalid counts separately | Dog leads Fish by two votes. Calling 9 of 22 a majority is wrong. |
+| Approval | Approvals per candidate, approval rate using stated eligible ballot denominator, total marks and average approvals per ballot | Dividing by all marks or requiring approval rates to sum to 100%. |
+| Single-winner STAR | Score totals, two finalists, both preference counts, neither and applicable tie steps | Naming the score leader without checking the runoff or confusing points with preferences. |
+| [Bloc STAR](ROADMAP.md#bloc) | One row per seat with remaining candidates, finalists, runoff counts, neither, winner and exclusion from later seats | Taking the top scores or reducing the weight of ballots that helped elect an earlier winner. |
+| [Proportional STAR](ROADMAP.md#future-methods) | Exact variant, seats, per-round totals, applicable quota, spending or reweighting rule, precision and ordered winners | Treating all variants as one algorithm or publishing individual residual ballot weights. |
+| [Ranked Robin](ROADMAP.md#future-methods) | Permitted head-to-head results, pairwise wins, treatment of equal or omitted ranks, cycles and applied tie steps | Showing only first choices or claiming a head-to-head winner when the comparisons form a cycle. |
+
+## Stage and privacy limits
+
+Before opening, publish the approved rules and clearly labeled synthetic examples. While a binding vote is open, restrict public reporting to authorized operational information. Closing alone does not authorize result disclosure. After authorized tallying, distinguish preliminary, verified and certified status. Preserve the revision and reason for every corrected report.
+
+An illustrative field is not permission to decrypt it. Apply [Q-08](QUESTIONS.md#q-08) to each proposed statistic and combinations of reports. When disclosure is restricted, identify the withheld statistic without exposing its value. If a required public check becomes impossible, document the gap before approving that method.
+
+## Why start with these two?
+
+Under a simple additive design, three candidates require three encrypted marks for either binary example. The [precomputed STAR design](CAPACITY.md) uses nine ciphertexts for three candidates. Plurality also needs evidence that the ballot obeys its selection limit. Both still need ballot validity, cast-set verification, opening proofs and disclosure review. Lower ciphertext counts alone cannot establish safety or implementation effort.

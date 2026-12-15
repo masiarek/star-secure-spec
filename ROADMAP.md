@@ -6,10 +6,11 @@
 
 | Priority | Milestone | Evidence needed to move forward |
 |---|---|---|
+| Early learning · optional | [Plurality and Approval](METHODS.md) | Check binary ballots and method-specific reports before considering an encrypted prototype. |
 | Must · current | One supervised, single-winner STAR contest | Reproduce the [plaintext examples](SCENARIOS.md), resolve the [encrypted runoff](QUESTIONS.md#q-21) and document paper reconciliation, verification and disclosure decisions. |
 | Should · next extension | One Bloc STAR contest with two seats | Reuse the single-winner checks, independently reproduce both seats, review additional disclosures and agree on tie and stopping rules. |
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
-| Deferred · future methods | [Proportional STAR, Approval and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
+| Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
 | Separate scope decisions | Multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
 <a id="bloc"></a>
@@ -66,12 +67,11 @@ In the [precomputed design](HE.md), three candidates still require nine cipherte
 <a id="future-methods"></a>
 ## Future voting methods
 
-All three belong in the backlog. Keep them outside the current FSD, implementation milestones and active test coverage. The questions below are starting points for future review. They do not require building a general-purpose voting engine now.
+Proportional STAR and Ranked Robin remain on the backburner. [Plurality and Approval](METHODS.md) are available as early teaching exercises. Keep them outside the current FSD, implementation milestones and active test coverage. The questions below are starting points for future review. They do not require building a general-purpose voting engine now.
 
 | Method and learning resource | First decision | First example to study |
 |---|---|---|
 | [Proportional STAR](https://masiarek.github.io/star-voting-library/03_STAR_PR/index.html) | Which representation goal and counting rule should the association adopt? | Compare the library's 02a, 02b and 02c cases. They use the same 63 ballots. Explain how support for the first winner affects the next seat. |
-| [Approval Voting](https://masiarek.github.io/star-voting-library/04_Approval/index.html) | How many seats are filled and how are ties and blank ballots handled? | Start with explicit approve or do-not-approve marks. Check a ballot approving several candidates and one approving none. Avoid silently converting STAR scores into approvals. |
 | [Ranked Robin](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/index.html) | How do equal ranks, omitted candidates and tied pairwise results count? | Compare a clear head-to-head winner with a three-way cycle. Record which comparisons are needed to verify the outcome and which results can be published. |
 
 ### Why Proportional STAR needs a separate decision
