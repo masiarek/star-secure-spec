@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**72 requirement IDs · 59 test definitions · 108 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**71 requirement IDs · 58 test definitions · 106 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -77,7 +77,6 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [SEC-017](../FSD.md#sec-017) | [AT-17](../TESTS.md#at-17) |
 | [SEC-018](../FSD.md#sec-018) | [AT-18](../TESTS.md#at-18) |
 | [SEC-019](../FSD.md#sec-019) | [AT-19](../TESTS.md#at-19) |
-| [NFR-01](../FSD.md#nfr-01) | [NT-01](../TESTS.md#nt-01), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
 | [NFR-02](../FSD.md#nfr-02) | [NT-02](../TESTS.md#nt-02), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
 | [NFR-03](../FSD.md#nfr-03) | [NT-03](../TESTS.md#nt-03) |
 | [NFR-04](../FSD.md#nfr-04) | [NT-04](../TESTS.md#nt-04) |
@@ -135,12 +134,11 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FT-24](../TESTS.md#ft-24) | T, A | [SEC-005](../FSD.md#sec-005), [FR-04.7](../FSD.md#fr-04-7) |
 | [FT-25](../TESTS.md#ft-25) | A | [SEC-004](../FSD.md#sec-004), [SEC-014](../FSD.md#sec-014) |
 | [FT-26](../TESTS.md#ft-26) | T | [SEC-003](../FSD.md#sec-003), [SEC-004](../FSD.md#sec-004) |
-| [NT-01](../TESTS.md#nt-01) | I, D | [NFR-01](../FSD.md#nfr-01) |
 | [NT-02](../TESTS.md#nt-02) | T, A | [NFR-02](../FSD.md#nfr-02) |
 | [NT-03](../TESTS.md#nt-03) | T | [NFR-03](../FSD.md#nfr-03) |
 | [NT-04](../TESTS.md#nt-04) | D | [NFR-04](../FSD.md#nfr-04) |
 | [NT-05](../TESTS.md#nt-05) | D | [NFR-05](../FSD.md#nfr-05) |
-| [UAT-01](../testing/ACCEPTANCE.md#uat-01) | D | [FR-02.3](../FSD.md#fr-02-3), [FR-02.4](../FSD.md#fr-02-4), [NFR-01](../FSD.md#nfr-01), [NFR-02](../FSD.md#nfr-02) |
+| [UAT-01](../testing/ACCEPTANCE.md#uat-01) | D | [FR-02.3](../FSD.md#fr-02-3), [FR-02.4](../FSD.md#fr-02-4), [NFR-02](../FSD.md#nfr-02) |
 | [UAT-02](../testing/ACCEPTANCE.md#uat-02) | D | [FR-09.1](../FSD.md#fr-09-1), [SEC-002](../FSD.md#sec-002), [NFR-05](../FSD.md#nfr-05) |
 | [UAT-03](../testing/ACCEPTANCE.md#uat-03) | D | [FR-06.2](../FSD.md#fr-06-2), [FR-06.3](../FSD.md#fr-06-3) |
 | [UAT-04](../testing/ACCEPTANCE.md#uat-04) | D | [FR-08.1](../FSD.md#fr-08-1), [FR-08.2](../FSD.md#fr-08-2) |
