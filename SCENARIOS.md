@@ -1,17 +1,40 @@
 # Can a correct count hide a wrong winner?
 
-Use the base rows in [the ballot sheet](data/ballots.csv). Treat eligibility and final states as given for this exercise. Keep the original sheet fixed.
+Use the base rows in [the ballot sheet](data/ballots.csv).
+Treat eligibility and final states as given for this exercise.
+Keep the original sheet fixed.
 
 1. **Control.** List the five cast IDs. Add each score column. Does the score leader also win the runoff?
 2. **Both rounds.** Use B17 in place of K92 in the working tally for both rounds. Did a record change? Did the number counted change?
 3. **Runoff only.** Restore the correct score totals and finalists. Make the same substitution only when adding preferences. Which check would catch it?
+4. **Record swap.** This time nobody touches the tally. The published record itself says B17 was cast and K92 was challenged, and every sum and proof is recomputed to match. Does the check from question 3 catch it? Who can?
 
 <details>
 <summary>Reveal the arithmetic</summary>
 
-The cast set is K92, P21, M08, Z44 and F32. Birch leads Ash 18 to 15. Cedar has 6. Ash wins 3 to 2 because two voters who gave Birch 4 gave Ash 5.
+The cast set is K92, P21, M08, Z44 and F32.
+Birch leads Ash 18 to 15.
+Cedar has 6.
+Ash wins 3 to 2 because two voters who gave Birch 4 gave Ash 5.
 
-B17 favors Birch. Replacing K92 changes the score totals to 10, 23 and 6 and flips the runoff to Birch 3, Ash 2. In the runoff-only variant the original totals survive. Neither variant changes any underlying record. A verifier must independently rebuild each encrypted aggregate from the same authenticated cast set.
+B17 favors Birch.
+Replacing K92 changes the score totals to 10, 23 and 6 and flips the runoff to Birch 3, Ash 2.
+In the runoff-only variant the original totals survive.
+Neither variant changes any underlying record.
+A verifier must independently rebuild each encrypted aggregate from the same authenticated cast set.
+
+</details>
+
+<details>
+<summary>Reveal the record swap</summary>
+
+Rebuilding the aggregates no longer helps: the totals 10, 23 and 6 and Birch's 3 to 2 win follow correctly from the altered record.
+Three things can still catch it.
+The K92 voter finds their cast receipt listed as challenged.
+The B17 voter finds their challenged ballot listed as cast, with no opening.
+Evidence created outside the device, such as the ballot box scanning K92's paper, contradicts the record ([SEC-018](FSD.md#sec-018)).
+The paper also still says Ash wins, so a risk-limiting audit would find the wrong outcome.
+Rebuilding the aggregates is necessary but not sufficient.
 
 </details>
 
@@ -20,5 +43,6 @@ B17 favors Birch. Replacing K92 changes the score totals to 10, 23 and 6 and fli
 - **cutoff** tests one leader and a tie for second. Stop before opening runoff totals.
 - **runoff** tests two tied leaders and an equal preference. Count one neither and declare no winner.
 - **empty** tests a fully challenged contest. No winner can be inferred.
+- **scored_runoff_tie** tests a runoff tie between finalists with different score totals: Ash 8, Birch 4, preferences 1 to 1. This draft stops with UNRESOLVED_TIE. STAR's published tie-breaker would elect Ash, the finalist with the higher score ([Q-03](QUESTIONS.md#q-03)).
 
 [Machine-readable answers](data/expected.json) · [Full test plan](TESTS.md)
