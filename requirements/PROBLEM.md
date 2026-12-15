@@ -1,0 +1,34 @@
+# What problem is STAR Secure trying to solve?
+
+**Draft for review** · [Project map](../PROJECT_MAP.md) · [Goals and scope](../FSD.md#goals)
+
+Voters need to know that their choices were recorded correctly. The public needs enough evidence to check that the announced winner follows from the ballots actually cast. Both groups need those checks to preserve the secrecy of each vote.
+
+In a single-winner STAR election, the public has two results to check. The scores determine who advances. Each ballot’s comparison of those finalists determines who wins. Publishing the score totals and the number of ballots leaves the second question unanswered.
+
+## How could the wrong winner look plausible?
+
+Consider [two synthetic elections](../RUNOFF.md) with three ballots each. Both give Ash 10 points, Birch 11 and the third candidate zero. Both advance Ash and Birch.
+
+| Election | Prefer Ash | Prefer Birch | Rate both equally | Winner |
+|---|---:|---:|---:|---|
+| X | 2 | 1 | 0 | Ash |
+| Y | 0 | 1 | 2 | Birch |
+
+If someone attaches Y’s runoff to X, the ballot count, score totals and finalists all still match. The winner changes. An independent reviewer needs evidence that **both rounds used the same cast ballots**. Publishing individual ballots could expose private choices.
+
+[FT-21](../TESTS.md#ft-21) tests this distinction. Even a perfect check of the published records leaves a separate question. How do we know that those records include every cast ballot exactly once and exclude challenged attempts? That requires evidence from the voting process as well as the tally.
+
+## What would count as success?
+
+- **Voters** can review and correct their scores before casting, understand what a receipt confirms and raise a discrepancy without revealing their choices.
+- **Poll workers** can keep voting available during a failure and account for cast, challenged and replacement records.
+- **Independent reviewers** can check both rounds, identify missing evidence and explain any disagreement with the paper audit. A voter’s identity must remain separate from their choices.
+
+These are proposed outcomes drawn from [G-1 through G-5](../FSD.md#goals) and the [user stories](STORIES.md). The [threat model](../THREAT-MODEL.md) describes the assumptions behind them.
+
+## Scope and first decision
+
+The initial research covers one in-person, supervised, single-winner STAR contest with a voter-verifiable paper record. It excludes remote voting, registration and multi-winner contests. The target jurisdiction remains open.
+
+The first policy question is [which record governs when paper and electronic evidence disagree](../QUESTIONS.md#q-01). The answer affects how officials resolve a dispute and what reviewers can conclude. The [audit procedure](../QUESTIONS.md#q-09) and [private runoff verification](../QUESTIONS.md#q-21) also remain open.

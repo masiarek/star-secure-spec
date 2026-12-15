@@ -4,6 +4,7 @@
 
 | Task | First stop | Follow up |
 |---|---|---|
+| Define the problem | [Problem statement](requirements/PROBLEM.md) | [Goals](FSD.md#goals) |
 | Understand user intent | [Stories](requirements/STORIES.md) | [Glossary](GLOSSARY.md) |
 | Find a rule | [Requirements register](traceability/RTM.md#requirements) | [Authoritative wording](FSD.md) |
 | Find an expected observation | [Test case register](traceability/RTM.md#tests) | [Technical checks](TESTS.md) or [user acceptance](testing/ACCEPTANCE.md) |
