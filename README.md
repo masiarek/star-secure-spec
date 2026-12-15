@@ -4,7 +4,7 @@
 This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
 
-[Roadmap · Single-winner STAR first, then Bloc STAR](ROADMAP.md#bloc)
+[Roadmap · Single-winner STAR first, then Bloc STAR](ROADMAP.md#bloc) · [Future methods · Proportional STAR, Approval and Ranked Robin](ROADMAP.md#future-methods)
 
 **Before writing Rust** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
 
