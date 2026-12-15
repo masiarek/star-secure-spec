@@ -1,5 +1,7 @@
 # User stories and acceptance criteria
 
+[STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) · [BetterVoting case mapping](../testing/BPML.md#bettervoting-test-catalogue)
+
 [Project map](../PROCESS.md) · [Writing lesson](https://masiarek.github.io/requirements-guide/#write) · [Goals and roles](../FSD.md#goals)
 
 These proposed stories explain the goals. The FSD owns the obligations. AC numbers belong to this catalogue. Each criterion names observable evidence. Follow the test IDs in the [reverse index](../traceability/RTM.md#tests) to the precise clauses.
@@ -22,3 +24,13 @@ These proposed stories explain the goals. The FSD owns the obligations. AC numbe
 - Who cannot complete the task independently? Include those participants in the study design.
 - Which participant would notice the failure? Ask them to describe both successful and failed outcomes.
 - What remains unobservable? A voter observing the right interface cannot establish that logs preserve anonymity. Pair usability work with [threat analysis](../THREAT-MODEL.md).
+
+## From a library example to a requirement
+
+Start with the [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/). Read [Two denominators, one winner](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/runoff_percentages.html) and compare [BV210 in the process map](../testing/BPML.md#bettervoting-test-catalogue).
+
+**US-11 · G-2.** As a results reader, I want to see how many ballots expressed no preference so I can tell whether a percentage describes everyone who cast a ballot or only those who preferred a finalist.
+
+**AC-11.** Given the Y fixture, the report shows Ash 0, Birch 1 and neither 2 out of three casts. If percentages appear, the reader can identify their denominator. No percentage is computed over zero expressed preferences.
+
+Trace to [FR-04.11](../FSD.md#fr-04-11) and [UAT-06](../testing/ACCEPTANCE.md#uat-06). A correct winner alone would miss this reporting error. The example motivates the proposed clause. Review it with actual readers before approving.

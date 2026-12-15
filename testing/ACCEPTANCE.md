@@ -27,6 +27,7 @@ Each row is a task specification. Never show the expected answer before the part
 | <a id="uat-03"></a>UAT-03 | FR-06.2, FR-06.3 | D | Give a poll worker five cast entries and four cast papers. Repeat with five papers. | Identify a one-paper shortfall and escalate it. The balanced control clears the count difference only. |
 | <a id="uat-04"></a>UAT-04 | FR-08.1, FR-08.2 | D | In a mock outage ask a worker to assist the next voter and account for the batch. | Continue privately on paper, keep the batch distinct and avoid repeated counting. Detailed admission awaits Q-13. |
 | <a id="uat-05"></a>UAT-05 | FR-05.3, FR-05.4, FR-05.6 | D | Ask an authority to interpret complete, missing, contradictory and combined evidence reports in random order. | Explain all three checks. Only complete consistent evidence can reach VERIFIED. Contradiction dominates absence. No automatic approval. |
+| <a id="uat-06"></a>UAT-06 | FR-04.11, NFR-05 | D | Ask a reader to interpret same_totals_y and then runoff with zero expressed preferences. | Reader identifies one of three casts versus one of one expressed preferences. If shown, percentages have explicit denominators and an undefined percentage is unavailable. |
 
 ## Evidence record
 

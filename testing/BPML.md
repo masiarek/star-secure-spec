@@ -27,3 +27,20 @@ Use **Voting Methods** for L1 and **Voting Methods-Single Winner** for Level 2. 
 In Y, Birch has one preference, Ash has zero and two ballots favor neither. Birch has **1 of 1 expressed preferences** and **1 of 3 cast ballots**. Both descriptions are true. Reporting only “100%” hides the denominator. If nobody expresses a preference, the expressed-preference percentage is undefined. A tie in this draft remains unresolved.
 
 [Two denominators, one winner](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/runoff_percentages.html) · [Example with nine candidates](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/cases/cases_pages/06b_c9_runoff-overturns-leader.html) · [Slide outline](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff_slides.html)
+
+## BetterVoting test catalogue
+
+Use the [test catalogue](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit?gid=0#gid=0) for scenario discovery and the [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) for explanations and examples. The BPML describes workflows. The catalogue identifies concrete cases. The FSD defines STAR Secure behavior.
+
+These are thematic matches. Search by BV ID if the sheet is reordered. The links point to the rows at review time. No BetterVoting pass or failure is a STAR Secure result.
+
+| Catalogue case | Process | Requirement → local test | Reuse decision |
+|---|---|---|---|
+| [BV10](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A6:V6) · Equal preference | SR-04 | FR-04.7 → FT-11 | Adapt the two-candidate example to our three-candidate synthetic profile. |
+| [BV90](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A29:V29) and [BV155](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A55:V55) · Score leader loses | SR-05 | FR-04.8 → FT-21 | Use X as an independently calculated reversal. Confirm source ballots before calling it an exact reproduction. |
+| [BV200](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A65:V65) · Ties and equal preferences | SR-04, SR-05 | FR-04.7, FR-04.9 → FT-12 | Distinguish equal scores on one ballot from a tied contest. |
+| [BV210](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A67:V67) · Reporting equal preferences | SR-06 | FR-04.11, NFR-05 → UAT-06 | Review denominator labels and raw counts. Keep the [historical display issue](https://github.com/Equal-Vote/star-server/issues/802) separate from local findings. |
+| [BV705](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A183:V183) · Preference matrix | SR-03 | SEC-005 → FT-22 | Reuse the logic. The public example cannot authorize extra encrypted openings. |
+| [BV2120](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A470:V470) · Multi-level tie | SR-05 | FR-04.9 → FT-12 | Compare policies under Q-03 before adopting any winner. |
+
+For an exact import, record a versioned source, candidate order, ballot multiplicities, blanks, tie and rounding policies, then derive totals, finalists, preferences and verdict separately. Review any difference. Never infer cryptographic validity from a matching winner.

@@ -100,6 +100,8 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 <a id="fr-04"></a>
 ### FR-04 · Count
 
+[STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) · [BetterVoting case mapping](testing/BPML.md#bettervoting-test-catalogue)
+
 [How does the encrypted second round work?](RUNOFF.md) · [Discuss Q-21](QUESTIONS.md#q-21)
 
 - <a id="fr-04-1"></a>**FR-04.1** At close, freeze one election record and have independent witnesses sign it.
@@ -113,7 +115,7 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 - <a id="fr-04-8"></a>**FR-04.8** The finalist preferred on more ballots wins.
 - <a id="fr-04-9"></a>**FR-04.9** If both finalists are preferred on equally many ballots, stop with UNRESOLVED_TIE.
 - <a id="fr-04-10"></a>**FR-04.10** An empty cast set yields NO_BALLOTS.
-- <a id="fr-04-11"></a>**FR-04.11** Publish every candidate's score total. Publish the finalists' preference counts, including neither, only when a runoff occurs. Otherwise report no runoff and leave preferences null.
+- <a id="fr-04-11"></a>**FR-04.11** Publish every candidate's score total. Publish the finalists' preference counts, including neither, only when a runoff occurs. Otherwise report no runoff and leave preferences null. If percentages are displayed, label the denominator and show an undefined percentage as unavailable when its denominator is zero. See [US-11](requirements/STORIES.md#from-a-library-example-to-a-requirement).
 
 FR-04.6 and FR-04.9 are this draft's conservative tie policy.
 STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIONS.md#q-03)).
