@@ -12,6 +12,7 @@
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
 | Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
 | Low priority · deferred | [Voter quorum and winning thresholds](#participation) | Revisit when a specific organization requires a participation or winner rule. |
+| Optional experiment · deferred | [Phone-assisted paper counting](#phone-count) | Compare staff time and transcription accuracy against manual entry on mock ballots. |
 | Separate scope decisions | Multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
 <a id="bloc"></a>
@@ -93,3 +94,30 @@ Choose one concrete user need, name the exact voting rule and version, and deriv
 For a future HOA profile, identify the governing rule before configuring any limits. Define the unit (event or contest), eligible population, treatment of abstentions, denominator, comparison at equality and consequence of falling short. Keep participation, winner qualification and verification as separate report fields.
 
 **Example for later testing.** Assume 100 eligible members and a minimum of 50 participants. Of 50 submissions, 48 express a preference and two explicitly abstain. Participation meets the minimum if both abstentions count and falls short otherwise. A 25–23 result exceeds half of 48 but equals exactly half of 50. A strict majority rule therefore needs an explicit denominator.
+
+<a id="phone-count"></a>
+## Could an iPhone help count paper ballots?
+
+**Proposed experiment, outside the first release.** As a polling-place administrator, I want a phone camera to read marked score bubbles so I can check the scores against the paper instead of typing every number. No dedicated scanner is required. Start with synthetic paper ballots only.
+
+### Two uses, one count
+
+- **Paper-only entry.** Read a standardized 0–5 grid using optical mark recognition. Display each proposed score next to its paper row for human confirmation. Keep the original paper for independent review.
+- **Check an existing electronic tally.** Treat the scan as a separate comparison. Never add the paper copy as a second vote. Route disagreements to reconciliation under [FR-05](FSD.md#fr-05).
+
+Preserve the scores together per ballot in the private counting process. Column totals alone cannot reproduce the [automatic runoff](RUNOFF.md). If Ash and Birch advance, a ballot marked 5, 4, 0 contributes one preference for Ash. The phone must not decide the official result.
+
+### What would justify continuing?
+
+Use a controlled test phone with local processing. Keep images out of the photo library, cloud backups, analytics and logs. Do not capture voter identities. Test image disposal and recovery after interruption. Do not use personal phones with actual ballots under this proposal.
+
+| Synthetic trial | Expected observation |
+|---|---|
+| Clear 5, 4, 0 | Reviewer confirms all three values, including the explicit zero. |
+| Blank, two marks on one row, glare, or a cropped page | Request review or a new capture. Never guess a score or silently convert a blank to zero. |
+| Rescan or interrupted entry | Reconcile paper inventory and accepted entries. Count each paper once. Two different papers with identical scores still count twice. |
+| Device unavailable | Complete the same exercise by manual entry. |
+
+Compare the same mock batch against an independently double-checked hand count. Record staff minutes including review, missed errors, corrections, rescans and unresolved papers. Compare both score totals and runoff preferences. Defer further work if review eliminates the time saving or any unexplained discrepancy remains.
+
+Before any broader use, resolve [paper design](QUESTIONS.md#q-02), [audit independence](QUESTIONS.md#q-09), device custody, privacy, duplicate prevention and who may adjudicate unclear marks. A verified encrypted sum cannot establish that a camera read the paper correctly.
