@@ -1,0 +1,11 @@
+case,id,state,A,B,C
+base,K92,CAST,5,0,0
+base,P21,CAST,5,4,1
+base,M08,CAST,5,4,1
+base,Z44,CAST,0,5,2
+base,F32,CAST,0,5,2
+base,B17,CHALLENGED,0,5,0
+base,J60,ABANDONED,5,5,5
+cutoff,T01,CAST,5,2,2
+runoff,T02,CAST,5,5,0
+empty,T03,CHALLENGED,1,2,3

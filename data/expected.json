@@ -1,0 +1,8 @@
+{
+  "base": {"counted":5,"scores":{"A":15,"B":18,"C":6},"preferences":{"A":3,"B":2,"neither":0},"status":"DECIDED","winner":"A"},
+  "cutoff": {"counted":1,"scores":{"A":5,"B":2,"C":2},"preferences":null,"status":"UNRESOLVED_TIE","winner":null},
+  "runoff": {"counted":1,"scores":{"A":5,"B":5,"C":0},"preferences":{"A":0,"B":0,"neither":1},"status":"UNRESOLVED_TIE","winner":null},
+  "empty": {"counted":0,"scores":{"A":0,"B":0,"C":0},"preferences":null,"status":"NO_BALLOTS","winner":null},
+  "both_rounds_substitution": {"reported_scores":{"A":10,"B":23,"C":6},"reported_preferences":{"A":2,"B":3,"neither":0},"verification":"REJECTED"},
+  "runoff_only_substitution": {"reported_scores":{"A":15,"B":18,"C":6},"reported_preferences":{"A":2,"B":3,"neither":0},"verification":"REJECTED"}
+}

@@ -1,0 +1,13 @@
+{
+  "version": "0.1",
+  "election": "SYNTHETIC-01",
+  "contest": "Garden",
+  "candidates": {"A": "Ash", "B": "Birch", "C": "Cedar"},
+  "score_min": 0,
+  "score_max": 5,
+  "required_scores": 3,
+  "cutoff_tie": "UNRESOLVED_TIE",
+  "runoff_tie": "UNRESOLVED_TIE",
+  "empty": "NO_BALLOTS",
+  "states": ["CAST", "CHALLENGED", "ABANDONED"]
+}
