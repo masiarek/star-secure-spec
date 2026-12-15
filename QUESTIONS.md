@@ -36,6 +36,9 @@ Option (b) gives up software independence ([G-1](FSD.md#goals)) for every voter 
 <a id="q-02"></a>
 ## Q-02 · Who marks the paper, and will voters really check it?
 
+[Optional study · Phone-assisted paper counting](ROADMAP.md#phone-count) asks whether camera capture can reduce manual entry while preserving independent paper review.
+
+
 **Assumption.** The draft requires a voter-verifiable paper record but not how it is made.
 
 **Challenge.** A device-printed record is only as good as the voters' review of it.
