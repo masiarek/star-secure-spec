@@ -38,8 +38,20 @@ The illustration uses [invented plaintext ballots](data/ballots.csv) so you can 
 
 Take scores A = 5, B = 4, C = 1. The ordered pair of bits (A over B, B over A) must be (1, 0). Reversing the bits gives (0, 1). Each bit remains in range and their sum still equals one. **AT-05 must reject the contradiction.** For equal scores the only valid pair is (0, 0). A future proof design must establish these relations without revealing the scores.
 
+## ElectionGuard Rust implementation status
+
+**Checked December 14, 2026.** Microsoft describes its [ElectionGuard 2.1.0 Rust implementation](https://github.com/microsoft/electionguard-rust/blob/e0378a95cf6d59ede0004b1d580b78e43b1d1957/README.md) as **incomplete and experimental**. This status applies to the Rust code. The design specification is a separate publication.
+
+| Public evidence | What we found |
+|---|---|
+| [Main branch history](https://github.com/microsoft/electionguard-rust/commits/main/) | The [latest commit](https://github.com/microsoft/electionguard-rust/commit/e0378a95cf6d59ede0004b1d580b78e43b1d1957) was May 20, 2025 (UTC). |
+| [GitHub releases](https://github.com/microsoft/electionguard-rust/releases) | No published releases. |
+| [Open pull requests](https://github.com/microsoft/electionguard-rust/pulls) | Three automated dependency updates and [one contribution of test utilities](https://github.com/microsoft/electionguard-rust/pull/34). |
+
+The repository was unarchived at review time. The long gap between commits does not establish that Microsoft discontinued development or explain the cause. Recheck these sources before any adoption decision.
+
 ## Could we reuse Rust code?
 
-Microsoft publishes an [experimental ElectionGuard 2.1.0 Rust implementation](https://github.com/microsoft/electionguard-rust). Keep it as a candidate for comparison. No dependency is required to read or review this library.
+STAR Secure treats the Rust project as a reference for comparison. No implementation language or dependency has been selected.
 
 Before adopting code, pin a revision, check its license and maintenance history, and document which verification boxes it implements. Compare published vectors and independently derived expected results with a separate verifier. Require review of dependencies, unsafe code, secret handling and the STAR-specific proofs. Agreement between two programs sharing the same tally routine is weak evidence of correctness.
