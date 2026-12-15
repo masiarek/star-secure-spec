@@ -7,7 +7,11 @@ title: What problem are we solving?
 
 Voters need to know that their choices were recorded correctly. The public needs enough evidence to check that the announced winner follows from the ballots actually cast. Both groups need those checks to preserve the secrecy of each vote.
 
-In a single-winner STAR election, the public has two results to check. The scores determine who advances. Each ballot’s comparison of those finalists determines who wins. Publishing the score totals and the number of ballots leaves the second question unanswered.
+In a single-winner STAR election, the public has two results to check. The two candidates with the highest score totals advance.
+
+The second round is an [automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html). Voters don’t need to vote again. Each original ballot counts as one vote for the finalist it scored higher. If it scored both finalists equally, it counts for neither. The finalist with more runoff votes wins.
+
+The score totals tell us who advanced. Can we use those totals and the number of ballots to check who won?
 
 ## How could the wrong winner look plausible?
 
