@@ -11,6 +11,7 @@
 | Should · next extension | One Bloc STAR contest with two seats | Reuse the single-winner checks, independently reproduce both seats, review additional disclosures and agree on tie and stopping rules. |
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
 | Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
+| Low priority · deferred | [Voter quorum and winning thresholds](#participation) | Revisit when a specific organization requires a participation or winner rule. |
 | Separate scope decisions | Multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
 <a id="bloc"></a>
@@ -83,3 +84,12 @@ For the two-seat Bloc STAR example, removing the first winner leaves every ballo
 ### When to bring a method forward
 
 Choose one concrete user need, name the exact voting rule and version, and derive a positive case and a counterexample independently. Review privacy, proof, audit and reporting implications before proposing new FSD clauses and traceable tests. A runnable library example alone does not establish encrypted support.
+
+<a id="participation"></a>
+## Voter quorum and winning thresholds
+
+**Deferred for the research baseline.** The current STAR count determines the winner under its own rules. Do not infer a participation minimum or a separate majority requirement. The cryptographic trustee threshold remains in scope.
+
+For a future HOA profile, identify the governing rule before configuring any limits. Define the unit (event or contest), eligible population, treatment of abstentions, denominator, comparison at equality and consequence of falling short. Keep participation, winner qualification and verification as separate report fields.
+
+**Example for later testing.** Assume 100 eligible members and a minimum of 50 participants. Of 50 submissions, 48 express a preference and two explicitly abstain. Participation meets the minimum if both abstentions count and falls short otherwise. A 25–23 result exceeds half of 48 but equals exactly half of 50. A strict majority rule therefore needs an explicit denominator.
