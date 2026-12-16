@@ -210,6 +210,26 @@ expected:
 
 **Proposed for future multi-contest ballots.** A member wants to vote for directors and treasurer while declining to choose a president. Offer **Abstain from this contest** alongside the scoring form. Keep the choice private. Show “President — abstained” on the private review screen and allow correction before commitment. Keep scores and abstention mutually exclusive. Ask before clearing scores. A missing answer prompts review and never silently becomes an abstention.
 
+<a id="abstention-quorum"></a>
+### Ten eligible voters · Does an abstention count toward quorum?
+
+**Recommendation.** Set “Allow abstention” per contest before opening. Use the same scope for STAR and Approval. A voter may decline one contest while completing others. For Bloc STAR the decision covers every seat in that contest. Keep the election-wide measure for participation and candidate rows for scores or approvals.
+
+| Single-contest example | Count | Share of eligible voters |
+|---|---:|---:|
+| Submitted a scored ballot | 7 | 70% |
+| Explicitly abstained | 2 | 20% |
+| Did not cast a ballot | 1 | 10% |
+| Total eligible | 10 | 100% |
+
+**Turnout is 9 of 10 (90%).** Two of the nine submissions explicitly abstained. With a fixed minimum of eight participants, counting all cast ballots gives 9 and meets quorum. Counting only scored entries gives 7 and falls short. The minimum stays eight. Publish the governing rule, numerator, denominator and decision separately from the winner. If no rule applies, report “No quorum requirement.”
+
+**STAR check.** Suppose the seven scored entries split 4–2 with one equal preference. Reconcile 4 + 2 + 1 + 2 abstentions = 9. Even if the two abstentions add zero points, encoding them as ordinary zero scores would incorrectly report three equal preferences. Keep them distinguishable under encryption. Never infer familiarity from a blank.
+
+**Approval check.** Seven voters submit approval sets, two abstain and one does not participate. If four approve A and five approve B, the sum of nine approvals does not measure turnout. Voters can approve both. If an empty approval set is permitted, distinguish a confirmed empty set from an explicit abstention.
+
+**Privacy check.** Use aggregate counts subject to disclosure review. Reject a secret-ballot dashboard or export that pairs names, device numbers or identifiable colors with choices or abstentions. Even when every contest is declined, a submitted ballot still counts once in this example’s turnout.
+
 ### Worked report for one election with three contests
 
 Ten synthetic members each cast one ballot and all are eligible for all three contests. One member explicitly abstains for president and scores the other two contests. Everyone else scores all three. The table illustrates internal accounting with two finalists per contest. Small counts require [disclosure review](QUESTIONS.md#q-08) before any public release.
