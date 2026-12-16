@@ -82,6 +82,26 @@ This draft returns UNRESOLVED_TIE, and the published protocol elects Ash.
 List every conditional opening it can trigger in the disclosure policy ([Q-08](#q-08)).
 Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settle.
 
+<a id="ballot-order-draw"></a>
+### Can one draw decide both ballot order and a tie?
+
+**Recommendation for review.** Keep [display order](RELATED.md#candidate-order) separate from tie priority. If the governing rules call for a draw, use an independent, publicly checkable draw at the prescribed stage. A fixed display alone grants no priority.
+
+Try [ballot T02](data/RESULTS.md#runoff). Ash and Birch each earn five points, one five-star rating and zero runoff votes. The ballot gives neither finalist a preference. Suppose officials drew **Cedar, Ash, Birch** for the printed ballot. Cedar is outside the tie.
+
+| Rule for the remaining tie | Result |
+|---|---|
+| Current draft | Unresolved tie |
+| First tied name in printed order | Ash wins |
+| Last tied name in printed order | Birch wins |
+| Independent draw among tied finalists | The printed order tells us nothing about the winner. |
+
+If earlier placement helps attract votes, forward priority gives that position another advantage. Reverse priority favors the later position in a tie, but there is no reason to expect it to offset the effect on votes.
+
+**If reuse is expressly authorized**, publish the direction and applicable tie stages before drawing lots. Record the draw and the resulting candidate IDs so observers can replay the choice. Have the administrator confirm the authorized rule before voting opens. Never derive priority from a shuffled screen or let an operator choose the direction after seeing the order.
+
+**Why check the exact rule?** For certain elections, [Texas Election Code § 52.094(a)](https://statutes.capitol.texas.gov/GetStatute.aspx?Code=EL&Value=52.094) preserves the relative order of names on a later ballot used to resolve a tie. That provision governs how the later ballot looks. It does not award the seat to the first name.
+
 **Affects.** FR-04, HE, SEC-004, SEC-019, data.
 
 <a id="q-04"></a>
