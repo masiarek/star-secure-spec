@@ -4,6 +4,39 @@
 
 **Synthetic records only.** These command-line programs expose every score. They have no encryption, authentication, signatures, eligibility checks or certification. A matching witness file can be fabricated. The exercises test arithmetic and consistency only.
 
+## Play with the count
+
+Run `cargo run --locked --bin play` from the `phase1` directory. On macOS you can also double-click `play.command` in a local checkout with Cargo installed. The launcher uses the phase1 directory for relative paths.
+
+Start with the five cast ballots from the example. Enter one line at a time.
+
+```text
+list
+0 5 0
+0 5 0
+undo
+demo
+```
+
+Each added ballot prefers B to A. The first brings B level with A at 3–3. The second puts B ahead 4–3. Undo returns to the tie. The list explains which finalist each cast ballot favors and labels excluded attempts.
+
+Try your own contest. Each row needs one score per candidate, in the order shown. New ballots receive IDs such as P1.
+
+```text
+new Ash Birch Cedar
+5 4 0
+0 5 1
+edit P1 5 0 0
+state P2 challenged
+list
+undo
+remove P2
+save practice.json
+quit
+```
+
+Use **help** to see all commands. **undo** reverses the last successful change, including a load or reset. Quitting discards unsaved edits. Save creates a new file and refuses to overwrite an existing path. To resume, use `load practice.json` or start with `cargo run --locked --bin play -- practice.json`. A saved record works with the batch counter below. It contains no independent evidence.
+
 ## Try a count and a challenge
 
 From the repository root, use Rust stable with Cargo. Run the following in one shell.
@@ -55,7 +88,7 @@ The [Gate 1 scope](../GATES.md#gate-1) covers only these plaintext portions. Eac
 | Rust module | Draft requirements exercised | Integration tests and source cases |
 |---|---|---|
 | `src/lib.rs` | FR-02.2, FR-03.1, FR-03.6, SEC-016 input shape | explicit_zero_and_invalid_inputs, strict_input_contract and boundaries · FT-30 and FT-09 |
-| `src/bin/count.rs` | FR-04.2 through FR-04.11, arithmetic of SEC-003 | published_counts, boundaries and explicit_zero_and_invalid_inputs · FT-09, FT-11, FT-12, FT-21 and FT-30 |
+| `src/bin/count.rs`, `src/bin/play.rs` and `src/bin/tally/mod.rs` | FR-04.2 through FR-04.11, arithmetic of SEC-003 | published_counts, boundaries, explicit_zero_and_invalid_inputs and the play integration suite · FT-09, FT-11, FT-12, FT-21 and FT-30 |
 | `src/bin/verify.rs` recount | FR-04.2 through FR-04.11, FR-05.1, SEC-003 and SEC-016 report checks | published_counts, changed_reports and walkthrough_and_wire_shape · AT-03, AT-03a, AT-03b, AT-03c and FT-21 |
 | `src/bin/verify.rs` evidence comparison | FR-05.2 through FR-05.4 and SEC-018 simulation | independent_dispositions_and_precedence and strict_input_contract · FT-14 and AT-18 |
 

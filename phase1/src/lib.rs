@@ -2,13 +2,13 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, io::Read, path::Path};
 
-#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Setup {
     pub election: String,
     pub candidates: Vec<String>,
 }
-#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum State {
     Cast,
@@ -16,14 +16,14 @@ pub enum State {
     Abandoned,
 }
 
-#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Attempt {
     pub id: String,
     pub state: State,
     pub scores: Vec<i64>,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Record {
     pub setup: Setup,
