@@ -735,6 +735,19 @@ These links are for research. Recheck terms with the chosen partner before publi
 
 Menu placement remains deferred. The exercise tests authorization regardless of how someone reaches the page.
 
+<a id="active-account"></a>
+### Which administrator is signed in?
+
+[BetterVoting issue 526](https://github.com/Equal-Vote/bettervoting/issues/526) asks how to recognize the active account. Before sending notices or publishing results, the administrator also needs to know which organization and election the action affects.
+
+> **Alex Lee** · Oak Hill · Election administrator · **Sign out**
+
+Use a chosen display name in the administrator navigation bar. Keep the full email address private by default. On a small screen, initials can open an accessible account menu that identifies the account and organization. Two people can share initials or names. Offer a distinguishing account label in that menu. Keep administrator identity off voter ballots and receipts.
+
+**Review exercise.** Alex administers Oak Hill and monitors Pine Hill. Switch to Pine Hill with an Oak Hill confirmation still open. Check that the name, organization, role and available actions update together. Cancel the stale confirmation and recheck authority before any new action. After sign-out, the next person should see no previous account details.
+
+**Previous successful sign-in.** Consider showing the prior date, time and time zone privately in account settings with a way to report unfamiliar activity. On first use show “First sign-in.” A familiar time cannot establish that an account is safe. Leave retention and access rules open. Avoid collecting IP addresses just for this display and keep account activity separate from ballot records.
+
 <a id="dashboard-filters"></a>
 ### What does “All my organizations” include?
 
