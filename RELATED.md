@@ -18,6 +18,8 @@ Use this directory to find examples when a requirement is unclear. The [STAR Sec
 
 [BetterVoting issue 335](https://github.com/Equal-Vote/bettervoting/issues/335) discussed fixed and randomized displays. This historical example raises a test question for Secure STAR. It adds no administrator setting or default to the FSD.
 
+[Can the same draw also break a tie?](QUESTIONS.md#ballot-order-draw)
+
 **Keep two orders distinct.** The [frozen election context](FSD.md#fr-01-1) lists candidate IDs in a fixed sequence for encryption and verification. A display policy determines which name the voter sees first. [Sandbox exercises](ROADMAP.md#sandbox-copies) use a repeatable order. Any future rotation policy needs separate review for accessibility, fairness and ballot secrecy.
 
 | Synthetic exercise | Screen order | Scores entered by row | Expected scores by ID |
