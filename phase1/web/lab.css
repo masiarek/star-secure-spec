@@ -26,7 +26,14 @@ button:disabled{opacity:.5;cursor:default}
 table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:14px;padding-inline:3px}
 td,th{padding:6px 0;border-bottom:1px solid #e5ebea}
-td select{font-size:17px;padding:6px 9px;width:60px}
+.scale{display:grid;grid-template-columns:auto repeat(6,1fr) auto;align-items:center;text-align:center;background:#eef6f4;color:#184e4a;border-radius:10px;margin:10px 0 5px;padding:6px 10px;font-weight:650;font-size:14px}
+.scale b{font-size:17px;line-height:1.2}
+.scale small{display:block;color:#996100;font-size:12px;letter-spacing:-1px}
+.score{display:inline-flex;position:relative;align-items:center;justify-content:space-evenly;width:60px;height:35px;border:1px solid #c7d4d5;border-radius:9px;color:#173c47;font:600 17px system-ui}
+.score::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.score:hover{background:#eff9f9;border-color:#638b93}
+.score:focus-within{outline:2px solid #2588c0;outline-offset:1px}
+.score select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0}
 td button{border:0;font-size:22px;background:transparent;padding:3px 7px;color:#667882}
 td:nth-last-child(2){font-weight:650;width:18%}
 .bottom{margin:15px 0 20px}
@@ -57,14 +64,17 @@ a{color:#086859}
 @media(max-width:480px){
  body{font-size:14px}
  .paper{padding:12px}
- td select{padding:6px 2px;width:44px}
+ .score{width:44px}
+ .scale{font-size:12px;padding:6px 3px}
+ .scale small{font-size:10px;letter-spacing:-1.5px}
  th{font-size:12px}
  .actions{gap:5px}
  button,select{padding:9px}
  .bottom small{max-width:43%}
 }
 @media(min-width:961px) and (max-height:840px){
- .intro{margin:12px 0}
+ .intro{margin:9px 0}
+ .scale{margin:5px 0 2px;padding-block:4px}
  h1{font-size:34px}
  .paper{padding:16px 20px}
  td{padding:3px 0}

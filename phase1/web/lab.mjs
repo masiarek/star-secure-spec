@@ -61,9 +61,19 @@ function render() {
       const select = document.createElement('select');
       select.id = 'score-'+i+'-'+j;
       select.setAttribute('aria-label', 'Ballot '+(i+1)+' '+names[j]);
-      for (let n=0;n<=5;n++) select.add(new Option(n,n,false,n===value));
+      for (let n=5;n>=0;n--) {
+        const label = n === 0 ? '0  Worst' : n+'  '+'★'.repeat(n)+(n === 5 ? '  Best' : '');
+        select.add(new Option(label,n,false,n===value));
+      }
       select.onchange = () => edit(() => row[j] = Number(select.value));
-      tr.insertCell().append(select);
+      // Keep the closed score compact while the native menu shows the full scale.
+      const control = document.createElement('span');
+      control.className = 'score';
+      const number = document.createElement('span');
+      number.setAttribute('aria-hidden','true');
+      number.textContent = value;
+      control.append(number,select);
+      tr.insertCell().append(control);
     });
     const pref = tr.insertCell();
     if (finalists) {
