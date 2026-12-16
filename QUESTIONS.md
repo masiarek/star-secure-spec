@@ -540,6 +540,20 @@ See [BLOC-06](ROADMAP.md#bloc-06) for an unresolved first seat and the distincti
 | Give a monitor access to the eight-voter election. | Show only approved status information. Withhold individual participation, receipt lookups and unreleased totals. Review small-group disclosure under [Q-08](#q-08). |
 | Change a display name or copy another organization’s short URL. | The accountable body, permissions and election evidence remain unchanged. A URL never grants administrative rights. |
 
+<a id="managed-elections"></a>
+### Which elections should appear under “Elections I manage”?
+
+[BetterVoting issue 482](https://github.com/Equal-Vote/bettervoting/issues/482) asks how temporary polls should appear after sign-in. For Secure STAR, keep anonymous poll recovery outside the baseline. The useful lesson is that creating an election, being invited to vote and currently managing it are three different relationships.
+
+**Proposed check.** Two HOA officers share a computer and network. Alex can manage the North election and has an invitation to vote in South. Blair manages South only.
+
+1. Alex sees only North in the management list. Keep voting invitations separate.
+2. Alex signs out. Reopen a bookmarked management link and use the browser’s Back button. Show no private titles, counts or actions. Public results remain available.
+3. Blair signs in. Show only South. A shared IP address, browser history or saved sandbox exercise grants no authority. Check permissions again on direct links and exports.
+4. Revoke Blair’s role while the list is open. On the next request deny restricted access and refresh the list. A historical creator entry cannot restore access.
+
+Menu placement and account-free quick polls remain deferred. The exercise tests authorization regardless of how someone reaches the page.
+
 **Defer** automatic account provisioning, parent and subsidiary hierarchies, cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
 
 **Affects.** FR-01.1, SEC-001 and SEC-007. These exercises are proposals outside active test coverage. Who can appoint a replacement if the only administrator is unavailable, and who checks that appointment?
