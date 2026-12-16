@@ -83,7 +83,7 @@ Pick a question you might face in your community. Each example uses invented bal
 
 [Start with Plurality and Approval · Compare reports for six methods](METHODS.md)
 
-**[Run the Phase 1 Rust prototype](phase1/README.md)** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
+**[Open STAR Voting Lab in your browser](https://masiarek.github.io/star-secure-spec/phase1/play.html)** · **[Run the Phase 1 Rust prototype](phase1/README.md)** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
 
 [Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)
 

@@ -2,7 +2,17 @@
 
 [Gate 1 decisions](../GATES.md#gate-1) · [Source and sample files](https://github.com/masiarek/star-secure-spec/tree/main/phase1) · [Hand calculation](../data/RESULTS.md#base)
 
-**Synthetic records only.** These command-line programs expose every score. They have no encryption, authentication, signatures, eligibility checks or certification. A matching witness file can be fabricated. The exercises test arithmetic and consistency only.
+**Synthetic records only.** These exercises expose every score. They have no encryption, authentication, signatures, eligibility checks or certification. A matching witness file can be fabricated. The exercises test arithmetic and consistency only.
+
+## Present the count
+
+**[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
+
+Start with **Runoff surprise**. Birch leads 18 to 15 on points, but three of five ballots prefer Ash. Click **Add 0 · 5 · 0** once for a tie and again for a Birch win. Choose **Same totals · A** and switch to B to show why totals alone cannot determine the winner.
+
+The lab uses three fixed candidates and up to 100 synthetic cast rows. The opening example omits the two uncounted attempts. Each new row counts immediately, even with three zeroes. Use the CLI for full records and independent verification.
+
+To rebuild the published asset from this directory, run `rustup target add --toolchain stable wasm32-unknown-unknown` and `sh web/build.sh`. Commit the refreshed `web/counter.wasm` with any counter changes. After producing `target/result.json` below, run `node web/check.mjs`. To preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local lab](http://127.0.0.1:8000/play.html).
 
 ## Play with the count
 

@@ -30,3 +30,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/formats"
           "$RUNNER_TEMP/formats/bin/python" -m pip install jsonschema==4.25.1
           "$RUNNER_TEMP/formats/bin/python" check_schema.py
+      - name: Compare published and rebuilt browser counters with the CLI
+        run: |
+          node web/check.mjs
+          rustup target add --toolchain stable wasm32-unknown-unknown
+          sh web/build.sh
+          node web/check.mjs
