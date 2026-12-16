@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=10">
-<script type="module" src="web/lab.mjs?v=9"></script>
+<link rel="stylesheet" href="web/lab.css?v=11">
+<script type="module" src="web/lab.mjs?v=10"></script>
 </head>
 <body>
 <header>
@@ -31,7 +31,8 @@
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p>If a tie prevents picking two finalists or a winner, the lab shows the tie. Try adding a ballot.</p>
-  <p>The first four reports follow your edits. <strong>Larry Hastings report</strong> opens the Library’s count of the starting ballots in a new tab. For Bakery it shows the three-ballot solution from the guide. BetterVoting shows a separate public count.</p>
+  <p>Choose <strong>Walk through this result</strong> for charts or <strong>Live text report</strong> for a written count. Edit the ballots in either view to recalculate both rounds. The first five reports use your practice scores.</p>
+  <p><strong>Larry Hastings report</strong> opens the Library’s count of the starting ballots in a new tab. For Bakery it shows the three-ballot solution from the guide. BetterVoting shows a separate public count.</p>
   <p>Use <strong>Undo</strong> for the last change or <strong>Reset</strong> to restore the scenario. Switching scenarios or reloading the page clears your edits.</p>
 </dialog>
 <main class="wrap">
@@ -45,13 +46,15 @@
 <p id="loading" role="status">Loading the Rust counter…</p>
 <noscript>Enable JavaScript to run the demo.</noscript>
 <div id="lab" hidden>
-<section class="paper">
-  <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
-  <div class="grid"><table>
-    <thead><tr id="headings"></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div>
-  <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
+<section class="paper" id="practice">
+  <div id="editor">
+    <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
+    <div class="grid"><table>
+      <thead><tr id="headings"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
+  </div>
   <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
 </section>
 <section class="paper results">
@@ -78,6 +81,7 @@
   <nav class="reports" aria-label="Result reports">
     <button id="summary" aria-haspopup="dialog" disabled>Quick summary</button>
     <button id="steps" aria-haspopup="dialog" disabled>Walk through this result</button>
+    <button id="text" aria-haspopup="dialog" disabled>Live text report</button>
     <button id="data" aria-haspopup="dialog" disabled>All data &amp; method comparisons</button>
     <button id="advanced" aria-haspopup="dialog" disabled>Advanced · Full tabulation</button>
     <a id="hastings" target="_blank" rel="noopener noreferrer">
@@ -158,6 +162,53 @@
       <p><strong>Try one more change.</strong> Redistribute Muffin’s 11 points as 5, 5 and 1. Predict the new winner, then check the result against Dessert. How did the winner change while all three totals stayed the same?</p>
     </details>
   </section>
+</dialog>
+<dialog id="walkthrough" aria-labelledby="walk-title">
+  <form class="line" method="dialog">
+    <div><small id="walk-scenario"></small><h2 id="walk-title" aria-live="polite"></h2></div>
+    <div class="views" role="group" aria-label="Report view">
+      <button id="show-charts" type="button">Charts</button>
+      <button id="show-text" type="button">Text report</button>
+    </div>
+    <button autofocus>Close</button>
+  </form>
+  <div id="walk-content">
+    <div class="rounds" id="charts">
+      <section>
+        <h3><i>1</i> Scoring round</h3>
+        <p>Add the stars in each column. The two highest totals advance. <span id="scale"></span></p>
+        <div id="point-bars"></div>
+        <p id="score-note"></p>
+      </section>
+      <section>
+        <h3><i>2</i> Automatic runoff</h3>
+        <p id="vote-rule"></p>
+        <div id="vote-bars"></div>
+        <p id="vote-note"></p>
+      </section>
+    </div>
+    <div class="rounds" id="workspace">
+      <section id="edit-here">
+        <p>Change a score to update the report. <strong>Prefers</strong> compares only the two finalists.</p>
+        <details id="sums"><summary>Show point sums</summary><div id="equations"></div></details>
+      </section>
+      <section id="math">
+        <h3 id="math-title">Runoff math</h3>
+        <p id="equation"></p>
+        <strong id="majority"></strong>
+        <div class="grid" tabindex="0">
+          <table aria-label="Runoff votes and shares">
+            <thead><tr><th scope="col">Preference</th><th scope="col">Ballots</th><th scope="col" id="all-label"></th><th scope="col" id="expressed-label"></th></tr></thead>
+            <tbody id="shares"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="transcript" hidden>
+        <div class="line"><h3>Live text report</h3><a id="save-text">Download .txt</a></div>
+        <pre id="live-text" tabindex="0" aria-label="Current STAR tabulation"></pre>
+      </section>
+    </div>
+  </div>
 </dialog>
 <dialog id="report" aria-labelledby="report-title">
   <form method="dialog" class="line">

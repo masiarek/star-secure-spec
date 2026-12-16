@@ -48,6 +48,71 @@ function patterns(ballots) {
   return [...groups.values()].sort((a,b) => b[0] - a[0]);
 }
 
+// Share the denominators across the charts, live text and advanced report.
+// A runoff with no preferences is different from a count with no runoff.
+export function runoffStats({finalists, preferences, counted}) {
+  if (!finalists) return null;
+  const [x,y,equal] = preferences;
+  const expressed = x+y;
+  const share = (n,total) => total ? (100*n/total).toFixed(1)+'%' : 'Unavailable';
+  return {
+    expressed, equal, majority:expressed ? Math.floor(expressed/2)+1 : null,
+    rows:[
+      [finalists[0], x, share(x,counted), share(x,expressed)],
+      [finalists[1], y, share(y,counted), share(y,expressed)],
+      ['Neither (equal)', equal, share(equal,counted), '—']
+    ]
+  };
+}
+
+export function scoreOrder(scores) {
+  return scores.map((_,i) => i).sort((i,j) => scores[j]-scores[i]);
+}
+
+// The Library uses its own tiebreakers. This transcript follows the Rust
+// counter's decisions, including a stop at either kind of unresolved tie.
+export function liveText(title, report, ballots) {
+  const {setup:{candidates:names}, counted, scores, finalists, winner} = report;
+  const ballotUnit = counted === 1 ? 'ballot' : 'ballots';
+  const lines = ['[STAR Voting]', title+' · Practice', '',
+    'Tabulating '+counted+' '+ballotUnit+'.'];
+  const numericRow = row => row.map((v,i) => String(v).padStart(names[i].length)).join(', ');
+  lines.push(numericRow(names), ...ballots.map(numericRow));
+  const width = Math.max('Equal support'.length,...names.map(name => name.length));
+  const result = (name,n,rank) => name.padStart(width)+'  —  '+String(n).padStart(3)+(rank ? '  —  '+rank : '');
+  lines.push('', '[STAR Voting: Scoring Round]', 'The two choices with the most points advance.');
+  const order = scoreOrder(scores);
+  for (const i of order) {
+    const rank = order.findIndex(j => scores[j] === scores[i])+1;
+    const tied = scores.filter(n => n === scores[i]).length > 1;
+    lines.push(result(names[i],scores[i],counted ? (tied ? 'Tied for ' : '')+['','1st','2nd','3rd','4th'][rank] : ''));
+  }
+  if (!finalists) {
+    const cutoff = scores[order[1]];
+    lines.push('',counted ? 'Tie for a finalist spot at '+cutoff+(cutoff===1?' point.':' points.') : 'No ballots yet.',
+      'No runoff. No winner.');
+  } else {
+    const {expressed,equal,majority,rows} = runoffStats(report);
+    lines.push('',finalists.join(' and ')+' advance.', '', '[STAR Voting: Automatic Runoff Round]',
+      'Each ballot gives one vote to the finalist it rated higher.');
+    for (const [name,n] of rows.slice(0,2).sort((a,b) => b[1]-a[1])) {
+      lines.push(result(name,n, !winner ? 'Tied for 1st' : name === winner ? '1st' : '2nd'));
+    }
+    lines.push(result('Equal support',equal), '', 'Runoff math',
+      '    '+String(counted).padStart(3)+' '+ballotUnit+' cast',
+      '  − '+String(equal).padStart(3)+' with equal scores for the finalists',
+      '  = '+String(expressed).padStart(3)+' with a preference');
+    if (expressed) {
+      lines.push('    Majority needed = '+majority, '', 'Share of ballots with a preference');
+      for (const [name,n,,percent] of rows.slice(0,2)) {
+        lines.push('    '+name+'  '+n+' of '+expressed+' ('+percent.replace('.0%','%')+')');
+      }
+    } else lines.push('    Majority and percentage shares are unavailable.');
+    lines.push('', '[STAR Voting: Result]',winner ? winner+' wins.' : 'Runoff tie. No winner.');
+  }
+  return lines.join('\n')+'\n';
+}
+
 // Use the same headings, lines and table cells on screen and in the text file.
 export function tabulation(title, report, ballots) {
   const {setup:{candidates:names}, counted, finalists, scores, preferences, winner, status} = report;
@@ -60,7 +125,7 @@ export function tabulation(title, report, ballots) {
   const ballotCount = counted + (counted === 1 ? ' ballot' : ' ballots');
   const headline = [title, 'Synthetic practice only · '+ballotCount+' · '+names.length+' candidates',
     'STAR (Score Then Automatic Runoff) · '+outcome+' · '+status];
-  const order = names.map((_,i) => i).sort((i,j) => scores[j] - scores[i]);
+  const order = scoreOrder(scores);
   const leader = order[0];
   if (winner && scores[leader] > scores[names.indexOf(winner)]) {
     const [a,b] = preferences; // The points leader is first in the Rust report.
@@ -107,18 +172,15 @@ export function tabulation(title, report, ballots) {
     finalists ? finalists.join(' and ')+' advance to the automatic runoff.'
       : 'Tie for a finalist place at '+sorted[1]+(sorted[1] === 1 ? ' point.' : ' points.')+' No runoff. The lab leaves the tie unresolved.');
   if (finalists) {
-    const [x,y,equal] = preferences;
-    const expressed = x+y;
+    const [x,y] = preferences;
+    const {expressed,equal,majority,rows} = runoffStats(report);
     const margin = Math.abs(x-y);
-    const share = (n,total) => total ? (100*n/total).toFixed(1)+'%' : 'Unavailable';
     section('STAR · Automatic runoff',
       ballotCount+' − '+equal+' with equal support = '+expressed+' with a preference.',
-      expressed ? 'Majority of expressed preferences = '+(Math.floor(expressed/2)+1)+'.'
+      expressed ? 'Majority of expressed preferences = '+majority+'.'
         : 'No expressed preferences. A majority and preference shares are unavailable.',
       [['Preference','Ballots','Of all '+counted,'Of '+expressed+(expressed === 1 ? ' preference' : ' preferences')],
-        [finalists[0], x, share(x,counted), share(x,expressed)],
-        [finalists[1], y, share(y,counted), share(y,expressed)],
-        ['Neither (equal)', equal, share(equal,counted), '—']],
+        ...rows],
       winner ? winner+' wins by '+margin+(margin === 1 ? ' vote.' : ' votes.')
         : 'Tied runoff. The lab leaves the tie unresolved.');
   }
