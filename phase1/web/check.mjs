@@ -52,7 +52,7 @@ assert.deepEqual(demo('gelato').preferences,[2,2,0]);
 assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
 
 // Chart percentages use only expressed preferences. Equal scores still
-// contribute to the total ballot count and to both candidates' point totals.
+// contribute to the total ballot count and to both candidates' star totals.
 for (const [key, expected] of Object.entries({
   snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
   fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], empty:null
@@ -61,7 +61,7 @@ for (const [key, expected] of Object.entries({
   const stats = runoffStats(report);
   assert.deepEqual(stats && [stats.expressed,stats.equal,stats.majority],expected,key);
   const text = liveText(examples[key].title,report,examples[key].rows);
-  assert.doesNotMatch(text,/NaN|Infinity|undefined/);
+  assert.doesNotMatch(text,/NaN|Infinity|undefined|\b(?:pts|points?)\b/i);
   if (!expected) {
     assert.match(text,/No runoff\. No winner\./);
     assert.doesNotMatch(text,/Automatic Runoff Round|Runoff math|%/);
@@ -95,7 +95,7 @@ function advanced(key, extra = []) {
   const {title,rows} = examples[key];
   const sections = tabulation(title,demo(key,extra),[...rows,...extra]);
   const text = tabulatedText(sections);
-  assert.doesNotMatch(text,/NaN|Infinity|undefined/);
+  assert.doesNotMatch(text,/NaN|Infinity|undefined|\b(?:pts|points?)\b/i);
   return {text, table: header => sections.flatMap(s => s.blocks)
     .find(block => Array.isArray(block) && block[0][0] === header)};
 }
@@ -111,7 +111,10 @@ assert.deepEqual(ice.table('Method').slice(1).map(row => row[1]), [
 ]);
 assert.match(ice.text,/Condorcet winner .*Vanilla/);
 assert.match(ice.text,/Condorcet loser .*Mint/);
-assert.match(ice.text,/Runoff reversal .*18 to 15.*3 to 2/);
+assert.match(ice.text,/Runoff reversal .*18 stars.*15 stars.*3 to 2/);
+assert.match(ice.text,/Candidate\s+Rank\s+Stars/);
+assert.match(advanced('breakfast').text,/Tie for a finalist place at 6 stars/);
+assert.match(advanced('empty',[[5,1,1]]).text,/Tie for a finalist place at 1 star\./);
 assert.match(ice.text,/Chocolate\s+2\s+2\s+0\s+0\s+0\s+1\s+18\s+3\.60/);
 assert.match(advanced('surprise',[extra]).text,/Unresolved runoff tie/);
 assert.match(advanced('surprise',[extra,extra]).text,/Chocolate wins by 1 vote/);
@@ -135,6 +138,13 @@ assert.match(cycle.text,/Condorcet loser .*None/);
 
 // The teaching guide follows the menu. Its nine links must point to the same cases.
 const lab = readFileSync(new URL('../play.html',import.meta.url),'utf8');
+// The editor and live count are on the page together, outside any dialog.
+const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer>'));
+assert.doesNotMatch(main,/<dialog/);
+assert.match(main,/id="editor"/);
+assert.match(main,/<section id="transcript">/);
+assert.match(main,/id="show-charts"/);
+assert.match(main,/id="sums"><summary>Show how the stars add up/);
 const sequence = [...lab.matchAll(/href="\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
 assert.equal(sequence[0],'snacks');

@@ -1,5 +1,5 @@
 import {counter} from './engine.mjs';
-import {comparisons, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText} from './tabulation.mjs?v=9';
+import {comparisons, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText} from './tabulation.mjs?v=10';
 import {examples} from './scenarios.mjs?v=10';
 
 const el = id => document.getElementById(id);
@@ -7,11 +7,13 @@ el('help').onclick = () => el('instructions').showModal();
 el('guide').onclick = () => {
   el('lessons').showModal();
   el('lessons').scrollTop = 0;
+  updateLink('guide');
 };
 let names, example;
 let tally, ballots;
-const history = [];
+const undoHistory = [];
 const scenario = el('scenario');
+const dialogs = ['summary','data','advanced'];
 const libraryPages = 'https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/';
 
 for (const [key, item] of Object.entries(examples)) {
@@ -25,12 +27,29 @@ const requested = params.get('scenario') ?? (initialReport === 'advanced' ? 'sur
 if (Object.hasOwn(examples,requested)) scenario.value = requested;
 if (params.get('guide') === 'scenarios') el('guide').click();
 
+// Links reopen the selected example and view. Only the tab holds edited scores.
+function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
+  if (scenario.disabled) return;
+  const url = new URL(location.href);
+  url.searchParams.set('scenario',scenario.value);
+  if (kind === 'guide') url.searchParams.set('guide','scenarios');
+  else {
+    url.searchParams.delete('guide');
+    url.searchParams.set('report',kind);
+  }
+  if (url.href !== location.href) window.history.replaceState(null,'',url);
+}
+el('report').onclose = el('lessons').onclose = () => updateLink();
+
 function color(label) {
   return 'choice-'+names.indexOf(label);
 }
 
 function reset() {
-  history.length = 0;
+  undoHistory.length = 0;
+  el('sums').open = false;
+  el('live-text').scrollTop = 0;
+  updateLink();
   example = examples[scenario.value];
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
@@ -61,8 +80,8 @@ function reset() {
 }
 
 function edit(change) {
-  history.push(structuredClone(ballots));
-  if (history.length > 100) history.shift();
+  undoHistory.push(structuredClone(ballots));
+  if (undoHistory.length > 100) undoHistory.shift();
   change();
   render();
 }
@@ -73,14 +92,14 @@ function render() {
     attempts: ballots.map((scores,i) => ({id:'B'+i, state:'CAST', scores}))
   };
   const report = tally(record);
-  const {winner, counted, finalists, preferences, scores} = report;
-  for (const kind of ['summary','steps','text','data','advanced']) {
+  const {winner, counted, finalists} = report;
+  for (const kind of dialogs) {
     el(kind).disabled = false;
-    el(kind).onclick = () => kind === 'steps' || kind === 'text' ? openWalkthrough(kind, report) : openReport(kind, report);
+    el(kind).onclick = () => openReport(kind, report);
   }
-  el('lesson').textContent = (history.length ? 'Original example · ' : '') + example.lesson;
+  el('lesson').textContent = (undoHistory.length ? 'Original example · ' : '') + example.lesson;
   el('count').textContent = counted;
-  el('undo').disabled = !history.length;
+  el('undo').disabled = !undoHistory.length;
   el('add').disabled = counted >= 100;
   const focus = document.activeElement.id;
   el('rows').replaceChildren();
@@ -122,16 +141,8 @@ function render() {
 
   el('winner').textContent = winner ? winner+' wins' :
     !counted ? 'No ballots' : finalists ? 'Runoff tie' : 'Finalist tie';
-  el('why').textContent = winner
-    ? Math.max(...preferences.slice(0,2))+' to '+Math.min(...preferences.slice(0,2))+' in the runoff'
-    : !counted ? 'Add a ballot to get started.' : finalists
-      ? 'Both finalists have the same number of votes.'
-      : 'A tie prevents choosing two finalists.';
-  bars('scores', names, scores, counted*5, scores.map(stars));
-  if (finalists) bars('runoff', [...finalists,'Equal'], preferences, counted);
-  else el('runoff').textContent = 'Waiting for two finalists.';
   el('try').disabled = !example.next && counted >= 100;
-  if (walkthrough.open) updateWalkthrough(report);
+  updateWalkthrough(report);
 }
 
 function bars(id, labels, values, max, captions = values) {
@@ -149,17 +160,8 @@ function bars(id, labels, values, max, captions = values) {
   });
 }
 
-// Move the existing controls into the dialog. Edits and Undo have one history.
+// Both views use the same editor and Undo history.
 const walkthrough = el('walkthrough');
-function openWalkthrough(kind, report) {
-  el('edit-here').prepend(el('editor'));
-  el('sums').open = false;
-  updateWalkthrough(report);
-  showView(kind);
-  walkthrough.showModal();
-  el('live-text').scrollTop = 0;
-}
-walkthrough.onclose = () => el('practice').prepend(el('editor'));
 el('show-charts').onclick = () => showView('steps');
 el('show-text').onclick = () => showView('text');
 
@@ -170,7 +172,7 @@ function showView(kind) {
   el('show-text').setAttribute('aria-pressed',String(text));
   el('charts').hidden = el('math').hidden = text;
   el('transcript').hidden = !text;
-  el('walk-content').scrollTop = 0;
+  updateLink(kind);
 }
 
 function updateWalkthrough(report) {
@@ -183,7 +185,7 @@ function updateWalkthrough(report) {
     ? 'Each choice can earn up to '+stars(counted*5)+(counted===1?' on one ballot.':' across '+counted+' ballots.')
     : 'Give each choice 0 to 5 stars per ballot.';
   const [x,y] = preferences ?? [];
-  el('walk-title').textContent = el('winner').textContent + (stats ? ' '+Math.max(x,y)+'–'+Math.min(x,y) : '');
+  el('margin').textContent = stats ? ' '+Math.max(x,y)+'–'+Math.min(x,y) : '';
   const text = liveText(title,report,ballots);
   el('live-text').textContent = text;
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
@@ -249,7 +251,7 @@ try {
     scenario.focus({preventScroll:true});
     scenario.scrollIntoView({block:'center'});
   };
-  el('undo').onclick = () => { ballots = history.pop(); render(); };
+  el('undo').onclick = () => { ballots = undoHistory.pop(); render(); };
   el('add').onclick = () => {
     edit(() => ballots.push(names.map(() => 0)));
     el('score-'+(ballots.length-1)+'-0').focus();
@@ -260,10 +262,11 @@ try {
       reset();
     } else edit(() => ballots.push([...example.add]));
   };
+  showView(initialReport === 'steps' ? 'steps' : 'text');
   reset();
   el('loading').hidden = true;
   el('lab').hidden = scenario.disabled = el('reset').disabled = el('next').disabled = false;
-  if (['steps','text','advanced','summary','data'].includes(initialReport) && !el('lessons').open) el(initialReport).click();
+  if (dialogs.includes(initialReport) && !el('lessons').open) el(initialReport).click();
 } catch (err) {
   console.error(err);
   el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
@@ -272,6 +275,7 @@ try {
 // Build reports only when requested, from the current Rust result and its rows.
 function openReport(kind, report) {
   const {scores, finalists, preferences, counted, winner} = report;
+  updateLink(kind);
   const dialog = el('report');
   dialog.classList.toggle('advanced', kind === 'advanced');
   const details = el('details');
@@ -355,7 +359,7 @@ function openReport(kind, report) {
       if (!finalists) {
         const cutoff = [...scores].sort((a,b)=>b-a)[1];
         const tied = names.filter((_,i)=>scores[i]===cutoff);
-        add('p',tied.join(', ')+' each scored '+cutoff+'. The lab leaves the tie unresolved. Try changing one of their scores.');
+        add('p',tied.join(', ')+' each earned '+stars(cutoff)+'. The lab leaves the tie unresolved. Try changing one of their scores.');
       } else {
         const [a,b] = finalists;
         const [x,y,equal] = preferences;
@@ -380,7 +384,12 @@ function openReport(kind, report) {
     if (kind === 'summary') {
       const more = add('button','See charts & ballots →');
       more.className = 'more';
-      more.onclick = () => { dialog.close(); openWalkthrough('steps',report); };
+      more.onclick = () => {
+        dialog.close();
+        showView('steps');
+        el('show-charts').focus({preventScroll:true});
+        walkthrough.scrollIntoView({block:'start'});
+      };
     }
   }
 }

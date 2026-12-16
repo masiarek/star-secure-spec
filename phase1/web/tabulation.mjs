@@ -18,7 +18,7 @@ export function comparisons(report, ballots) {
       : leaders[0] + (winner && leaders[0] !== winner ? ' · Different winner' : '');
     rows.push([method, outcome, rule]);
   }
-  compare('Score', scores, 'Highest point total');
+  compare('Score', scores, 'Most stars');
   compare('Approval', approvals, 'Each score of 3 or more counts as approval');
   if (ambiguous) rows.push(['Choose-One', 'Unknown', 'A ballot has tied favorites']);
   else if (!first.some(Boolean)) rows.push(['Choose-One', 'No votes', 'All scores are zero']);
@@ -132,13 +132,13 @@ export function tabulation(title, report, ballots) {
   const order = scoreOrder(scores);
   const leader = order[0];
   if (winner && scores[leader] > scores[names.indexOf(winner)]) {
-    const [a,b] = preferences; // The points leader is first in the Rust report.
-    headline.push('Runoff reversal — '+names[leader]+' led '+scores[leader]+' to '+scores[names.indexOf(winner)]
-      +' on points. '+winner+' won the runoff '+b+' to '+a+'.');
+    const [a,b] = preferences; // The Rust report lists the finalist with more stars first.
+    headline.push('Runoff reversal — '+names[leader]+' earned '+stars(scores[leader])+' and '+winner+' earned '+stars(scores[names.indexOf(winner)])
+      +'. '+winner+' won the runoff '+b+' to '+a+'.');
   }
   section('Tabulation results', ...headline);
   if (!counted) {
-    section('Scoring round', [['Candidate','Points'], ...names.map((name,i) => [name,scores[i]])],
+    section('Scoring round', [['Candidate','Stars'], ...names.map((name,i) => [name,scores[i]])],
       'No runoff. Add a practice ballot and reopen this report.');
     return sections;
   }
@@ -161,20 +161,20 @@ export function tabulation(title, report, ballots) {
   section('Method comparisons',
     'Simulations use the same scores. Voters might choose differently on another ballot.',
     [['Method','Outcome','Rule or assumption'], ...rows],
-    [['Candidate','Points','Approvals','First choices'], ...totals]);
+    [['Candidate','Stars','Approvals','First choices'], ...totals]);
   section('Ballot patterns', 'Identical ballots are grouped. Each copy counts once.',
     [['Count ×', ...names], ...patterns(ballots)]);
   const ratings = [5,4,3,2,1,0];
   section('Score distribution', 'Each rating column counts ballots. The average includes zeros.',
-    [['Candidate', ...ratings, 'Points', 'Avg'], ...names.map((name,i) =>
+    [['Candidate', ...ratings, 'Stars', 'Avg'], ...names.map((name,i) =>
       [name, ...ratings.map(n => ballots.filter(row => row[i] === n).length),
         scores[i], (scores[i] / counted).toFixed(2)])]);
 
   const sorted = order.map(i => scores[i]);
   section('STAR · Scoring round',
-    [['Candidate','Rank','Points'], ...order.map(i => [names[i], sorted.indexOf(scores[i])+1, scores[i]])],
+    [['Candidate','Rank','Stars'], ...order.map(i => [names[i], sorted.indexOf(scores[i])+1, scores[i]])],
     finalists ? finalists.join(' and ')+' advance to the automatic runoff.'
-      : 'Tie for a finalist place at '+sorted[1]+(sorted[1] === 1 ? ' point.' : ' points.')+' No runoff. The lab leaves the tie unresolved.');
+      : 'Tie for a finalist place at '+stars(sorted[1])+'. No runoff. The lab leaves the tie unresolved.');
   if (finalists) {
     const [x,y] = preferences;
     const {expressed,equal,majority,rows} = runoffStats(report);
