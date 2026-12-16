@@ -592,6 +592,21 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 | Administrator knows every access key and password | Reject. An administrator could submit the only counted ballot for an absent member. A duplicate check would still pass. |
 | Open link with unrestricted submissions | [Rejected for election use](#quick-polls). Keep synthetic exercises separate. |
 
+<a id="shared-contacts"></a>
+### How many votes does one email address represent?
+
+**Start with the governing rule.** A voting entitlement is permission to have one vote counted in a specified contest. The eligibility record ID distinguishes entitlements on the private roster. A contact address delivers notices. A label helps recipients recognize a notice. None of these fields alone authorizes casting. Never copy the roster ID onto a ballot, receipt or public election record.
+
+| Synthetic HOA rule | Roster and notices | Expected result |
+|---|---|---|
+| One entitlement per member | Two members share one inbox. Keep two distinct eligibility records. | Both may vote independently. Shared inbox access alone cannot authorize either member. |
+| One entitlement per unit | Two authorized contacts receive notices for one unit. | Keep one entitlement. Concurrent submissions must produce at most one accepted cast. Never issue a spare vote to spoil later. |
+| One member requests email and text | Two delivery channels refer to the same eligibility record. | Resending or adding a channel creates zero additional entitlements. |
+
+**Before opening**, reject duplicate entitlement IDs in the same contest. Resolve who may act for joint owners and how conflicting claims are handled under the governing rules. Never silently decide ownership by who clicks first. Keep these eligibility checks separate from voter registration. See [AT-22](TESTS.md#at-22).
+
+**Credential custody.** Study system-generated credentials hidden from administrators. Hiding a field on screen is insufficient if one operator can export secrets, change recipients or reset access unchecked. Review issuance, delivery, support tools and recovery together. Independent voter authentication and dispute handling remain open questions.
+
 **When does the right to vote end?** Opening an invitation or viewing a ballot leaves the entitlement available. A challenge permits a fresh attempt. A confirmed CAST ends voting under [FR-03.5](FSD.md#fr-03-5). No editing after cast. If the response is lost, [resolve the pending attempt](#q-35) before authorizing another. A replacement credential must never create a second entitlement.
 
 **What can each check establish?**
