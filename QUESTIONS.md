@@ -713,6 +713,30 @@ Apply current election permissions before building organization choices, search 
 
 **Still open.** Decide whether manual opening is supported, which clock and event establish timely acceptance, how to handle submissions in progress at closing and who may authorize a change after opening. Preserve [FR-01.4](FSD.md#fr-01-4) for revisions after freeze and before voting.
 
+<a id="scheduled-status"></a>
+### Does finalizing an election start voting?
+
+**No.** Finalizing freezes the setup. **Scheduled** tells voters when voting is due to start. **Open** means voting has actually begun. [BetterVoting issue 497](https://github.com/Equal-Vote/bettervoting/issues/497) raised this distinction even where the confirmation text already reflected a future start.
+
+**Proposed dashboard walkthrough.** Follow one rehearsal on 1 November 2026 in New York using the two-hour window from [FT-31](TESTS.md#ft-31). The clock moves back during voting. Keep **Test** visible throughout.
+
+| Event | Dashboard label | What the voter sees |
+|---|---|---|
+| The organizer has yet to confirm which 01:30 to use. | Draft · Incomplete | Voting is unavailable. The organizer sees the missing choice. |
+| The organizer confirms the window, freezes the setup and publishes it. Review is pending. | Finalized · Awaiting review | The proposed start time is visible. Voting is unavailable. |
+| All required checks pass and the opening is authorized in advance. | Scheduled · Ready to run | Voting starts at 01:30 EDT (05:30 UTC). An early visit shows the opening time. |
+| The authorized opening takes effect at 05:30 UTC. | Open · Running | Voting is available until 02:30 EST (07:30 UTC). |
+| The clock shows 01:30 again at 06:30 UTC. | Open · Running | One hour remains. No second opening or duplicate opening notice occurs. |
+| Voting closes at 07:30 UTC. | Closed · Results pending | New submissions stop. Results follow a separate release decision. |
+
+**Try a failure.** Remove the opening approval before 05:30 UTC. When the start time arrives, show **Opening delayed** with the reason for administrators. Keep voting unavailable and withhold the “Voting is open” notice. Record actual opening and closing times separately from the schedule. A delay grants no automatic extension.
+
+**When should invitations go out?** Offer an advance notice at a chosen time, a notice when voting actually opens, or delivery on request where permitted. An advance message says “Voting is scheduled to start…” and includes the time zone. A message or link never opens voting. For a revised frozen schedule before voting, follow [FR-01.4](FSD.md#fr-01-4), cancel pending notices for the old ID and correct earlier announcements.
+
+**Should 100% participation close voting early?** Keep the agreed closing time in this example. Two eligible co-owners might share one email address. Reaching every address cannot establish that every voting entitlement has been used. Any early-close rule would need separate review, including outstanding submissions and challenges.
+
+These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
+
 <a id="q-38"></a>
 ## Q-38 · Does a private invitation make an election secure?
 
