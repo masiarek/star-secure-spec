@@ -11,6 +11,45 @@
 
 Both exercises use one mark per candidate, either 0 or 1. A complete proposed Plurality ballot has exactly one 1. Approval permits multiple 1s. Define blank, invalid, abstention and tie handling before using either method. Explicit approvals cannot be inferred from STAR scores without a separate conversion rule.
 
+<a id="styles"></a>
+## One star or four for a backup?
+
+In STAR, each voter scores each candidate from 0 to 5. The two highest totals advance. In the automatic runoff, each ballot counts once for whichever finalist it scored higher. Equal scores give neither finalist a vote.
+
+Imagine three ways to fill out the same ballot. Cover the last column and predict what happens if Ella and Blake advance.
+
+| Voting style | Carmen | Ella | Blake | Ella vs. Blake |
+|---|---:|---:|---:|---|
+| One favorite | 5 | 0 | 0 | No preference |
+| Slight preference for Ella over Blake | 5 | 1 | 0 | Ella |
+| Strong preference for Ella over Blake | 5 | 4 | 0 | Ella |
+
+Changing Ella’s score from 1 to 4 gives her **three more points** toward reaching the runoff. Once she faces Blake, either score gives her **one vote**. Against Carmen, Ella loses this ballot either way.
+
+[Explore more STAR voting styles](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/)
+
+<a id="opposites"></a>
+## Can two ballots cancel out?
+
+Try making the opposite of any STAR ballot. For each candidate, subtract the first voter’s score from 5. Can you predict the second voter’s scores before reading down the column?
+
+| Candidate | Voter 1 | Voter 2 | Points added |
+|---|---:|---:|---:|
+| Abby | 2 | 3 | 5 |
+| Ben | 1 | 4 | 5 |
+| Carmen | 0 | 5 | 5 |
+| DeAndre | 1 | 4 | 5 |
+| Eric | 5 | 0 | 5 |
+| Freya | 4 | 1 | 5 |
+
+**Scoring round.** Every candidate gains five points. A lead of two stays two. A tie stays tied.
+
+**Automatic runoff.** Try Eric against Freya. Voter 1 prefers Eric by 5 to 4. Voter 2 prefers Freya by 1 to 0. Each finalist gains one vote. Now try Ben against DeAndre. Both voters score them equally, so the count for “no preference” rises by two.
+
+That covers all 15 possible pairs. Subtracting both scores from 5 reverses every strict preference and preserves every tie. The two ballots leave every runoff margin unchanged.
+
+**Where the lesson stops.** Under [this draft’s counting rules](FSD.md#fr-04), an unresolved tie stays unresolved. A separate rule that counts five-star ratings can behave differently. Eric gains a five-star rating and Freya gains none, so a previous tie on that measure would break. See [the tie policy discussion](QUESTIONS.md#q-03).
+
 ## BV2132 · One electorate, different questions
 
 These are separate ballot files for 22 simulated voters. The candidate order is Dog, Cat, Fish.

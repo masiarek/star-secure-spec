@@ -56,6 +56,23 @@ Pick a question you might face in your community. Each example uses invented bal
 </section>
 </div>
 
+## Try two STAR ballot puzzles
+
+<div class="audiences" markdown="0">
+<section>
+<span>Voting styles</span>
+<h3>One star or four for a backup?</h3>
+<p>You give Carmen 5 stars and Blake 0. If Ella faces Blake in the runoff, does it matter whether you gave Ella 1 star or 4?</p>
+<a href="METHODS.md#styles">Compare three ballots →</a>
+</section>
+<section>
+<span>Equal weight</span>
+<h3>Can two ballots cancel out?</h3>
+<p>You give Abby 2 stars. A friend gives her 3. Can your friend balance every score you give and every runoff preference too?</p>
+<a href="METHODS.md#opposites">Check six candidates by hand →</a>
+</section>
+</div>
+
 ## Explore the specification
 
 [Roadmap · Single-winner STAR first, then Bloc STAR](ROADMAP.md#bloc) · [Future methods · Proportional STAR and Ranked Robin](ROADMAP.md#future-methods)

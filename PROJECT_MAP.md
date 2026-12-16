@@ -26,6 +26,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Blank, explicit zero, null ballot | Draft | [Q-04 · Alternatives](QUESTIONS.md#q-04) · [FT-30](TESTS.md#ft-30) |
 | Abstain, abstention, no opinion, NOTA, multiple races | Deferred | [Three-contest report](ROADMAP.md#abstention) |
 | Quorum, turnout, threshold, participation | Deferred | [Ten-member example](ROADMAP.md#abstention-quorum) |
+| Voting styles, backup choices, equal weight, opposite ballots | Lesson | [Compare scores](METHODS.md#styles) · [Balance two ballots](METHODS.md#opposites) |
 | Protest vote, range of scores, BV1680, span, differentiation, variance | Example | [Compare measures](testing/BPML.md#span) · [One-star ballots](testing/BPML.md#bv1680) |
 | Candidate order, random display, shuffle | Example | [Keep scores with IDs](RELATED.md#candidate-order) |
 | STAR runoff, second round, pairwise comparisons, HE, homomorphic encryption | Open | [Worked example](RUNOFF.md) · [Q-21](QUESTIONS.md#q-21) |
