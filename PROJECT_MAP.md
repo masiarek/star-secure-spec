@@ -36,6 +36,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Copy election, reuse voter emails, missing invitations, delivery queue, bounce | Proposed | [Q-37 · Copy and check invitations](QUESTIONS.md#copy-invitations) |
 | Finalized, Scheduled, Ready to run, Running, invitation timing, early close | Open | [Q-37 · Dashboard walkthrough](QUESTIONS.md#scheduled-status) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
+| STAR Voting Lab, practice results, reports, voting method comparisons | Example | [Open the Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html). Edit a practice ballot, then choose **Walk through this result** below the ballots to see how your scores affect the count. |
 | Practice ballot, test or live, production, rehearsal, training | Draft | [Try it](https://masiarek.github.io/star-secure-spec/practice.html) · [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
 | Upload election parameters, import practice ballots later, JSON template, batch replay | Deferred | [Two-stage practice import](ROADMAP.md#practice-import) |
