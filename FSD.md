@@ -76,7 +76,7 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 ### FR-01 · Configure
 
 - <a id="fr-01-1"></a>**FR-01.1** Before voting, freeze and authenticate the election context including the profile, required evidence, election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
-- <a id="fr-01-2"></a>**FR-01.2** Reject an incomplete context.
+- <a id="fr-01-2"></a>**FR-01.2** Reject an incomplete context. For scheduled voting, require explicit confirmation of the opening and closing instants and the named election time zone. Freeze and publish them with the context. Reject ambiguous or nonexistent times until resolved and require closing after opening. Browser defaults never authorize opening. See [Q-37](QUESTIONS.md#q-37).
 - <a id="fr-01-3"></a>**FR-01.3** Publish the frozen context before the polls open, so that verifiers and observers can check it in advance.
 - <a id="fr-01-4"></a>**FR-01.4** Any change before voting requires a new context with a new election ID.
 - <a id="fr-01-5"></a>**FR-01.5** Predeclare what happens if a candidate withdraws after the freeze ([Q-12](QUESTIONS.md#q-12)).
