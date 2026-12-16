@@ -22,6 +22,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
+| Finalized, Scheduled, Ready to run, Running, invitation timing, early close | Open | [Q-37 · Dashboard walkthrough](QUESTIONS.md#scheduled-status) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
 | Practice ballot, test or live, production, rehearsal, training | Draft | [Try it](practice.html) · [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
