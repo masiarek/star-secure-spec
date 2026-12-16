@@ -932,9 +932,22 @@ These labels are a proposal for the [dashboard](#dashboard-filters). Keep [fundi
 
 **Proposed copy confirmation**
 
-> Create a new draft with the reviewed contest settings? The new draft starts with an empty voter list. No invitations will be sent. You can review the current membership list next.
+> Copy reviewed contest settings into a new draft? The voter list will be empty. No email addresses or invitations will carry over. An authorized roster manager can review current membership separately.
 
-Follow the [rehearsal isolation check](ROADMAP.md#rehearsal). Give the draft a fresh ID and leave the source unchanged. For a recurring election, offer **Review current roster** separately to someone authorized to see that organization’s records. Show additions, departures and changed addresses only when the reviewer may compare both lists. Require confirmation against current eligibility rules. Leave permission to reuse a prior contact list open.
+Follow the [rehearsal isolation check](ROADMAP.md#rehearsal). Give the draft a fresh ID and leave the source unchanged. Copy only approved template fields. Exclude private notes, contact fields, uploaded lists, recipient groups and links to the source roster. Check reusable text for embedded contact details before sharing a template.
+
+<a id="copy-email-privacy"></a>
+#### Can another administrator use the same membership list without seeing the addresses?
+
+**Proposed default.** Permission to copy a template grants no access to its voters, even within the same organization. An administrator who can manage the new election may still lack permission to view, export or contact the previous electorate.
+
+**Optional workflow for recurring elections.** Allow the organizer to request invitations for a specific draft. A roster manager authorized to use the current organization list for that election checks eligibility and approves the recipients, message, reply address and timing. The delivery service resolves addresses privately and sends individual notices. The organizer sees only the approved batch status. Restrict address corrections, bounce details and recipient exports to separately authorized staff. Changing the target, list or message requires fresh approval. If private delivery cannot be enforced, leave reuse unavailable.
+
+Apply [OWASP’s authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) on the server. Check permission for the source, destination and requested action on every request and again before dispatch. Deny cross-organization roster reuse. Withhold unauthorized addresses and membership details from browser responses, previews, exports, errors and logs. Masking a field on screen alone leaves the underlying data exposed.
+
+**Try it with two administrators.** Alex manages the roster. Blair can copy the template only. Blair should see an empty draft with no source contacts, counts or list comparisons. A direct export request should fail without revealing membership. Give Blair permission to request delivery and have Alex approve a practice batch. Revoke that approval before dispatch. Expect zero messages in the test outbox. With fresh approval, check that the outbox receives the intended notices and Blair still cannot retrieve addresses. Repeat with a different organization and expect denial.
+
+Who may approve reuse and which delivery summaries may be shared remain open. Keep the detailed exercise below for a reviewer authorized to compare both rosters and inspect delivery records.
 
 **Trainer exercise.** Use five invented members and a local test outbox with external delivery disabled. One member leaves and another joins. Ask the trainee to identify the two changes even though the total stays at five.
 

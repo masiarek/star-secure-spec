@@ -32,6 +32,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Voter limit, maximum responses, classroom demo, automatic closure | Open | [Q-36 · What does 42 measure?](QUESTIONS.md#response-limit) |
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
+| Voter email privacy, another administrator, roster reuse, private delivery | Proposed | [Q-37 · Copy permissions](QUESTIONS.md#copy-email-privacy) |
 | Copy election, reuse voter emails, missing invitations, delivery queue, bounce | Proposed | [Q-37 · Copy and check invitations](QUESTIONS.md#copy-invitations) |
 | Finalized, Scheduled, Ready to run, Running, invitation timing, early close | Open | [Q-37 · Dashboard walkthrough](QUESTIONS.md#scheduled-status) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
