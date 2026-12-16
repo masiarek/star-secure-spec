@@ -11,3 +11,20 @@ jobs:
           persist-credentials: false
       - run: python3 traceability/check.py
       - run: python3 -m unittest discover -s traceability -p 'test_*.py'
+  plaintext:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phase1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked
+      - run: cargo test --locked
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/formats"
+          "$RUNNER_TEMP/formats/bin/python" -m pip install jsonschema==4.25.1
+          "$RUNNER_TEMP/formats/bin/python" check_schema.py

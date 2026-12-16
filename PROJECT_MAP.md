@@ -1,6 +1,6 @@
 # STAR Secure project map
 
-**Research draft. Implementation remains on hold.** Start with the question you need to answer. For review decisions see [readiness](PROCESS.md).
+**Research draft. [Phase 1 Rust work](phase1/README.md) is active on invented examples. Later phases remain on hold.** Start with the question you need to answer. For review decisions see [readiness](PROCESS.md).
 
 **New here?** Start with [the five-ballot puzzle](SCENARIOS.md). Then review [how the encrypted runoff works](RUNOFF.md). The current priority is one single-winner contest. See [what still blocks implementation](PROCESS.md) and [what each phase gate must freeze](GATES.md).
 
@@ -104,4 +104,4 @@ Keep STAR Secure requirements, scenarios and expected observations together here
 
 Use the [STAR Voting Library](https://github.com/masiarek/star-voting-library) for teaching, runnable reference elections and cross-method comparisons. Its [case index](https://github.com/masiarek/star-voting-library/tree/master/07_Concepts/YAML_test_case_index) helps locate a single dataset. Record the repository, revision and case ID when citing an external example. A library FR number has meaning only within its own document.
 
-The [BetterVoting application](https://github.com/masiarek/star-server) has its own code and tests. Keep its results separate from STAR Secure review evidence. Assign implementation ownership when a scoped implementation phase begins.
+The [BetterVoting application](https://github.com/masiarek/star-server) has its own code and tests. Keep its results separate from STAR Secure review evidence. See [Gate 1](GATES.md#gate-1) for the current scope and review roles.

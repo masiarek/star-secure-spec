@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic STAR plaintext v1",
+  "oneOf": [
+    {"$ref":"#/$defs/record"}, {"$ref":"#/$defs/evidence"},
+    {"$ref":"#/$defs/report"}, {"$ref":"#/$defs/review"}
+  ],
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-zA-Z0-9_-]{1,64}$"},
+    "setup": {
+      "type":"object","additionalProperties":false,"required":["election","candidates"],
+      "properties":{
+        "election":{"$ref":"#/$defs/id"},
+        "candidates":{"type":"array","minItems":2,"maxItems":100,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}
+      }
+    },
+    "attempt": {
+      "type":"object","additionalProperties":false,"required":["id","state","scores"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},
+        "state":{"enum":["CAST","CHALLENGED","ABANDONED"]},
+        "scores":{"type":"array","minItems":2,"maxItems":100,"items":{"type":"integer","minimum":0,"maximum":5}}
+      }
+    },
+    "record":{
+      "type":"object","additionalProperties":false,"required":["setup","attempts"],
+      "properties":{
+        "setup":{"$ref":"#/$defs/setup"},
+        "attempts":{"type":"array","maxItems":10000,"items":{"$ref":"#/$defs/attempt"}}
+      }
+    },
+    "evidence":{
+      "type":"object","additionalProperties":false,"required":["observed"],
+      "properties":{"observed":{"$ref":"#/$defs/record"}}
+    },
+    "count":{"type":"integer","minimum":0,"maximum":10000},
+    "report":{
+      "type":"object","additionalProperties":false,
+      "required":["setup","counted","challenged","abandoned","scores","finalists","preferences","status","winner"],
+      "properties":{
+        "setup":{"$ref":"#/$defs/setup"},
+        "counted":{"$ref":"#/$defs/count"},
+        "challenged":{"$ref":"#/$defs/count"},
+        "abandoned":{"$ref":"#/$defs/count"},
+        "scores":{"type":"array","minItems":2,"maxItems":100,"items":{"type":"integer","minimum":0,"maximum":50000}},
+        "finalists":{"type":["array","null"],"minItems":2,"maxItems":2,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+        "preferences":{"type":["array","null"],"minItems":3,"maxItems":3,"items":{"$ref":"#/$defs/count"}},
+        "status":{"enum":["DECIDED","NO_BALLOTS","UNRESOLVED_TIE"]},
+        "winner":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/id"}]}
+      }
+    },
+    "review":{
+      "type":"object","additionalProperties":false,
+      "required":["arithmetic","evidence","paper","reasons","scope","verdict"],
+      "properties":{
+        "arithmetic":{"enum":["CONSISTENT","INCONSISTENT"]},
+        "evidence":{"enum":["COMPLETE","INCOMPLETE","CONTRADICTORY"]},
+        "paper":{"const":"NOT_APPLICABLE"},
+        "reasons":{"type":"array","uniqueItems":true,"items":{"enum":["SETUP_MISMATCH","OMITTED_ATTEMPT","CONTRADICTORY_ATTEMPT","REPORT_MISMATCH","MISSING_EVIDENCE"]}},
+        "scope":{"const":"SYNTHETIC_ONLY"},
+        "verdict":{"enum":["VERIFIED","INCOMPLETE","REJECTED"]}
+      }
+    }
+  }
+}

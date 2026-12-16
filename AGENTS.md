@@ -2,7 +2,7 @@
 
 Use PROJECT_MAP.md for routing and `python3 -B traceability/lookup.py FR-04.7` for a focused read. Substitute the relevant active ID. Read related sources as the task requires.
 
-This repository contains a research specification and its documentation checks. Keep Rust and other election implementations out of this workstream until the owner explicitly starts a scoped implementation phase.
+This repository contains a research specification and its documentation checks. The owner has authorized Phase 1 Rust prototyping in phase1/ only. Follow GATES.md for the scope, review and freeze decisions. Keep later phases on hold. For Rust changes run the build, format, Clippy, integration and schema checks in phase1/README.md.
 
 - Read PROCESS.md, governance/WORKFLOW.md and the relevant clauses, questions and data before editing. The companion course is https://masiarek.github.io/requirements-guide/#agents.
 - Use synthetic examples only. Never commit participant data, voter records, operational logs or secrets.

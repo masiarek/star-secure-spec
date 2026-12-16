@@ -1,0 +1,75 @@
+{
+  "setup": {
+    "election": "base",
+    "candidates": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "attempts": [
+    {
+      "id": "K92",
+      "state": "CAST",
+      "scores": [
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "P21",
+      "state": "CAST",
+      "scores": [
+        5,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "M08",
+      "state": "CAST",
+      "scores": [
+        5,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "Z44",
+      "state": "CAST",
+      "scores": [
+        0,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "F32",
+      "state": "CAST",
+      "scores": [
+        0,
+        5,
+        2
+      ]
+    },
+    {
+      "id": "B17",
+      "state": "CHALLENGED",
+      "scores": [
+        0,
+        5,
+        0
+      ]
+    },
+    {
+      "id": "J60",
+      "state": "ABANDONED",
+      "scores": [
+        5,
+        5,
+        5
+      ]
+    }
+  ]
+}

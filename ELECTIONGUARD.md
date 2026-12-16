@@ -52,6 +52,6 @@ The repository was unarchived at review time. The long gap between commits does 
 
 ## Could we reuse Rust code?
 
-STAR Secure treats the Rust project as a reference for comparison. No implementation language or dependency has been selected.
+STAR Secure treats the Rust project as a reference for comparison. The plaintext prototype uses Rust. No cryptography language or dependency has been selected.
 
 Before adopting code, pin a revision, check its license and maintenance history, and document which verification boxes it implements. Compare published vectors and independently derived expected results with a separate verifier. Require review of dependencies, unsafe code, secret handling and the STAR-specific proofs. Agreement between two programs sharing the same tally routine is weak evidence of correctness.
