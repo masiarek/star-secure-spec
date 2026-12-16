@@ -10,6 +10,22 @@ The [scope](FSD.md#scope) prioritizes remote electronic voting. A separate super
 This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
 
+<a id="audiences"></a>
+## Who is this for?
+
+Pick a question you might face in your community. Each example uses invented ballots or a hypothetical scenario.
+
+<div class="audiences">
+<section><span>Current exercise</span><h3>Students and teachers</h3><p>Can every receipt match while the tally counts the wrong ballots?</p><a href="SCENARIOS.md">Solve the five-ballot puzzle →</a></section>
+<section><span>Future policy</span><h3>Homeowners and co-ops</h3><p>Ten members are eligible. Seven score candidates and two abstain. Did the group meet quorum?</p><a href="ROADMAP.md#abstention-quorum">Compare two quorum rules →</a></section>
+<section><span>Planned extension</span><h3>Clubs and associations</h3><p>A board has two vacancies. Can the third-highest scorer win a seat?</p><a href="ROADMAP.md#bloc">Follow both seats in Bloc STAR →</a></section>
+<section><span>Open research</span><h3>Election observers</h3><p>A voter sees one score and the device records another. What could reveal the error?</p><a href="SECURITY-ASSURANCE.md">Explore nine security questions →</a></section>
+<section><span>Future policy</span><h3>Community organizers</h3><p>Can a new officer take over an election without using the previous officer’s account?</p><a href="QUESTIONS.md#q-36">Review the handover exercise →</a></section>
+<section><span>Open research</span><h3>Developers and reviewers</h3><p>How can a verifier check the runoff while individual scores stay encrypted?</p><a href="RUNOFF.md">Trace the encrypted runoff →</a></section>
+</div>
+
+## Explore the specification
+
 [Roadmap · Single-winner STAR first, then Bloc STAR](ROADMAP.md#bloc) · [Future methods · Proportional STAR and Ranked Robin](ROADMAP.md#future-methods)
 
 [Start with Plurality and Approval · Compare reports for six methods](METHODS.md)
