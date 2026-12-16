@@ -30,12 +30,12 @@ The first review lacks evidence and returns INCOMPLETE. The second detects the a
 
 ## Working file contract, version 1
 
-Use the [JSON Schema](schema.json) for the shape of each file. This experimental version is selected by the program revision. Keep the files and programs from the same revision together. Each file is limited to 4 MiB. Use whole number literals for scores. Duplicate keys and unknown fields fail input validation.
+Use the [JSON Schema](schema.json) for the shape of each file. This experimental version is selected by the program revision. Keep the files and programs from the same revision together. Each file is limited to 4 MiB. Use regular files and integer literals for all numeric fields. JSON Schema considers 1.0 an integer. Both the format checker and Rust enforce the stricter spelling 1 before evaluating the scores. Scores outside the signed 64-bit input representation fail parsing. Representable integers outside 0–5 give SCORE_RANGE. Duplicate keys and unknown fields fail input validation.
 
 - **Record.** Supply one immutable setup with an election ID and ordered candidate IDs. Every attempt has a unique ID, state and one explicit score per candidate in setup order. IDs use 1–64 ASCII letters, digits, underscores or hyphens. Counts, ID uniqueness and score lengths are checked in Rust. An empty array of attempts is allowed.
 - **Report.** The setup travels with the count. Totals follow setup order. Exactly two tied leaders advance in setup order. Finalists and preferences are null when there is no runoff. The winner is null for either tie or an empty cast set.
 - **Evidence.** The teaching fixture wraps a second record in `observed`. It models an outside observer with the same setup and all attempt IDs, dispositions and scores. Compare by ID regardless of row order. Never use this plaintext exercise as an operational witness protocol. The example repeats the synthetic inputs to illustrate agreement. Neither program establishes where the observations came from.
-- **Review.** Compare the entire report with a fresh count. The verifier checks the supplied record against the observations separately. A different setup, a witnessed attempt absent from the record or a conflicting row gives SETUP_MISMATCH, OMITTED_ATTEMPT or CONTRADICTORY_ATTEMPT. List those reasons alphabetically, once each. Append REPORT_MISMATCH for any count report difference, then MISSING_EVIDENCE for an absent evidence argument or unwitnessed row. Contradictions take precedence. Paper is NOT_APPLICABLE. VERIFIED means agreement on these synthetic inputs only.
+- **Review.** Compare the entire report with a fresh count. The verifier checks the supplied record against the observations separately. A different setup, a witnessed attempt absent from the record or a conflicting row gives SETUP_MISMATCH, OMITTED_ATTEMPT or CONTRADICTORY_ATTEMPT. Include REPORT_MISMATCH for any count report difference and MISSING_EVIDENCE for an absent evidence argument or unwitnessed row. List all applicable reason codes alphabetically, once each. Contradictions take precedence. Paper is NOT_APPLICABLE. VERIFIED means agreement on these synthetic inputs only.
 - **Exit codes.** Zero means a successful count or VERIFIED. One means INCOMPLETE or REJECTED. Two means a usage, file or input error with no result. Omit the optional argument to model missing evidence. An explicitly supplied unreadable file is an input error. Invalid IDs, duplicate IDs, out-of-range scores, wrong lengths and size limits fail before counting. Structurally readable but false report values are checked by recomputation.
 
 ## Reproduce the checks
@@ -46,4 +46,17 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-The [integration tests](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/reference.rs) execute both binaries on the existing synthetic catalogue and boundary cases. The schema check also requires Python and the test-only jsonschema package. After the build, use `uv run --no-project --with jsonschema==4.25.1 check_schema.py` or follow the [CI workflow](https://github.com/masiarek/star-secure-spec/blob/main/.github/workflows/spec.yml).
+The [integration tests](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/reference.rs) execute both binaries on the existing synthetic catalogue and boundary cases. The schema check also requires Python and the test-only jsonschema package. After running the count and successful verification above, save the verifier output to `target/review.json`. Then use `uv run --no-project --with jsonschema==4.25.1 check_schema.py` or follow the [CI workflow](https://github.com/masiarek/star-secure-spec/blob/main/.github/workflows/spec.yml).
+
+## Trace from a module to a requirement
+
+The [Gate 1 scope](../GATES.md#gate-1) covers only these plaintext portions. Each test name below refers to the Rust integration suite. Follow the [test definitions](../TESTS.md) for the complete checks, including later work.
+
+| Rust module | Draft requirements exercised | Integration tests and source cases |
+|---|---|---|
+| `src/lib.rs` | FR-02.2, FR-03.1, FR-03.6, SEC-016 input shape | explicit_zero_and_invalid_inputs, strict_input_contract and boundaries · FT-30 and FT-09 |
+| `src/bin/count.rs` | FR-04.2 through FR-04.11, arithmetic of SEC-003 | published_counts, boundaries and explicit_zero_and_invalid_inputs · FT-09, FT-11, FT-12, FT-21 and FT-30 |
+| `src/bin/verify.rs` recount | FR-04.2 through FR-04.11, FR-05.1, SEC-003 and SEC-016 report checks | published_counts, changed_reports and walkthrough_and_wire_shape · AT-03, AT-03a, AT-03b, AT-03c and FT-21 |
+| `src/bin/verify.rs` evidence comparison | FR-05.2 through FR-05.4 and SEC-018 simulation | independent_dispositions_and_precedence and strict_input_contract · FT-14 and AT-18 |
+
+The two programs share the input types, parser and validation. A second reviewer should check for mistakes common to both. Real acceptance evidence, cryptographic verification and paper comparisons remain outside these tests.

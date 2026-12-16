@@ -9,7 +9,7 @@ fn count(Record { setup, attempts }: Record) -> Report {
             State::Cast => {
                 counted += 1;
                 for (sum, x) in scores.iter_mut().zip(&a.scores) {
-                    *sum += u32::from(*x);
+                    *sum += *x as u32;
                 }
             }
             State::Challenged => challenged += 1,

@@ -88,8 +88,7 @@ fn verify(input: &Path, claim: &Path, witness: Option<&Path>) -> Result<(Value, 
     } else {
         missing = true;
     }
-    reasons.sort_unstable();
-    reasons.dedup();
+
     let evidence_conflict = !reasons.is_empty();
     let consistent = recount(r) == report;
     if !consistent {
@@ -99,6 +98,8 @@ fn verify(input: &Path, claim: &Path, witness: Option<&Path>) -> Result<(Value, 
     if missing {
         reasons.push("MISSING_EVIDENCE")
     }
+    reasons.sort_unstable();
+    reasons.dedup();
     let verdict = if reject {
         "REJECTED"
     } else if missing {
@@ -107,10 +108,14 @@ fn verify(input: &Path, claim: &Path, witness: Option<&Path>) -> Result<(Value, 
         "VERIFIED"
     };
     Ok((
-        json!({"scope":"SYNTHETIC_ONLY","verdict":verdict,"reasons":reasons,
- "arithmetic":if consistent{"CONSISTENT"}else{"INCONSISTENT"},
- "evidence":if evidence_conflict{"CONTRADICTORY"}else if missing{"INCOMPLETE"}else{"COMPLETE"},
- "paper":"NOT_APPLICABLE"}),
+        json!({
+            "scope":"SYNTHETIC_ONLY",
+            "verdict":verdict,
+            "reasons":reasons,
+            "arithmetic":if consistent{"CONSISTENT"}else{"INCONSISTENT"},
+            "evidence":if evidence_conflict{"CONTRADICTORY"}else if missing{"INCOMPLETE"}else{"COMPLETE"},
+            "paper":"NOT_APPLICABLE"
+        }),
         verdict == "VERIFIED",
     ))
 }

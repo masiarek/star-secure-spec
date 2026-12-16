@@ -1,27 +1,27 @@
-"""Check the published formats against the Rust walkthrough. Run after cargo build."""
+"""Apply the Phase 1 lexical restrictions before checking the JSON structure."""
 import json
 from pathlib import Path
-import subprocess
+
 from jsonschema import Draft202012Validator
+
+
+def reject_number(token):
+    raise ValueError(f"Expected an integer literal, got {token}")
+
+
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate field")
+    return result
+
 
 root = Path(__file__).resolve().parent
 schema = json.loads((root / "schema.json").read_text())
 Draft202012Validator.check_schema(schema)
 validator = Draft202012Validator(schema)
-for path in (root / "examples").glob("*.json"):
-    validator.validate(json.loads(path.read_text()))
-
-
-def sample(program, *files, expected_exit=0):
-    result = subprocess.run(
-        [root / "target/debug" / program, *(root / "examples" / f for f in files)],
-        stdout=subprocess.PIPE, check=False,
-    )
-    if result.returncode != expected_exit:
-        raise SystemExit(f"{program} exited {result.returncode}")
-    validator.validate(json.loads(result.stdout))
-
-
-sample("count", "record.json")
-sample("verify", "record.json", "report.json", "evidence.json")
-sample("verify", "record.json", "report.json", expected_exit=1)
+for filename in ("examples/record.json", "examples/report.json", "examples/evidence.json",
+                 "target/result.json", "target/review.json"):
+    data = json.loads((root / filename).read_text(), object_pairs_hook=unique_fields,
+                      parse_float=reject_number, parse_constant=reject_number)
+    validator.validate(data)

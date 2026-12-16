@@ -257,3 +257,41 @@ fn walkthrough_and_wire_shape() {
         "INVALID_SHAPE"
     );
 }
+
+#[test]
+fn strict_input_contract() {
+    let mut r = case("base");
+    for bad in [json!(256), json!(-1), json!(99999)] {
+        r["attempts"][0]["scores"][0] = bad;
+        assert_eq!(run(COUNT, &[&r], 2), "SCORE_RANGE");
+    }
+    r["attempts"][0]["scores"][0] = json!(1.0);
+    assert_eq!(run(COUNT, &[&r], 2), "INVALID_JSON");
+    r["attempts"][0]["scores"][0] = json!(1);
+    r["setup"]["election"] = json!("base\n");
+    assert_eq!(run(COUNT, &[&r], 2), "INVALID_ID");
+    let malformed = std::env::temp_dir().join(format!("star-invalid-{}", std::process::id()));
+    fs::create_dir(&malformed).unwrap();
+    assert_eq!(
+        star_plaintext::record(&malformed).err().unwrap(),
+        "READ_ERROR"
+    );
+    let path = malformed.join("duplicate.json");
+    fs::write(
+        &path,
+        r#"{"setup":{"election":"x","election":"y","candidates":["A","B"]},"attempts":[]}"#,
+    )
+    .unwrap();
+    assert!(star_plaintext::record(&path)
+        .err()
+        .unwrap()
+        .starts_with("INVALID_JSON"));
+    fs::remove_dir_all(malformed).unwrap();
+    let r = case("base");
+    let mut lie = count(&r);
+    lie["winner"] = json!("B");
+    assert_eq!(
+        run(VERIFY, &[&r, &lie], 1)["reasons"],
+        json!(["MISSING_EVIDENCE", "REPORT_MISMATCH"])
+    );
+}

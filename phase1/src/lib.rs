@@ -21,7 +21,7 @@ pub enum State {
 pub struct Attempt {
     pub id: String,
     pub state: State,
-    pub scores: Vec<u8>,
+    pub scores: Vec<i64>,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -45,6 +45,9 @@ pub struct Report {
 }
 
 pub fn read_json<T: serde::de::DeserializeOwned + Serialize>(path: &Path) -> Result<T, String> {
+    if !path.is_file() {
+        return Err("READ_ERROR".into());
+    }
     let mut data = Vec::new();
     std::fs::File::open(path)
         .map_err(|_| "READ_ERROR")?
@@ -54,6 +57,8 @@ pub fn read_json<T: serde::de::DeserializeOwned + Serialize>(path: &Path) -> Res
     if data.len() > 4_194_304 {
         return Err("FILE_LIMIT".into());
     }
+    // Parse directly into deny_unknown_fields structs FIRST. Derived struct
+    // visitors reject repeated fields before Value can collapse them.
     let parsed: T = serde_json::from_slice(&data)
         .map_err(|e| format!("INVALID_JSON at line {} column {}", e.line(), e.column()))?;
     // Serde also accepts positional structs and omitted Option fields. Require the exact wire shape.
@@ -98,7 +103,7 @@ pub fn validate(r: Record) -> Result<Record, String> {
         if a.scores.len() != n {
             return Err(format!("SCORE_COUNT {}", a.id));
         }
-        if a.scores.iter().any(|&x| x > 5) {
+        if a.scores.iter().any(|x| !(0..=5).contains(x)) {
             return Err(format!("SCORE_RANGE {}", a.id));
         }
     }

@@ -25,6 +25,8 @@ jobs:
       - run: cargo build --locked
       - run: cargo test --locked
       - run: |
+          target/debug/count examples/record.json > target/result.json
+          target/debug/verify examples/record.json target/result.json examples/evidence.json > target/review.json
           python3 -m venv "$RUNNER_TEMP/formats"
           "$RUNNER_TEMP/formats/bin/python" -m pip install jsonschema==4.25.1
           "$RUNNER_TEMP/formats/bin/python" check_schema.py
