@@ -367,6 +367,37 @@ Sources include the [original starvote fixture](https://github.com/larryhastings
 
 **Isolation check.** Start with a closed rehearsal containing 16 ballots. Prepare a new draft from it. Expect a new election ID, zero ballots, no inherited roster, invitations, keys, receipts, results, approvals or scheduled actions. The original remains closed. Try importing an old signed record. Reject it even if the candidates match. Repeat with an experienced administrator and verify identical checks.
 
+<a id="practice-import"></a>
+## Can I load the election setup now and supply practice ballots later?
+
+**Deferred training proposal.** [BetterVoting issue 616](https://github.com/Equal-Vote/bettervoting/issues/616) suggests two uploads or one file with two sections. Start with a reusable setup template as in [issue 90](https://github.com/Equal-Vote/bettervoting/issues/90). A trainer can then ask the class to predict the result before revealing the synthetic ballots.
+
+1. **Preview the setup.** Show the format version, contest, method, seats and candidate IDs with their labels. For this lesson accept one single-winner STAR contest. Flag the mixed Plurality, Approval and STAR example as unsupported. Let the trainer prepare a separate STAR template. Never silently drop contests or apply [personal defaults](QUESTIONS.md#admin-preferences) over imported choices.
+2. **Confirm and freeze a practice draft.** Assign a fresh practice ID and a revision identifying the reviewed setup. Give the trainer a blank ballot file for that revision. Exclude email addresses, voter IDs, credentials and approvals. Freezing sends no invitations and opens no voting.
+3. **Preview the batch.** Match the practice ID, revision, contest and candidate IDs. Report errors by row and field. Require one integer score from 0 through 5 per candidate for this exercise. Reject the whole batch on error. Show the row count and require confirmation before counting.
+4. **Check the result.** Display and export a report marked **Practice** with the setup reference, batch ID, count, totals, finalists and runoff. Compare with the answer key. Keep all practice records inside the [rehearsal boundary](FSD.md#fr-07-3).
+
+**Try the two-file exercise.** The setup below uses JSON for named fields. Assume the preview assigns practice ID `demo7` and revision `r1`. The second file uses CSV with candidate IDs as column headings.
+
+```json
+{"version":1,"contest":"chair","method":"STAR","seats":1,"candidates":{"A":"Ash","B":"Birch","C":"Cedar"}}
+```
+
+```csv
+practice,revision,contest,batch,A,B,C
+demo7,r1,chair,b1,5,0,0
+demo7,r1,chair,b1,5,4,1
+demo7,r1,chair,b1,5,4,1
+demo7,r1,chair,b1,0,5,2
+demo7,r1,chair,b1,0,5,2
+```
+
+Birch leads with 18 points, Ash has 15 and Cedar has 6. Ash wins the runoff 3–2. Compare the five counted rows in the [answer key](data/RESULTS.md#base). Equal scores across two rows can represent two ballots. Replaying batch `b1` must leave the count at five. Reject changed contents under the same batch ID.
+
+**Try a failure before counting.** Change the last Cedar score to 6. Expect “Row 5, C — enter an integer from 0 through 5” and zero rows added. Try a stale revision or duplicate column heading. Both should also leave the rehearsal unchanged.
+
+**One file?** A self-contained lesson could package setup and sample ballots together using the [YAML example](#copies-vs-weight). Preview both sections before saving anything and retain separate confirmation steps. The file format and version rules remain open. [FT-32](TESTS.md#ft-32) covers copying a rehearsal into a fresh draft. These import exercises extend beyond that check.
+
 <a id="receipt-exports"></a>
 ## What should a voter be able to prove?
 
