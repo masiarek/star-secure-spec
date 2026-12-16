@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=8">
+<link rel="stylesheet" href="web/lab.css?v=9">
 <script type="module" src="web/lab.mjs?v=8"></script>
 </head>
 <body>
 <header>
   <div class="wrap line">
-    <strong><span class="star">★</span> STAR Secure</strong>
+    <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
+    <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create an election on BetterVoting (opens in a new tab)">Create an election <span aria-hidden="true">↗</span></a>
     <nav aria-label="Learn more about STAR Voting">
       <a href="https://www.equalvote.org/" target="_blank" rel="noopener">Equal Vote Coalition</a>
       <a href="https://www.starvoting.org/" target="_blank" rel="noopener">STAR Voting</a>
       <a href="https://masiarek.github.io/star-voting-library/" target="_blank" rel="noopener">STAR Voting Library</a>
     </nav>
-    <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
   </div>
 </header>
 <dialog id="instructions" aria-labelledby="help-title">
