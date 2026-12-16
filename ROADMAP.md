@@ -212,6 +212,22 @@ expected:
 
 **Proposed for future multi-contest ballots.** A member wants to vote for directors and treasurer while declining to choose a president. Offer **Abstain from this contest** alongside the scoring form. Keep the choice private. Show “President — abstained” on the private review screen and allow correction before commitment. Keep scores and abstention mutually exclusive. Ask before clearing scores. A missing answer prompts review and never silently becomes an abstention.
 
+<a id="budget-vote"></a>
+### Did the budget pass?
+
+[BetterVoting issue 519](https://github.com/Equal-Vote/bettervoting/issues/519) shows why “Abstain wins” answers the wrong question. A plurality contest treated Abstain as a competing option. For a future budget motion, count **Yes**, **No** and **Abstain** separately. Apply the approval rule announced before voting.
+
+**Example report.** Of 13 ballots, 5 said Yes, 2 said No and 6 explicitly abstained. Assume quorum was met. The same responses give different outcomes under two possible rules.
+
+| Rule requiring more than half | Yes share | Yes votes needed | Budget outcome |
+|---|---|---:|---|
+| Count only Yes and No | 5 of 7 (71.4%) | 4 | Approved |
+| Count all submitted ballots including abstentions | 5 of 13 (38.5%) | 7 | Not approved |
+
+If the rule or quorum evidence is missing, show **Decision pending**. The 13 responses alone cannot establish [quorum](#abstention-quorum). With zero Yes and zero No, the first rule has no denominator. Flag that case for the predeclared procedure.
+
+**Check the wording.** A later comment on the issue describes counting skipped contests as abstentions. In this proposal, show “Skipped” separately from “Abstained” on the [private review screen](RELATED.md#review-or-receipt). If all six had skipped, claiming that six people deliberately abstained would add information the ballot never recorded. A STAR runoff with equal finalist scores likewise tells us only that the ballot gave neither finalist a preference.
+
 <a id="abstention-quorum"></a>
 ### Ten eligible voters · Does an abstention count toward quorum?
 
