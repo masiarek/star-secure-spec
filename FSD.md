@@ -155,7 +155,7 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 - <a id="fr-07-1"></a>**FR-07.1** Before the polls open, test every supported reference configuration with the synthetic cases, including every boundary case, and publish the results.
 - <a id="fr-07-2"></a>**FR-07.2** In P during voting, take managed devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
   Challenge every scripted attempt.
-- <a id="fr-07-3"></a>**FR-07.3** No test attempt may ever enter the cast set of a real election.
+- <a id="fr-07-3"></a>**FR-07.3** No test attempt may ever enter the cast set of a real election. A [rehearsal](ROADMAP.md#rehearsal) may supply template fields only. Create a new draft with a fresh election ID and no inherited voting records, secrets or approvals.
 
 <a id="fr-08"></a>
 ### FR-08 · Continue
@@ -191,6 +191,7 @@ In supervised profile P, single-use device activation with ballot accounting may
 
 The voter shall receive independently retainable evidence that binds the receipt to the encrypted record.
 The receipt shall carry a signature of the system, so that the voter can prove it was issued ([FR-09](#fr-09)).
+Never expose individual cast scores in exports or return them through a receipt lookup. See [receipt and export examples](ROADMAP.md#receipt-exports).
 The verification interface shall distinguish a fingerprint match from confirmation of cast status and from verification of the final tally.
 
 <a id="sec-003"></a>
