@@ -12,6 +12,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Topic and related terms | Standing | Read next |
 |---|---|---|
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
+| Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) |
+| Hosting, email costs, billing, sponsorship, donations | Open | [Q-36 · Keeping the service free](QUESTIONS.md#operating-costs) |
 | Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |
 | Results viewing, administrator access, live totals, secret ballot, show of hands | Open | [Q-08 · Who sees results and when](QUESTIONS.md#results-viewing) |
 | Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |

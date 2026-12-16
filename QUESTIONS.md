@@ -577,6 +577,31 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 | Give a monitor access to the eight-voter election. | Show only approved status information. Withhold individual participation, receipt lookups and unreleased totals. Review small-group disclosure under [Q-08](#q-08). |
 | Change a display name or copy another organization’s short URL. | The accountable body, permissions and election evidence remain unchanged. A URL never grants administrative rights. |
 
+<a id="administrator-registration"></a>
+### How does a new administrator get started?
+
+The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
+
+- [Try a practice ballot](practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
+- **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
+- **Sign in** to return to [elections you manage](#managed-elections).
+
+**Review exercise.** Two people register using the same association name. Neither gains control of the association by typing its name. How should the first representative prove authority? Who can approve the next administrator? Keep those questions open. Voters following an [invitation](#q-38) should never need administrator registration.
+
+Give the organization a permanent internal ID that survives a change of officers. If branded links are added later, a short name (URL slug) must be unique wherever it appears. For example, two administrators could each choose `oak` under a per-user rule, but only one organization can occupy the shared path `/org/oak`.
+
+<a id="operating-costs"></a>
+### How could a free service cover hosting and email?
+
+**Proposal.** Keep practice free. Volunteers can give their time, but someone still has to cover hosting and message delivery. For a future hosted election, give the organizing body an estimate before it commits to a date. Keep voting, receipts and verification free for voters.
+
+**Example.** For 500 eligible voters, budget for 500 invitations and up to 500 reminders. That is up to 1,000 emails before receipts or retries. Include hosting through the agreed period for keeping evidence available.
+
+- **Voluntary donations.** An About page could link to a nonprofit’s own donation page once it agrees to participate. Explain who receives the money and whether it supports this service. Keep fundraising away from registration, ballots and receipts. Keep donor records separate from election data.
+- **Cost recovery.** If free capacity falls short, a sponsor or the organizing body could cover agreed provider costs directly before scheduling. Disclose any required amount as a cost. Leave the recipient, funding limits and responsibility for overruns open.
+
+**Review exercise.** A sponsor withdraws the day after voting opens. Before scheduling, identify how the organization would finish the election and preserve access to results and evidence. Funding must confer no administrative privileges or early access to results.
+
 <a id="managed-elections"></a>
 ### Which elections should appear under “Elections I manage”?
 
