@@ -12,6 +12,7 @@
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
 | Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
 | Low priority · deferred | [Voter quorum and winning thresholds](#participation) | Revisit when a specific organization requires a participation or winner rule. |
+| Low priority · deferred | [Sandbox ballot copies](#sandbox-copies) | Reproduce a synthetic tally from compact input and save the exercise for reuse. |
 | Optional experiment · deferred | [Phone-assisted paper counting](#phone-count) | Compare staff time and transcription accuracy against manual entry on mock ballots. |
 | Separate scope decisions | Multiple contests, district-specific rules and mixed voting channels | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
@@ -59,6 +60,35 @@ These are backlog cases. Keep them outside the single-winner [traceability matri
 | BLOC-03 | Include Ash as a finalist again or omit the first three ballots after Ash wins. | Reject the repeated candidate or changed cast set, even if the reported arithmetic is internally consistent. |
 | BLOC-04 | Run the same inputs for one seat. | Match the single-winner result for seat one, Ash. No second opening. |
 | BLOC-05 | Publish the Ash–Cedar comparison without authorization. | Reject the extra opening under a finalist-only policy. Neither seat used that pair. |
+| BLOC-06 | [Three candidates remain tied](#bloc-06) with no final fallback. | Report zero seats awarded. Do not run either runoff. |
+
+<a id="bloc-06"></a>
+### BLOC-06 · What should a voter see when the count stops?
+
+**Unresolved tie · 0 of 2 seats awarded.** Three ballots counted. All three candidates remain tied for the two finalist positions for seat 1. The configured rules provide no further tie-break. No runoff occurred. Seat 2 has not started.
+
+| Seat | Stage reached | Result |
+|---|---|---|
+| 1 | Selecting two finalists | A, B and C remain tied. No winner. |
+| 2 | Waiting for the first winner | All three candidates remain eligible. |
+
+**Why did the count stop?** In candidate order A, B, C the synthetic ballots are (3, 4, 5), (5, 3, 4) and (4, 5, 3). The example uses a 0–5 scale, full ballot weight and no final fallback after the two built-in tie checks.
+
+| Candidate | Total score | Ballot preferences across pairs | Matchups won | Five-star scores |
+|---|---|---|---|---|
+| A | 12 | 3 | 1 | 1 |
+| B | 12 | 3 | 1 | 1 |
+| C | 12 | 3 | 1 | 1 |
+
+**Read A’s row.** One voter prefers A over B and two prefer A over C. That gives A three preferences and one matchup win. B beats A, C beats B and A beats C, each by 2–1. No voter scores either member of any pair equally. Three pairs times three ballots gives nine comparisons, with three voters throughout.
+
+**Reviewer check.** The supplied transcript counts preferences. Matchups won is a separate explanatory column. Freeze which measure controls advancement under [Q-03](QUESTIONS.md#q-03). This symmetric case cannot distinguish the rules. Use the control below. Reorder candidates and ballots and expect the same unresolved outcome. Reject any report that silently fills seats by display order. A correctly verified count can still leave the outcome unresolved.
+
+**Control where the rule matters.** Try (0, 1, 2), (0, 1, 3), (1, 2, 0) and (4, 1, 0). Each candidate scores 5. B beats A 3–1 and both comparisons involving C split 2–2. Counting ballot preferences gives A 3, B 5, C 4 and advances B and C. Counting outright matchup wins gives A 0, B 1, C 0 and leaves the second finalist unresolved at this step.
+
+**Publication boundary.** The breakdown above uses invented ballots. For encrypted reports show only evidence authorized under [Q-08](QUESTIONS.md#q-08). Keep the public outcome, the verification verdict and the detailed count log separate. Identify the frozen rule version and the procedure for referring an unresolved tie to the responsible authority.
+
+Compare [BetterVoting issue 348](https://github.com/Equal-Vote/bettervoting/issues/348) and the library’s [similar rotating-score case](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/cases/cases_pages/b484mbm_tie_every_rung.html). Check the configured tie rules before comparing winners across systems.
 
 ### What changes under encryption?
 
@@ -121,3 +151,54 @@ Use a controlled test phone with local processing. Keep images out of the photo 
 Compare the same mock batch against an independently double-checked hand count. Record staff minutes including review, missed errors, corrections, rescans and unresolved papers. Compare both score totals and runoff preferences. Defer further work if review eliminates the time saving or any unexplained discrepancy remains.
 
 Before any broader use, resolve [paper design](QUESTIONS.md#q-02), [audit independence](QUESTIONS.md#q-09), device custody, privacy, duplicate prevention and who may adjudicate unclear marks. A verified encrypted sum cannot establish that a camera read the paper correctly.
+
+
+<a id="sandbox-copies"></a>
+## Sandbox · Enter repeated ballots once
+
+**Low priority · proposed teaching exercise.** As a demonstrator, I want to enter a repeated score pattern once, keep candidate order fixed and replay the same example later. Start with a local synthetic sandbox. A count of copies represents separate fictional voters. Weighted voting rights, official paper transcription and imports into an election remain separate decisions.
+
+| Copies | A | B | C |
+|---|---|---|---|
+| 3 | 4 | 1 | 5 |
+
+**Expected report.** Show one input row, three ballots and score totals A 12, B 3, C 15. In single-winner STAR, C defeats A 3–0 with zero equal preferences. Entering three separate rows with one copy each must reproduce both rounds. In a two-seat Bloc STAR exercise, remove C and A defeats B 3–0 for seat 2.
+
+**Proposed review checks**
+
+- Default Copies to 1. Reject zero, negative, fractional or missing explicit counts and totals over the declared exercise capacity before accepting any rows. Check each score is an integer from 0 through 5.
+- Show candidate IDs in the saved order. Save the method, seat count, tie rules, ordered IDs and compact rows locally. On reload, recompute the report and compare it with the original. Mark every view and export as synthetic.
+- Consider CSV or YAML import later. Require an explicit format version and candidate mapping. Preview the expanded count. Reject ambiguous columns or incompatible methods without partially loading a case.
+- Keep sandbox records outside election evidence. Never convert a saved demo into cast ballots. If encryption is exercised, create a fresh commitment with independent randomness for each copy. Only the plaintext totals and outcomes should repeat.
+
+Compare BetterVoting’s [demo multiplier](https://github.com/Equal-Vote/bettervoting/issues/349), [YAML proposal](https://github.com/Equal-Vote/bettervoting/issues/778) and [sandbox](https://bettervoting.com/sandbox). These are design references. No file compatibility is assumed.
+
+<a id="copies-vs-weight"></a>
+### Does one ballot with weight 3 equal three ballots?
+
+For the arithmetic below, yes. For voter accounting, no. Assume the same multiplier applies to both score and runoff contributions.
+
+| Scenario | Voters | Cast ballots | Total weight | A, B, C points | C over A |
+|---|---:|---:|---:|---|---|
+| Three sandbox copies, each weight 1 | 3 simulated | 3 | 3 | 12, 3, 15 | 3 voters |
+| One hypothetical voter with weight 3 | 1 | 1 | 3 | 12, 3, 15 | 1 voter contributing 3 units |
+
+**Suggested sandbox interaction.** Choose **Add sample ballots**, set A to 4, B to 1 and C to 5, then enter **Copies = 3**. Preview three rows before adding them. For similar ballots, duplicate a row, edit the changed scores and check the total. For example, changing one C from 5 to 4 gives C 14 points and a 2–0 runoff with one equal preference. Sharing a device only affects entry workflow. Clear the previous scores between independent entries.
+
+**Why use YAML?** CSV is enough for repeated rows. A reusable test case can also carry rules and expected results. This illustrative YAML uses an explicit count to disambiguate the shorthand `3: 4, 1, 5`. It is a design sketch for a future importer.
+
+```yaml
+format: sandbox-example-v1
+method: STAR
+seats: 1
+candidates: [A, B, C]
+ballots:
+  - copies: 3
+    scores: [4, 1, 5]
+expected:
+  ballots: 3
+  totals: [12, 3, 15]
+  winner: C
+```
+
+**Deferred policy question.** If an HOA ever assigns unequal voting rights, define the rule per contest and freeze each authorized entitlement before opening. A member might have three shares for a budget vote and one vote for a director. Keep weights off the ordinary ballot form. A different URL must never confer voting power. Reject a weight field in a copies-only import. Review quorum units, changes of ownership, privacy of distinctive weights and how to prove each entitlement was used once. For a 0–5 encrypted score with integer weights, size the maximum total using five times the sum of eligible weights. Revisit tie rules and verification before enabling such a profile.
