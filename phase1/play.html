@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=18">
-<script type="module" src="web/lab.mjs?v=17"></script>
+<title>Single Winner STAR · STAR Voting Lab</title>
+<link rel="stylesheet" href="web/lab.css?v=19">
+<script type="module" src="web/lab.mjs?v=18"></script>
 </head>
 <body>
 <header>
   <div class="wrap line">
     <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
+    <nav class="lab-links" aria-label="Voting labs">
+      <a id="lab-star" href="https://masiarek.github.io/star-secure-spec/phase1/play.html?v=labs-1" aria-current="page" target="_blank" rel="noopener noreferrer" aria-label="Single Winner STAR (opens in a new tab)">Single Winner STAR</a>
+      <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
+      <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
+    </nav>
     <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create an election on BetterVoting.com (opens in a new tab)"><span class="create-action">Create an election on </span>BetterVoting.com <span aria-hidden="true">↗</span></a>
-    <nav aria-label="Learn more about STAR Voting">
+    <nav class="resources" aria-label="Learn more about STAR Voting">
       <a href="https://www.equalvote.org/" target="_blank" rel="noopener">Equal Vote Coalition</a>
       <a href="https://www.starvoting.org/" target="_blank" rel="noopener">STAR Voting</a>
       <a href="https://masiarek.github.io/star-voting-library/" target="_blank" rel="noopener">STAR Voting Library</a>
@@ -35,6 +40,7 @@
   <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
   <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
   <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
+  <p>Choose <strong>Approval Voting</strong> to try a checklist ballot. The links at the top open a new tab so you can keep your edits here.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
   <p><strong>Thank you, Larry Hastings,</strong> for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. Your round-by-round reports inspired the Lab’s live text report.</p>
 </dialog>
@@ -54,6 +60,7 @@
       <select id="method" autocomplete="off">
         <option value="star" selected>Single Winner STAR Voting</option>
         <option value="bloc">Bloc STAR Voting</option>
+        <option value="approval">Approval Voting</option>
       </select>
     </label>
     <label class="scenario">Scenario <span id="position" aria-live="polite" aria-atomic="true"></span><select id="scenario" disabled></select></label>
@@ -158,7 +165,8 @@
 <footer class="study">
   <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
   <span id="objective"></span>
-  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
+  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
+  <a class="donate" href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
 </footer>
 <dialog id="lessons" aria-labelledby="guide-title">
   <form method="dialog" class="line">

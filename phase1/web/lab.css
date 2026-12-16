@@ -133,10 +133,41 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
  .tools select{width:54%}
 }
 
-header nav{display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap}
 header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
-header .create{margin-right:auto;margin-left:8px;font-weight:600}
 header a:hover{color:#ffcf70}
+
+header .wrap{gap:8px 12px}
+header .lab-links{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;background:#09212a;border-radius:9px;padding:3px}
+.lab-links a{font-weight:600;line-height:20px;text-decoration:none;border-radius:6px;padding:5px 8px}
+.lab-links a:hover{background:#24515c}
+.lab-links a[aria-current]{color:#104d45;background:#dcf1ed}
+header .resources{display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap}
+header .create{font-weight:600;margin-right:auto}
+footer .donate{font-weight:600;text-underline-offset:4px}
+@media(max-width:540px),(min-width:1121px) and (max-width:1250px){
+ header .create-action{display:none}
+}
+@media(max-width:1120px){
+ header .resources{flex-basis:100%}
+ header .create{margin-right:0}
+}
+@media(max-width:960px){
+ header .wrap{max-width:none}
+}
+@media(min-width:740px) and (max-width:870px){
+ header .lab-links,header .resources{order:1;flex-basis:auto;font-size:13px}
+ .lab-links a{padding-inline:6px}
+}
+@media(max-width:739px){
+ header .wrap{gap:9px}
+ header .lab-links{order:1;flex-basis:100%}
+ .lab-links a{flex:auto;text-align:center;padding-inline:5px}
+ header .resources{order:2;gap:5px 12px;font-size:13px}
+}
+@media(max-width:400px){
+ .lab-links a{font-size:13px}
+ .lab-links a span{display:none}
+}
 #position{font-variant-numeric:tabular-nums}
 #other-lab{font-weight:650;text-underline-offset:4px;margin-left:auto;padding:5px 0}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
@@ -232,12 +263,7 @@ header a:hover{color:#ffcf70}
  #undo{padding:6px 8px;font-size:14px}
  #live-text{font-size:12px;max-height:78em}
 }
-@media(max-width:960px){
- header nav{flex-basis:100%;gap:6px 16px}
-}
 @media(max-width:540px){
- header .create-action{display:none}
- header nav{font-size:13px;gap:6px 12px}
  #lessons{padding-inline:15px}
  #lessons h2{font-size:18px}
  #lessons h3{font-size:16px;gap:8px}
