@@ -92,7 +92,7 @@ The tally uses five records.
 Every receipt matches.
 Can the tally still be wrong?
 
-[Try the substitution scenario](SCENARIOS.md) before reading [the expected results](data/expected.json).
+[Try the substitution scenario](SCENARIOS.md) before reading [the expected results](data/RESULTS.md).
 Then inspect [SEC-003](FSD.md#sec-003) to see what an independent verifier must establish, and question 4 of the scenario to see what it cannot.
 
 | Review question | Read |

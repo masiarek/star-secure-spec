@@ -66,6 +66,7 @@ def check_examples():
     require(swap["record_states"] == {"B17": "CAST", "K92": "CHALLENGED"}
             and swap["arithmetic"] == "CONSISTENT", "swap metadata")
     print(len(groups), "arithmetic cases and", len(variants), "altered reports checked")
+    return master["candidates"], groups, answers
 
 
 def check_capacity():
@@ -156,10 +157,13 @@ def matrix():
 
 
 if __name__ == "__main__":
-    check_examples()
+    import results
+    report = results.render(*check_examples())
     check_capacity()
     output = matrix()
     if sys.argv[1:] == ["--write"]:
         (ROOT / "traceability/RTM.md").write_text(output, encoding="utf-8")
+        (ROOT / "data/RESULTS.md").write_text(report, encoding="utf-8")
+    require(read("data/RESULTS.md") == report, "stale answer key, regenerate with --write")
     require(read("traceability/RTM.md") == output, "stale matrix, regenerate with --write")
     print(output.splitlines()[4])

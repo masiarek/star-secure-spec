@@ -1,5 +1,7 @@
 # Synthetic data dictionary
 
+**[Read the answer key · Ballots, scores and runoff votes](RESULTS.md)**
+
 [What are synthetic inputs?](../GLOSSARY.md#synthetic-inputs)
 
 The [Bloc STAR fixture](bloc-two-seats.yaml) is a standalone future-scope example for the [roadmap](../ROADMAP.md#bloc). Its expected winners are separate from the single-winner catalogue.
@@ -15,7 +17,7 @@ A, B and C are integer scores.
 Even abandoned selections are visible here solely for arithmetic testing.
 Never publish this format for actual voters.
 
-[Expected results](expected.json) has one key per case, plus three deliberately incorrect reports defined in [the scenarios](../SCENARIOS.md).
+The [JSON file for automated checks](expected.json) has one key per case, plus three deliberately incorrect reports defined in [the scenarios](../SCENARIOS.md).
 Preferences are keyed by candidate ID, independent of ranking order.
 Null means no runoff or no winner, as applicable.
 DECIDED describes arithmetic only.
