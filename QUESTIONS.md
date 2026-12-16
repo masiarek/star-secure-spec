@@ -167,6 +167,23 @@ Opening the full pairwise matrix would add transparency, for example by showing 
 It lists which aggregates are opened (scores, the finalist pair, tie-break pairs), at which level (contest or polling place), the smallest batch that may be reported on its own, and when.
 The verifier rejects any opening outside the policy ([SEC-004](FSD.md#sec)).
 
+<a id="results-viewing"></a>
+### Who can see results, and when?
+
+**Proposed default for discussion.** Decide [who may vote](#q-38), who can see individual choices and who can see totals separately. A secret ballot can have public results. A poll that shows named choices to administrators or a show of hands that reveals them to participants falls outside ballot secrecy goal G-3 and [SEC-004](FSD.md#sec-004).
+
+| Stage | Election administrators | Voters and public observers |
+|---|---|---|
+| Voting open | Monitor operations without candidate totals or projections. | Voters can check their own submission status. No running results. |
+| Closed, review underway | Coordinate review of the frozen record. No privileged preview of standings. | Show review progress. Keep results pending. |
+| Results released | See the same published totals as everyone else. | See authorized totals, the outcome and the separate verification verdict. |
+
+Independent reviewers need the evidence authorized for their role. Keep unresolved issues visible even if results are withheld. Closing the polls alone never certifies an outcome. See [review rules](FSD.md#fr-05).
+
+**Try the privacy check.** An administrator sees totals of 31, 24 and 18 stars. One known voter casts a ballot. The totals become 36, 25 and 18. Subtraction reveals that voter’s scores of 5, 1 and 0. Check dashboards, exports and APIs for the same disclosure, including overlapping reports after close.
+
+**Open decision.** Who authorizes release, and what can be published for a small group or a disputed result? An administrator-only result would also need a way for independent observers to check the outcome.
+
 **Affects.** SEC-004, SEC-014, HE steps 5 and 6, FR-01.
 
 <a id="q-09"></a>
