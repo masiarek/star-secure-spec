@@ -38,7 +38,8 @@ The encryption randomness must come from a source the voting device cannot steer
 
 1. Authenticate the frozen election context, checkpoint history, close record and trustee roster.
    Validate the evidence for single-use authorizations, uniqueness, dispositions and challenge openings.
-   Check each CAST disposition against evidence created outside the voting device ([SEC-018](FSD.md#sec-018)).
+   Check each disposition against evidence created outside the voting device ([SEC-018](FSD.md#sec-018)).
+   In profile E, reconcile the acceptance records with the published commitments in both directions, so that an accepted cast can be neither relabelled ABANDONED nor left out.
    Reconcile with independent issuance and receipt evidence.
    Disallow unresolved records.
 2. Reconstruct the cast set from that evidence.

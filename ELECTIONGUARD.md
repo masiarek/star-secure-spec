@@ -13,7 +13,7 @@ Search the PDF for the numbered **Verification** boxes below. The numbers refer 
 | SEC-002 | 8, confirmation codes | Show the receipt match, final disposition and tally verdict separately. | AT-02 |
 | SEC-003 | 9, equations (9.A) and (9.B), ballot aggregation | Recompute both score and runoff columns from the same authenticated cast set. | AT-03, AT-03a, AT-03b |
 | SEC-003, SEC-006 | 10–11, tally decryption and contents | Check the exact authorized openings, derive finalists, count equal preferences and apply the declared tie rule. | AT-03c, AT-06, FR-04 |
-| SEC-003, SEC-018 | 13–14, challenged ballots | Verify challenges and obtain independent evidence of which attempts were cast. | AT-03, AT-18 |
+| SEC-003, SEC-018 | 13–14, challenged ballots | Verify challenges and obtain independent evidence of which attempts were cast. In profile E reconcile acceptance records with every published disposition, including ABANDONED. | AT-03, AT-18 |
 
 [Read the acceptance criteria](TESTS.md#security-tests) · [Inspect the encrypted tally design](HE.md) · [Review the suite decision](QUESTIONS.md#q-20)
 
