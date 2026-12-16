@@ -1,7 +1,17 @@
-// Keep the two comparison cases aligned by column, even as the menu changes.
+// The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
 export const examples = {
+  snacks: {
+    title: 'Snacks · Everyone agrees',
+    objective: 'See how different scores can express the same preference.',
+    names: ['Popcorn','Pretzels','Chips'],
+    rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
+    tip: 'Different scores, same preference',
+    lesson: 'Every ballot rates Popcorn above Pretzels. If one new ballot gives Pretzels 5 and Popcorn 0, who will lead on points? Who will win the runoff?',
+    add: [0,5,0]
+  },
   surprise: {
     title: 'Ice cream · Runoff surprise',
+    objective: 'Find out how the points leader can lose the runoff.',
     names: ['Vanilla','Chocolate','Mint'],
     rows: [[5,0,0],[5,4,1],[5,4,1],[0,5,2],[0,5,2]],
     tip: 'Can Chocolate catch Vanilla?',
@@ -10,6 +20,7 @@ export const examples = {
   },
   lunch: {
     title: 'Lunch · Same totals A',
+    objective: 'See why a one-star lead on a ballot earns a full runoff vote.',
     names: ['Pizza','Tacos','Soup'],
     rows: [[5,4,0],[5,4,0],[0,3,0]],
     tip: 'Can the same totals give a different winner?',
@@ -18,58 +29,56 @@ export const examples = {
   },
   dessert: {
     title: 'Dessert · Same totals B',
+    objective: 'Compare the same totals and see how equal scores change the outcome.',
     names: ['Cake','Pie','Flan'],
     rows: [[5,5,0],[5,5,0],[0,1,0]],
     tip: 'Two equal scores change the outcome',
     lesson: 'The first two ballots give both finalists 5. The third decides the runoff for Pie. Compare lunch, with the same 10, 11 and 0 points.',
     next: 'lunch'
   },
-  gelato: {
-    title: 'Gelato · Runoff tie',
-    names: ['Coffee','Pistachio','Lemon'],
-    rows: [[5,1,0],[5,2,1],[3,4,2],[2,5,0]],
-    tip: 'Can a one-point gap break the tie?',
-    lesson: 'Coffee leads on points, but each finalist wins two ballots. Add a ballot that gives Pistachio 5 and Coffee 4.',
-    add: [4,5,0]
-  },
-  breakfast: {
-    title: 'Breakfast · Finalist tie',
-    names: ['Waffles','Toast','Eggs'],
-    rows: [[5,4,0],[5,0,4],[3,2,2]],
-    tip: 'Who joins Waffles in the runoff?',
-    lesson: 'Toast and Eggs each have 6 points. Give Eggs one extra point to choose the second finalist.',
-    add: [0,0,1]
-  },
   fruit: {
     title: 'Fruit · Tied leaders',
+    objective: 'See why two tied leaders can both reach the runoff.',
     names: ['Apple','Mango','Pear'],
     rows: [[5,4,1],[5,4,2],[0,2,0]],
     tip: 'A tie at the top can still give a winner',
     lesson: 'Apple and Mango both have 10 points. Both advance, and two ballots prefer Apple. Add a ballot that likes both equally.',
     add: [5,5,0]
   },
+  breakfast: {
+    title: 'Breakfast · Finalist tie',
+    objective: 'Spot the tie that prevents choosing a second finalist.',
+    names: ['Waffles','Toast','Eggs'],
+    rows: [[5,4,0],[5,0,4],[3,2,2]],
+    tip: 'Who joins Waffles in the runoff?',
+    lesson: 'Toast and Eggs each have 6 points. Give Eggs one extra point to choose the second finalist.',
+    add: [0,0,1]
+  },
+  gelato: {
+    title: 'Gelato · Runoff tie',
+    objective: 'Distinguish a tied runoff from a tie for a finalist spot.',
+    names: ['Coffee','Pistachio','Lemon'],
+    rows: [[5,1,0],[5,2,1],[3,4,2],[2,5,0]],
+    tip: 'Can one ballot break a runoff tie?',
+    lesson: 'Coffee leads on points, but each finalist wins two ballots. Add a ballot that gives Pistachio 5 and Coffee 4.',
+    add: [4,5,0]
+  },
   sorbet: {
     title: 'Sorbet · Four flavors',
+    objective: 'Test how one extra ballot can change who reaches the runoff.',
     names: ['Peach','Berry','Lime','Coconut'],
     rows: [[5,4,0,2],[5,4,0,1],[0,3,5,2],[0,3,5,1],[1,3,2,5]],
     tip: 'Can a single ballot change the finalists?',
     lesson: 'Peach trails Lime by one point. Give Peach 5 points and watch which two flavors reach the runoff.',
     add: [5,0,0,0]
   },
-  snacks: {
-    title: 'Snacks · Everyone agrees',
-    names: ['Popcorn','Pretzels','Chips'],
-    rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
-    tip: 'Different scores, same preference',
-    lesson: 'Every ballot rates Popcorn above Pretzels. Add one strong preference for Pretzels. Does the points leader still win?',
-    add: [0,5,0]
-  },
   empty: {
     title: 'Bakery · Start empty',
+    objective: 'Build your own example where the points leader loses.',
     names: ['Bagel','Muffin','Donut'],
     rows: [],
-    tip: 'Build your own breakfast',
-    lesson: 'Start with a sample ballot or add a blank row and choose the scores yourself.',
+    tip: 'Can Bagel win with fewer points?',
+    lesson: 'Use Add ballot three times. Give Muffin the most points, but make two ballots favor Bagel. For a hint, open Why these scenarios?',
     add: [4,5,1]
   }
 };

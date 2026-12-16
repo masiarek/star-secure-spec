@@ -91,3 +91,22 @@ assert.doesNotMatch(neither.text,/Majority of expressed preferences =/);
 const cycle = advanced('empty',[[5,4,0],[0,5,4],[4,0,5]]);
 assert.match(cycle.text,/Condorcet winner .*None/);
 assert.match(cycle.text,/Condorcet loser .*None/);
+
+// The teaching guide follows the menu. Its nine links must point to the same cases.
+const lab = readFileSync(new URL('../play.html',import.meta.url),'utf8');
+const sequence = [...lab.matchAll(/href="\?scenario=(\w+)"/g)].map(match => match[1]);
+assert.deepEqual(sequence,Object.keys(examples));
+assert.equal(sequence[0],'snacks');
+assert.equal(sequence.at(-1),'empty');
+assert.ok(Object.values(examples).every(item => item.objective.trim()));
+assert.deepEqual(demo('snacks').preferences,[4,0,0]);
+assert.deepEqual(demo('fruit').preferences,[2,1,0]);
+const sorbet = demo('sorbet',[examples.sorbet.add]);
+assert.deepEqual(sorbet.finalists,['Berry','Peach']);
+assert.deepEqual(sorbet.preferences,[3,3,0]);
+const bakery = demo('empty',[[5,3,0],[5,3,0],[0,5,0]]);
+const changed = demo('empty',[[5,5,0],[5,5,0],[0,1,0]]);
+assert.deepEqual(bakery.scores,[10,11,0]);
+assert.deepEqual(changed.scores,bakery.scores);
+assert.deepEqual([bakery.winner,bakery.preferences],['Bagel',[1,2,0]]);
+assert.deepEqual([changed.winner,changed.preferences],['Muffin',[1,0,2]]);

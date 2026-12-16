@@ -87,7 +87,6 @@ dialog::backdrop{background:#102d3899}
 dialog ol{padding-left:22px}
 dialog li,dialog p{margin:12px 0}
 dialog li::marker{color:#096c61;font-weight:700}
-footer nav{display:flex;gap:6px 18px;flex-wrap:wrap}
 footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 #report{width:min(680px,94vw)}
 #report h2{flex:1;min-width:170px}
@@ -102,7 +101,6 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 #advanced{background:#e3efec;border-color:#a6c8c1;color:#174b46}
 #advanced:hover{background:#d1e8e2}
 .resources{margin-top:16px}
-.resources a{text-underline-offset:3px}
 .more{font-size:14px;color:#086859;margin-top:14px;padding:7px 12px}
 #details tbody th{position:static;background:none;font:inherit;color:inherit}
 #report.advanced{width:min(880px,96vw);padding:0;border:1px solid #c3d3d1}
@@ -146,4 +144,32 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
  .advanced .methods td{white-space:normal}
  .tools{font-size:14px;gap:5px}
  .tools select{width:54%}
+}
+
+header nav{display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap}
+header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
+header a:hover{color:#ffcf70}
+#position{font-variant-numeric:tabular-nums}
+.study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
+#next{padding:8px 14px;border:1px solid #a6c8c1;text-decoration:none;background:#e3efec}
+#next:hover{background:#d1e8e2}
+#lessons{width:min(710px,94vw);padding:0 24px 22px;overscroll-behavior:contain;scroll-padding-top:94px}
+#lessons form{position:sticky;top:0;padding:16px 0;background:white;border-bottom:1px solid #dae3e3}
+#lessons h2{flex:1}
+#lessons .hint{background:#edf6f3;padding:12px 15px;border-radius:10px;font-size:15px}
+#lessons section{border-top:1px solid #dae3e3;margin-top:20px;padding-top:18px}
+#lessons h3{display:flex;align-items:baseline;gap:12px;margin:0;color:#123c44;font-size:18px}
+#lessons h3 span{flex:none;min-width:42px;color:#076b5e;text-align:center;font-size:15px;background:#e3f4ef;border-radius:10px;padding:2px 6px}
+#lessons summary{cursor:pointer;font-weight:650;color:#086859;padding:4px 0}
+#lessons details[open]{background:#f6f8f6;border-radius:10px;padding:10px 15px}
+#lessons a{font-weight:650;text-underline-offset:3px}
+@media(max-width:960px){
+ header nav{order:1;flex-basis:100%;gap:6px 16px}
+}
+@media(max-width:540px){
+ header nav{font-size:13px;gap:6px 12px}
+ #lessons{padding-inline:15px}
+ #lessons h2{font-size:18px}
+ #lessons h3{font-size:16px;gap:8px}
+ .resources{align-items:start;flex-direction:column}
 }

@@ -8,7 +8,19 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
-Start with **Ice cream · Runoff surprise**. Chocolate leads 18 to 15 on points, but three of five ballots prefer Vanilla. Click **Add 0 · 5 · 0** once for a tie and again for a Chocolate win. Choose **Lunch · Same totals A** and switch to **Dessert · Same totals B** to show why totals alone cannot determine the winner.
+### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
+
+The lab opens with **Snacks**. Each example starts with at most five invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Next** below the reports to follow the sequence or choose any example from the menu. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
+
+| Order | Scenarios | Why this comes here |
+|---|---|---|
+| 1–2 | Snacks, Ice cream | Follow one easy count where everyone agrees. Then explain why Chocolate leads Vanilla 18–15 on points while Vanilla wins the runoff 3–2. |
+| 3–4 | Lunch, Dessert | Keep the totals at 10, 11 and 0. Compare the first two ballots to see how equal scores change the runoff. |
+| 5–7 | Fruit, Breakfast, Gelato | Move a tie from first place to the last finalist spot and then into the runoff. Identify which decision the lab can still make. |
+| 8 | Sorbet | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
+| 9 | Bakery | Build a three-ballot example where the points leader loses. Redistribute one candidate’s points to change the winner without changing the totals. |
+
+### Reading the reports
 
 Open **How to play** for the rules. Each of the four reports uses the current practice ballots. Close the report, edit a score and reopen it to see what changed.
 
@@ -25,7 +37,7 @@ In the **preference matrix**, find the Vanilla row and Chocolate column. The ent
 
 The [STAR Voting Library’s tabulated cases](https://github.com/masiarek/star-voting-library/tree/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated) inspired the layout, especially [the example with three different winners](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated/three_winners_cw_score_runoff_tabulated.txt). The [Python comparison](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L2922) also explores ranked methods and uses candidate priority for some ties. The lab keeps the [draft stop rule](../QUESTIONS.md#q-03).
 
-The lab offers nine food scenarios with three or four choices and up to 100 synthetic cast rows. The opening example omits the two uncounted attempts. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
+The lab offers nine food scenarios with three or four choices and up to 100 synthetic cast rows. The Ice cream example omits the two uncounted attempts from the CLI exercise. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
 
 To rebuild the published asset from this directory, run `rustup target add --toolchain stable wasm32-unknown-unknown` and `sh web/build.sh`. Commit the refreshed `web/counter.wasm` with any counter changes. After producing `target/result.json` below, run `node web/check.mjs`. To preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local lab](http://127.0.0.1:8000/play.html).
 
