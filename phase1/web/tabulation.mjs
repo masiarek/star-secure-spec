@@ -1,4 +1,6 @@
-// Teaching comparisons only. The Rust report supplies every STAR decision.
+import {headToHead} from './tiebreaks.mjs?v=1';
+
+// Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
   const {setup:{candidates:names}, winner, scores} = report;
   const approvals = names.map((_,i) => ballots.filter(row => row[i] >= 3).length);
@@ -10,7 +12,7 @@ export function comparisons(report, ballots) {
     if (row.indexOf(high) !== row.lastIndexOf(high)) ambiguous = true;
     else first[row.indexOf(high)]++;
   }
-  const rows = [['STAR', winner ?? 'Unresolved tie', 'Top two, then runoff']];
+  const rows = [['STAR', winner ?? 'Unresolved tie', report.tiebreaks ? 'Runoff with Library tiebreaks' : 'Top two, then runoff']];
   function compare(method, totals, rule) {
     const top = Math.max(...totals);
     const leaders = names.filter((_,i) => totals[i] === top);
@@ -30,11 +32,8 @@ export function comparisons(report, ballots) {
 function matchups(names, ballots) {
   return names.map((_,i) => names.map((_,j) => {
     if (i === j) return null;
-    const counts = [0,0,0];
-    for (const row of ballots) {
-      counts[row[i] > row[j] ? 0 : row[i] === row[j] ? 1 : 2]++;
-    }
-    return counts;
+    const [x,y,equal] = headToHead(ballots,i,j);
+    return [x,equal,y];
   }));
 }
 
@@ -73,13 +72,22 @@ export function stars(total) {
   return total+(total === 1 ? ' star' : ' stars');
 }
 
-// The Library uses its own tiebreakers. This transcript follows the Rust
-// counter's decisions, including a stop at either kind of unresolved tie.
+export function winnerLabel({winner, decidedBy}) {
+  if (decidedBy === 'lot order') return winner+' wins by lot';
+  return winner+' wins'+(decidedBy ? ' on '+decidedBy : '');
+}
+
+function prototypeNote(report) {
+  return 'Rust prototype · '+report.prototype.status+' at the '+
+    (report.prototype.finalists ? 'runoff.' : 'finalist cutoff.');
+}
+
 export function liveText(title, report, ballots) {
-  const {setup:{candidates:names}, counted, scores, finalists, winner} = report;
+  const {setup:{candidates:names}, counted, scores, finalists, winner, tiebreaks} = report;
   const ballotUnit = counted === 1 ? 'ballot' : 'ballots';
-  const lines = ['[STAR Voting]', title+' · Practice', '',
-    'Tabulating '+counted+' '+ballotUnit+'.'];
+  const lines = ['[STAR Voting]', title+' · Practice'];
+  if (tiebreaks) lines.push('Practice count with STAR Voting Library tiebreaks.');
+  lines.push('', 'Tabulating '+counted+' '+ballotUnit+'.');
   const numericRow = row => row.map((v,i) => String(v).padStart(names[i].length)).join(', ');
   lines.push(numericRow(names), ...ballots.map(numericRow));
   const width = Math.max('Equal support'.length,...names.map(name => name.length));
@@ -97,22 +105,24 @@ export function liveText(title, report, ballots) {
       'No runoff. No winner.');
   } else {
     const {expressed,equal,majority,rows} = runoffStats(report);
+    if (tiebreaks?.scoring.length) lines.push('', '[Scoring tiebreak]', ...tiebreaks.scoring);
     lines.push('',finalists.join(' and ')+' advance.', '', '[STAR Voting: Automatic Runoff Round]',
       'Each ballot gives one vote to the finalist it rated higher.');
     for (const [name,n] of rows.slice(0,2).sort((a,b) => b[1]-a[1])) {
-      lines.push(result(name,n, !winner ? 'Tied for 1st' : name === winner ? '1st' : '2nd'));
+      lines.push(result(name,n, rows[0][1] === rows[1][1] ? 'Tied for 1st' : name === winner ? '1st' : '2nd'));
     }
     lines.push(result('Equal support',equal), '', 'Runoff math',
       '    '+String(counted).padStart(3)+' '+ballotUnit+' cast',
       '  − '+String(equal).padStart(3)+' with equal scores for the finalists',
       '  = '+String(expressed).padStart(3)+' with a preference');
     if (expressed) {
-      lines.push('    Majority needed = '+majority, '', 'Share of ballots with a preference');
+      lines.push('    '+(report.decidedBy ? 'Majority threshold' : 'Majority needed')+' = '+majority, '', 'Share of ballots with a preference');
       for (const [name,n,,percent] of rows.slice(0,2)) {
         lines.push('    '+name+'  '+n+' of '+expressed+' ('+percent.replace('.0%','%')+')');
       }
     } else lines.push('    Majority and percentage shares are unavailable.');
-    lines.push('', '[STAR Voting: Result]',winner ? winner+' wins.' : 'Runoff tie. No winner.');
+    if (tiebreaks?.runoff.length) lines.push('', '[Runoff tiebreak]', ...tiebreaks.runoff);
+    lines.push('', '[STAR Voting: Result]',winner ? winnerLabel(report)+'.' : 'Runoff tie. No winner.');
   }
   return lines.join('\n')+'\n';
 }
@@ -124,11 +134,12 @@ export function tabulation(title, report, ballots) {
   function section(heading, ...blocks) {
     sections.push({heading, blocks});
   }
-  const outcome = winner ? winner+' wins' : !counted ? 'No ballots'
+  const outcome = winner ? winnerLabel(report) : !counted ? 'No ballots'
     : finalists ? 'Unresolved runoff tie' : 'Unresolved finalist tie';
   const ballotCount = counted + (counted === 1 ? ' ballot' : ' ballots');
   const headline = [title, 'Synthetic practice only · '+ballotCount+' · '+names.length+' candidates',
-    'STAR (Score Then Automatic Runoff) · '+outcome+' · '+status];
+    'STAR (Score Then Automatic Runoff) · '+outcome+' · '+(report.tiebreaks ? 'Library tiebreaks' : status)];
+  if (report.tiebreaks) headline.push(prototypeNote(report));
   const order = scoreOrder(scores);
   const leader = order[0];
   if (winner && scores[leader] > scores[names.indexOf(winner)]) {
@@ -149,7 +160,8 @@ export function tabulation(title, report, ballots) {
   const losesAll = names.find((_,i) => matrix[i].every(pair => !pair || pair[0] < pair[2]));
   section('Preference matrix',
     'Read each cell from left to right. Row preferred – equal scores – column preferred.',
-    finalists ? '* marks the two STAR finalists. Other matchups are for comparison only.'
+    finalists ? '* marks the two STAR finalists.'+(report.tiebreaks?.scoring.length
+      ? ' See the scoring tiebreak below for the matchups that chose them.' : ' Other matchups are for comparison only.')
       : 'Hypothetical matchups only. No STAR runoff took place.',
     [['Row ↓', ...names.map(label)], ...matrix.map((row,i) =>
       [label(names[i]), ...row.map(pair => pair ? pair.join('–') : '—')])],
@@ -173,6 +185,7 @@ export function tabulation(title, report, ballots) {
   const sorted = order.map(i => scores[i]);
   section('STAR · Scoring round',
     [['Candidate','Rank','Stars'], ...order.map(i => [names[i], sorted.indexOf(scores[i])+1, scores[i]])],
+    ...(report.tiebreaks?.scoring ?? []),
     finalists ? finalists.join(' and ')+' advance to the automatic runoff.'
       : 'Tie for a finalist place at '+stars(sorted[1])+'. No runoff. The lab leaves the tie unresolved.');
   if (finalists) {
@@ -185,7 +198,9 @@ export function tabulation(title, report, ballots) {
         : 'No expressed preferences. A majority and preference shares are unavailable.',
       [['Preference','Ballots','Of all '+counted,'Of '+expressed+(expressed === 1 ? ' preference' : ' preferences')],
         ...rows],
-      winner ? winner+' wins by '+margin+(margin === 1 ? ' vote.' : ' votes.')
+      ...(report.tiebreaks?.runoff ?? []),
+      report.decidedBy ? winnerLabel(report)+'.'
+        : winner ? winner+' wins by '+margin+(margin === 1 ? ' vote.' : ' votes.')
         : 'Tied runoff. The lab leaves the tie unresolved.');
   }
   section('Source ballots', 'Current scores in ballot order, from 0 (worst) to 5 (best).',

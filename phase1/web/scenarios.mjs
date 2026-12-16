@@ -1,8 +1,11 @@
 // The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
+// Each lotOrder is Results[0].perm from the Library's frozen BetterVoting
+// export for that ID, translated to names. Reuse it for edits and Undo.
 export const examples = {
   snacks: {
     title: 'Snacks · Everyone agrees',
     betterVotingId: 'xwr4m3',
+    lotOrder: ['Chips', 'Popcorn', 'Pretzels'],
     libraryCase: 'bv2298_xwr4m3_lab_snacks',
     objective: 'See how different scores can express the same preference.',
     names: ['Popcorn','Pretzels','Chips'],
@@ -14,39 +17,43 @@ export const examples = {
   surprise: {
     title: 'Ice cream · Runoff surprise',
     betterVotingId: '77qq74',
+    lotOrder: ['Chocolate', 'Mint', 'Vanilla'],
     libraryCase: 'bv2299_77qq74_lab_ice_cream',
     objective: 'Find out how a choice can earn the most stars and still lose.',
     names: ['Vanilla','Chocolate','Mint'],
     rows: [[5,0,0],[5,4,1],[5,4,1],[0,5,2],[0,5,2]],
     tip: 'Can Chocolate catch Vanilla?',
-    lesson: 'Chocolate has the most stars, but Vanilla wins three ballots. Add one Chocolate ballot to tie the runoff and a second to flip the winner.',
+    lesson: 'Vanilla wins 3–2. Add one Chocolate ballot to tie the runoff. What breaks the tie? Add a second and compare how Chocolate wins.',
     add: [0,5,0]
   },
   lunch: {
-    title: 'Lunch · Same totals A',
+    title: 'Lunch · 10, 11, 0 stars',
     betterVotingId: 'qdpg77',
+    lotOrder: ['Pizza', 'Soup', 'Tacos'],
     libraryCase: 'bv2300_qdpg77_lab_lunch',
     objective: 'See why a one-star lead on a ballot earns a full runoff vote.',
     names: ['Pizza','Tacos','Soup'],
     rows: [[5,4,0],[5,4,0],[0,3,0]],
-    tip: 'Can the same totals give a different winner?',
-    lesson: 'Pizza wins the first two ballots. Switch to dessert and compare the same three columns. The totals stay at 10, 11 and 0.',
+    tip: 'What stays the same in Dessert?',
+    lesson: 'Add each column. Pizza gets 10 stars, Tacos 11 and Soup 0. Dessert has those same totals for Cake, Pie and Flan. Here two ballots favor Pizza 5–4. What changes in Dessert?',
     next: 'dessert'
   },
   dessert: {
-    title: 'Dessert · Same totals B',
+    title: 'Dessert · 10, 11, 0 stars',
     betterVotingId: 'w4jf67',
+    lotOrder: ['Cake', 'Flan', 'Pie'],
     libraryCase: 'bv2301_w4jf67_lab_dessert',
     objective: 'Compare the same totals and see how equal scores change the outcome.',
     names: ['Cake','Pie','Flan'],
     rows: [[5,5,0],[5,5,0],[0,1,0]],
-    tip: 'Two equal scores change the outcome',
-    lesson: 'The first two ballots give both finalists 5. The third decides the runoff for Pie. Compare lunch, with the same 10, 11 and 0 stars.',
+    tip: 'Same star totals as Lunch. Who wins now?',
+    lesson: 'Cake matches Pizza at 10 stars, Pie matches Tacos at 11 and Flan matches Soup at 0. The first two ballots now give both finalists 5. Only the third ballot favors a finalist, so Pie wins 1–0.',
     next: 'lunch'
   },
   fruit: {
     title: 'Fruit · Tied leaders',
     betterVotingId: '3wffgk',
+    lotOrder: ['Pear', 'Apple', 'Mango'],
     libraryCase: 'bv2302_3wffgk_lab_fruit',
     objective: 'See why two tied leaders can both reach the runoff.',
     names: ['Apple','Mango','Pear'],
@@ -58,30 +65,33 @@ export const examples = {
   breakfast: {
     title: 'Breakfast · Finalist tie',
     betterVotingId: 'g2vym7',
+    lotOrder: ['Toast', 'Waffles', 'Eggs'],
     libraryCase: 'bv2303_g2vym7_lab_breakfast',
     publicNote: 'In the original count, BetterVoting drew Toast for the second spot. Waffles won 3–0.',
-    objective: 'Spot the tie that prevents choosing a second finalist.',
+    objective: 'Find out when the recorded draw decides who advances.',
     names: ['Waffles','Toast','Eggs'],
     rows: [[5,4,0],[5,0,4],[3,2,2]],
     tip: 'Who joins Waffles in the runoff?',
-    lesson: 'Toast and Eggs each have 6 stars. Give Eggs one extra star to choose the second finalist.',
+    lesson: 'Toast and Eggs tie on stars, head-to-head votes and five-star ratings. The recorded draw puts Toast first. Give Eggs one extra star. Will the draw still matter?',
     add: [0,0,1]
   },
   gelato: {
     title: 'Gelato · Runoff tie',
     betterVotingId: 'cbkjwv',
+    lotOrder: ['Pistachio', 'Coffee', 'Lemon'],
     libraryCase: 'bv2304_cbkjwv_lab_gelato',
     publicNote: 'BetterVoting used total stars to break the original 2–2 tie. Coffee led 15–12.',
     objective: 'Distinguish a tied runoff from a tie for a finalist spot.',
     names: ['Coffee','Pistachio','Lemon'],
     rows: [[5,1,0],[5,2,1],[3,4,2],[2,5,0]],
     tip: 'Can one ballot break a runoff tie?',
-    lesson: 'Coffee has more stars, but each finalist wins two ballots. Add a ballot that gives Pistachio 5 and Coffee 4.',
+    lesson: 'The runoff ties 2–2, so Coffee wins on total stars. Give Pistachio 5 and Coffee 4 on a new ballot. Can Pistachio win with fewer stars?',
     add: [4,5,0]
   },
   sorbet: {
     title: 'Sorbet · Four flavors',
     betterVotingId: 'rrt23b',
+    lotOrder: ['Berry', 'Lime', 'Peach', 'Coconut'],
     libraryCase: 'bv2305_rrt23b_lab_sorbet',
     objective: 'Test how one extra ballot can change who reaches the runoff.',
     names: ['Peach','Berry','Lime','Coconut'],
@@ -93,6 +103,7 @@ export const examples = {
   empty: {
     title: 'Bakery · Start empty',
     betterVotingId: 'd96kcr',
+    lotOrder: ['Donut', 'Bagel', 'Muffin'],
     libraryCase: 'bakery_worked_example',
     publicNote: 'Bakery starts empty. Charts appear after the first public vote.',
     objective: 'Build your own example where the choice with the most stars loses.',
@@ -101,6 +112,32 @@ export const examples = {
     tip: 'Can Bagel win with fewer stars?',
     lesson: 'Use Add ballot three times. Give Muffin the most stars, but make two ballots favor Bagel. For a hint, open Why these scenarios?',
     add: [4,5,1]
+  }
+};
+
+// Optional practice replays. Reset returns to the regular lesson.
+export const tieExamples = {
+  snacks: {
+    ...examples.snacks,
+    title: 'Snacks · Count the 5s',
+    objective: 'Follow two tiebreaks for the second finalist spot.',
+    rows: [
+      ...examples.snacks.rows,
+      [5,4,0],[3,1,2],[2,5,5],[5,4,4],[3,1,5],[3,0,1],
+      [5,4,4],[2,0,3],[4,4,2],[5,3,1],[2,1,5],[1,0,2]
+    ],
+    tip: 'Why does Chips advance?',
+    lesson: 'Pretzels and Chips tie twice. Count their five-star ratings. Then give Pretzels 5 on a new ballot. Which steps disappear? Reset returns to the four starting ballots.'
+  },
+  lunch: {
+    ...examples.lunch,
+    title: 'Lunch · A perfect tie',
+    objective: 'See why a recorded draw can decide a tied runoff.',
+    rows: [[5,4,0],[4,5,3]],
+    tip: 'Can you avoid the draw?',
+    lesson: 'Lower Pizza from 4 to 3 on the second ballot. The runoff stays tied. What decides it now? Then add a ballot favoring Tacos. Reset returns to the three starting ballots.',
+    next: undefined,
+    add: [0,1,0]
   }
 };
 
