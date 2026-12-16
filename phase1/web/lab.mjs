@@ -25,8 +25,9 @@ const params = new URLSearchParams(location.search);
 const initialReport = params.get('report');
 // Paired examples share a lesson key, never the learner’s ballots.
 el('method').onchange = () => {
-  const target = new URL(el('lab-'+el('method').value).href);
-  if (example?.plurality && el('method').value === 'plurality') target.searchParams.set('scenario',scenario.value);
+  const option = el('method').selectedOptions[0];
+  const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
+  if (example?.plurality && option.value === 'plurality') target.searchParams.set('scenario',scenario.value);
   if (el('show-charts').getAttribute('aria-pressed') === 'true') target.searchParams.set('report','steps');
   el('method').value = 'star';
   location.assign(target);
@@ -103,7 +104,7 @@ function reset(replay = false) {
     el('headings').append(th);
   }
   if (example.plurality) {
-    const link = new URL(el('lab-plurality').href);
+    const link = new URL(el('method').querySelector('[value="plurality"]').dataset.url);
     link.searchParams.set('scenario',scenario.value);
     el('compare-plurality').href = link;
     el('comparison').textContent = example.plurality;

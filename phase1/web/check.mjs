@@ -153,12 +153,11 @@ const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p 
 // Navigation stays outside the starting-ballot references that disappear after an edit.
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
 const labs = [...header.matchAll(/<a id="lab-(\w+)" href="([^"]+)"([^>]*)>/g)];
-assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval','plurality']);
+assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval']);
 assert.deepEqual(labs.map(m=>new URL(m[2]).pathname),[
   '/star-secure-spec/phase1/play.html',
   '/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html',
-  '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html',
-  '/star-voting-library/06_Other/Plurality/voting_lab/play.html'
+  '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html'
 ]);
 for (const [,key,href,attrs] of labs) {
   assert.equal(new URL(href).origin,'https://masiarek.github.io');
@@ -168,7 +167,12 @@ for (const [,key,href,attrs] of labs) {
 }
 assert.ok(lab.includes('id="other-lab" href="'+labs[1][2]+'" target="_blank"'));
 assert.match(lab,/<footer [\s\S]*?href="https:\/\/www\.equalvote\.org\/donate"[^>]*>Donate to Equal Vote ↗<\/a>/);
-assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),labs.map(m=>m[1]));
+assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),[...labs.map(m=>m[1]),'plurality']);
+assert.doesNotMatch(header,/plurality/i);
+const comparisonLab = new URL(intro.match(/<option value="plurality" data-url="([^"]+)"/)[1]);
+assert.equal(comparisonLab.origin+comparisonLab.pathname,
+  'https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html');
+assert.equal(comparisonLab.search,new URL(labs[0][2]).search);
 assert.match(intro,/id="method"[\s\S]*?Single Winner STAR Voting[\s\S]*?Bloc STAR Voting[\s\S]*?Approval Voting/);
 assert.match(intro,/id="scenario"[\s\S]*?id="previous"[\s\S]*?id="next"/);
 for (const id of ['previous','next','show-text','show-charts']) {
