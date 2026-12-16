@@ -636,6 +636,17 @@ The BetterVoting example puts **Register** inside **Sign in**. For a future host
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
 - **Sign in** to return to [elections you manage](#managed-elections).
 
+<a id="direct-signup"></a>
+**Which sign-up link can I share?** [BetterVoting issue 525](https://github.com/Equal-Vote/bettervoting/issues/525) suggests a permanent address for registration. In a future service, use the same public path, such as `/signup`, for the home page button, help articles and printed QR codes. This example path has no registration service behind it today.
+
+> **Create an administrator account**
+>
+> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](practice.html).
+
+Show this introduction with the registration form so visitors arriving directly know where they are. Each visitor starts a fresh registration. Keep personal details, invitation keys and temporary sign-in parameters out of the shared link. The link should work without an existing session. The registration process may still use cookies or temporary parameters after arrival.
+
+**Try sharing it.** Copy the public link before registration. Start signing up, then open the original link in a second browser with no prior visit. Expect a fresh form with no details from the first visitor. Repeat after the first session expires. Opening the link alone creates no account and grants no role.
+
 **Review exercise.** Two people register using the same association name. Neither gains control of the association by typing its name. How should the first representative prove authority? Who can approve the next administrator? Keep those questions open. Voters following an [invitation](#q-38) should never need administrator registration.
 
 Give the organization a permanent internal ID that survives a change of officers. If branded links are added later, a short name (URL slug) must be unique wherever it appears. For example, two administrators could each choose `oak` under a per-user rule, but only one organization can occupy the shared path `/org/oak`.

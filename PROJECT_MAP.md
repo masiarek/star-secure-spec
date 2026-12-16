@@ -13,7 +13,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 |---|---|---|
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
-| Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) |
+| Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) · [Direct sign-up link](QUESTIONS.md#direct-signup) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Dashboard, organization filter, election number, Test or Live, closed elections | Open | [Q-36 · Dashboard examples](QUESTIONS.md#dashboard-filters) |
 | Support levels, fee waiver, Needs payment, fundraising platforms | Open | [Q-36 · Support and funding review](QUESTIONS.md#support-options) |
