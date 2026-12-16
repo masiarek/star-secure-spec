@@ -2,7 +2,7 @@
 
 **[Read the answer key · Ballots, scores and runoff votes](RESULTS.md)**
 
-[What are synthetic inputs?](../GLOSSARY.md#synthetic-inputs)
+We use [synthetic inputs](../GLOSSARY.md#synthetic-inputs) (example data created for testing) to check the count without using real voter records.
 
 The [Bloc STAR fixture](bloc-two-seats.yaml) is a standalone future-scope example for the [roadmap](../ROADMAP.md#bloc). Its expected winners are separate from the single-winner catalogue.
 
