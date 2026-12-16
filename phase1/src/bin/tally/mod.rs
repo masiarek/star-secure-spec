@@ -1,4 +1,4 @@
-//! Counting path for count and play only. The verifier does its own recount.
+//! Counting path for count, play and the browser demo. The verifier does its own recount.
 use star_plaintext::{Record, Report, State};
 use std::cmp::Reverse;
 

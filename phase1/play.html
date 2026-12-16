@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAR Voting Lab · STAR Secure</title>
+<link rel="stylesheet" href="web/lab.css">
+<script type="module" src="web/lab.mjs"></script>
+</head>
+<body>
+<header><div class="wrap line"><strong><span class="star">★</span> STAR Secure</strong><span>Synthetic data only</span></div></header>
+<main class="wrap">
+<div class="line intro">
+  <div><h1>STAR Voting Lab</h1>Score each candidate from 0 to 5. The top two go to an automatic runoff.</div>
+  <div class="line actions">
+    <select aria-label="Example" id="scenario" disabled>
+      <option>Runoff surprise</option><option>Same totals · A</option><option>Same totals · B</option><option>Start empty</option>
+    </select>
+    <button id="reset" disabled>↺ Reset</button>
+  </div>
+</div>
+<p id="loading" role="status">Loading the Rust counter…</p>
+<noscript>Enable JavaScript to run the demo.</noscript>
+<div id="lab" hidden>
+<section class="paper">
+  <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
+  <p>Change any score to see the result update.</p>
+  <table>
+    <thead><tr><th>#</th><th>Ash</th><th>Birch</th><th>Cedar</th><th>Prefers</th><th aria-label="Remove"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
+  <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
+</section>
+<section class="paper results" aria-live="polite" aria-atomic="true">
+  <div class="banner"><small>LIVE RESULT</small><h2 id="winner"></h2><div id="why"></div></div>
+  <h2><i>1</i> Total scores</h2>
+  <p>Add each candidate’s points across all ballots.</p>
+  <div id="scores"></div>
+  <hr>
+  <h2><i>2</i> Automatic runoff</h2>
+  <p>Each ballot backs the finalist it scored higher. Equal scores favor neither.</p>
+  <div id="runoff"></div>
+</section>
+</div>
+<footer class="line"><span>Rust · WebAssembly · Edits stay in this tab</span><a href="./">How the counter works ↗</a></footer>
+</main>
+</body>
+</html>
