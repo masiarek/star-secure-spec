@@ -27,7 +27,11 @@ const initialReport = params.get('report');
 el('method').onchange = () => {
   const option = el('method').selectedOptions[0];
   const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
-  if (example?.plurality && option.value === 'plurality') target.searchParams.set('scenario',scenario.value);
+  if ((option.value === 'plurality' && example?.plurality) ||
+      (option.value === 'robin' && scenario.value === 'chocolate') ||
+      (option.value === 'range' && ['lunch','dessert'].includes(scenario.value))) {
+    target.searchParams.set('scenario',scenario.value);
+  }
   if (el('show-charts').getAttribute('aria-pressed') === 'true') target.searchParams.set('report','steps');
   el('method').value = 'star';
   location.assign(target);
