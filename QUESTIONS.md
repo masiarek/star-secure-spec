@@ -507,7 +507,7 @@ Record their rationale and the affected tests here.
 
 **Proposed rule.** Freeze the seat count and method before voting. Use the same verified cast set and full ballot weights for every seat. Exclude earlier winners and independently verify the next pair, runoff and winner. Publish the seat order, remaining candidates, counts including neither and evidence for each authorized opening.
 
-See [BLOC-06](ROADMAP.md#bloc-06) for an unresolved first seat and the distinction between ballot preferences and matchup wins.
+Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied runoff. See [BLOC-06](ROADMAP.md#bloc-06) for an unresolved first seat and the distinction between ballot preferences and matchup wins.
 
 **Questions for review.** What happens if the seat count equals or exceeds the number of candidates? If seat two ties, is the first result provisional? When an earlier result changes, how are all dependent seats recomputed and reverified? Which additional openings are permitted and what does their combination reveal? How does the paper audit support the full set of winners?
 
