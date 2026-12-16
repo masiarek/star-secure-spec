@@ -9,7 +9,7 @@
 | Early learning · optional | [Plurality and Approval](METHODS.md) | Check binary ballots and method-specific reports before considering an encrypted prototype. |
 | Must · current | One electronic-first, single-winner STAR contest | Reproduce the [plaintext examples](SCENARIOS.md), resolve the [encrypted runoff](QUESTIONS.md#q-21) and document optional profile P reconciliation, verification and disclosure decisions. |
 | Should · next extension | One Bloc STAR contest with two seats | Reuse the single-winner checks, independently reproduce both seats, review additional disclosures and agree on tie and stopping rules. |
-| Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
+| Deferred | [Four-seat tie exercise](#bloc-08) and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
 | Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
 | Low priority · deferred | [Voter quorum and winning thresholds](#participation) | Revisit when a specific organization requires a participation or winner rule. |
 | Low priority · deferred | [Sandbox ballot copies](#sandbox-copies) | Reproduce a synthetic tally from compact input and save the exercise for reuse. |
@@ -284,3 +284,45 @@ Try the same three voters twice. In the experimental column each keeps only the 
 | Seat 2 after removing B | C beats A 2–1 | A beats D 2–1 |
 
 The second seat changes from C to A. Keep this as a sandbox comparison. The scoring restriction changes what voters can express even with identical tally software.
+
+<a id="bloc-08"></a>
+## BLOC-08 · Can a tie for seat one change who gets seat four?
+
+**Yes. With the supplied priority A → B → C → D → E, the winners in order are Ash, Cedar, Dogwood and Elm.** Birch ties for the highest score and misses every seat. This four-seat exercise is outside the active single-winner specification.
+
+### Reproduce the count
+
+Use [the compact ballot file](data/bloc-four-seats.csv). Expand each copy into a separate ballot. Keep all 16 ballots at full weight for every seat. Choose the two highest remaining scorers, compare their scores on each ballot and remove only the winner. For a tied runoff compare total points, then five-star counts, then use the earliest tied candidate in the predeclared priority list if one exists.
+
+| Copies | A · Ash | B · Birch | C · Cedar | D · Dogwood | E · Elm |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 3 | 0 | 1 | 1 | 1 |
+| 5 | 0 | 4 | 0 | 0 | 0 |
+| 2 | 0 | 1 | 3 | 2 | 1 |
+| 1 | 0 | 2 | 5 | 4 | 3 |
+| Points | 24 | 24 | 19 | 16 | 13 |
+
+**Seat 1.** Both leaders advance. Eight ballots prefer Ash and eight prefer Birch. Both have 24 points and neither has a five-star rating. Without a final fallback, report an unresolved runoff, zero seats awarded and seats 2–4 pending. This differs from [BLOC-06](#bloc-06), where no runoff could begin.
+
+### Two controlled runs
+
+Each cell gives the winner first, followed by the opponent, preference counts and the number of equally scored ballots. Every comparison accounts for 16 ballots.
+
+| Seat | A before B | B before A |
+|---|---|---|
+| 1 | Ash over Birch by priority, 8–8, equal 0 | Birch over Ash by priority, 8–8, equal 0 |
+| 2 | Cedar over Birch, 11–5, equal 0 | Ash over Cedar, 8–3, equal 5 |
+| 3 | Dogwood over Birch, 11–5, equal 0 | Cedar over Dogwood, 3–0, equal 13 |
+| 4 | Elm over Birch, 9–5, equal 2 | Dogwood over Elm, 3–0, equal 13 |
+| Left out | Birch | Elm |
+
+**Check the last seat by hand.** With Ash first, eight ballots prefer Elm 1 to Birch 0 and one prefers Elm 3 to Birch 2. Five favor Birch and two score both 1. Elm earns 8 × 1 + 2 × 1 + 1 × 3 = 13 points. A report showing a zero-point fifth candidate or an 8–0 final runoff cannot describe this input. Birch loses three comparisons but ties Ash, so Birch does not meet the strict definition of a Condorcet loser, who loses to every opponent.
+
+### Comparing tabulators
+
+- Freeze the ballot data, candidate IDs, seats, rule version and fallback before comparing runs. In a sandbox, supply the exact priority order separately from [ballot display order](RELATED.md#candidate-order). A seed alone requires both programs to use the same generator, ordering and shuffle procedure.
+- Compare the first differing step. A different authorized priority can explain a different committee. It cannot explain different initial score totals. Reject awarding both tied finalists seats together or reusing later results after changing the first winner.
+- For encrypted verification, check the same cast set and the authorized pair for each seat. After Ash wins, the next comparison must be Birch versus Cedar. After Birch wins, it must be Ash versus Cedar. A valid proof for the wrong pair cannot establish the next seat.
+- A reproducible test order makes no claim about a fair draw. Keep discretionary overrides out of the count. A future draw procedure would need independently checkable evidence and a rule against rerolls.
+
+Sources include the [original starvote fixture](https://github.com/larryhastings/starvote/blob/7c1c46f1dd00625260be5fdb6a5f74aa8fdfab09/test_elections/test_election_bloc_star_and_electowiki.starvote), [BetterVoting issue 358](https://github.com/Equal-Vote/bettervoting/issues/358) and its [historical tie-order change](https://github.com/Equal-Vote/bettervoting/pull/379). The table uses renamed candidates and independently recomputed counts.
