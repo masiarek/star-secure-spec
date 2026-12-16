@@ -1,6 +1,8 @@
 # STAR Secure · Election specification library
 
-**[Start here · Find a topic, decision or test](PROJECT_MAP.md)**
+**[Try a practice ballot →](practice.html)** · No account or invitation needed.
+
+[Find a topic, decision or test](PROJECT_MAP.md)
 
 [What problem are we solving?](requirements/PROBLEM.md)
 

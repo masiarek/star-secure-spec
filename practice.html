@@ -1,0 +1,72 @@
+---
+layout: default
+title: Try a practice ballot
+---
+<style>
+.practice {max-width:38rem;margin:auto}
+.practice fieldset {border:0;padding:0;margin:1rem 0;min-width:0}
+.practice legend {font-weight:700;padding:0}
+.practice .scale {display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin-top:.35rem}
+.practice label {display:grid;place-items:center;position:relative;cursor:pointer}
+.practice input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.practice label span {display:grid;place-items:center;width:100%;min-height:44px;background:#edf3f9;border-radius:.5rem;font-weight:bold;border:2px solid transparent}
+.practice input:checked + span {color:white;background:#08685e;border-color:#112b42}
+.practice input:focus-visible + span {outline:3px solid #dc8615;outline-offset:2px}
+.practice output {display:block;background:#eff8f6;border-left:4px solid #147b71;padding:1rem}
+.practice button {padding:.6rem 1rem;font:inherit;border-radius:.5rem;color:#112b42;border:1px solid #38526a;background:white;cursor:pointer}
+@media (forced-colors:active){.practice input:checked + span{border:4px double Highlight}}
+</style>
+<section class="practice">
+<h1>Try a practice ballot</h1>
+<p>No account or invitation needed. This exercise runs in your browser. Nothing is submitted.</p>
+<p>Carmen gets 5 stars and Blake gets 0. Try giving Ella <strong>1 star</strong>, then <strong>4</strong>. What changes if Ella faces Blake?</p>
+<noscript><a href="METHODS.html#styles">Compare the three example ballots without JavaScript.</a></noscript>
+<div id="exercise" hidden>
+<div id="scores"></div>
+<output id="effect" aria-live="polite" aria-atomic="true"></output>
+<p><button type="button" id="restore">Reset example</button></p>
+</div>
+<p>In a full election, the two highest score totals determine the finalists. Here you can explore every possible pair on one ballot. Equal scores give neither finalist a vote.</p>
+<a href="METHODS.html#styles">Compare voting styles →</a> · <a href="data/RESULTS.html#base">See a five-ballot count →</a>
+</section>
+<script>
+(() => {
+  const names = ['Carmen', 'Ella', 'Blake'];
+  const initial = [5, 0, 0];
+  const scores = document.getElementById('scores');
+  for (const name of names) {
+    const group = document.createElement('fieldset');
+    group.innerHTML = '<legend>' + name + '</legend>';
+    const scale = document.createElement('div');
+    scale.className = 'scale';
+    for (let n = 0; n <= 5; n++) {
+      const label = document.createElement('label');
+      label.innerHTML = '<input type="radio" name="' + name + '" value="' + n + '"><span>' + n + '</span>';
+      scale.append(label);
+    }
+    group.append(scale);
+    scores.append(group);
+  }
+  function show() {
+    const points = Array.from(scores.querySelectorAll(':checked'), input => Number(input.value));
+    const lines = ['<strong>Points added by this ballot</strong><br>' +
+      names.map((name, i) => name + ' ' + points[i]).join(' · '),
+      '<strong>If these two reach the runoff</strong>'];
+    for (const [a, b] of [[1, 2], [0, 1], [0, 2]]) {
+      const vote = points[a] === points[b] ? 'No preference' :
+        '1 vote for ' + names[points[a] > points[b] ? a : b];
+      lines.push(names[a] + ' vs. ' + names[b] + ' → ' + vote);
+    }
+    document.getElementById('effect').innerHTML = lines.join('<br>');
+  }
+  function reset() {
+    names.forEach((name, i) => { document.getElementsByName(name)[initial[i]].checked = true; });
+    show();
+  }
+  scores.addEventListener('change', show);
+  document.getElementById('restore').addEventListener('click', reset);
+  window.addEventListener('pageshow', show);
+  reset();
+  document.getElementById('exercise').hidden = false;
+})();
+</script>
