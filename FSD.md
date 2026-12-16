@@ -16,7 +16,7 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 | G-1 | **Software independence.** An undetected change in software cannot cause an undetectable change in the outcome. | FR-02, FR-05, SEC-003 |
 | G-2 | **Evidence-based outcome.** The election publishes evidence that lets anyone check the outcome without trusting the election office. | SEC-003, SEC-008, SEC-016 |
 | G-3 | **Ballot secrecy.** No one learns how an identifiable voter voted, and no voter can prove to someone else how they voted. | SEC-001, SEC-004, SEC-010, SEC-014 |
-| G-4 | **Review.** The voter can review and correct each score before the ballot is committed, in P the paper record shows every score in human-readable form, and each receipt check says in plain language what it proves. Narrowed from "vote, review and check independently" when NFR-01 was [retired](#retired). | FR-02.3, FR-02.4, NFR-05 |
+| G-4 | **Review.** The voter can review and correct each score before the ballot is committed. In profile P the paper record shows every score in human-readable form. Each receipt check says in plain language what it proves. Narrowed from "vote, review and check independently" when NFR-01 was [retired](#retired). | FR-02.3, FR-02.4, NFR-05 |
 | G-5 | **Continuity.** No eligible voter is turned away because a device or a cryptographic service fails. | FR-08, SEC-012 |
 
 ## Scope
@@ -230,7 +230,7 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 | <a id="sec-015"></a>SEC-015 | Assess the exposure of retained ciphertexts to future cryptanalysis before publication, and require an approved retention and disclosure policy ([Q-14](QUESTIONS.md#q-14)). | AT-15 |
 | <a id="sec-016"></a>SEC-016 | Publish a record format and verifier specification complete enough for independently built verifiers to reach the same verdict on every record ([Q-15](QUESTIONS.md#q-15)). | AT-16 |
 | <a id="sec-017"></a>SEC-017 | Prevent a voting device from hiding choices in encryption randomness, proofs or fingerprints. | AT-17 |
-| <a id="sec-018"></a>SEC-018 | Back each CAST and CHALLENGED disposition with evidence created outside the voting device, so that a swapped disposition in the published record is detectable. | AT-18 |
+| <a id="sec-018"></a>SEC-018 | Back each CAST, CHALLENGED and ABANDONED disposition with evidence created outside the voting device, so that a swapped or suppressed disposition in the published record is detectable. In profile E, where no paper can expose a suppressed ballot, reconcile the complete set of independently authenticated acceptance records ([FR-03.2](#fr-03-2)) with the published commitments and dispositions in both directions: every acceptance appears as exactly one CAST, and no ABANDONED or CHALLENGED commitment has an acceptance. | AT-18 |
 | <a id="sec-019"></a>SEC-019 | If the tie protocol ends in a random draw, use a predeclared procedure whose result anyone can recompute and no party can choose ([Q-03](QUESTIONS.md#q-03)). | AT-19 |
 
 <a id="nfr"></a>

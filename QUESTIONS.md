@@ -620,7 +620,7 @@ The online group alone would send Birch and Cedar to a runoff. Add the scores ac
 
 **A worked example.** Imagine you run a club election. You want to see what members will see before you share your email address. You can follow these steps without an account.
 
-1. **Preview the ballot.** Open [the practice ballot](practice.html). Give Carmen 5 stars, Ella 4 and Blake 0. If Ella and Blake reach the runoff, your ballot counts for Ella. Reset the example when you finish.
+1. **Preview the ballot.** Open [the practice ballot](https://masiarek.github.io/star-secure-spec/practice.html). Give Carmen 5 stars, Ella 4 and Blake 0. If Ella and Blake reach the runoff, your ballot counts for Ella. Reset the example when you finish.
 2. **Find the right election.** In the [sample dashboard](#dashboard-filters), you are User 2. Two elections have the title “Board.” Which one is still accepting votes?
 3. **Check your answer.** Election 4 is Live and Open. Election 5 is a closed Test. In this example, sharing the newest election by mistake would send members to the rehearsal. Check the organization, mode and status before sending invitations.
 4. **Plan a fresh draft.** [See what you can reuse](ROADMAP.md#rehearsal) after a rehearsal. No invitation is sent during this walkthrough.
@@ -632,7 +632,7 @@ The online group alone would send Birch and Cedar to a runoff. Add the scores ac
 
 The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
 
-- [Try a practice ballot](practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
+- [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
 - **Sign in** to return to [elections you manage](#managed-elections).
 
@@ -641,7 +641,7 @@ The BetterVoting example puts **Register** inside **Sign in**. For a future host
 
 > **Create an administrator account**
 >
-> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](practice.html).
+> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html).
 
 Show this introduction with the registration form so visitors arriving directly know where they are. Each visitor starts a fresh registration. Keep personal details, invitation keys and temporary sign-in parameters out of the shared link. The link should work without an existing session. The registration process may still use cookies or temporary parameters after arrival.
 
@@ -867,7 +867,7 @@ Apply current election permissions before building organization choices, search 
 <a id="response-limit"></a>
 #### What does a limit of 42 measure?
 
-[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](practice.html) runs locally and collects nothing.
+[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) runs locally and collects nothing.
 
 **Proposed wording for a shared demonstration**
 
@@ -917,13 +917,13 @@ Offer this choice only for a repeatable open-link exercise without a voter list.
 | The clock shows 01:30 again at 06:30 UTC. | Open · Running | One hour remains. No second opening or duplicate opening notice occurs. |
 | Voting closes at 07:30 UTC. | Closed · Results pending | New submissions stop. Results follow a separate release decision. |
 
-**Try a failure.** Remove the opening approval before 05:30 UTC. When the start time arrives, show **Opening delayed** with the reason for administrators. Keep voting unavailable and withhold the “Voting is open” notice. Record actual opening and closing times separately from the schedule. A delay grants no automatic extension.
+**Try a failure.** Remove the opening approval before 05:30 UTC. When the start time arrives, show **Opening delayed** with the reason for administrators. Keep voting unavailable and withhold the “Voting is open” notice. Make the approval check and the change to Open one atomic step, serialized with approval revocation, so that a revocation arriving while the scheduler opens the election still keeps it closed. Record actual opening and closing times separately from the schedule. A delay grants no automatic extension.
 
 **When should invitations go out?** Offer an advance notice at a chosen time, a notice when voting actually opens, or delivery on request where permitted. An advance message says “Voting is scheduled to start…” and includes the time zone. A message or link never opens voting. For a revised frozen schedule before voting, follow [FR-01.4](FSD.md#fr-01-4), cancel pending notices for the old ID and correct earlier announcements.
 
 **Should 100% participation close voting early?** Keep the agreed closing time in this example. Two eligible co-owners might share one email address. Reaching every address cannot establish that every voting entitlement has been used. Any early-close rule would need separate review, including outstanding submissions and challenges.
 
-These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
+These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
 
 <a id="q-38"></a>
 ## Q-38 · Does a private invitation make an election secure?
@@ -972,7 +972,7 @@ These labels are a proposal for the [dashboard](#dashboard-filters). Keep [fundi
 
 **Reject “Show Access Key” for a secret that lets someone vote.** Suppose support reveals just one member’s key and then locks the email address. If that key alone opens the ballot, the operator can still cast the member’s only vote. A record of who viewed the key helps investigate the incident after the fact.
 
-**Proposed recovery exercise.** Resend the notice to the previously verified destination without showing the secret to support. If the voter has lost access to that destination, require independent verification before changing it. Test that a replacement invalidates the old credential and preserves the original voting entitlement. Check that neither the support screen nor its activity log contains the secret.
+**Proposed recovery exercise.** Resend the notice to the previously verified destination without showing the secret to support. If the voter has lost access to that destination, require independent verification before changing it. A destination that others can read, such as a shared family or office inbox, does not identify one voter. Never deliver a usable credential there: use a member-specific delivery or recovery method instead ([shared contacts](#shared-contacts)). Test that a replacement invalidates the old credential and preserves the original voting entitlement. Check that neither the support screen nor its activity log contains the secret.
 
 **Assistance is a separate question.** A voter without a computer may need an accessible voting channel. A request for help gives support no authority to choose or cast on the voter’s behalf.
 
