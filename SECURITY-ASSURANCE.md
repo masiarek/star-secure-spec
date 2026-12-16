@@ -29,3 +29,36 @@ For each question, record the profile and version, exact claim, assumptions, req
 Keep the [election verdict](FSD.md#status-values) separate from the assurance review. A privacy concern can remain even if every published sum checks out. A missing required record yields INCOMPLETE and a contradiction yields REJECTED, with contradictions taking precedence. No automated check grants certification.
 
 [Project map](PROCESS.md) · [Threat model](THREAT-MODEL.md) · [Traceability matrix](traceability/RTM.md) · [Review workflow](governance/WORKFLOW.md)
+
+<a id="secret-ballot"></a>
+## Who can see what in a secret election?
+
+**Proposed rule for both profiles.** Keep ballot secrecy mandatory. An organizer may choose an invitation route subject to review. No setting can switch a secret election into a poll that discloses individual choices to administrators or a show of hands that discloses them to other voters. Public roll calls serve a different purpose.
+
+**Why it matters.** Imagine a buyer demands proof of a particular set of scores. A public list pairing receipt codes with scores supplies that proof. A useful receipt lets a voter check the encrypted record while withholding the selections. Even that leaves a remote voter vulnerable to someone watching their screen. See [receipts and exports](ROADMAP.md#receipt-exports).
+
+### Four questions for reviewers
+
+| Question | Check |
+|---|---|
+| Who may vote? | Reconcile [entitlements](QUESTIONS.md#shared-contacts) and challenge discrepancies without exposing credentials. |
+| Who has participated? | Restrict access to participation records. Report withheld information as withheld. Never tell an administrator a voter has yet to vote merely because the system delays reporting. |
+| What did a voter choose? | Keep private review accessible. Test screen readers, shared devices, support tools, exports and retained logs for unintended disclosures. A deleted sign-in token leaves other possible links. |
+| Who can check the result? | Publish independently verifiable evidence under the frozen disclosure policy. Withhold candidate totals and runoff preferences during voting, including from administrators. |
+
+**Why hiding the last three names is insufficient.** Suppose successive score reports show (12, 9, 6) and (17, 9, 8). If one known voter cast the only additional ballot, subtraction reveals (5, 0, 2). Delaying a few names leaves this inference possible. After close, review overlapping reports, small groups and unanimous results together under [Q-08](QUESTIONS.md#q-08). Suppress an unsafe release and document the effect on verification.
+
+### What can observers verify?
+
+1. **Before voting**, inspect the frozen rules and mock results. Allow authorized eligibility challenges under controlled access. Observe issuance and replacement procedures without seeing each recipient’s secret.
+2. **While voting**, compare authenticated checkpoints and follow disputes without seeing choices, access keys or an identity-to-ballot mapping.
+3. **After close**, reconcile dispositions and independently verify both STAR rounds. In the supervised paper profile, observe custody and the audit under the declared privacy rules.
+
+**Limits.** Encryption alone cannot ensure privacy in the room, prevent coercion or neutralize trustee collusion. The draft requires a threat model and independent evaluation before making assurances. It provides no production authorization.
+
+### Reading and scope
+
+- [Congressional Research Service, The Secret Ballot, IN12389, July 5, 2024](https://www.everycrsreport.com/reports/IN12389.html) explains how voting procedures affect secrecy and how recognizable ballots can enable pressure.
+- [U.S. Labor Department guidance for remote union elections](https://www.dol.gov/agencies/olms/compliance-assistance/tips/remote-electronic-voting-systems) informs the observer exercise. Its union-election context does not establish HOA requirements.
+- [Federal assessment of electronic ballot return](https://www.cisa.gov/sites/default/files/2024-02/Final_%20Risk_Management_for_Electronic-Ballot_05082020_508c.pdf) warns of high residual risk even with controls. Remote voting here remains a research question.
+- [BetterVoting issue 500](https://github.com/Equal-Vote/bettervoting/issues/500) illustrates a results-access design discussion. See [AT-24](TESTS.md#at-24) for our proposed check.
