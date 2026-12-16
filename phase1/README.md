@@ -26,17 +26,22 @@ The Lab stops when a tie blocks a decision under [Q-03](../QUESTIONS.md#q-03). B
 
 ### Reading the reports
 
-Open **How to play** for the rules. The first four reports use the current practice ballots. Close a report, edit a score and reopen it to see what changed. The fifth link opens a reference count in a new tab.
+Open **How to play** for the rules. The first five reports use your current practice ballots. Switch between **Charts** and **Text report** while editing scores. Both views update immediately and share **Undo** with the main page. The last link opens the Library’s reference count in a new tab.
 
 | Choose | What you can inspect |
 |---|---|
-| **Quick summary** | Who won or where the count stopped |
-| **Walk through this result** | The point sums and each ballot’s preference between the two finalists |
+| **Quick summary** | Who won or where the count stopped. **See charts & ballots** opens the walkthrough. |
+| **[Walk through this result](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the score and runoff charts. Check the point sums, each ballot’s preference and the number of votes needed to win. |
+| **[Live text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | The current scores, ranks, finalists, runoff math and result in plain text. **Download .txt** saves this count. |
 | **All data & method comparisons** | Every row, candidate totals, and simulated winners under Score, Approval and Choose-One |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Every head-to-head comparison, method differences, grouped ballots, score distributions, both STAR rounds when held and the source scores. **Download .txt** saves the full report with your edits. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Compare its scoring round, runoff and preference matrix with your edits. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
-In the **preference matrix**, find the Vanilla row and Chocolate column. The entry **3–0–2** means three ballots scored Vanilla higher, zero scored both equally and two scored Chocolate higher. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. Try [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=advanced) to see why Pie earns 33.3% of all three ballots but 100% of the one expressed preference. If every ballot gives the finalists equal scores, the share of expressed preferences is unavailable.
+**Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now leads 10–9 on points, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
+
+**Reading the dashed line.** It marks half of the ballots that favor one finalist. A majority means more than half. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
+
+In the **preference matrix**, find the Vanilla row and Chocolate column. The entry **3–0–2** means three ballots scored Vanilla higher, zero scored both equally and two scored Chocolate higher. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. [See the full Dessert calculation](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=advanced).
 
 **What runs where?** The Rust counter supplies totals, finalists, preference counts, status and winner. The browser formats the reports and calculates the extra teaching comparisons from the synthetic scores. These include Approval (3–5 stars) and Choose-One (unique highest score, all-zero rows abstain). Tied favorites leave the single choice unknown. The full matrix is a practice exercise only. Its extra comparisons never break ties or change the Rust report or verifier format.
 

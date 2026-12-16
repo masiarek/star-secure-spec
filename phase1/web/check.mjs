@@ -1,4 +1,4 @@
-import {tabulation, tabulatedText} from './tabulation.mjs';
+import {liveText, runoffStats, tabulation, tabulatedText} from './tabulation.mjs';
 import {examples} from './scenarios.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -48,6 +48,45 @@ assert.deepEqual(demo('lunch').scores,demo('dessert').scores);
 assert.equal(demo('breakfast').finalists,null);
 assert.deepEqual(demo('gelato').preferences,[2,2,0]);
 assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
+
+// Chart percentages use only expressed preferences. Equal scores still
+// contribute to the total ballot count and to both candidates' point totals.
+for (const [key, expected] of Object.entries({
+  snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
+  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], empty:null
+})) {
+  const report = demo(key);
+  const stats = runoffStats(report);
+  assert.deepEqual(stats && [stats.expressed,stats.equal,stats.majority],expected,key);
+  const text = liveText(examples[key].title,report,examples[key].rows);
+  assert.doesNotMatch(text,/NaN|Infinity|undefined/);
+  if (!expected) {
+    assert.match(text,/No runoff\. No winner\./);
+    assert.doesNotMatch(text,/Automatic Runoff Round|Runoff math|%/);
+  } else {
+    assert.ok(text.includes('Majority needed = '+expected[2]));
+    assert.ok(text.endsWith(report.winner ? report.winner+' wins.\n' : 'Runoff tie. No winner.\n'));
+  }
+}
+assert.deepEqual(runoffStats(demo('dessert')).rows,[
+  ['Pie',1,'33.3%','100.0%'],['Cake',0,'0.0%','0.0%'],['Neither (equal)',2,'66.7%','—']
+]);
+const equalRows = [[5,5,0]];
+const equalRunoff = demo('empty',equalRows);
+assert.equal(runoffStats(equalRunoff).majority,null);
+assert.doesNotMatch(liveText('Equal',equalRunoff,equalRows),/Majority needed|%/);
+const updated = examples.snacks.rows.map(row=>[...row]);
+updated[0][0] = 0;
+const edited = run({setup:{election:'demo',candidates:examples.snacks.names},
+  attempts:updated.map((scores,i)=>({id:String(i),state:'CAST',scores}))});
+const transcript = liveText('Snacks',edited,updated);
+assert.match(transcript,/Pretzels\s+—\s+10\s+—\s+1st/);
+assert.match(transcript,/Popcorn\s+3 of 4 \(75%\)/);
+assert.match(transcript,/Popcorn wins\./);
+const full = Array.from({length:100},()=>[5,3,0]);
+const fullReport = demo('empty',full);
+assert.equal(runoffStats(fullReport).majority,51);
+assert.match(liveText('Full',fullReport,full),/Bagel\s+—\s+500\s+—\s+1st/);
 
 // Read the same tables the browser displays, then check the plain-text export.
 function advanced(key, extra = []) {
