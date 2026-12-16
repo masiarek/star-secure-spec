@@ -1,20 +1,37 @@
 import {counter} from './engine.mjs';
 
+import {examples} from './scenarios.mjs';
+
 const el = id => document.getElementById(id);
-const names = ['Ash', 'Birch', 'Cedar'];
-const examples = [
-  [[5,0,0],[5,4,1],[5,4,1],[0,5,2],[0,5,2]],
-  [[5,4,0],[5,4,0],[0,3,0]],
-  [[5,5,0],[5,5,0],[0,1,0]],
-  []
-];
+let names, example;
 let tally, ballots;
 const history = [];
 const scenario = el('scenario');
 
+for (const [key, item] of Object.entries(examples)) {
+  scenario.add(new Option(item.title, key));
+}
+
+function color(label) {
+  return 'choice-'+names.indexOf(label);
+}
+
 function reset() {
   history.length = 0;
-  ballots = structuredClone(examples[scenario.selectedIndex]);
+  example = examples[scenario.value];
+  names = example.names;
+  ballots = structuredClone(example.rows);
+  el('headings').replaceChildren();
+  for (const label of ['#', ...names, 'Prefers', '']) {
+    const th = document.createElement('th');
+    th.textContent = label;
+    if (!label) th.setAttribute('aria-label','Remove');
+    el('headings').append(th);
+  }
+  el('tip').textContent = example.tip;
+  el('try').textContent = example.next
+    ? 'Load '+examples[example.next].title+' →'
+    : '＋ Add '+example.add.join(' · ');
   render();
 }
 
@@ -31,6 +48,7 @@ function render() {
     attempts: ballots.map((scores,i) => ({id:'B'+i, state:'CAST', scores}))
   };
   const {winner, counted, finalists, preferences, scores} = tally(record);
+  el('lesson').textContent = (history.length ? 'Original example · ' : '') + example.lesson;
   el('count').textContent = counted;
   el('undo').disabled = !history.length;
   el('add').disabled = counted >= 100;
@@ -51,7 +69,7 @@ function render() {
     if (finalists) {
       const [a,b] = finalists.map(name => names.indexOf(name));
       pref.textContent = row[a] === row[b] ? 'Equal' : names[row[a]>row[b]?a:b];
-      pref.className = pref.textContent;
+      pref.className = color(pref.textContent);
     } else pref.textContent = '—';
     const remove = document.createElement('button');
     remove.textContent = '×';
@@ -72,20 +90,14 @@ function render() {
   bars('scores', names, scores, counted*5);
   if (finalists) bars('runoff', [...finalists,'Equal'], preferences, counted);
   else el('runoff').textContent = 'Waiting for two finalists.';
-  const compare = [1,2].includes(scenario.selectedIndex);
-  el('tip').textContent = compare ? 'Same points, different winner' : 'Try a Birch ballot';
-  el('lesson').textContent = compare
-    ? 'Switch between the original examples. Both give Ash 10 and Birch 11. Watch the first two preferences.'
-    : 'Add a ballot scoring only Birch 5 points. From the original example, one ties the runoff and two flip the winner.';
-  el('try').textContent = compare ? 'Load example '+(scenario.selectedIndex===1?'B':'A')+' →' : '＋ Add 0 · 5 · 0';
-  el('try').disabled = !compare && counted >= 100;
+  el('try').disabled = !example.next && counted >= 100;
 }
 
 function bars(id, labels, values, max) {
   el(id).replaceChildren();
   labels.forEach((name,i) => {
     const line = document.createElement('div');
-    line.className = 'bar '+name;
+    line.className = 'bar '+color(name);
     const track = document.createElement('div');
     const fill = document.createElement('div');
     fill.style.width = (max ? values[i]/max*100 : 0)+'%';
@@ -102,14 +114,14 @@ try {
   scenario.onchange = el('reset').onclick = reset;
   el('undo').onclick = () => { ballots = history.pop(); render(); };
   el('add').onclick = () => {
-    edit(() => ballots.push([0,0,0]));
+    edit(() => ballots.push(names.map(() => 0)));
     el('score-'+(ballots.length-1)+'-0').focus();
   };
   el('try').onclick = () => {
-    if ([1,2].includes(scenario.selectedIndex)) {
-      scenario.selectedIndex = 3-scenario.selectedIndex;
+    if (example.next) {
+      scenario.value = example.next;
       reset();
-    } else edit(() => ballots.push([0,5,0]));
+    } else edit(() => ballots.push([...example.add]));
   };
   reset();
   el('loading').hidden = true;

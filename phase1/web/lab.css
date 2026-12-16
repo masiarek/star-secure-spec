@@ -19,12 +19,16 @@ button:disabled{opacity:.5;cursor:default}
 .paper{background:white;border:1px solid #dce3e2;border-radius:20px;padding:24px;box-shadow:0 5px 18px #0c343907;min-width:0}
 #count,i{display:inline-block;text-align:center;min-width:28px;background:#e2f3ef;color:#086859;border-radius:20px;font:700 16px/28px system-ui;vertical-align:2px}
 #undo{padding:6px 11px}
+.grid{overflow-x:auto}
+.actions label{font-size:14px;font-weight:600}
+#scenario{display:block;max-width:100%}
+.actions{align-items:end}
 table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}
-th{font-size:14px}
+th{font-size:14px;padding-inline:3px}
 td,th{padding:6px 0;border-bottom:1px solid #e5ebea}
-td select{font-size:17px;padding:6px 9px;width:68px}
+td select{font-size:17px;padding:6px 9px;width:60px}
 td button{border:0;font-size:22px;background:transparent;padding:3px 7px;color:#667882}
-td:nth-child(5){font-weight:650;width:18%}
+td:nth-last-child(2){font-weight:650;width:18%}
 .bottom{margin:15px 0 20px}
 #add{color:white;background:#096c61;border-color:#096c61}
 #add:hover{background:#06534b}
@@ -35,11 +39,12 @@ aside button{border-color:#deb979;color:#614212;background:#fffcf6}
 .banner h2{color:white;font-size:36px;line-height:1.25}
 i{margin-right:5px}
 hr{border:0;border-top:1px solid #dae3e3;margin:18px 0}
-.Ash{color:#08776b}
-.Birch{color:#534cba}
-.Cedar{color:#ac5611}
-.Equal{color:#596975}
-.bar{display:grid;grid-template-columns:63px 1fr 28px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
+.choice-0{color:#08776b}
+.choice-1{color:#534cba}
+.choice-2{color:#ac5611}
+.choice-3{color:#a03269}
+.choice--1{color:#596975}
+.bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
 footer{padding:19px 0;font-size:14px}
