@@ -8,7 +8,7 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
-Use **Voting method** to switch lessons in the same tab. The links at the top open separate tabs so you can keep your edits while comparing methods.
+Use **Voting method** to switch lessons in the same tab. The top bar opens Single Winner STAR, Bloc STAR and Approval Voting in separate tabs. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
