@@ -21,9 +21,7 @@ Keep Q IDs stable.
 <a id="q-01"></a>
 ## Q-01 · Which record wins: paper or encryption?
 
-**Profile P only.** A risk-limiting audit (RLA) starts from trustworthy voter-verifiable paper, a checked inventory and a random sample. With an illustrative 5% risk limit, if the reported outcome is wrong, the procedure has at most a 5% chance of leaving it uncorrected under its assumptions. This gives no probability that this particular winner is correct. Expand the sample as needed, up to a full hand count. Missing or unreliable paper requires investigation.
-
-**Try the [Berkeley comparison audit tools](https://www.stat.berkeley.edu/~stark/Vote/auditTools.htm).** Explore how the margin and discrepancies affect the sample. The calculator illustrates the mechanics. A STAR audit still needs a reviewed procedure covering both stages and any decisive tie rule. E has no independent paper trail for this procedure.
+For profile P, see the [audit tools and risk limit](#q-09).
 
 **Assumption.** [FR-05](FSD.md#fr-05) reconciles the encrypted tally with the paper, but nothing says which one prevails when they disagree.
 
