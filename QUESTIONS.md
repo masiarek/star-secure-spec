@@ -607,6 +607,15 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 
 **Credential custody.** Study system-generated credentials hidden from administrators. Hiding a field on screen is insufficient if one operator can export secrets, change recipients or reset access unchecked. Review issuance, delivery, support tools and recovery together. Independent voter authentication and dispute handling remain open questions.
 
+<a id="missing-invitation"></a>
+**A voter missed the invitation. Should support show the access key?**
+
+**Reject “Show Access Key” for a secret that lets someone vote.** Suppose support reveals just one member’s key and then locks the email address. If that key alone opens the ballot, the operator can still cast the member’s only vote. A record of who viewed the key helps investigate the incident after the fact.
+
+**Proposed recovery exercise.** Resend the notice to the previously verified destination without showing the secret to support. If the voter has lost access to that destination, require independent verification before changing it. Test that a replacement invalidates the old credential and preserves the original voting entitlement. Check that neither the support screen nor its activity log contains the secret.
+
+**Assistance is a separate question.** A voter without a computer may need an accessible voting channel. A request for help gives support no authority to choose or cast on the voter’s behalf.
+
 **When does the right to vote end?** Opening an invitation or viewing a ballot leaves the entitlement available. A challenge permits a fresh attempt. A confirmed CAST ends voting under [FR-03.5](FSD.md#fr-03-5). No editing after cast. If the response is lost, [resolve the pending attempt](#q-35) before authorizing another. A replacement credential must never create a second entitlement.
 
 **What can each check establish?**

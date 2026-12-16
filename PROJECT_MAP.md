@@ -13,7 +13,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 |---|---|---|
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |
-| Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) |
+| Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
