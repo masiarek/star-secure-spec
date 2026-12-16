@@ -43,6 +43,25 @@ These are thematic matches. Search by BV ID if the sheet is reordered. The links
 | [BV200](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A65:V65) · Ties and equal preferences | SR-04, SR-05 | FR-04.7, FR-04.9 → FT-12 | Distinguish equal scores on one ballot from a tied contest. |
 | [BV210](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A67:V67) · Reporting equal preferences | SR-06 | FR-04.11, NFR-05 → UAT-06 | Review denominator labels and raw counts. Keep the [historical display issue](https://github.com/Equal-Vote/star-server/issues/802) separate from local findings. |
 | [BV705](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A183:V183) · Preference matrix | SR-03 | SEC-005 → FT-22 | Reuse the logic. The public example cannot authorize extra encrypted openings. |
+| [BV1680](#bv1680) · One-star pattern | SR-02, SR-06 | [FR-04.6](../FSD.md#fr-04-6) → [FT-12](../TESTS.md#ft-12) | Additional worked example of a cutoff tie. |
 | [BV2120](https://docs.google.com/spreadsheets/d/1EXQsABY2qEu8kKQJGQdyQHn-C89hbCnNqZoGxKXZJNE/edit#gid=0&range=A470:V470) · Multi-level tie | SR-05 | FR-04.9 → FT-12 | Compare policies under Q-03 before adopting any winner. |
 
 For an exact import, record a versioned source, candidate order, ballot multiplicities, blanks, tie and rounding policies, then derive totals, finalists, preferences and verdict separately. Review any difference. Never infer cryptographic validity from a matching winner.
+
+<a id="bv1680"></a>
+## BV1680 · Can three identical ballots leave the result unresolved?
+
+**Classification.** A synthetic scenario for testing finalist selection and explaining a [voting style](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/protest_vote.html). “Protest” describes one possible intention. The count can establish only the recorded scores.
+
+| Copies | Andre | Blake | Carmen | David | Ella |
+|---|---|---|---|---|---|
+| 3 | 0 | 1 | 0 | 0 | 0 |
+| Total points | 0 | 3 | 0 | 0 | 0 |
+
+**Expected observation under the Secure STAR draft.** Blake leads. Four candidates tie for the second finalist position. [FR-04.6](../FSD.md#fr-04-6) requires UNRESOLVED_TIE. Stop before opening any runoff. Blake would beat any one of the four 3–0 in a hypothetical comparison. Reporting an actual runoff or declaring Blake elected would bypass this draft’s stopping rule. Other tie protocols can differ.
+
+**Range of scores.** Calculate maximum minus minimum within each ballot. Each has range 1 − 0 = 1. All 3 of 3 ballots (100%) fall in that bucket. The range of candidate totals is 3, a different statistic. As a control, add one all-zero ballot. The range-1 bucket becomes 3 of 4 (75%) and the range-0 bucket becomes 1 of 4 (25%). Candidate totals stay unchanged. State the denominator and include flat ballots in this exercise.
+
+**Scope.** Use plaintext teaching data. Aggregate candidate totals alone cannot recover this distribution. For example, (0, 3, 0, 0, 0) plus two all-zero ballots has the same totals as the original three ballots and ranges 3, 0, 0. Any encrypted range report needs separate evidence and disclosure review.
+
+**Historical context.** For [the BetterVoting election](https://bettervoting.com/tg284w/), [issue 1188](https://github.com/Equal-Vote/bettervoting/issues/1188) records the browser and beta setting behind the missing chart. [Issue 1187](https://github.com/Equal-Vote/bettervoting/issues/1187) concerned the administration screen. See also [the denominator discussion](https://github.com/Equal-Vote/bettervoting/issues/1487).
