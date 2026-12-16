@@ -602,6 +602,29 @@ The BetterVoting example puts **Register** inside **Sign in**. For a future host
 
 Give the organization a permanent internal ID that survives a change of officers. If branded links are added later, a short name (URL slug) must be unique wherever it appears. For example, two administrators could each choose `oak` under a per-user rule, but only one organization can occupy the shared path `/org/oak`.
 
+<a id="voter-contact"></a>
+### Who answers voters’ questions?
+
+[BetterVoting issue 498](https://github.com/Equal-Vote/bettervoting/issues/498) asks where to set the **Primary contact for voters**. A voter who never received an invitation needs a way to find that contact too.
+
+**Proposal.** Let the organization suggest a monitored mailbox and a public name such as “Oak Hill Election Committee.” Copy both into each new draft. Allow an authorized organizer to choose a different contact for that election, for example an independent committee handling a board election. Show the chosen contact in the notice preview and confirm someone can receive and answer a test message before scheduling notices. Never publish a private account address by default.
+
+Show the same contact on the organization’s election information page before sign-in, in email and SMS notices, and on printed instructions. Use it for email replies. If incoming texts are unsupported, say so. Use “Hello” when the voter’s name is unavailable. See [when to send notices](#scheduled-status).
+
+**Example advance notice**
+
+> **Oak Hill board election · Voting begins 4 May 2027**
+>
+> Hello,
+>
+> Voting is scheduled for 4 May 2027, from 9 a.m. to 5 p.m. Eastern daylight time (UTC−04:00). Visit the Oak Hill member portal and select **Board election**.
+>
+> Missing an invitation or need help? Email the Oak Hill Election Committee at `board-help@example.org`. Please leave out your access key, personal voting link and ballot choices. Replies go to the committee. You cannot vote by email.
+
+**Review exercise.** Change the organization’s default after the board notice is scheduled. A new draft picks up the new address. The scheduled notice keeps the confirmed committee address. If that mailbox stops working, flag affected notices for review and show an approved alternative on the information page. Decide who can approve a replacement and how to correct notices already sent.
+
+Answering questions grants no administrative rights. Route lost keys through [invitation recovery](#missing-invitation). A request to stop optional reminders leaves the voter’s eligibility unchanged.
+
 <a id="operating-costs"></a>
 ### How could a free service cover hosting and email?
 
