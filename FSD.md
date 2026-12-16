@@ -38,6 +38,8 @@ Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q
 
 ## Roles
 
+**Who runs the election?** Identify the responsible body separately from the people it authorizes. See [Q-36 on organizations and delegated authority](QUESTIONS.md#q-36) for a proposed handover exercise. Multi-organization administration remains deferred.
+
 | Role | Does | Must never |
 |---|---|---|
 | Voter | Scores, reviews, casts or challenges, and may check the receipt | — |
