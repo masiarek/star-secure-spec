@@ -14,32 +14,34 @@ The lab opens with **Snacks**. Each example starts with at most five invented ba
 
 | Order | Public BetterVoting results | Why this comes here |
 |---|---|---|
-| 1–2 | [Snacks](https://bettervoting.com/xwr4m3/results), [Ice cream](https://bettervoting.com/77qq74/results) | Follow one easy count where everyone agrees. Then explain why Chocolate leads Vanilla 18–15 on points while Vanilla wins the runoff 3–2. |
+| 1–2 | [Snacks](https://bettervoting.com/xwr4m3/results), [Ice cream](https://bettervoting.com/77qq74/results) | Follow one easy count where everyone agrees. Then explain why Chocolate earns 18 stars to Vanilla’s 15 while Vanilla wins the runoff 3–2. |
 | 3–4 | [Lunch](https://bettervoting.com/qdpg77/results), [Dessert](https://bettervoting.com/w4jf67/results) | Keep the totals at 10, 11 and 0. Compare the first two ballots to see how equal scores change the runoff. |
 | 5–7 | [Fruit](https://bettervoting.com/3wffgk/results), [Breakfast](https://bettervoting.com/g2vym7/results), [Gelato](https://bettervoting.com/cbkjwv/results) | Move a tie from first place to the last finalist spot and then into the runoff. Identify which decision the lab can still make. |
 | 8 | [Sorbet](https://bettervoting.com/rrt23b/results) | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
-| 9 | [Bakery](https://bettervoting.com/d96kcr/results) | Build a three-ballot example where the points leader loses. Redistribute one candidate’s points to change the winner without changing the totals. |
+| 9 | [Bakery](https://bettervoting.com/d96kcr/results) | Build a three-ballot example where the choice with the most stars loses. Redistribute one candidate’s stars to change the winner without changing the totals. |
 
-**Comparing the charts.** The link below the runoff opens that scenario’s public election in a new tab. Practice edits stay in the Lab. Public votes can change the charts, so use the [nine Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. Bakery starts with no votes and has no chart until someone votes there.
+**Comparing the charts.** The BetterVoting link below the practice ballots opens that scenario’s public election in a new tab. Practice edits stay in the Lab. Public votes can change the charts, so use the [nine Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. Bakery starts with no votes and has no chart until someone votes there.
 
-The Lab stops when a tie blocks a decision under [Q-03](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). In the original Breakfast count a draw advanced Toast, then Waffles won 3–0. In Gelato the runoff tied 2–2 and Coffee won on points, 15–12.
+The Lab stops when a tie blocks a decision under [Q-03](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). In the original Breakfast count a draw advanced Toast, then Waffles won 3–0. In Gelato the runoff tied 2–2 and Coffee won with 15 stars to Pistachio’s 12.
 
 ### Reading the reports
 
-Open **How to play** for the rules. The first five reports use your current practice ballots. Switch between **Charts** and **Text report** while editing scores. Both views update immediately and share **Undo** with the main page. The last link opens the Library’s reference count in a new tab.
+The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score and watch the result above the ballots. Switch to **Charts** to see both rounds. Your edits and **Undo** history carry over. Open **How to play** for the rules.
+
+Copy the page address to share the current scenario and view. Opening the link starts with the original ballots. Use **Download .txt** to keep a count that includes your edits.
 
 | Choose | What you can inspect |
 |---|---|
-| **Quick summary** | Who won or where the count stopped. **See charts & ballots** opens the walkthrough. |
-| **[Walk through this result](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the score and runoff charts. Check how the stars add up, each ballot’s preference and the number of votes needed to win. |
-| **[Live text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | The current scores, ranks, finalists, runoff math and result in plain text. **Download .txt** saves this count. |
+| **[Text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | Follow the live count from the scores on each ballot through the finalists, runoff math and result. |
+| **[Charts](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the star totals and runoff votes. Check each ballot’s preference and the number of votes needed to win. |
+| **Quick summary** | Who won or where the count stopped. **See charts & ballots** switches to the charts. |
 | **All data & method comparisons** | Every row, candidate totals, and simulated winners under Score, Approval and Choose-One |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Every head-to-head comparison, method differences, grouped ballots, score distributions, both STAR rounds when held and the source scores. **Download .txt** saves the full report with your edits. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Compare its scoring round, runoff and preference matrix with your edits. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
-**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. The advanced report counts each star as one point. In the runoff, each ballot gives one vote to the finalist it rated higher. Equal scores give neither finalist a vote.
+**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. The advanced tables and their text download label these totals **Stars**. In the runoff, each ballot gives one vote to the finalist it rated higher. Equal scores give neither finalist a vote.
 
-**Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now leads 10–9 on points, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
+**Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now has 10 stars to Popcorn’s 9, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
 
 **Reading the dashed line.** It marks half of the ballots that favor one finalist. A majority means more than half. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
 
