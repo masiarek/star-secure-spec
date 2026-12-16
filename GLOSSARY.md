@@ -68,6 +68,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Seat | One position to fill. Several equivalent positions can be filled through a single multi-winner contest. |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
+| <a id="synthetic-inputs"></a>Synthetic inputs | Invented data used to teach a concept or test a rule without using real voter records. In the [three-way tie example](SCENARIOS.md#cycle), the three [sample ballots](data/ballots.csv) are the inputs. The 12–12–12 tie is the [expected result](data/expected.json). |
 | Tally-hiding | A design that reveals only the winner, not the counts ([Q-21](QUESTIONS.md#q-21)). |
 | Trustee threshold (cryptographic quorum) | The number of distinct trustees, k of n, needed for an opening. |
 | Tie protocol | The frozen rule that settles ties in the scoring round and the runoff ([Q-03](QUESTIONS.md#q-03)). |

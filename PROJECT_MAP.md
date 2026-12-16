@@ -18,6 +18,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
 | Test or live, production, rehearsal, training | Draft | [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
+| Synthetic inputs, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
 | Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |
 | Secret ballot, anonymity, coercion, buying votes, observer | Draft | [Privacy review](SECURITY-ASSURANCE.md#secret-ballot) · [AT-24](TESTS.md#at-24) |
 | Email, receipt, confirmation code, hash, CSV export, verification | Draft | [Receipt checks](ROADMAP.md#receipt-exports) · [SEC-002](FSD.md#sec-002) |

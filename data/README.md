@@ -1,5 +1,7 @@
 # Synthetic data dictionary
 
+[What are synthetic inputs?](../GLOSSARY.md#synthetic-inputs)
+
 The [Bloc STAR fixture](bloc-two-seats.yaml) is a standalone future-scope example for the [roadmap](../ROADMAP.md#bloc). Its expected winners are separate from the single-winner catalogue.
 
 [Master data](master.json) defines the arithmetic profile only.
