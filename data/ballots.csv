@@ -11,6 +11,9 @@ runoff,T02,CAST,5,5,0
 empty,T03,CHALLENGED,1,2,3
 scored_runoff_tie,T04,CAST,5,0,0
 scored_runoff_tie,T05,CAST,3,4,0
+cycle,C01,CAST,3,4,5
+cycle,C02,CAST,5,3,4
+cycle,C03,CAST,4,5,3
 all_equal,T06,CAST,5,5,5
 mixed,T07,CAST,5,4,0
 mixed,T08,CAST,4,4,0
