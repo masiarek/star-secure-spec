@@ -602,6 +602,41 @@ Give the organization a permanent internal ID that survives a change of officers
 
 **Review exercise.** A sponsor withdraws the day after voting opens. Before scheduling, identify how the organization would finish the election and preserve access to results and evidence. Funding must confer no administrative privileges or early access to results.
 
+<a id="support-options"></a>
+### What support could an organizer request?
+
+[BetterVoting issue 529](https://github.com/Equal-Vote/bettervoting/issues/529) raises the question of larger or unusual elections. These service options are proposals. No paid plan or support commitment exists in this draft.
+
+| Option | What the organizer could expect | What to confirm before scheduling |
+|---|---|---|
+| Free self-service | Practice, instructions and a setup checklist | Available hosting and email capacity |
+| Assisted setup | A volunteer reviews the ballot and rehearses delivery with the organizer | Who is available, when and how to reach them |
+| Additional services | A written estimate for bulk delivery, printing, postage or custom work | Scope, response times, spending limit, funding source and cancellation terms |
+
+Separate ongoing costs such as hosting, maintenance and independent reviews from costs that grow with each mailing or hour of support. Publish any limits up front. Let organizers estimate costs from a headcount before uploading a voter list. If the list grows, show the revised estimate, preserve the draft and offer a way to request sponsorship. Keep the same voting safeguards and verification tools at every level.
+
+**Boundary example.** The historical examples mention both 20 and 100 voters. Neither limit is adopted. If a future policy covers 100 eligible voters, show the estimate at 100 and request review at 101, even if only 80 might vote. Decide separately who qualifies for a waiver. An open sign-up link says nothing about public office or nonprofit status. See [open polls](#quick-polls).
+
+### Who monitors “Needs payment”?
+
+Keep the election stage and the funding decision in separate fields. A draft can be **Covered**, **Under review** or **Needs payment**. Use the last label only for an agreed charge still due. Skipping a donation changes nothing.
+
+Give designated staff a queue of outstanding requests across organizations. Show the organization reference, request number, estimated usage, amount due and deadline. Record who approved coverage and when. This role needs no election controls, voter lists, ballots or unpublished results. Keep any review of custom registration separate from billing.
+
+Check coverage before confirming the schedule. Compare actual usage with the estimate afterward to plan future capacity. A late invoice must never stop voting, delay results or block access to evidence.
+
+### Where could voluntary donations go?
+
+Start with a willing nonprofit’s existing donation page. Confirm who receives the funds, which expenses they will cover and how spending will be reported. A North Carolina nonprofit could be considered on the same terms. No recipient has been selected.
+
+| Option for discussion | Benefit | Point to check |
+|---|---|---|
+| [Equal Vote Coalition’s donation page](https://www.equalvote.org/donate) | Already accepts one-time and monthly gifts | A general gift carries no promise of funding STAR Secure. Confirm any dedicated arrangement first. |
+| [Zeffy](https://www.zeffy.com/pricing) | Covers processing costs for eligible nonprofits | Check eligibility and make the optional tip to Zeffy clear to donors. |
+| [Donorbox](https://donorbox.org/plans/pricing) | A partner can set up a dedicated donation form | Compare platform and processing fees with the expected size and frequency of gifts. |
+
+These links are for research. Recheck terms with the chosen partner before publishing a fundraising appeal.
+
 <a id="managed-elections"></a>
 ### Which elections should appear under “Elections I manage”?
 
