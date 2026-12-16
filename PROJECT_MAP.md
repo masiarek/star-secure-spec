@@ -16,6 +16,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) · [Direct sign-up link](QUESTIONS.md#direct-signup) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Administrator settings, personal preferences, new draft defaults, notifications | Proposed | [Q-36 · Administrator settings](QUESTIONS.md#admin-preferences) |
+| My profile, first name, last name, display name, Keycloak redirect, loading failure | Proposed | [Q-36 · Correct a name](QUESTIONS.md#edit-profile) |
 | Active administrator, navigation bar, initials, last login | Open | [Q-36 · Which account is active?](QUESTIONS.md#active-account) |
 | Dashboard, organization filter, election number, Test or Live, closed elections | Open | [Q-36 · Dashboard examples](QUESTIONS.md#dashboard-filters) |
 | Practice feature flags, simulated approval, payment requested and received | Proposed | [Q-36 · Practice and live workflows](QUESTIONS.md#practice-approval) |

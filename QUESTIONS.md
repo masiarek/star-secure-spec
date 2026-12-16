@@ -789,6 +789,19 @@ Keep eligibility, ballot secrecy, candidate order, instruction confirmation, vot
 
 **Try it.** Alex saves a Spanish notice template for Oak Hill. Open an existing English draft, then create a new Oak Hill draft. Only the new draft should offer the Spanish template. Switch to Pine Hill and check that Oak Hill’s template disappears. Reset Oak Hill’s preference and confirm that the next draft inherits Oak Hill’s default. One decision remains open. Which preferences should sync across devices?
 
+<a id="edit-profile"></a>
+### How do I correct my name if the account page stalls?
+
+[BetterVoting issue 617](https://github.com/Equal-Vote/bettervoting/issues/617) documented an unexpected redirect to Keycloak and a profile page that kept loading. The issue was closed in February 2025. The proposed exercise below applies to any service that manages sign-in.
+
+**Administrator settings → My profile.** Show the first name, last name and chosen display name separately. Explain where each appears and who manages it. Offer **Edit** for locally managed fields. For a field managed elsewhere, identify the provider and destination domain before opening its page. Keep the dashboard available in the original tab and offer a correction contact for locked fields.
+
+**Try it with a practice account.** Change Alex Lee to Alex Li and keep the display name “Alex.” Save, return and refresh the profile. Confirm the updated surname persists after signing in again and the [navigation bar](#active-account) still says “Alex.” Check that the account ID, organization roles, earlier approvals and voter contact details remain unchanged.
+
+**Try a failure.** Cancel the edit, then repeat with an unavailable provider. Cancel should leave all values unchanged. If the provider does not respond, end the loading indicator and offer **Check again**, **Back to dashboard** and **Get help**. If a save may have reached the provider, show “We couldn’t confirm your changes.” Read back the saved values before offering another edit. Never report success from the return redirect alone.
+
+The choice of provider and which fields it manages remain open.
+
 <a id="active-account"></a>
 ### Which administrator is signed in?
 
