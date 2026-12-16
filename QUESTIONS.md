@@ -925,6 +925,29 @@ Offer this choice only for a repeatable open-link exercise without a voter list.
 
 These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
 
+<a id="copy-invitations"></a>
+### I copied the election. Why did nobody receive an invitation?
+
+[BetterVoting issue 630](https://github.com/Equal-Vote/bettervoting/issues/630) asks to copy voter emails. In [issue 631](https://github.com/Equal-Vote/bettervoting/issues/631), the organizer reported five missing invitations even though the election was finalized. The second issue was closed through [pull request 633](https://github.com/Equal-Vote/bettervoting/pull/633). Treat these as two separate checks.
+
+**Proposed copy confirmation**
+
+> Create a new draft with the reviewed contest settings? The new draft starts with an empty voter list. No invitations will be sent. You can review the current membership list next.
+
+Follow the [rehearsal isolation check](ROADMAP.md#rehearsal). Give the draft a fresh ID and leave the source unchanged. For a recurring election, offer **Review current roster** separately to someone authorized to see that organization’s records. Show additions, departures and changed addresses only when the reviewer may compare both lists. Require confirmation against current eligibility rules. Leave permission to reuse a prior contact list open.
+
+**Trainer exercise.** Use five invented members and a local test outbox with external delivery disabled. One member leaves and another joins. Ask the trainee to identify the two changes even though the total stays at five.
+
+| What the administrator sees | What to check next |
+|---|---|
+| Copied draft · 0 contacts | Review the current list. Confirm four returning members and one newcomer. Check that the departing member is absent. |
+| Finalized · 5 recipients · 0 queued | Check the selected notice and its trigger. With delivery set to **When voting opens**, zero is expected until the [authorized opening](#scheduled-status). |
+| Open · 5 due · 0 queued | Flag all five as missing from the queue. Check the invitation setting, election ID and scheduling history before retrying. |
+| 5 queued · 0 attempts | Check whether the delivery service has processed the queue. Avoid creating a second batch. |
+| 5 attempts · 4 accepted by the test mail service · 1 bounced | Investigate the bounce. Follow [verified recovery](#missing-invitation) for that recipient only. Service acceptance leaves inbox receipt unknown. |
+
+After one retry, expect six attempts for five intended recipients. Repeating the opening event should add zero notices. Keep delivery records separate from voting activity. A “Has voted” column cannot tell an administrator whether anyone received an invitation.
+
 <a id="q-38"></a>
 ## Q-38 · Does a private invitation make an election secure?
 
