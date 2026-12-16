@@ -138,6 +138,7 @@ header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
 header .create{margin-right:auto;margin-left:8px;font-weight:600}
 header a:hover{color:#ffcf70}
 #position{font-variant-numeric:tabular-nums}
+#other-lab{font-weight:650;text-underline-offset:4px;margin-left:auto;padding:5px 0}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
 #lessons{width:min(710px,94vw);padding:0 24px 22px;overscroll-behavior:contain;scroll-padding-top:94px}
 #lessons form{position:sticky;top:0;padding:16px 0;background:white;border-bottom:1px solid #dae3e3}

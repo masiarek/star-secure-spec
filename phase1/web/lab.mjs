@@ -24,7 +24,7 @@ const params = new URLSearchParams(location.search);
 const initialReport = params.get('report');
 // The Library hosts a separate practice exercise. Only pass view preferences.
 function openBloc() {
-  const url = new URL('https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html');
+  const url = new URL(el('other-lab').href);
   if (el('show-charts').getAttribute('aria-pressed') === 'true') url.searchParams.set('report','steps');
   el('method').value = 'star';
   location.assign(url);

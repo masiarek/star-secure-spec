@@ -148,6 +148,7 @@ assert.doesNotMatch(main,/<dialog/);
 assert.match(main,/id="editor"/);
 assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
 const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
+assert.match(lab,/<a id="other-lab" href="https:\/\/masiarek\.github\.io\/star-voting-library\/02_STAR_Bloc\/02_Examples\/voting_lab\/play\.html" target="_blank"[^>]*>Try Bloc STAR ↗<\/a>/);
 assert.match(intro,/id="method"[\s\S]*?Single Winner STAR Voting[\s\S]*?Bloc STAR Voting/);
 assert.match(intro,/id="scenario"[\s\S]*?id="previous"[\s\S]*?id="next"/);
 for (const id of ['previous','next','show-text','show-charts']) {
