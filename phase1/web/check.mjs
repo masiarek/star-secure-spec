@@ -1,3 +1,4 @@
+import {examples} from './scenarios.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
@@ -5,20 +6,35 @@ import {counter} from './engine.mjs';
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
 assert.deepEqual(run(record), JSON.parse(readFileSync('target/result.json')));
-const demo = rows => run({
-  setup:{election:'demo', candidates:['Ash','Birch','Cedar']},
-  attempts:rows.map((scores,i) => ({id:String(i),state:'CAST',scores}))
-});
-const base = record.attempts.filter(a=>a.state==='CAST').map(a=>a.scores);
-const extra = [0,5,0];
-assert.equal(demo(base).winner,'Ash');
-assert.deepEqual(demo([...base,extra]).preferences,[3,3,0]);
-assert.equal(demo([...base,extra,extra]).winner,'Birch');
-assert.equal(demo([]).status,'NO_BALLOTS');
-assert.equal(demo([[0,0,0]]).finalists,null);
-assert.throws(()=>demo([[6,0,0]]),/SCORE_RANGE/);
-const a = demo([[5,4,0],[5,4,0],[0,3,0]]);
-const b = demo([[5,5,0],[5,5,0],[0,1,0]]);
-assert.deepEqual(a.scores,b.scores);
-assert.equal(a.winner,'Ash');
-assert.equal(b.winner,'Birch');
+function demo(key, extra = []) {
+  const {names, rows} = examples[key];
+  return run({
+    setup:{election:'demo', candidates:names},
+    attempts:[...rows,...extra].map((scores,i) => ({id:String(i),state:'CAST',scores}))
+  });
+}
+
+// Expected winner or unresolved state before and after the suggested action.
+const outcomes = {
+  surprise: ['Vanilla','UNRESOLVED_TIE'],
+  lunch: ['Pizza','Pie'],
+  dessert: ['Pie','Pizza'],
+  gelato: ['UNRESOLVED_TIE','Pistachio'],
+  breakfast: ['UNRESOLVED_TIE','Waffles'],
+  fruit: ['Apple','Apple'],
+  sorbet: ['Berry','UNRESOLVED_TIE'],
+  snacks: ['Popcorn','Popcorn'],
+  empty: ['NO_BALLOTS','Muffin']
+};
+for (const [key, {next,add}] of Object.entries(examples)) {
+  const before = demo(key);
+  const after = next ? demo(next) : demo(key,[add]);
+  assert.deepEqual([before.winner ?? before.status, after.winner ?? after.status], outcomes[key], key);
+}
+const extra = examples.surprise.add;
+assert.deepEqual(demo('surprise',[extra]).preferences,[3,3,0]);
+assert.equal(demo('surprise',[extra,extra]).winner,'Chocolate');
+assert.deepEqual(demo('lunch').scores,demo('dessert').scores);
+assert.equal(demo('breakfast').finalists,null);
+assert.deepEqual(demo('gelato').preferences,[2,2,0]);
+assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);

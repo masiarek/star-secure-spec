@@ -13,9 +13,7 @@
 <div class="line intro">
   <div><h1>STAR Voting Lab</h1>Score each candidate from 0 to 5. The top two go to an automatic runoff.</div>
   <div class="line actions">
-    <select aria-label="Example" id="scenario" disabled>
-      <option>Runoff surprise</option><option>Same totals · A</option><option>Same totals · B</option><option>Start empty</option>
-    </select>
+    <label>Scenario <select id="scenario" disabled></select></label>
     <button id="reset" disabled>↺ Reset</button>
   </div>
 </div>
@@ -25,10 +23,10 @@
 <section class="paper">
   <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
   <p>Change any score to see the result update.</p>
-  <table>
-    <thead><tr><th>#</th><th>Ash</th><th>Birch</th><th>Cedar</th><th>Prefers</th><th aria-label="Remove"></th></tr></thead>
+  <div class="grid"><table>
+    <thead><tr id="headings"></tr></thead>
     <tbody id="rows"></tbody>
-  </table>
+  </table></div>
   <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
   <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
 </section>
