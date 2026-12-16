@@ -1,8 +1,7 @@
 # Functional specification · Single-winner STAR
 
-Draft 0.2 covers one single-winner STAR contest in a supervised polling place.
-Voters score candidates on a voting device, check a printed paper record and decide whether to cast or challenge an encrypted ballot.
-Anyone can check the encrypted tally, and a risk-limiting audit checks the outcome against the paper.
+Draft 0.3 studies one single-winner STAR contest. Voters score candidates electronically, review their scores and cast or challenge an encrypted ballot. Independent reviewers check both rounds.
+This draft covers synthetic exercises only. No binding election is authorized.
 All requirements are proposed.
 None has passed system validation.
 Undecided points link to [open questions](QUESTIONS.md), and terms are defined in the [glossary](GLOSSARY.md).
@@ -17,18 +16,22 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 | G-1 | **Software independence.** An undetected change in software cannot cause an undetectable change in the outcome. | FR-02, FR-05, SEC-003 |
 | G-2 | **Evidence-based outcome.** The election publishes evidence that lets anyone check the outcome without trusting the election office. | SEC-003, SEC-008, SEC-016 |
 | G-3 | **Ballot secrecy.** No one learns how an identifiable voter voted, and no voter can prove to someone else how they voted. | SEC-001, SEC-004, SEC-010, SEC-014 |
-| G-4 | **Review.** The voter can review and correct each score before the ballot is committed, the paper record shows every score in human-readable form, and each receipt check says in plain language what it proves. Narrowed from "vote, review and check independently" when NFR-01 was [retired](#retired). | FR-02.3, FR-02.4, NFR-05 |
+| G-4 | **Review.** The voter can review and correct each score before the ballot is committed, in P the paper record shows every score in human-readable form, and each receipt check says in plain language what it proves. Narrowed from "vote, review and check independently" when NFR-01 was [retired](#retired). | FR-02.3, FR-02.4, NFR-05 |
 | G-5 | **Continuity.** No eligible voter is turned away because a device or a cryptographic service fails. | FR-08, SEC-012 |
 
 ## Scope
 
 [Election, contest, race or seat? See the HOA glossary example.](GLOSSARY.md#contests)
 
-**In scope.** One single-winner STAR contest per election context, voted in person at supervised polling places, with a voter-verifiable paper record.
+**Primary profile E · Electronic voting.** A voter can participate remotely on a personal computer, tablet or phone. No supervised polling place, vendor machine, printer, scanner or paper record is required. Verifiers need independent evidence of which ballots were cast and how both rounds were counted.
+
+**Secondary profile P · Supervised voting with paper.** Voters check a human-readable paper record. Officials preserve it for reconciliation and a [risk-limiting audit](QUESTIONS.md#q-09), a random hand check that can expand to a full count. [Phone-assisted counting](ROADMAP.md#phone-count) remains a separate mock-ballot experiment.
+
+**Limits.** Choose one profile before opening. Both require the same encrypted tally checks. Electronic verification alone cannot establish voter intent on a compromised device, privacy at home or freedom from pressure. Software independence, secrecy and continuity remain research goals. See the [nine security questions](SECURITY-ASSURANCE.md) and [remote evidence gaps](QUESTIONS.md#q-35).
 
 [Bloc STAR is planned as a future extension](ROADMAP.md#bloc). It does not change this single-winner baseline.
 
-**Out of scope.** Remote and mail voting, multi-winner STAR, write-in candidates, ballots with several contests, and voter registration.
+**Out of scope.** Mixed profiles within one election, mail voting, multi-winner STAR, write-in candidates, ballots with several contests, and voter registration.
 Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q-11)).
 
 **Undecided.** Who marks the paper ([Q-02](QUESTIONS.md#q-02)), provisional and emergency ballots ([Q-13](QUESTIONS.md#q-13)) and the target jurisdiction ([Q-19](QUESTIONS.md#q-19)).
@@ -38,12 +41,12 @@ Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q
 | Role | Does | Must never |
 |---|---|---|
 | Voter | Scores, reviews, casts or challenges, and may check the receipt | — |
-| Poll worker | Checks voters in, activates a device for one attempt, keeps ballot accounting | See choices or link a voter to an attempt |
+| Poll worker (P) | Checks voters in, activates a device for one attempt, keeps ballot accounting | See choices or link a voter to an attempt |
 | Election administrator | Configures and freezes the election context, opens and closes the polls | Decrypt anything or approve their own critical transition |
 | Trustee | Holds one key share and joins authorized openings | Join an opening outside the disclosure policy |
 | Witness | Cosigns checkpoints of the election record and compares views | — |
 | Verifier | Anyone who runs verifier software on the public record | — |
-| Auditor | Runs the risk-limiting audit on the paper | — |
+| Auditor | Reviews independent evidence and runs the paper audit in P | — |
 | Certifying authority | Decides certification from the reported verdicts | Certify automatically |
 
 <a id="status-values"></a>
@@ -68,7 +71,7 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 <a id="fr-01"></a>
 ### FR-01 · Configure
 
-- <a id="fr-01-1"></a>**FR-01.1** Before voting, freeze and authenticate the election context: election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
+- <a id="fr-01-1"></a>**FR-01.1** Before voting, freeze and authenticate the election context including the profile, required evidence, election ID, contest, ordered candidate IDs, tie protocol, capacity, trustee roster and threshold, verification keys, proof suite, disclosure policy ([Q-08](QUESTIONS.md#q-08)) and audit procedure ([Q-09](QUESTIONS.md#q-09)).
 - <a id="fr-01-2"></a>**FR-01.2** Reject an incomplete context.
 - <a id="fr-01-3"></a>**FR-01.3** Publish the frozen context before the polls open, so that verifiers and observers can check it in advance.
 - <a id="fr-01-4"></a>**FR-01.4** Any change before voting requires a new context with a new election ID.
@@ -84,7 +87,7 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 - <a id="fr-02-2"></a>**FR-02.2** Require an explicit score for every candidate, including zero.
   This draft rule is under review ([Q-04](QUESTIONS.md#q-04)).
 - <a id="fr-02-3"></a>**FR-02.3** Before commitment, show every score in an accessible review that lets the voter correct any of them.
-- <a id="fr-02-4"></a>**FR-02.4** Print a paper record that shows every score in human-readable form ([Q-02](QUESTIONS.md#q-02)).
+- <a id="fr-02-4"></a>**FR-02.4** In P, provide a paper record that shows every score in human-readable form ([Q-02](QUESTIONS.md#q-02)).
 - <a id="fr-02-5"></a>**FR-02.5** Encrypt and fingerprint the ballot, which commits it, before the voter chooses cast or challenge.
 - <a id="fr-02-6"></a>**FR-02.6** Give the device no signal of the voter's choice between cast and challenge before it commits.
 
@@ -92,9 +95,9 @@ Only VERIFIED permits certification, and even VERIFIED never certifies automatic
 ### FR-03 · Decide
 
 - <a id="fr-03-1"></a>**FR-03.1** Give each commitment exactly one disposition: CAST, CHALLENGED or ABANDONED.
-- <a id="fr-03-2"></a>**FR-03.2** Record CAST only with evidence created outside the voting device, for example the ballot box scanning the paper record ([SEC-018](#sec-018)).
+- <a id="fr-03-2"></a>**FR-03.2** Record CAST only with evidence created outside the voting device, such as an independently authenticated acceptance record ([SEC-018](#sec-018)).
 - <a id="fr-03-3"></a>**FR-03.3** A challenge reveals that attempt's selections and the encryption evidence needed to check its commitment, and nothing about any other attempt ([Q-06](QUESTIONS.md#q-06)).
-  Mark its paper record as spoiled and keep it out of the ballot box.
+  In P, mark its paper record as spoiled and keep it out of the ballot box.
 - <a id="fr-03-4"></a>**FR-03.4** After a challenge, the voter may start a new attempt, which needs a fresh commitment with fresh randomness.
 - <a id="fr-03-5"></a>**FR-03.5** After a cast, the voter cannot start another attempt in this election.
 - <a id="fr-03-6"></a>**FR-03.6** Never count an abandoned attempt.
@@ -128,8 +131,8 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 ### FR-05 · Review
 
 - <a id="fr-05-1"></a>**FR-05.1** Run independent verifiers on the frozen record ([SEC-016](#sec-016)).
-- <a id="fr-05-2"></a>**FR-05.2** Reconcile the record with the voter-verifiable paper under the predeclared audit procedure ([Q-01](QUESTIONS.md#q-01), [Q-09](QUESTIONS.md#q-09)).
-- <a id="fr-05-3"></a>**FR-05.3** Report arithmetic, evidence completeness and paper reconciliation separately, then combine them into one verdict under the [status rules](#status-values).
+- <a id="fr-05-2"></a>**FR-05.2** Check the cast set against independent disposition evidence. In P also reconcile the record with the voter-verifiable paper under the predeclared audit procedure ([Q-01](QUESTIONS.md#q-01), [Q-09](QUESTIONS.md#q-09)).
+- <a id="fr-05-3"></a>**FR-05.3** For E label the paper check NOT_APPLICABLE. Never use this label for missing P evidence or as an overall verdict. Report arithmetic, evidence completeness and paper reconciliation separately, then combine them into one verdict under the [status rules](#status-values).
 - <a id="fr-05-4"></a>**FR-05.4** Missing evidence yields INCOMPLETE, and contradictory evidence yields REJECTED.
   Both block certification.
 - <a id="fr-05-5"></a>**FR-05.5** Preserve every discrepancy for adjudication.
@@ -138,24 +141,24 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 <a id="fr-06"></a>
 ### FR-06 · Account
 
-- <a id="fr-06-1"></a>**FR-06.1** For each polling place, reconcile check-ins, device activations, dispositions and paper records.
-- <a id="fr-06-2"></a>**FR-06.2** The number of cast attempts must equal the number of cast paper records in the ballot box.
+- <a id="fr-06-1"></a>**FR-06.1** Reconcile anonymous authorization counts, attempts and dispositions without linking identities to votes. In P also reconcile check-ins, activations and paper by site.
+- <a id="fr-06-2"></a>**FR-06.2** The number of cast attempts must equal the independently evidenced cast count and, in P, the cast paper count.
 - <a id="fr-06-3"></a>**FR-06.3** Report every difference and block certification until each one is explained.
 
 <a id="fr-07"></a>
 ### FR-07 · Test
 
-- <a id="fr-07-1"></a>**FR-07.1** Before the polls open, test every device configuration with the synthetic cases, including every boundary case, and publish the results.
-- <a id="fr-07-2"></a>**FR-07.2** During voting, take devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
+- <a id="fr-07-1"></a>**FR-07.1** Before the polls open, test every supported reference configuration with the synthetic cases, including every boundary case, and publish the results.
+- <a id="fr-07-2"></a>**FR-07.2** In P during voting, take managed devices at random out of service and run scripted ballots on them that the devices cannot tell apart from real voting.
   Challenge every scripted attempt.
 - <a id="fr-07-3"></a>**FR-07.3** No test attempt may ever enter the cast set of a real election.
 
 <a id="fr-08"></a>
 ### FR-08 · Continue
 
-- <a id="fr-08-1"></a>**FR-08.1** If a device, the record service or the network fails, voting continues on emergency paper ballots.
-- <a id="fr-08-2"></a>**FR-08.2** Emergency and provisional ballots enter the record by a predeclared route as separately reported batches ([Q-13](QUESTIONS.md#q-13)).
-- <a id="fr-08-3"></a>**FR-08.3** If fewer trustees than the threshold can take part, report the paper determination separately and leave cryptographic verification INCOMPLETE unless contradictory evidence requires REJECTED. Certification remains blocked pending [ADR-03](architecture/DESIGN.md#decisions) ([Q-10](QUESTIONS.md#q-10)).
+- <a id="fr-08-1"></a>**FR-08.1** During an outage in E, show unresolved submissions as pending until independent evidence settles them. Prevent duplicate casts and silent switches to paper. In P, continue on emergency paper ballots.
+- <a id="fr-08-2"></a>**FR-08.2** In P, emergency and provisional ballots enter the record by a predeclared route as separately reported batches ([Q-13](QUESTIONS.md#q-13)).
+- <a id="fr-08-3"></a>**FR-08.3** If fewer trustees than the threshold can take part, report any P paper determination separately and leave cryptographic verification INCOMPLETE unless contradictory evidence requires REJECTED. Certification remains blocked pending [ADR-03](architecture/DESIGN.md#decisions) ([Q-10](QUESTIONS.md#q-10)).
 
 <a id="fr-09"></a>
 ### FR-09 · Dispute
@@ -197,7 +200,7 @@ Then substitute challenged B17 for cast K92 in the report while leaving the publ
 The verifier must reject the tally even though the total count and all individual hashes match.
 Repeat the substitution in the runoff alone to check that both rounds are verified.
 Finally, swap the dispositions in the published record itself ([AT-18](TESTS.md#security-tests)).
-The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#sec-018)), voter checks and the paper can catch it.
+The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#sec-018)), voter checks and in P the paper can catch it.
 
 <a id="sec"></a>
 ### Additional mandatory controls
@@ -226,7 +229,7 @@ The arithmetic then verifies, so only evidence of the dispositions ([SEC-018](#s
 
 | ID | Requirement |
 |---|---|
-| <a id="nfr-02"></a>NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and on the paper, and how long voting takes for 3, 6 and 10 candidates. |
+| <a id="nfr-02"></a>NFR-02 | **Usability evidence.** Before any deployment proposal, measure with representative voters how often they notice a wrong score on the review screen and, in P, on the paper, and how long voting takes for 3, 6 and 10 candidates. |
 | <a id="nfr-03"></a>NFR-03 | **Capacity.** At the configured maximum M and N, encryption, proofs and verification finish within stated times on stated hardware ([Q-17](QUESTIONS.md#q-17)). |
 | <a id="nfr-04"></a>NFR-04 | **Timeliness.** Verification, reconciliation, audit and dispute handling finish before the legal certification deadline. |
 | <a id="nfr-05"></a>NFR-05 | **Plain language.** Every receipt check and verifier result says in plain language what was checked and what was not. |

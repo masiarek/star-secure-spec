@@ -1,6 +1,6 @@
 # Nine questions before we call an election secure
 
-**Research draft. All nine questions remain open.** Linked tests describe evidence we want to obtain. No system has been validated. The [current FSD](FSD.md#scope) assumes supervised voting with voter-verifiable paper. Remote voting on personal devices is a separate research question. Removing paper or supervision changes the arguments below.
+**Research draft. All nine questions remain open.** Linked tests describe evidence we want to obtain. No system has been validated. The [current FSD](FSD.md#scope) prioritizes remote voting on personal devices. Only profile P assumes supervision and paper.
 
 > State each guarantee, identify who must be trusted and explain what a reviewer can still conclude if that trust fails.
 

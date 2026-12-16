@@ -64,7 +64,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Race | A common name for a candidate contest. Use contest as the general term. |
 | <a id="receipt"></a>Receipt | What the voter keeps: election ID, fingerprint and the system's signature. It never shows choices. |
 | Reporting unit | A grouping used to present approved statistics. It need not define a separate contest or electorate. |
-| <a id="risk-limiting-audit"></a>Risk-limiting audit | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
+| <a id="risk-limiting-audit"></a>Risk-limiting audit (RLA) | A hand check of a random sample of paper that has a known, high chance of correcting a wrong outcome ([Q-09](QUESTIONS.md#q-09)). |
 | Seat | One position to fill. Several equivalent positions can be filled through a single multi-winner contest. |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |

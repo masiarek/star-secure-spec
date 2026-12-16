@@ -1,5 +1,7 @@
 # Threat model and open decisions
 
+Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 **[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
 
 Protect voter participation privacy, choices, ballot inclusion, result correctness and availability.

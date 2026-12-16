@@ -1,5 +1,7 @@
 # Acceptance plan and user trials
 
+Under the [two research profiles](../FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 [Project map](../PROCESS.md) · [UAT lesson](https://masiarek.github.io/requirements-guide/#acceptance) · [Test design lesson](https://masiarek.github.io/requirements-guide/#testing)
 
 **Status — planned.** No participants have been recruited, no system tests have run and no approval has been given. Only use synthetic elections. Keep participant information and sensitive observations out of public evidence.

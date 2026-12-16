@@ -1,5 +1,7 @@
 # Design boundaries and decisions
 
+Under the [two research profiles](../FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 [Project map](../PROCESS.md) · [Encrypted tally obligations](../HE.md) · [Threat model](../THREAT-MODEL.md) · [Open questions](../QUESTIONS.md)
 
 ## Information flow

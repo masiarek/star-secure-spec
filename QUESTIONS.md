@@ -1,5 +1,7 @@
 # Open questions and challenged assumptions
 
+Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 Each question names an assumption in this draft, says why it may be wrong, and proposes an answer.
 A proposal is a recommendation for review, not a decision.
 When a question is decided, move the answer into the requirement it affects and record the decision here under the question.
@@ -18,6 +20,8 @@ Keep Q IDs stable.
 
 <a id="q-01"></a>
 ## Q-01 · Which record wins: paper or encryption?
+
+For profile P, see the [audit tools and risk limit](#q-09).
 
 **Assumption.** [FR-05](FSD.md#fr-05) reconciles the encrypted tally with the paper, but nothing says which one prevails when they disagree.
 
@@ -108,10 +112,10 @@ Option (c) makes it look as if the device chose the zeros.
 The usual way to separate identity from ballot there is procedural.
 A poll worker activates a device for one attempt with a token that carries no identity, and ballot accounting ([FR-06](FSD.md#fr-06)) compares check-ins with casts.
 Anonymous credentials add cryptography, key management and new ways to fail.
-They earn their keep mainly in remote voting, which is out of scope.
+Remote eligibility needs a separate analysis under [Q-35](#q-35).
 
 **Proposal.** Meet SEC-001 and SEC-009 with single-use activation and ballot accounting.
-Reconsider anonymous credentials only if remote voting comes into scope.
+Evaluate anonymous credentials separately for E.
 
 **Affects.** SEC-001, SEC-009, HE step 1, the threat model.
 
@@ -168,13 +172,17 @@ The verifier rejects any opening outside the policy ([SEC-004](FSD.md#sec)).
 <a id="q-09"></a>
 ## Q-09 · Which risk-limiting audit, and how does it reach the paper?
 
+**Profile P only.** A risk-limiting audit (RLA) starts from trustworthy voter-verifiable paper, a checked inventory and a random sample. With an illustrative 5% risk limit, if the reported outcome is wrong, the procedure has at most a 5% chance of leaving it uncorrected under its assumptions. This gives no probability that this particular winner is correct. Expand the sample as needed, up to a full hand count. Missing or unreliable paper requires investigation.
+
+**Try the [Berkeley comparison audit tools](https://www.stat.berkeley.edu/~stark/Vote/auditTools.htm).** Explore how the margin and discrepancies affect the sample. The calculator illustrates the mechanics. A STAR audit still needs a reviewed procedure covering both stages and any decisive tie rule. E has no independent paper trail for this procedure.
+
 **Assumption.** [FR-05](FSD.md#fr-05) requires "a predeclared audit procedure" but does not choose one.
 
 **Challenge.** A STAR outcome rests on two kinds of claim.
-Each finalist outscored each non-finalist, and the winner beat the other finalist in the runoff.
+Verify that the right two finalists advanced and that the right finalist won. For strict results check each finalist against every excluded candidate by total score, then compare preferences for the finalists. When tied, check the declared tie rule and its evidence.
 Stark's [SHANGRLA](https://arxiv.org/abs/1911.10035) framework turns claims like these into risk-limiting audits and covers STAR-Voting.
-A ballot-polling audit needs no link between paper and encrypted records but needs more ballots, especially for a close runoff.
-A ballot-comparison audit needs fewer ballots, but it must match each sampled paper record to its encrypted record.
+A ballot-polling audit needs no link between paper and encrypted records but can need more ballots, especially for a close runoff.
+A ballot-comparison audit can need fewer ballots, but requires a trustworthy way to compare each sampled paper with its corresponding reported interpretation.
 That link must not expose fingerprints, or a voter who showed a coercer their receipt would expose their vote.
 STAR ballots carry many scores, so an audited ballot shown in full can work as a signature ([SEC-010](FSD.md#sec)).
 
@@ -502,6 +510,15 @@ Record their rationale and the affected tests here.
 **Questions for review.** What happens if the seat count equals or exceeds the number of candidates? If seat two ties, is the first result provisional? When an earlier result changes, how are all dependent seats recomputed and reverified? Which additional openings are permitted and what does their combination reveal? How does the paper audit support the full set of winners?
 
 **Affects.** FR-01, FR-04, SEC-003–005, Q-03, Q-08, Q-09, Q-17 and Q-21. Resolve the scope, privacy and audit questions before drafting binding clauses or adding the proposed cases to active coverage.
+
+<a id="q-35"></a>
+## Q-35 · What evidence survives remote voting?
+
+**Open.** How can an eligible voter confirm acceptance independently when the device fails after submission? What prevents an identity link through timing, logs or retries? How can a dispute be resolved if the voter never checks, trustees collude or every surviving record reproduces the same device error?
+
+**Review exercise.** Compare a lost acknowledgement with an unrecorded submission. Identify the independent witness, evidence retention period and safe retry rule for each. If the cases cannot be distinguished, preserve uncertainty and block a verified result. Document which claims fail under coercion or a compromised device. See the [threat model](THREAT-MODEL.md).
+
+**Affects.** FR-01, FR-03, FR-05, FR-06, FR-08, SEC-001, SEC-018. Recovery, independent intent verification and software independence remain unresolved.
 
 ## Ideas worth trying
 

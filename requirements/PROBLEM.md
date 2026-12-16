@@ -40,6 +40,6 @@ These are proposed outcomes drawn from [G-1 through G-5](../FSD.md#goals) and th
 
 ## Scope and first decision
 
-The initial research covers one in-person, supervised, single-winner STAR [contest](../GLOSSARY.md#contests) with a voter-verifiable paper record. It excludes remote voting, registration and multi-winner contests. The target jurisdiction remains open.
+We study one single-winner STAR [contest](../GLOSSARY.md#contests). The [primary profile](../FSD.md#scope) uses personal devices remotely. A separate supervised profile adds paper. Registration and multi-winner contests remain outside this draft. The target jurisdiction remains open.
 
-The first policy question is [which record governs when paper and electronic evidence disagree](../QUESTIONS.md#q-01). The answer affects how officials resolve a dispute and what reviewers can conclude. The [audit procedure](../QUESTIONS.md#q-09) and [private runoff verification](../QUESTIONS.md#q-21) also remain open.
+For remote voters, [what independently confirms a cast](../QUESTIONS.md#q-35)? For paper, the first policy question is [which record governs when paper and electronic evidence disagree](../QUESTIONS.md#q-01). The answer affects how officials resolve a dispute and what reviewers can conclude. The [audit procedure](../QUESTIONS.md#q-09) and [private runoff verification](../QUESTIONS.md#q-21) also remain open.

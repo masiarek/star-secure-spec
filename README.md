@@ -4,7 +4,9 @@
 
 **[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
 
-**Research draft 0.2 · Unsuitable for real elections.**
+**Research draft 0.3 · Unsuitable for real elections.**
+The [scope](FSD.md#scope) prioritizes remote electronic voting. A separate supervised profile adds voter-verifiable paper.
+
 This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
 

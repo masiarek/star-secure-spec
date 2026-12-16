@@ -1,5 +1,7 @@
 # Before we write Rust
 
+Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 **[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
 
 **Readiness decision — hold implementation.** This is a proposed research baseline. The checks below review documents and invented arithmetic. No system, cryptographic implementation, participant study or independent assurance review has passed.
