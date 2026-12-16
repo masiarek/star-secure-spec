@@ -13,6 +13,20 @@ Use this directory to find examples when a requirement is unclear. The [STAR Sec
 | [Equal-Vote/bettervoting source](https://github.com/Equal-Vote/bettervoting/) | Which object owns the candidate list, voting method and number of winners? |
 | [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) | Which small example would expose a misleading result display? |
 
+<a id="candidate-order"></a>
+### Can the ballot change order without changing a vote?
+
+[BetterVoting issue 335](https://github.com/Equal-Vote/bettervoting/issues/335) discussed fixed and randomized displays. This historical example raises a test question for Secure STAR. It adds no administrator setting or default to the FSD.
+
+**Keep two orders distinct.** The [frozen election context](FSD.md#fr-01-1) lists candidate IDs in a fixed sequence for encryption and verification. A display policy determines which name the voter sees first. [Sandbox exercises](ROADMAP.md#sandbox-copies) use a repeatable order. Any future rotation policy needs separate review for accessibility, fairness and ballot secrecy.
+
+| Synthetic exercise | Screen order | Scores entered by row | Expected scores by ID |
+|---|---|---|---|
+| Fixed display | A, B, C | 5, 1, 3 | A 5, B 1, C 3 |
+| Alternate display | C, A, B | 3, 5, 1 | A 5, B 1, C 3 |
+
+**Expected observation.** Keep each order stable through review and correction. In both attempts the review, accessible readout and challenged opening should agree by ID. A beats C in both comparisons. Saving the second row sequence as A 3, B 5, C 1 would silently change the vote. Compare decoded test values rather than randomized ciphertext bytes. Separately, [FT-24](TESTS.md#ft-24) checks a change to the authenticated context itself.
+
 **Try it.** Follow [BV210 in the process map](testing/BPML.md#bettervoting-test-catalogue) to [US-11](requirements/STORIES.md#from-a-library-example-to-a-requirement). Ask a reader to explain why one of three cast ballots can also be 100% of expressed preferences. [UAT-06](testing/ACCEPTANCE.md#uat-06) records what the reader should understand.
 
 <a id="terms"></a>
