@@ -29,9 +29,12 @@ td,th{padding:6px 0;border-bottom:1px solid #e5ebea}
 .score select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0}
 td button{border:0;font-size:22px;background:transparent;padding:3px 7px;color:#667882}
 #rows td:nth-last-child(2){font-weight:650;width:18%}
-.bottom{margin:15px 0 20px}
+.bottom{margin:10px 0;justify-content:flex-start;gap:8px}
+.bottom button{padding:7px 12px}
 #add{color:white;background:#096c61;border-color:#096c61}
-#add:hover{background:#06534b}
+#add:enabled:hover{background:#06534b}
+#add-random{display:inline-flex;align-items:center;gap:7px;color:#086859;border-color:#91bdb6}
+#add-random:enabled:hover{background:#e3f3ef;border-color:#096c61}
 aside{background:#fff5de;padding:16px 19px;border-radius:12px;color:#634c27;font-size:15px}
 aside button{border-color:#deb979;color:#614212;background:#fffcf6}
 i{margin-right:5px}
@@ -57,12 +60,11 @@ a{color:#086859}
  #scenario{width:100%}
  #reset{flex:none}
  button,select{padding:9px}
- .bottom small{max-width:43%}
+ .bottom button{font-size:14px;padding:8px 6px;min-height:36px}
 }
 @media(min-width:961px) and (max-height:840px){
  .intro{margin:9px 0}
  td{padding:3px 0}
- .bottom{margin:10px 0}
  aside{padding:12px 17px}
  .bar{margin:5px 0}
  p{margin:4px 0 8px}
@@ -177,8 +179,6 @@ header a:hover{color:#ffcf70}
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
 #workspace .score{width:50px;height:32px}
-#workspace .bottom{margin:10px 0}
-#workspace #add{padding:7px 12px}
 #sums summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
 #sums p{font-variant-numeric:tabular-nums}
 #math .grid{margin-top:16px}
