@@ -179,6 +179,7 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 <a id="sec-001"></a>
 ### SEC-001 · Voter identity and ballot unlinkability
 
+Both profiles require a [secret ballot](SECURITY-ASSURANCE.md#secret-ballot). No administrator setting may disclose individual cast choices. Withhold candidate and runoff totals until voting closes. Label withheld participation status accurately.
 The system shall verify eligibility and prevent duplicate counted votes while preserving ballot unlinkability under a documented threat model.
 The design shall address shared identifiers, timing, logging, receipt lookups and replacement ballots.
 An election administrator acting alone shall be unable to obtain or issue sufficient credentials to cast on a voter’s behalf, including through recovery.
