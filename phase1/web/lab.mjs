@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
 import {comparisons, tabulation, tabulatedText} from './tabulation.mjs?v=7';
-import {examples} from './scenarios.mjs?v=8';
+import {examples} from './scenarios.mjs?v=9';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -12,6 +12,7 @@ let names, example;
 let tally, ballots;
 const history = [];
 const scenario = el('scenario');
+const libraryPages = 'https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/';
 
 for (const [key, item] of Object.entries(examples)) {
   scenario.add(new Option(item.title, key));
@@ -33,6 +34,13 @@ function reset() {
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
   el('objective').textContent = example.objective;
+  // Only the public demo ID leaves this page. Practice scores stay in the Lab.
+  const name = example.title.split(' · ')[0];
+  el('bettervoting').href = 'https://bettervoting.com/'+example.betterVotingId+'/results';
+  el('public-label').textContent = 'View '+name+' results on BetterVoting';
+  el('public-note').textContent = (example.publicNote ?? 'Public votes can change the charts.')+' Your edits stay in the Lab.';
+  el('hastings').href = libraryPages+example.libraryCase+'.html#what-the-engine-says';
+  el('hastings-source').textContent = name+' · '+(example.rows.length ? 'Starting ballots' : 'Worked example');
   const next = scenario.options[position];
   el('next').textContent = next ? 'Next · '+next.label.split(' · ')[0]+' →' : '↺ Back to Snacks';
   names = example.names;

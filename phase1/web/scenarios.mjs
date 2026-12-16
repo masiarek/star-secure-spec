@@ -2,6 +2,8 @@
 export const examples = {
   snacks: {
     title: 'Snacks · Everyone agrees',
+    betterVotingId: 'xwr4m3',
+    libraryCase: 'bv2298_xwr4m3_lab_snacks',
     objective: 'See how different scores can express the same preference.',
     names: ['Popcorn','Pretzels','Chips'],
     rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
@@ -11,6 +13,8 @@ export const examples = {
   },
   surprise: {
     title: 'Ice cream · Runoff surprise',
+    betterVotingId: '77qq74',
+    libraryCase: 'bv2299_77qq74_lab_ice_cream',
     objective: 'Find out how the points leader can lose the runoff.',
     names: ['Vanilla','Chocolate','Mint'],
     rows: [[5,0,0],[5,4,1],[5,4,1],[0,5,2],[0,5,2]],
@@ -20,6 +24,8 @@ export const examples = {
   },
   lunch: {
     title: 'Lunch · Same totals A',
+    betterVotingId: 'qdpg77',
+    libraryCase: 'bv2300_qdpg77_lab_lunch',
     objective: 'See why a one-star lead on a ballot earns a full runoff vote.',
     names: ['Pizza','Tacos','Soup'],
     rows: [[5,4,0],[5,4,0],[0,3,0]],
@@ -29,6 +35,8 @@ export const examples = {
   },
   dessert: {
     title: 'Dessert · Same totals B',
+    betterVotingId: 'w4jf67',
+    libraryCase: 'bv2301_w4jf67_lab_dessert',
     objective: 'Compare the same totals and see how equal scores change the outcome.',
     names: ['Cake','Pie','Flan'],
     rows: [[5,5,0],[5,5,0],[0,1,0]],
@@ -38,6 +46,8 @@ export const examples = {
   },
   fruit: {
     title: 'Fruit · Tied leaders',
+    betterVotingId: '3wffgk',
+    libraryCase: 'bv2302_3wffgk_lab_fruit',
     objective: 'See why two tied leaders can both reach the runoff.',
     names: ['Apple','Mango','Pear'],
     rows: [[5,4,1],[5,4,2],[0,2,0]],
@@ -47,6 +57,9 @@ export const examples = {
   },
   breakfast: {
     title: 'Breakfast · Finalist tie',
+    betterVotingId: 'g2vym7',
+    libraryCase: 'bv2303_g2vym7_lab_breakfast',
+    publicNote: 'In the original count, BetterVoting drew Toast for the second spot. Waffles won 3–0.',
     objective: 'Spot the tie that prevents choosing a second finalist.',
     names: ['Waffles','Toast','Eggs'],
     rows: [[5,4,0],[5,0,4],[3,2,2]],
@@ -56,6 +69,9 @@ export const examples = {
   },
   gelato: {
     title: 'Gelato · Runoff tie',
+    betterVotingId: 'cbkjwv',
+    libraryCase: 'bv2304_cbkjwv_lab_gelato',
+    publicNote: 'BetterVoting broke the original 2–2 tie on points. Coffee led 15–12.',
     objective: 'Distinguish a tied runoff from a tie for a finalist spot.',
     names: ['Coffee','Pistachio','Lemon'],
     rows: [[5,1,0],[5,2,1],[3,4,2],[2,5,0]],
@@ -65,6 +81,8 @@ export const examples = {
   },
   sorbet: {
     title: 'Sorbet · Four flavors',
+    betterVotingId: 'rrt23b',
+    libraryCase: 'bv2305_rrt23b_lab_sorbet',
     objective: 'Test how one extra ballot can change who reaches the runoff.',
     names: ['Peach','Berry','Lime','Coconut'],
     rows: [[5,4,0,2],[5,4,0,1],[0,3,5,2],[0,3,5,1],[1,3,2,5]],
@@ -74,6 +92,9 @@ export const examples = {
   },
   empty: {
     title: 'Bakery · Start empty',
+    betterVotingId: 'd96kcr',
+    libraryCase: 'bakery_worked_example',
+    publicNote: 'Bakery starts empty. Charts appear after the first public vote.',
     objective: 'Build your own example where the points leader loses.',
     names: ['Bagel','Muffin','Donut'],
     rows: [],

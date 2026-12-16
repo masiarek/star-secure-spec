@@ -12,17 +12,21 @@
 
 The lab opens with **Snacks**. Each example starts with at most five invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Next** below the reports to follow the sequence or choose any example from the menu. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
 
-| Order | Scenarios | Why this comes here |
+| Order | Public BetterVoting results | Why this comes here |
 |---|---|---|
-| 1–2 | Snacks, Ice cream | Follow one easy count where everyone agrees. Then explain why Chocolate leads Vanilla 18–15 on points while Vanilla wins the runoff 3–2. |
-| 3–4 | Lunch, Dessert | Keep the totals at 10, 11 and 0. Compare the first two ballots to see how equal scores change the runoff. |
-| 5–7 | Fruit, Breakfast, Gelato | Move a tie from first place to the last finalist spot and then into the runoff. Identify which decision the lab can still make. |
-| 8 | Sorbet | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
-| 9 | Bakery | Build a three-ballot example where the points leader loses. Redistribute one candidate’s points to change the winner without changing the totals. |
+| 1–2 | [Snacks](https://bettervoting.com/xwr4m3/results), [Ice cream](https://bettervoting.com/77qq74/results) | Follow one easy count where everyone agrees. Then explain why Chocolate leads Vanilla 18–15 on points while Vanilla wins the runoff 3–2. |
+| 3–4 | [Lunch](https://bettervoting.com/qdpg77/results), [Dessert](https://bettervoting.com/w4jf67/results) | Keep the totals at 10, 11 and 0. Compare the first two ballots to see how equal scores change the runoff. |
+| 5–7 | [Fruit](https://bettervoting.com/3wffgk/results), [Breakfast](https://bettervoting.com/g2vym7/results), [Gelato](https://bettervoting.com/cbkjwv/results) | Move a tie from first place to the last finalist spot and then into the runoff. Identify which decision the lab can still make. |
+| 8 | [Sorbet](https://bettervoting.com/rrt23b/results) | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
+| 9 | [Bakery](https://bettervoting.com/d96kcr/results) | Build a three-ballot example where the points leader loses. Redistribute one candidate’s points to change the winner without changing the totals. |
+
+**Comparing the charts.** The link below the runoff opens that scenario’s public election in a new tab. Practice edits stay in the Lab. Public votes can change the charts, so use the [nine Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. Bakery starts with no votes and has no chart until someone votes there.
+
+The Lab stops when a tie blocks a decision under [Q-03](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). In the original Breakfast count a draw advanced Toast, then Waffles won 3–0. In Gelato the runoff tied 2–2 and Coffee won on points, 15–12.
 
 ### Reading the reports
 
-Open **How to play** for the rules. Each of the four reports uses the current practice ballots. Close the report, edit a score and reopen it to see what changed.
+Open **How to play** for the rules. The first four reports use the current practice ballots. Close a report, edit a score and reopen it to see what changed. The fifth link opens a reference count in a new tab.
 
 | Choose | What you can inspect |
 |---|---|
@@ -30,6 +34,7 @@ Open **How to play** for the rules. Each of the four reports uses the current pr
 | **Walk through this result** | The point sums and each ballot’s preference between the two finalists |
 | **All data & method comparisons** | Every row, candidate totals, and simulated winners under Score, Approval and Choose-One |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Every head-to-head comparison, method differences, grouped ballots, score distributions, both STAR rounds when held and the source scores. **Download .txt** saves the full report with your edits. |
+| **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Compare its scoring round, runoff and preference matrix with your edits. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
 In the **preference matrix**, find the Vanilla row and Chocolate column. The entry **3–0–2** means three ballots scored Vanilla higher, zero scored both equally and two scored Chocolate higher. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. Try [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=advanced) to see why Pie earns 33.3% of all three ballots but 100% of the one expressed preference. If every ballot gives the finalists equal scores, the share of expressed preferences is unavailable.
 

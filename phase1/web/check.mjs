@@ -99,6 +99,16 @@ assert.deepEqual(sequence,Object.keys(examples));
 assert.equal(sequence[0],'snacks');
 assert.equal(sequence.at(-1),'empty');
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
+// The public demonstrations in the guide must match the menu, including empty Bakery.
+const readme = readFileSync(new URL('../README.md',import.meta.url),'utf8');
+const publicResults = [...readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\.com\/([a-z0-9]+)\/results\)/g)];
+assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
+  Object.values(examples).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
+assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length);
+for (const {rows,libraryCase,betterVotingId} of Object.values(examples)) {
+  if (rows.length) assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
+  else assert.equal(libraryCase,'bakery_worked_example');
+}
 assert.deepEqual(demo('snacks').preferences,[4,0,0]);
 assert.deepEqual(demo('fruit').preferences,[2,1,0]);
 const sorbet = demo('sorbet',[examples.sorbet.add]);

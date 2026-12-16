@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=9">
-<script type="module" src="web/lab.mjs?v=8"></script>
+<link rel="stylesheet" href="web/lab.css?v=10">
+<script type="module" src="web/lab.mjs?v=9"></script>
 </head>
 <body>
 <header>
@@ -31,6 +31,7 @@
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p>If a tie prevents picking two finalists or a winner, the lab shows the tie. Try adding a ballot.</p>
+  <p>The first four reports follow your edits. <strong>Larry Hastings report</strong> opens the Library’s count of the starting ballots in a new tab. For Bakery it shows the three-ballot solution from the guide. BetterVoting shows a separate public count.</p>
   <p>Use <strong>Undo</strong> for the last change or <strong>Reset</strong> to restore the scenario. Switching scenarios or reloading the page clears your edits.</p>
 </dialog>
 <main class="wrap">
@@ -53,15 +54,24 @@
   <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
   <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
 </section>
-<section class="paper results" aria-live="polite" aria-atomic="true">
-  <div class="banner"><small>LIVE RESULT</small><h2 id="winner"></h2><div id="why"></div></div>
-  <h2><i>1</i> Total scores</h2>
-  <p>Add up the points. The top two advance to the runoff.</p>
-  <div id="scores"></div>
-  <hr>
-  <h2><i>2</i> Automatic runoff</h2>
-  <p>Each ballot backs the finalist it scored higher. Equal scores favor neither.</p>
-  <div id="runoff"></div>
+<section class="paper results">
+  <div aria-live="polite" aria-atomic="true">
+    <div class="banner"><small>LIVE RESULT</small><h2 id="winner"></h2><div id="why"></div></div>
+    <h2><i>1</i> Total scores</h2>
+    <p>Add up the points. The top two advance to the runoff.</p>
+    <div id="scores"></div>
+    <hr>
+    <h2><i>2</i> Automatic runoff</h2>
+    <p>Each ballot backs the finalist it scored higher. Equal scores favor neither.</p>
+    <div id="runoff"></div>
+  </div>
+  <div class="public-results">
+    <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h12v3H1zm0 5h16v3H1zm0 5h8v3H1z"/></svg>
+      <span id="public-label"></span><span aria-hidden="true">↗</span>
+    </a>
+    <small id="public-note"></small>
+  </div>
 </section>
 </div>
 <footer>
@@ -70,6 +80,10 @@
     <button id="steps" aria-haspopup="dialog" disabled>Walk through this result</button>
     <button id="data" aria-haspopup="dialog" disabled>All data &amp; method comparisons</button>
     <button id="advanced" aria-haspopup="dialog" disabled>Advanced · Full tabulation</button>
+    <a id="hastings" target="_blank" rel="noopener noreferrer">
+      Larry Hastings report <span aria-hidden="true">↗</span>
+      <small id="hastings-source"></small>
+    </a>
   </nav>
   <div class="line resources">
     <div class="study">
@@ -87,6 +101,7 @@
   <p>We chose familiar foods and at most five starting ballots so you can check every result by hand. First follow a count, then compare two counts, then build one of your own.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two highest point totals earn a place in the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Use <strong>Walk through this result</strong> to check your reasoning.</p>
+  <p>Compare the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a> with each scenario’s public BetterVoting results. New public votes can change the charts. Your practice edits stay in the Lab.</p>
 
   <section>
     <h3><span>1–2</span> How can the points leader lose?</h3>
@@ -113,8 +128,8 @@
     <details>
       <summary>Locate each tie</summary>
       <p><strong>Fruit.</strong> Apple and Mango each earn 10 points. Both fit into the two finalist spots, and Apple wins 2–1.</p>
-      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 points. Only one spot remains, so the lab stops before the runoff.</p>
-      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. The lab leaves it tied even though Coffee scored more points.</p>
+      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 points. Only one spot remains, so the lab stops before the runoff. BetterVoting broke the tie by drawing lots. Toast advanced and Waffles won 3–0.</p>
+      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. The lab leaves it tied. BetterVoting used the point totals to break this tie, so Coffee won with 15 points to Pistachio’s 12.</p>
     </details>
   </section>
   <section>
