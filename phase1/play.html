@@ -59,7 +59,21 @@
   <div id="runoff"></div>
 </section>
 </div>
-<footer class="line"><span>Rust · WebAssembly · Edits stay in this tab</span><a href="./">How the counter works ↗</a></footer>
+<footer class="line">
+  <span>Practice only · Edits stay in this tab</span>
+  <nav aria-label="Result reports">
+    <button id="summary" disabled>Quick summary</button>
+    <button id="steps" disabled>Walk through this result</button>
+    <button id="data" disabled>All data &amp; method comparisons</button>
+  </nav>
+</footer>
+<dialog id="report" aria-labelledby="report-title">
+  <form method="dialog" class="line">
+    <h2 id="report-title"></h2>
+    <button>Close</button>
+  </form>
+  <div id="details"></div>
+</dialog>
 </main>
 </body>
 </html>
