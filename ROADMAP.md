@@ -158,6 +158,8 @@ Before any broader use, resolve [paper design](QUESTIONS.md#q-02), [audit indepe
 <a id="sandbox-copies"></a>
 ## Sandbox · Enter repeated ballots once
 
+[What can a rehearsal carry forward?](#rehearsal) · [Which records can be exported?](#receipt-exports)
+
 **Low priority · proposed teaching exercise.** As a demonstrator, I want to enter a repeated score pattern once, keep candidate order fixed and replay the same example later. Start with a local synthetic sandbox. A count of copies represents separate fictional voters. Weighted voting rights, official paper transcription and imports into an election remain separate decisions.
 
 | Copies | A | B | C |
@@ -326,3 +328,42 @@ Each cell gives the winner first, followed by the opponent, preference counts an
 - A reproducible test order makes no claim about a fair draw. Keep discretionary overrides out of the count. A future draw procedure would need independently checkable evidence and a rule against rerolls.
 
 Sources include the [original starvote fixture](https://github.com/larryhastings/starvote/blob/7c1c46f1dd00625260be5fdb6a5f74aa8fdfab09/test_elections/test_election_bloc_star_and_electowiki.starvote), [BetterVoting issue 358](https://github.com/Equal-Vote/bettervoting/issues/358) and its [historical tie-order change](https://github.com/Equal-Vote/bettervoting/pull/379). The table uses renamed candidates and independently recomputed counts.
+
+
+<a id="rehearsal"></a>
+## From practice to an election draft
+
+**Research proposal. Secure STAR has no live election mode.** A first-time administrator may want a tutorial. Every administrator needs evidence that this particular election is ready. Keep three decisions separate.
+
+| Question | Example answers | What it controls |
+|---|---|---|
+| What is this exercise for? | Sandbox, rehearsal, future binding election | Which data and evidence may be used |
+| Where is it in its lifecycle? | Draft, frozen, open, closed, reviewed | Which actions are permitted now |
+| Who authorized this action? | Named role and independent approver | Whether this transition may proceed |
+
+**Suggested workflow**
+
+1. **Learn.** Use invented ballots with known answers. Repeat as needed. Returning users may skip the tutorial.
+2. **Prepare a new draft.** Start empty or copy only reviewed template fields such as contest text, candidate display names, method and seat count. Show a difference report and require confirmation. Never convert an existing rehearsal into a binding election.
+3. **Rehearse separately.** Check every contest, candidate mapping, score limits, tie rules, accessible review, opening times and time zones, receipt checks, outage handling and expected totals with synthetic records. Keep a reference to the tested configuration and repeat affected checks after changes.
+4. **Check readiness.** Reconcile the authorized roster and entitlements against the intended electorate. A valid email format cannot establish eligibility or completeness. Review trustee independence, credentials, evidence publication, recovery and the [open research questions](QUESTIONS.md). Stop on missing evidence.
+5. **Require separate authorization.** A future deployment would need independent approval of the exact frozen context and a separately authorized opening. Neither training, accepting terms, payment nor a scheduled time authorizes voting. Binding use remains outside this specification.
+
+**Isolation check.** Start with a closed rehearsal containing 16 ballots. Prepare a new draft from it. Expect a new election ID, zero ballots, no inherited roster, invitations, keys, receipts, results, approvals or scheduled actions. The original remains closed. Try importing an old signed record. Reject it even if the candidates match. Repeat with an experienced administrator and verify identical checks.
+
+<a id="receipt-exports"></a>
+## What should a voter be able to prove?
+
+A confirmation code should help a voter locate the encrypted record. If a buyer can enter that code and see exact scores, the system has created transferable evidence of choices. Displaying the code on screen instead of emailing it does not remove this risk. A system cannot claim receipt-freeness from this change alone.
+
+| Proposed output | Include | Exclude |
+|---|---|---|
+| Synthetic teaching CSV | Invented scores, example IDs and expected outcomes, clearly marked as synthetic | Real voter data or links to operational records |
+| Secret-ballot results CSV | Approved aggregate totals, denominators and verification status | Individual cast scores, receipt codes, voter IDs, timestamps and linked rows across contests |
+| Public verification record | Authenticated encrypted records, fingerprints, dispositions, proofs and authorized aggregate openings | Identities, voting credentials and secrets that open individual cast ballots |
+
+**Voter workflow.** Review and correct scores privately. Label the final action **Cast your vote**. Confirm casting only after independent acceptance evidence arrives. Otherwise show pending. Offer an accessible way to retain the signed receipt without displaying selections alongside it. Keep receipts and selections out of email. A neutral notification still requires a participation privacy review. Under [FR-03.5](FSD.md#fr-03-5), editing ends at cast.
+
+**Verification exercise.** Check the signed fingerprint, then the CAST disposition, then independent verification of inclusion exactly once in both rounds. A receipt match by itself establishes neither inclusion nor a correct outcome. Reject any release that lets someone join a code to cast scores across separate files. Removing a code alone still leaves distinctive score patterns. Review small groups, overlapping releases, lookup logs and screenshots. [AT-23](TESTS.md#at-23) covers this example.
+
+For comparison, see BetterVoting discussions on [emailing choices](https://github.com/Equal-Vote/bettervoting/issues/890), [confirmation codes](https://github.com/Equal-Vote/bettervoting/issues/888) and [public audit records](https://github.com/Equal-Vote/bettervoting/issues/106). These historical proposals provide review questions only.
