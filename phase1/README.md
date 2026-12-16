@@ -10,7 +10,7 @@
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
-The lab opens with **Snacks**. Each example starts with at most five invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Next** below the reports to follow the sequence or choose any example from the menu. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
+The lab opens with **Snacks**. Each example starts with at most five invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Bakery and Snacks. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
 
 | Order | Public BetterVoting results | Why this comes here |
 |---|---|---|
@@ -24,7 +24,7 @@ The lab opens with **Snacks**. Each example starts with at most five invented ba
 
 ### How the Lab breaks ties
 
-The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Each view shows only the steps needed for the current ballots.
+The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Each view shows only the steps needed for the current ballots. When a tiebreak decides a runoff, choose the underlined phrase in the result to see why. For example, [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) explains **on total stars** with the current vote and star counts.
 
 - **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Each head-to-head win counts once. A tied matchup gives neither choice a win. Keep any spots already earned.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.
@@ -34,11 +34,13 @@ The practice reports follow the [STAR Voting Library’s guide](https://masiarek
 
 [Replay the 16-ballot Snacks example](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&example=tie). Popcorn has 54 stars. Pretzels and Chips each have 37. Six ballots prefer each and four score them equally. Ballot 7 gives both choices 5 stars. Ballots 9 and 15 also give Chips 5. Chips takes the second spot with three five-star ratings to one, then Popcorn wins 11–5. Reset returns to the original lesson in either replay.
 
+[Replay the Bakery draw](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Bagel and Muffin tie 1–1 with 8 stars and one five-star rating each. The draw lists Donut, Bagel, Muffin in that order. Donut has 2 stars and misses the runoff. The report highlights the order among the tied choices alone. Choose **Bagel wins by lot** to see the complete draw and each step. Lower Bagel’s second score to 2 and Muffin wins on total stars, 8–7.
+
 **Where the rules differ.** The Lab uses the [Library’s count](https://github.com/masiarek/star-voting-library/blob/fdab10fc27c9def04d622d36af7821732a3c9d35/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L1543) and the saved priority list from each [original example’s export](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). Under the [draft stop rule](../QUESTIONS.md#q-03), the Phase 1 Rust counter still returns `UNRESOLVED_TIE` for a tie across the finalist cutoff or in the runoff. The verifier checks the same rule. The practice result leaves that record intact. A real election’s tie policy remains an open decision.
 
 ### Reading the reports
 
-The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score to update the result at the top of the report. Switch to **Charts** to see both rounds and the result below the runoff bars. Your edits and **Undo** history carry over. Open **How to play** for the rules. **Create an election on BetterVoting.com** opens the external site in a new tab. No Lab scores travel with the link.
+The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score to update the result at the top of the report. The text and its download name the method once at the top. Switch to **Charts** in the results panel to compare stars and runoff votes. Your edits and **Undo** history carry over. Open **How to play** for the rules. **Create an election on BetterVoting.com** opens the external site in a new tab. No Lab scores travel with the link.
 
 **Add ballot** starts a row with zeros. **Add random ballot** independently picks a whole number from 0 to 5 for each choice. All six scores are equally likely. A ballot can give several choices the same score, even all zeros. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
 
