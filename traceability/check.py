@@ -86,11 +86,17 @@ def check_capacity():
     print("BV2181 candidate and volume tables checked")
 
 
+def method_links(method, guide):
+    return ", ".join(f"[{code}]({guide}#method-{code.lower()})" for code in method.split(", "))
+
+
 def records():
     fsd = read("FSD.md")
     ids = re.findall(r'^(?:- (?:<a [^>]+></a>)?\*\*|### |\| (?:<a [^>]+></a>)?)'
                      r'(FR-\d+\.\d+|SEC-\d+|NFR-\d+)\b', fsd, re.M)
     require(len(ids) == len(set(ids)) and ids, "duplicate or missing requirements")
+    for anchor in ("methods", "method-a", "method-i", "method-t", "method-d"):
+        require(f'id="{anchor}"' in read("TESTS.md"), anchor)
     tests = {}
     links = {key: [] for key in ids}
     for source in ("TESTS.md", "testing/ACCEPTANCE.md"):
@@ -98,12 +104,20 @@ def records():
             if not row.startswith("| "):
                 continue
             cells = [x.strip() for x in row.strip("|").split("|")]
-            tid = re.sub("<[^>]*>", "", cells[0])
+            tid = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", re.sub("<[^>]*>", "", cells[0]))
             if not re.match(r"(AT|FT|NT|UAT)-", tid):
                 continue
             require(len(cells) == 5 and all(cells) and tid not in tests, row)
             require('id="' + tid.lower() + '"' in cells[0], tid)
-            targets = cells[1].split(", ")
+            base = "../" if source.startswith("testing/") else ""
+            guide = "../TESTS.md" if base else ""
+            require(f"[{tid}]({base}traceability/RTM.md#map-{tid.lower()})" in cells[0], tid)
+            targets = re.findall(r"\[([^]]+)\]", cells[1])
+            expected = ", ".join(f"[{k}]({base}FSD.md#{k.lower().replace('.', '-')})" for k in targets)
+            require(cells[1] == expected, tid)
+            method = ", ".join(re.findall(r"\[([AITD])\]", cells[2]))
+            require(method and cells[2] == method_links(method, guide), tid)
+            cells[2] = method
             require(len(targets) == len(set(targets)), tid)
             for key in targets:
                 require(key in links, key)
@@ -135,9 +149,9 @@ def matrix():
              "## Requirements", "", "| Requirement | Planned checks |", "|---|---|"]
     for key in ids:
         lines.append(f"| {requirement(key)} | {', '.join(map(test,links[key]))} |")
-    lines += ["", "## Tests", "", "| Test | Method | Requirements |", "|---|---|---|"]
+    lines += ["", "## Tests", "", "| Test | [Method](../TESTS.md#methods) | Requirements |", "|---|---|---|"]
     for tid, (_, targets, method, _, _) in tests.items():
-        lines.append(f"| {test(tid)} | {method} | {', '.join(map(requirement,targets))} |")
+        lines.append(f"| <a id='map-{tid.lower()}'></a>{test(tid)} | {method_links(method, '../TESTS.md')} | {', '.join(map(requirement,targets))} |")
     return "\n".join(lines) + "\n"
 
 
