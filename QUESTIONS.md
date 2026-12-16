@@ -620,7 +620,7 @@ The online group alone would send Birch and Cedar to a runoff. Add the scores ac
 
 **A worked example.** Imagine you run a club election. You want to see what members will see before you share your email address. You can follow these steps without an account.
 
-1. **Preview the ballot.** Open [the practice ballot](practice.html). Give Carmen 5 stars, Ella 4 and Blake 0. If Ella and Blake reach the runoff, your ballot counts for Ella. Reset the example when you finish.
+1. **Preview the ballot.** Open [the practice ballot](https://masiarek.github.io/star-secure-spec/practice.html). Give Carmen 5 stars, Ella 4 and Blake 0. If Ella and Blake reach the runoff, your ballot counts for Ella. Reset the example when you finish.
 2. **Find the right election.** In the [sample dashboard](#dashboard-filters), you are User 2. Two elections have the title “Board.” Which one is still accepting votes?
 3. **Check your answer.** Election 4 is Live and Open. Election 5 is a closed Test. In this example, sharing the newest election by mistake would send members to the rehearsal. Check the organization, mode and status before sending invitations.
 4. **Plan a fresh draft.** [See what you can reuse](ROADMAP.md#rehearsal) after a rehearsal. No invitation is sent during this walkthrough.
@@ -632,7 +632,7 @@ The online group alone would send Birch and Cedar to a runoff. Add the scores ac
 
 The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
 
-- [Try a practice ballot](practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
+- [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
 - **Sign in** to return to [elections you manage](#managed-elections).
 
@@ -641,7 +641,7 @@ The BetterVoting example puts **Register** inside **Sign in**. For a future host
 
 > **Create an administrator account**
 >
-> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](practice.html).
+> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html).
 
 Show this introduction with the registration form so visitors arriving directly know where they are. Each visitor starts a fresh registration. Keep personal details, invitation keys and temporary sign-in parameters out of the shared link. The link should work without an existing session. The registration process may still use cookies or temporary parameters after arrival.
 
@@ -867,7 +867,7 @@ Apply current election permissions before building organization choices, search 
 <a id="response-limit"></a>
 #### What does a limit of 42 measure?
 
-[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](practice.html) runs locally and collects nothing.
+[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) runs locally and collects nothing.
 
 **Proposed wording for a shared demonstration**
 
@@ -923,7 +923,7 @@ Offer this choice only for a repeatable open-link exercise without a voter list.
 
 **Should 100% participation close voting early?** Keep the agreed closing time in this example. Two eligible co-owners might share one email address. Reaching every address cannot establish that every voting entitlement has been used. Any early-close rule would need separate review, including outstanding submissions and challenges.
 
-These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
+These labels are a proposal for the [dashboard](#dashboard-filters). Keep [funding](#support-options) separate. The [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) can be reset at any time, and [open-link polls](#quick-polls) remain outside both election profiles.
 
 <a id="q-38"></a>
 ## Q-38 · Does a private invitation make an election secure?
