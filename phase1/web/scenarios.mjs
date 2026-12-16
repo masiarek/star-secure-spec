@@ -117,6 +117,14 @@ export const examples = {
 
 // Optional practice replays. Reset returns to the regular lesson.
 export const tieExamples = {
+  empty: {
+    ...examples.empty,
+    title: 'Bakery · A draw',
+    objective: 'See why the draw skips Donut even though it comes first.',
+    rows: [[5,3,1],[3,5,1]],
+    tip: 'Why does Bagel win by lot?',
+    lesson: 'Open the result to check the recorded draw. Then lower Bagel’s second score to 2. The runoff stays tied. What breaks the tie now? Reset clears the bakery.'
+  },
   snacks: {
     ...examples.snacks,
     title: 'Snacks · Count the 5s',

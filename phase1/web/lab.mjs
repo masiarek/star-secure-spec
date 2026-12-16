@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
-import {liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=11';
-import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=13';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=12';
+import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=14';
 import {practiceCount} from './tiebreaks.mjs?v=1';
 
 const el = id => document.getElementById(id);
@@ -27,6 +27,21 @@ const requested = params.get('scenario') ?? (initialReport === 'advanced' ? 'sur
 if (Object.hasOwn(examples,requested)) scenario.value = requested;
 if (params.get('guide') === 'scenarios') el('guide').click();
 
+// WebKit limits history writes during rapid repeats. Keep the count immediate
+// and combine bursts into one address update for the most recent selection.
+let pendingLink, lastLink = -Infinity;
+function shareLink(url) {
+  clearTimeout(pendingLink);
+  if (url.href === location.href) return;
+  const wait = 125 - (performance.now() - lastLink);
+  if (wait > 0) {
+    pendingLink = setTimeout(() => shareLink(url),wait);
+    return;
+  }
+  history.replaceState(null,'',url);
+  lastLink = performance.now();
+}
+
 // Links reopen the selected example and view. Only the tab holds edited scores.
 function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
   if (scenario.disabled) return;
@@ -38,12 +53,16 @@ function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
     url.searchParams.delete('guide');
     url.searchParams.set('report',kind);
   }
-  if (url.href !== location.href) window.history.replaceState(null,'',url);
+  shareLink(url);
 }
 el('report').onclose = el('lessons').onclose = () => updateLink();
 
 function color(label) {
   return 'choice-'+names.indexOf(label);
+}
+
+function neighbor(step) {
+  return (scenario.selectedIndex + step + scenario.length) % scenario.length;
 }
 
 function reset(replay = false) {
@@ -63,8 +82,8 @@ function reset(replay = false) {
   el('public-note').textContent = example.publicNote ?? 'Public votes can change the BetterVoting charts.';
   el('hastings').href = libraryPages+example.libraryCase+'.html#what-the-engine-says';
   el('hastings-source').textContent = name+' · '+(example.rows.length ? 'Starting ballots' : 'Worked example');
-  const next = scenario.options[position];
-  el('next').textContent = next ? 'Next · '+next.label.split(' · ')[0]+' →' : '↺ Back to Snacks';
+  el('previous').title = 'Previous · '+scenario.options[neighbor(-1)].label;
+  el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
   names = example.names;
   ballots = structuredClone(example.rows);
   el('headings').replaceChildren();
@@ -184,6 +203,42 @@ function showView(kind) {
   updateLink(kind);
 }
 
+// Leave the text download identical to what the reader sees.
+function showDraw(node, text) {
+  const parts = text.split(/(Recorded lot order · [^\n]+)/g);
+  node.replaceChildren(...parts.map((part,i) => {
+    if (i % 2 === 0) return part;
+    const draw = document.createElement('strong');
+    draw.className = 'draw';
+    draw.textContent = part;
+    return draw;
+  }));
+}
+
+function showOutcome(node, text, report) {
+  if (!report.decidedBy) return showDraw(node,text);
+  const label = winnerLabel(report);
+  const at = text.lastIndexOf(label);
+  const link = document.createElement('button');
+  link.className = 'tie-link';
+  link.textContent = label;
+  link.title = 'What broke the tie?';
+  link.setAttribute('aria-label',label+' · Explain this tiebreak');
+  link.setAttribute('aria-haspopup','dialog');
+  link.setAttribute('aria-controls','tie-help');
+  link.onclick = () => {
+    el('tie-title').textContent = 'Why did '+report.winner+' win?';
+    el('tie-steps').replaceChildren(...explainRunoff(report,ballots,example.lotOrder).map(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      return p;
+    }));
+    el('tie-help').showModal();
+  };
+  showDraw(node,text.slice(0,at));
+  node.append(link,text.slice(at+label.length));
+}
+
 function updateWalkthrough(title,report) {
   const {counted,scores,finalists,preferences,tiebreaks,winner} = report;
   const order = scoreOrder(scores);
@@ -194,15 +249,15 @@ function updateWalkthrough(title,report) {
   const [x,y] = preferences ?? [];
   const outcome = !counted ? 'No ballots' : winnerLabel(report)+
     (report.decidedBy ? '' : ' '+Math.max(x,y)+'–'+Math.min(x,y));
-  el('walk-title').textContent = outcome;
+  showOutcome(el('walk-title'),outcome,report);
   el('tie-info').hidden = !tiebreaks;
   for (const round of ['scoring','runoff']) {
     const lines = tiebreaks?.[round] ?? [];
     el(round+'-tie').hidden = !lines.length;
-    el(round+'-tie').textContent = lines.join('\n');
+    showDraw(el(round+'-tie'),lines.join('\n'));
   }
   const text = liveText(title,report,ballots);
-  el('live-text').textContent = text;
+  showOutcome(el('live-text'),text,report);
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
   el('save-text').download = scenario.value+'_live.txt';
   el('sums').hidden = !counted;
@@ -221,7 +276,7 @@ function updateWalkthrough(title,report) {
   el('math').querySelector('.grid').hidden = !stats;
   if (!stats) {
     el('vote-rule').textContent = 'No runoff. The count needs two finalists.';
-    el('vote-note').textContent = 'No ballots yet.';
+    el('vote-note').textContent = '';
     el('equation').textContent = 'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
     el('majority').textContent = '';
     return;
@@ -231,8 +286,8 @@ function updateWalkthrough(title,report) {
   el('vote-rule').textContent = 'Each ballot backs the finalist it rated higher. Equal scores give neither a vote.';
   bars('vote-bars',finalists,preferences,expressed,
     rows.slice(0,2).map(([,n,,pct])=>plural(n,'vote')+(expressed?' · '+pct.replace('.0%','%'):'')));
-  el('vote-note').textContent = outcome+'. '+(expressed
-    ? 'The dashed line marks 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.');
+  el('vote-note').textContent = expressed
+    ? 'The dashed line marks 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.';
   el('equation').textContent = plural(counted,'ballot')+' − '+equal+' with equal scores = '+plural(expressed,'preference');
   el('majority').textContent = expressed
     ? 'Majority · '+plural(majority,'vote')+(report.decidedBy ? ' · Neither finalist reached it' : '')
@@ -255,12 +310,12 @@ try {
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
   scenario.onchange = el('reset').onclick = () => reset();
-  el('next').onclick = () => {
-    scenario.selectedIndex = (scenario.selectedIndex+1) % scenario.length;
-    reset();
-    scenario.focus({preventScroll:true});
-    scenario.scrollIntoView({block:'center'});
-  };
+  for (const [id,step] of [['previous',-1],['next',1]]) {
+    el(id).onclick = () => {
+      scenario.selectedIndex = neighbor(step);
+      reset();
+    };
+  }
   el('undo').onclick = () => { ballots = undoHistory.pop(); render(); };
   el('add').onclick = () => {
     addBallot(names.map(() => 0));
@@ -277,7 +332,8 @@ try {
   reset(params.get('example') === 'tie');
   el('loading').hidden = true;
   el('show-text').disabled = el('show-charts').disabled = false;
-  el('lab').hidden = scenario.disabled = el('reset').disabled = el('next').disabled = false;
+  el('lab').hidden = scenario.disabled = el('reset').disabled = false;
+  el('previous').disabled = el('next').disabled = false;
   // Old report links still open the same scenario, with its live result or full count.
   if (!el('lessons').open) {
     if (initialReport === 'summary') updateLink('text');

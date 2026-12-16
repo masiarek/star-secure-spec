@@ -1,4 +1,4 @@
-import {liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
@@ -143,12 +143,16 @@ assert.match(cycle.text,/Condorcet loser .*None/);
 // The teaching guide follows the menu. Its nine links must point to the same cases.
 const lab = readFileSync(new URL('../play.html',import.meta.url),'utf8');
 // The editor and live count are on the page together, outside any dialog.
-const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer>'));
+const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer '));
 assert.doesNotMatch(main,/<dialog/);
 assert.match(main,/id="editor"/);
 assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
-assert.match(main,/<section id="transcript"[^>]*>[\s\S]*?id="walk-title"/);
-assert.match(lab,/id="show-charts"/);
+const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
+assert.match(intro,/id="scenario"[\s\S]*?id="previous"[\s\S]*?id="next"/);
+for (const id of ['previous','next','show-text','show-charts']) {
+  assert.equal(lab.split('id="'+id+'"').length-1,1);
+}
+assert.match(main,/id="results"[\s\S]*?id="walk-title"[\s\S]*?id="show-text"[\s\S]*?id="show-charts"[\s\S]*?id="transcript"[\s\S]*?id="charts"/);
 assert.match(main,/id="sums"><summary>Show how the stars add up/);
 const reportLinks = lab.match(/<nav class="reports"[^>]*>([\s\S]*?)<\/nav>/)[1];
 assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['advanced','bettervoting','hastings']);
@@ -215,7 +219,12 @@ function checkPractice(key, ballots = examples[key].rows) {
   else assert.equal(result,raw);
   const text = liveText(title,result,ballots);
   const full = tabulatedText(tabulation(title,result,ballots));
+  assert.ok(text.startsWith('[Single Winner STAR Voting]'));
+  assert.match(text,/\[Scoring round\]/);
+  if (ballots.length) assert.match(text,/\[Automatic runoff\][\s\S]*?\[Result\]/);
   for (const output of [text,full]) {
+    assert.equal(output.split('Single Winner STAR Voting').length-1,1);
+    assert.doesNotMatch(output,/\[STAR Voting:/);
     assert.doesNotMatch(output,/undefined|NaN|Infinity|wins by 0 votes/);
     if (ballots.length) assert.doesNotMatch(output,/No winner|No runoff|leaves the tie unresolved/);
     for (const line of Object.values(result.tiebreaks ?? {}).flat()) assert.ok(output.includes(line));
@@ -261,6 +270,18 @@ assert.equal(checkPractice('sorbet',[...examples.sorbet.rows,examples.sorbet.add
 assert.equal(checkPractice('fruit').result.tiebreaks,undefined);
 assert.equal(checkPractice('empty').result.winner,null);
 const five = checkPractice('empty',[[5,1,0],[0,4,0]]);
+assert.deepEqual(explainRunoff(checkPractice('snacks').result,examples.snacks.rows),[]);
+assert.match(explainRunoff(gelato.result,examples.gelato.rows).join(' '),/2–2.*Coffee received 15 stars and Pistachio received 12 stars.*Coffee wins/);
+assert.match(explainRunoff(perfect.result,tieExamples.lunch.rows,examples.lunch.lotOrder).join(' '),/five-star counts tied.*Pizza comes first/);
+assert.match(explainRunoff(five.result,[[5,1,0],[0,4,0]]).join(' '),/Bagel received 1 and Muffin received 0.*Bagel wins/);
+const draw = checkPractice('empty',tieExamples.empty.rows);
+assert.deepEqual(draw.result.scores,[8,8,2]);
+assert.deepEqual(draw.result.preferences,[1,1,0]);
+assert.match(draw.text,/Recorded lot order · Bagel → Muffin\.[\s\S]*Bagel wins by lot/);
+assert.match(draw.text,/\n     Bagel  1 of 2 \(50%\)\n    Muffin  1 of 2 \(50%\)/);
+assert.match(explainRunoff(draw.result,tieExamples.empty.rows,examples.empty.lotOrder).join(' '),/Donut → Bagel → Muffin.*Skip Donut \(2 stars\).*Bagel comes first/);
+const donutTie = [[0,0,5],[0,3,1]];
+assert.match(explainRunoff(checkPractice('empty',donutTie).result,donutTie).join(' '),/1–1.*Donut received 6 stars and Muffin received 3 stars.*Donut wins/);
 assert.equal(five.result.winner,'Bagel');
 assert.equal(five.result.decidedBy,'five-star ratings');
 assert.doesNotMatch(five.text,/lot order/);

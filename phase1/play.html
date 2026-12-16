@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=16">
-<script type="module" src="web/lab.mjs?v=15"></script>
+<link rel="stylesheet" href="web/lab.css?v=17">
+<script type="module" src="web/lab.mjs?v=16"></script>
 </head>
 <body>
 <header>
@@ -24,7 +24,7 @@
     <h2 id="help-title">How to play</h2>
     <button>Close</button>
   </form>
-  <p>Start with Snacks and use <strong>Next</strong> to follow the lessons, or choose any scenario. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
+  <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the nine lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
   <ol>
     <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
@@ -32,43 +32,35 @@
   </ol>
   <p><strong>What if there’s a tie?</strong> If more choices tie than there are finalist spots, compare each tied pair. Count how many of those matchups each choice wins. If the runoff ties, compare total stars instead.</p>
   <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
-  <p>Follow both rounds in the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
+  <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
   <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
   <p><strong>Thank you, Larry Hastings,</strong> for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. Your round-by-round reports inspired the Lab’s live text report.</p>
+</dialog>
+<dialog id="tie-help" aria-labelledby="tie-title">
+  <form method="dialog" class="line">
+    <h2 id="tie-title">What broke the tie?</h2>
+    <button>Close</button>
+  </form>
+  <div id="tie-steps"></div>
+  <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds" target="_blank" rel="noopener noreferrer">Read the Library’s tie rules and examples ↗</a>
 </dialog>
 <main class="wrap">
 <div class="line intro">
   <h1>STAR Voting Lab</h1>
   <div class="line actions">
-    <label>Scenario <span id="position"></span><select id="scenario" disabled></select></label>
+    <label class="scenario">Scenario <span id="position" aria-live="polite" aria-atomic="true"></span><select id="scenario" disabled></select></label>
     <button id="reset" disabled>↺ Reset</button>
   </div>
-  <div class="views" role="group" aria-label="Report view">
-    <button id="show-text" aria-controls="transcript" aria-label="Text report" disabled>Text<span> report</span></button>
-    <button id="show-charts" aria-controls="charts math" disabled>Charts</button>
-  </div>
+  <nav class="scenario-nav" aria-label="Scenario navigation">
+    <button id="previous" aria-label="Previous scenario" disabled><span aria-hidden="true">←</span> Prev<span class="long">ious</span></button>
+    <button id="next" aria-label="Next scenario" disabled>Next <span aria-hidden="true">→</span></button>
+  </nav>
 </div>
 <p id="loading" role="status">Loading the Rust counter…</p>
 <noscript>Enable JavaScript to run the demo.</noscript>
 <div id="lab" hidden>
   <section id="walkthrough" aria-label="Practice results">
-    <div class="rounds" id="charts" hidden>
-      <section>
-        <h2><i>1</i> Scoring round</h2>
-        <p>The two choices with the most stars advance. <span id="scale"></span></p>
-        <div id="point-bars"></div>
-        <p id="scoring-tie" class="tiebreak" hidden></p>
-        <p id="score-note"></p>
-      </section>
-      <section>
-        <h2><i>2</i> Automatic runoff</h2>
-        <p id="vote-rule"></p>
-        <div id="vote-bars"></div>
-        <p id="runoff-tie" class="tiebreak" hidden></p>
-        <p id="vote-note" aria-live="polite" aria-atomic="true"></p>
-      </section>
-    </div>
     <div class="rounds" id="workspace">
       <section id="practice">
         <div id="editor">
@@ -94,23 +86,47 @@
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
         <p id="tie-info" hidden>The Lab continues with <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library tiebreaks ↗</a>. The Rust prototype stops at the tie.</p>
       </section>
-      <section id="math" hidden>
-        <h2 id="math-title">Runoff math</h2>
-        <p id="equation"></p>
-        <strong id="majority"></strong>
-        <div class="grid" tabindex="0">
-          <table aria-label="Runoff votes and shares">
-            <thead><tr><th scope="col">Preference</th><th scope="col">Ballots</th><th scope="col" id="all-label"></th><th scope="col" id="expressed-label"></th></tr></thead>
-            <tbody id="shares"></tbody>
-          </table>
-        </div>
-      </section>
-      <section id="transcript" aria-label="Live text report">
-        <div class="line">
+      <section id="results" aria-labelledby="walk-title">
+        <div class="line result-heading">
           <h2 id="walk-title" aria-live="polite" aria-atomic="true"></h2>
-          <a id="save-text">Download .txt</a>
+          <div class="line report-tools">
+            <a id="save-text">Download .txt</a>
+            <div class="views" role="group" aria-label="Report view">
+              <button id="show-text" aria-controls="transcript" aria-label="Text report" disabled>Text<span> report</span></button>
+              <button id="show-charts" aria-controls="charts math" disabled>Charts</button>
+            </div>
+          </div>
         </div>
-        <pre id="live-text" tabindex="0" aria-label="Current STAR tabulation"></pre>
+        <div id="transcript">
+          <pre id="live-text" tabindex="0" aria-label="Current STAR tabulation"></pre>
+        </div>
+        <div id="charts" hidden>
+          <section>
+            <h3><i>1</i> Scoring round</h3>
+            <p>The two choices with the most stars advance. <span id="scale"></span></p>
+            <div id="point-bars"></div>
+            <p id="scoring-tie" class="tiebreak" hidden></p>
+            <p id="score-note"></p>
+          </section>
+          <section>
+            <h3><i>2</i> Automatic runoff</h3>
+            <p id="vote-rule"></p>
+            <div id="vote-bars"></div>
+            <p id="runoff-tie" class="tiebreak" hidden></p>
+            <p id="vote-note"></p>
+          </section>
+        </div>
+        <section id="math" hidden>
+          <h3 id="math-title">Runoff math</h3>
+          <p id="equation"></p>
+          <strong id="majority"></strong>
+          <div class="grid" tabindex="0">
+            <table aria-label="Runoff votes and shares">
+              <thead><tr><th scope="col">Preference</th><th scope="col">Ballots</th><th scope="col" id="all-label"></th><th scope="col" id="expressed-label"></th></tr></thead>
+              <tbody id="shares"></tbody>
+            </table>
+          </div>
+        </section>
       </section>
       <div id="explore">
         <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
@@ -132,14 +148,9 @@
     </div>
   </section>
 </div>
-<footer>
-  <div class="line resources">
-    <div class="study">
-      <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
-      <span id="objective"></span>
-    </div>
-    <button id="next" disabled>Next scenario →</button>
-  </div>
+<footer class="study">
+  <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
+  <span id="objective"></span>
 </footer>
 <dialog id="lessons" aria-labelledby="guide-title">
   <form method="dialog" class="line">
@@ -194,6 +205,7 @@
   <section>
     <h3><span>9</span> Can you build a surprise?</h3>
     <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most stars but make Bagel win the runoff 2–1?</p>
+    <p><a href="?scenario=empty&amp;example=tie" target="_blank" rel="noopener">Replay a two-ballot draw</a>. Bagel and Muffin tie at every step. Choose the underlined result to find out why the draw skips Donut.</p>
     <details>
       <summary>See one solution and a second challenge</summary>
       <table aria-label="One solution for Bakery">

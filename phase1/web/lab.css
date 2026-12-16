@@ -1,9 +1,10 @@
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 body{margin:0;background:#f5f6f2;color:#50616b;font:16px/1.45 system-ui,sans-serif}
 .wrap{width:min(1180px,94%);margin:auto}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header{background:#102d38;color:white;padding:12px 0;font-size:14px}
-.intro{margin:14px 0;gap:18px}
+.intro{margin:14px 0;gap:12px}
 h1,h2,strong{color:#132f39}
 h1{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.045em}
 h2{margin:0;font-size:21px;letter-spacing:-.025em}
@@ -17,8 +18,13 @@ button:disabled{opacity:.5;cursor:default}
 #editor>.line:first-child{margin-bottom:10px}
 .grid{overflow-x:auto}
 .actions label{font-size:14px;font-weight:600}
-#scenario{display:block;max-width:100%}
+.actions select{display:block;width:100%;height:40px;padding:7px 9px}
+.actions .scenario{width:252px}
 .actions{align-items:end;margin-left:auto}
+.scenario-nav{display:flex;gap:6px;align-self:end}
+.scenario-nav button,#reset{height:40px;padding:7px 12px}
+.scenario-nav button{color:#174b46;background:#e3efec;border-color:#a6c8c1;white-space:nowrap}
+.scenario-nav button:hover{background:#d1e8e2}
 table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:14px;padding-inline:3px}
 td,th{padding:6px 0;border-bottom:1px solid #e5ebea}
@@ -55,10 +61,6 @@ a{color:#086859}
  body{font-size:14px}
  .score{width:44px}
  th{font-size:12px}
- .actions{gap:6px;width:100%;flex-wrap:nowrap}
- .actions label{min-width:0;flex:1}
- #scenario{width:100%}
- #reset{flex:none}
  button,select{padding:9px}
  .bottom button{font-size:14px;padding:8px 6px;min-height:36px}
 }
@@ -136,8 +138,6 @@ header .create{margin-right:auto;margin-left:8px;font-weight:600}
 header a:hover{color:#ffcf70}
 #position{font-variant-numeric:tabular-nums}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
-#next{padding:8px 14px;border:1px solid #a6c8c1;text-decoration:none;background:#e3efec}
-#next:hover{background:#d1e8e2}
 #lessons{width:min(710px,94vw);padding:0 24px 22px;overscroll-behavior:contain;scroll-padding-top:94px}
 #lessons form{position:sticky;top:0;padding:16px 0;background:white;border-bottom:1px solid #dae3e3}
 #lessons h2{flex:1}
@@ -149,20 +149,26 @@ header a:hover{color:#ffcf70}
 #lessons details[open]{background:#f6f8f6;border-radius:10px;padding:10px 15px}
 #lessons a{font-weight:650;text-underline-offset:3px}
 
-/* The chart and transcript views share the original, editable scores. */
+/* Keep the results and view switch beside the same ballot editor. */
+.report-tools{margin-left:auto}
+#save-text{font-size:14px;font-weight:600;text-underline-offset:3px}
 .views{display:flex;padding:3px;border-radius:10px;background:#e0ebe8}
-.views button{padding:8px 13px;background:none;color:#174b46;border:0}
+.views button{padding:7px 10px;background:none;color:#174b46;border:0;font-size:14px}
 .views [aria-pressed=true]{background:#096c61;color:white}
 .views button[aria-pressed=false]:hover{background:#f4faf9}
-.rounds:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.rounds section{border:1px solid #d6e1df;background:white;padding:18px 20px;border-radius:14px}
+.rounds{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.rounds>section{border:1px solid #d6e1df;background:white;padding:18px 20px;border-radius:14px}
 .rounds h2{margin:0;color:#123c44;font-size:20px;letter-spacing:-.025em}
 .rounds p{margin:7px 0;font-size:15px}
-#charts{margin-bottom:16px}
-#charts section{display:flex;flex-direction:column}
-#charts section>p:first-of-type{min-height:2.9em}
-#charts section>div{margin:8px 0 14px}
+#results section{border-top:1px solid #dfe8e7;margin-top:16px;padding-top:16px}
+#results h3{margin:0;color:#123c44;font-size:18px}
+#charts section>div{margin:14px 0}
 #charts .tiebreak{white-space:pre-line;background:#edf6f4;color:#23484a;border-left:3px solid #096c61;padding:9px 12px;margin:0 0 12px}
+.tie-link{display:inline;margin:0;padding:0;border:0;border-radius:2px;background:none;color:#086859;font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px}
+.draw{color:#a32132}
+.text .draw{color:#ff9898}
+.text .tie-link{color:#a7e8dc}
+.tie-link:hover{background:#096c61;color:white}
 #tie-info{font-size:14px;margin:10px 0 0}
 #charts .bar{gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
 #point-bars .bar{grid-template-columns:91px 1fr 5em}
@@ -170,13 +176,10 @@ header a:hover{color:#ffcf70}
 #vote-bars .bar{grid-template-columns:91px 1fr 138px}
 #vote-bars.threshold .bar>div{position:relative}
 #vote-bars.threshold .bar>div::after{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;border-left:2px dashed #12333d;filter:drop-shadow(1px 0 white)}
-#charts section>p:last-child{margin:auto 0 0;padding-top:11px;border-top:1px solid #dfe8e7;color:#23484a;font-weight:600}
-#workspace{align-items:start}
+#score-note{color:#23484a;font-weight:600}
 @media(min-width:961px){
- .text #workspace{grid-template-rows:max-content 1fr}
- #transcript{grid-column:2;grid-row:1 / 3}
- #walkthrough:not(.text) #explore{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
- #walkthrough:not(.text) .reports{margin-top:0}
+ #workspace{grid-template-rows:max-content 1fr}
+ #results{grid-column:2;grid-row:1 / 3}
 }
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
@@ -190,25 +193,33 @@ header a:hover{color:#ffcf70}
 #math tr>:first-child{text-align:left}
 #math tbody th{font-weight:500}
 #math .winner>*{color:#085f56;background:#e4f5ef;font-weight:700}
-.text #workspace{grid-template-columns:minmax(0, .95fr) minmax(0, 1.2fr)}
-#transcript{align-self:stretch;background:#242934;color:#e5e8ed;border-color:#242934}
-#transcript h2{color:#fff}
-#transcript a{color:#a7e8dc;font-weight:600;text-underline-offset:3px;font-size:14px}
+.text #results{align-self:stretch;background:#242934;color:#e5e8ed;border-color:#242934}
+.text #walk-title{color:#fff}
+.text #save-text{color:#a7e8dc}
 #live-text{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:66em;margin:14px 0 0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:960px){
- .intro{gap:9px 8px}
- .actions{order:1;flex-basis:100%;justify-content:start}
- #walkthrough .rounds:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .intro{gap:8px}
+ .scenario-nav{align-self:center}
+ .actions{order:1;flex-basis:100%;justify-content:start;gap:8px}
+ .actions .scenario{flex:auto;min-width:0;max-width:310px}
+}
+@media(max-width:670px){
+ .actions{gap:6px}
+ .actions .scenario{width:0;max-width:none}
+ .actions select{font-size:14px}
+}
+@media(max-width:960px){
+ .rounds{grid-template-columns:minmax(0,1fr)}
  #workspace .grid{max-height:52vh}
 }
 @media(max-width:560px){
  .intro{margin:10px 0}
  h1{font-size:clamp(21px,5.7vw,28px)}
- .views button{font-size:14px;padding:7px 9px}
- #transcript h2{font-size:17px}
- #charts{margin-bottom:9px}
- .rounds:not([hidden]){gap:9px}
- .rounds section{padding:12px}
+ .scenario-nav button{font-size:14px;padding:7px 9px}
+ .report-tools{width:100%;gap:6px}
+ #walk-title{font-size:17px}
+ .rounds{gap:9px}
+ .rounds>section{padding:12px}
  .rounds p{font-size:14px}
  #charts .bar{font-size:14px;grid-template-columns:74px 1fr 5em;gap:5px}
  #vote-bars .bar{grid-template-columns:74px 1fr 118px}
@@ -227,9 +238,12 @@ header a:hover{color:#ffcf70}
  #lessons{padding-inline:15px}
  #lessons h2{font-size:18px}
  #lessons h3{font-size:16px;gap:8px}
- .resources{align-items:start;flex-direction:column}
 }
 @media(max-width:400px){
- #show-text span{display:none}
+ .scenario-nav .long{display:none}
+ .scenario-nav button{padding:6px 8px}
  #references:not([hidden]){grid-template-columns:1fr}
+}
+@media(max-width:370px){
+ #show-text span{display:none}
 }
