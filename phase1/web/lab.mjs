@@ -3,6 +3,7 @@ import {counter} from './engine.mjs';
 import {examples} from './scenarios.mjs';
 
 const el = id => document.getElementById(id);
+el('help').onclick = () => el('instructions').showModal();
 let names, example;
 let tally, ballots;
 const history = [];
