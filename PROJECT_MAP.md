@@ -12,6 +12,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Topic and related terms | Standing | Read next |
 |---|---|---|
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
+| Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
 | Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) |
 | Dashboard, organization filter, election number, Test or Live, closed elections | Open | [Q-36 · Dashboard examples](QUESTIONS.md#dashboard-filters) |
 | Support levels, fee waiver, Needs payment, fundraising platforms | Open | [Q-36 · Support and funding review](QUESTIONS.md#support-options) |

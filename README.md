@@ -2,6 +2,8 @@
 
 **[Try a practice ballot →](practice.html)** · No account or invitation needed.
 
+**[Walk through an administrator’s first election →](QUESTIONS.md#try-setup)** · Read a worked example without signing up.
+
 [Find a topic, decision or test](PROJECT_MAP.md)
 
 [What problem are we solving?](requirements/PROBLEM.md)
