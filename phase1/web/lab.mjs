@@ -1,9 +1,13 @@
 import {counter} from './engine.mjs';
 import {comparisons, tabulation, tabulatedText} from './tabulation.mjs?v=7';
-import {examples} from './scenarios.mjs';
+import {examples} from './scenarios.mjs?v=8';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
+el('guide').onclick = () => {
+  el('lessons').showModal();
+  el('lessons').scrollTop = 0;
+};
 let names, example;
 let tally, ballots;
 const history = [];
@@ -14,8 +18,10 @@ for (const [key, item] of Object.entries(examples)) {
 }
 
 const params = new URLSearchParams(location.search);
-const requested = params.get('scenario');
+// Keep the original shared advanced-report link on its ice cream example.
+const requested = params.get('scenario') ?? (params.get('report') === 'advanced' ? 'surprise' : null);
 if (Object.hasOwn(examples,requested)) scenario.value = requested;
+if (params.get('guide') === 'scenarios') el('guide').click();
 
 function color(label) {
   return 'choice-'+names.indexOf(label);
@@ -24,6 +30,11 @@ function color(label) {
 function reset() {
   history.length = 0;
   example = examples[scenario.value];
+  const position = scenario.selectedIndex + 1;
+  el('position').textContent = position+' of '+scenario.length;
+  el('objective').textContent = example.objective;
+  const next = scenario.options[position];
+  el('next').textContent = next ? 'Next · '+next.label.split(' · ')[0]+' →' : '↺ Back to Snacks';
   names = example.names;
   ballots = structuredClone(example.rows);
   el('headings').replaceChildren();
@@ -35,7 +46,7 @@ function reset() {
   }
   el('tip').textContent = example.tip;
   el('try').textContent = example.next
-    ? 'Load '+examples[example.next].title+' →'
+    ? 'Compare with '+examples[example.next].title.split(' · ')[0]
     : '＋ Add '+example.add.join(' · ');
   render();
 }
@@ -132,6 +143,12 @@ try {
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
   scenario.onchange = el('reset').onclick = reset;
+  el('next').onclick = () => {
+    scenario.selectedIndex = (scenario.selectedIndex+1) % scenario.length;
+    reset();
+    scenario.focus({preventScroll:true});
+    scenario.scrollIntoView({block:'center'});
+  };
   el('undo').onclick = () => { ballots = history.pop(); render(); };
   el('add').onclick = () => {
     edit(() => ballots.push(names.map(() => 0)));
@@ -145,8 +162,8 @@ try {
   };
   reset();
   el('loading').hidden = true;
-  el('lab').hidden = scenario.disabled = el('reset').disabled = false;
-  if (params.get('report') === 'advanced') el('advanced').click();
+  el('lab').hidden = scenario.disabled = el('reset').disabled = el('next').disabled = false;
+  if (params.get('report') === 'advanced' && !el('lessons').open) el('advanced').click();
 } catch (err) {
   console.error(err);
   el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
