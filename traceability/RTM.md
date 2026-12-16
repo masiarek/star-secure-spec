@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**71 requirement IDs · 64 test definitions · 126 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**71 requirement IDs · 67 test definitions · 133 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -25,8 +25,8 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-03.1](../FSD.md#fr-03-1) | [FT-07](../TESTS.md#ft-07) |
 | [FR-03.2](../FSD.md#fr-03-2) | [FT-07](../TESTS.md#ft-07), [FT-28](../TESTS.md#ft-28) |
 | [FR-03.3](../FSD.md#fr-03-3) | [FT-08](../TESTS.md#ft-08) |
-| [FR-03.4](../FSD.md#fr-03-4) | [FT-08](../TESTS.md#ft-08) |
-| [FR-03.5](../FSD.md#fr-03-5) | [FT-08](../TESTS.md#ft-08) |
+| [FR-03.4](../FSD.md#fr-03-4) | [AT-21](../TESTS.md#at-21), [FT-08](../TESTS.md#ft-08) |
+| [FR-03.5](../FSD.md#fr-03-5) | [AT-21](../TESTS.md#at-21), [FT-08](../TESTS.md#ft-08) |
 | [FR-03.6](../FSD.md#fr-03-6) | [FT-09](../TESTS.md#ft-09) |
 | [FR-03.7](../FSD.md#fr-03-7) | [FT-07](../TESTS.md#ft-07) |
 | [FR-04.1](../FSD.md#fr-04-1) | [FT-10](../TESTS.md#ft-10) |
@@ -58,13 +58,13 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-09.1](../FSD.md#fr-09-1) | [FT-20](../TESTS.md#ft-20), [UAT-02](../testing/ACCEPTANCE.md#uat-02) |
 | [FR-09.2](../FSD.md#fr-09-2) | [FT-20](../TESTS.md#ft-20) |
 | [FR-09.3](../FSD.md#fr-09-3) | [FT-20](../TESTS.md#ft-20) |
-| [SEC-001](../FSD.md#sec-001) | [AT-01](../TESTS.md#at-01) |
-| [SEC-002](../FSD.md#sec-002) | [AT-02](../TESTS.md#at-02), [UAT-02](../testing/ACCEPTANCE.md#uat-02) |
+| [SEC-001](../FSD.md#sec-001) | [AT-01](../TESTS.md#at-01), [AT-20](../TESTS.md#at-20), [AT-21](../TESTS.md#at-21), [AT-22](../TESTS.md#at-22) |
+| [SEC-002](../FSD.md#sec-002) | [AT-02](../TESTS.md#at-02), [AT-21](../TESTS.md#at-21), [UAT-02](../testing/ACCEPTANCE.md#uat-02) |
 | [SEC-003](../FSD.md#sec-003) | [AT-03](../TESTS.md#at-03), [AT-03a](../TESTS.md#at-03a), [AT-03b](../TESTS.md#at-03b), [AT-03c](../TESTS.md#at-03c), [FT-21](../TESTS.md#ft-21), [FT-26](../TESTS.md#ft-26) |
 | [SEC-004](../FSD.md#sec-004) | [AT-04](../TESTS.md#at-04), [FT-22](../TESTS.md#ft-22), [FT-25](../TESTS.md#ft-25), [FT-26](../TESTS.md#ft-26) |
 | [SEC-005](../FSD.md#sec-005) | [AT-05](../TESTS.md#at-05), [FT-22](../TESTS.md#ft-22), [FT-23](../TESTS.md#ft-23), [FT-24](../TESTS.md#ft-24) |
 | [SEC-006](../FSD.md#sec-006) | [AT-06](../TESTS.md#at-06) |
-| [SEC-007](../FSD.md#sec-007) | [AT-07](../TESTS.md#at-07) |
+| [SEC-007](../FSD.md#sec-007) | [AT-07](../TESTS.md#at-07), [AT-20](../TESTS.md#at-20) |
 | [SEC-008](../FSD.md#sec-008) | [AT-08](../TESTS.md#at-08) |
 | [SEC-009](../FSD.md#sec-009) | [AT-09](../TESTS.md#at-09) |
 | [SEC-010](../FSD.md#sec-010) | [AT-10](../TESTS.md#at-10) |
@@ -108,6 +108,9 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | <a id='map-at-17'></a>[AT-17](../TESTS.md#at-17) | [A](../TESTS.md#method-a), [T](../TESTS.md#method-t) | [SEC-017](../FSD.md#sec-017) |
 | <a id='map-at-18'></a>[AT-18](../TESTS.md#at-18) | [T](../TESTS.md#method-t) | [SEC-018](../FSD.md#sec-018) |
 | <a id='map-at-19'></a>[AT-19](../TESTS.md#at-19) | [D](../TESTS.md#method-d) | [SEC-019](../FSD.md#sec-019) |
+| <a id='map-at-20'></a>[AT-20](../TESTS.md#at-20) | [A](../TESTS.md#method-a), [T](../TESTS.md#method-t) | [SEC-001](../FSD.md#sec-001), [SEC-007](../FSD.md#sec-007) |
+| <a id='map-at-21'></a>[AT-21](../TESTS.md#at-21) | [T](../TESTS.md#method-t) | [SEC-001](../FSD.md#sec-001), [SEC-002](../FSD.md#sec-002), [FR-03.4](../FSD.md#fr-03-4), [FR-03.5](../FSD.md#fr-03-5) |
+| <a id='map-at-22'></a>[AT-22](../TESTS.md#at-22) | [T](../TESTS.md#method-t), [I](../TESTS.md#method-i) | [SEC-001](../FSD.md#sec-001) |
 | <a id='map-ft-01'></a>[FT-01](../TESTS.md#ft-01) | [I](../TESTS.md#method-i), [T](../TESTS.md#method-t) | [FR-01.1](../FSD.md#fr-01-1), [FR-01.2](../FSD.md#fr-01-2), [FR-01.3](../FSD.md#fr-01-3) |
 | <a id='map-ft-02'></a>[FT-02](../TESTS.md#ft-02) | [T](../TESTS.md#method-t), [I](../TESTS.md#method-i) | [FR-01.4](../FSD.md#fr-01-4), [FR-01.5](../FSD.md#fr-01-5) |
 | <a id='map-ft-03'></a>[FT-03](../TESTS.md#ft-03) | [T](../TESTS.md#method-t) | [FR-01.6](../FSD.md#fr-01-6) |

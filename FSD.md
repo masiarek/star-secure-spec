@@ -181,7 +181,10 @@ STAR's published tie-breaker settles both cases from the ballots ([Q-03](QUESTIO
 
 The system shall verify eligibility and prevent duplicate counted votes while preserving ballot unlinkability under a documented threat model.
 The design shall address shared identifiers, timing, logging, receipt lookups and replacement ballots.
-Single-use device activation with ballot accounting may meet this without cryptographic credentials ([Q-05](QUESTIONS.md#q-05)).
+An election administrator acting alone shall be unable to obtain or issue sufficient credentials to cast on a voter’s behalf, including through recovery.
+Public organization and election identifiers shall grant no voting authority.
+Determine entitlements from the approved eligibility roster. Sharing a contact address shall not merge entitlements, and multiple notices shall never create extra entitlements. See [voter access and invitation delivery](QUESTIONS.md#q-38).
+In supervised profile P, single-use device activation with ballot accounting may meet this without cryptographic credentials ([Q-05](QUESTIONS.md#q-05)).
 
 <a id="sec-002"></a>
 ### SEC-002 · Ballot integrity
