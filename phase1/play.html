@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=13">
-<script type="module" src="web/lab.mjs?v=12"></script>
+<link rel="stylesheet" href="web/lab.css?v=14">
+<script type="module" src="web/lab.mjs?v=13"></script>
 </head>
 <body>
 <header>
@@ -32,60 +32,54 @@
   </ol>
   <p>If a tie prevents picking two finalists or a winner, the lab shows the tie. Try adding a ballot.</p>
   <p>The <strong>Text report</strong> shows how each round is counted. Choose <strong>Charts</strong> to see the totals and compare the finalists. Switch views at any time. Both use your current ballots.</p>
-  <p><strong>Larry Hastings report</strong> opens the Library’s count of the starting ballots in a new tab. For Bakery it shows the three-ballot solution from the guide. BetterVoting shows a separate public count.</p>
+  <p><strong>Advanced · Full tabulation</strong> uses your current scores. Two links appear alongside it when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery. Both links return when you restore the original ballots.</p>
   <p>Use <strong>Undo</strong> for the last change or <strong>Reset</strong> to restore the scenario. A shared link opens the scenario with its starting ballots. Switching scenarios or reloading the page clears your edits.</p>
 </dialog>
 <main class="wrap">
 <div class="line intro">
-  <div><h1>STAR Voting Lab</h1>Give your favorites 5 stars and your least favorites 0. Equal scores show equal support.</div>
+  <h1>STAR Voting Lab</h1>
   <div class="line actions">
     <label>Scenario <span id="position"></span><select id="scenario" disabled></select></label>
     <button id="reset" disabled>↺ Reset</button>
+  </div>
+  <div class="views" role="group" aria-label="Report view">
+    <button id="show-text" aria-controls="transcript" aria-label="Text report" disabled>Text<span> report</span></button>
+    <button id="show-charts" aria-controls="charts math" disabled>Charts</button>
   </div>
 </div>
 <p id="loading" role="status">Loading the Rust counter…</p>
 <noscript>Enable JavaScript to run the demo.</noscript>
 <div id="lab" hidden>
-  <section id="walkthrough" aria-labelledby="walk-title">
-    <div class="line result-header">
-      <div>
-        <small id="walk-scenario"></small>
-        <h2 id="walk-title" aria-live="polite" aria-atomic="true"><span id="winner"></span><span id="margin"></span></h2>
-      </div>
-      <div class="views" role="group" aria-label="Report view">
-        <button id="show-text" aria-controls="transcript">Text report</button>
-        <button id="show-charts" aria-controls="charts math">Charts</button>
-      </div>
-    </div>
+  <section id="walkthrough" aria-label="Practice results">
     <div class="rounds" id="charts" hidden>
       <section>
-        <h3><i>1</i> Scoring round</h3>
+        <h2><i>1</i> Scoring round</h2>
         <p>The two choices with the most stars advance. <span id="scale"></span></p>
         <div id="point-bars"></div>
         <p id="score-note"></p>
       </section>
       <section>
-        <h3><i>2</i> Automatic runoff</h3>
+        <h2><i>2</i> Automatic runoff</h2>
         <p id="vote-rule"></p>
         <div id="vote-bars"></div>
-        <p id="vote-note"></p>
+        <p id="vote-note" aria-live="polite" aria-atomic="true"></p>
       </section>
     </div>
     <div class="rounds" id="workspace">
       <section id="practice">
         <div id="editor">
-          <div class="line"><h3>Practice ballots <span id="count"></span></h3><button id="undo">↶ Undo</button></div>
+          <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
           <div class="grid"><table>
             <thead><tr id="headings"></tr></thead>
             <tbody id="rows"></tbody>
           </table></div>
           <div class="line bottom"><button id="add">＋ Add ballot</button><small>New scores start at zero.</small></div>
         </div>
-        <p>Change a score to update the report. <strong>Prefers</strong> compares only the two finalists.</p>
+        <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
       </section>
       <section id="math" hidden>
-        <h3 id="math-title">Runoff math</h3>
+        <h2 id="math-title">Runoff math</h2>
         <p id="equation"></p>
         <strong id="majority"></strong>
         <div class="grid" tabindex="0">
@@ -95,33 +89,34 @@
           </table>
         </div>
       </section>
-      <section id="transcript">
-        <div class="line"><h3>Live text report</h3><a id="save-text">Download .txt</a></div>
+      <section id="transcript" aria-label="Live text report">
+        <div class="line">
+          <h2 id="walk-title" aria-live="polite" aria-atomic="true"></h2>
+          <a id="save-text">Download .txt</a>
+        </div>
         <pre id="live-text" tabindex="0" aria-label="Current STAR tabulation"></pre>
       </section>
       <div id="explore">
         <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
-        <div class="public-results">
-          <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h12v3H1zm0 5h16v3H1zm0 5h8v3H1z"/></svg>
-            <span id="public-label"></span><span aria-hidden="true">↗</span>
-          </a>
-          <small id="public-note"></small>
-        </div>
+        <nav class="reports" aria-label="Result reports">
+          <button id="advanced" aria-haspopup="dialog" aria-controls="report" disabled>Advanced · Full tabulation</button>
+          <div id="references" hidden>
+            <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">
+              BetterVoting results <span aria-hidden="true">↗</span>
+              <small id="public-label"></small>
+            </a>
+            <a id="hastings" target="_blank" rel="noopener noreferrer">
+              Larry Hastings report <span aria-hidden="true">↗</span>
+              <small id="hastings-source"></small>
+            </a>
+            <small id="public-note"></small>
+          </div>
+        </nav>
       </div>
     </div>
   </section>
 </div>
 <footer>
-  <nav class="reports" aria-label="Result reports">
-    <button id="summary" aria-haspopup="dialog" disabled>Quick summary</button>
-    <button id="data" aria-haspopup="dialog" disabled>All data &amp; method comparisons</button>
-    <button id="advanced" aria-haspopup="dialog" disabled>Advanced · Full tabulation</button>
-    <a id="hastings" target="_blank" rel="noopener noreferrer">
-      Larry Hastings report <span aria-hidden="true">↗</span>
-      <small id="hastings-source"></small>
-    </a>
-  </nav>
   <div class="line resources">
     <div class="study">
       <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
@@ -196,7 +191,7 @@
     </details>
   </section>
 </dialog>
-<dialog id="report" aria-labelledby="report-title">
+<dialog id="report" class="advanced" aria-labelledby="report-title">
   <form method="dialog" class="line">
     <h2 id="report-title"></h2>
     <button>Close</button>

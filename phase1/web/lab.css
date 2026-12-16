@@ -3,9 +3,9 @@ body{margin:0;background:#f5f6f2;color:#50616b;font:16px/1.45 system-ui,sans-ser
 .wrap{width:min(1180px,94%);margin:auto}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header{background:#102d38;color:white;padding:12px 0;font-size:14px}
-.intro{margin:24px 0}
+.intro{margin:14px 0;gap:18px}
 h1,h2,strong{color:#132f39}
-h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.2;letter-spacing:-.045em}
+h1{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.045em}
 h2{margin:0;font-size:21px;letter-spacing:-.025em}
 p{margin:5px 0 13px}
 button,select{cursor:pointer;border:1px solid #c7d4d5;background:white;color:#173c47;border-radius:9px;font:600 15px system-ui;padding:10px 13px}
@@ -18,7 +18,7 @@ button:disabled{opacity:.5;cursor:default}
 .grid{overflow-x:auto}
 .actions label{font-size:14px;font-weight:600}
 #scenario{display:block;max-width:100%}
-.actions{align-items:end}
+.actions{align-items:end;margin-left:auto}
 table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:14px;padding-inline:3px}
 td,th{padding:6px 0;border-bottom:1px solid #e5ebea}
@@ -43,11 +43,6 @@ i{margin-right:5px}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
-.public-results{border-top:1px solid #dae3e3;margin-top:14px;padding-top:12px}
-.public-results a{display:inline-flex;align-items:center;gap:8px;font-weight:650;text-underline-offset:3px}
-.public-results a:hover{color:#064d45}
-.public-results svg{flex:none}
-.public-results small{display:block;font-size:14px;margin-top:3px}
 footer{padding:19px 0;font-size:14px}
 a{color:#086859}
 @media(max-width:960px){
@@ -57,15 +52,15 @@ a{color:#086859}
  body{font-size:14px}
  .score{width:44px}
  th{font-size:12px}
- .actions{gap:5px;width:100%;flex-wrap:nowrap}
- .actions label{min-width:0}
+ .actions{gap:6px;width:100%;flex-wrap:nowrap}
+ .actions label{min-width:0;flex:1}
+ #scenario{width:100%}
  #reset{flex:none}
  button,select{padding:9px}
  .bottom small{max-width:43%}
 }
 @media(min-width:961px) and (max-height:840px){
  .intro{margin:9px 0}
- h1{font-size:34px}
  td{padding:3px 0}
  .bottom{margin:10px 0}
  aside{padding:12px 17px}
@@ -81,23 +76,19 @@ dialog ol{padding-left:22px}
 dialog li,dialog p{margin:12px 0}
 dialog li::marker{color:#096c61;font-weight:700}
 footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
-#report{width:min(680px,94vw)}
 #report h2{flex:1;min-width:170px}
 #details h3{margin:18px 0 5px;color:#123c44}
-#details li{margin:6px 0}
 #details .grid{max-height:35vh}
 #details th{position:sticky;top:0;background:#eef6f4;padding:6px}
 
-.reports{display:grid;grid-template-columns:.9fr 1.4fr 1.2fr 1.22fr;gap:9px}
-.reports button,.reports a,.more{border:1px solid #bad2cf;background:white;padding:11px 8px;text-decoration:none}
-.reports a{border-radius:9px;font-weight:600;text-align:center;align-content:center;padding-block:6px}
-.reports a:not([href]){display:none}
-.reports small{display:block;color:#50616b;font-size:12px;font-weight:500}
-.reports button:hover,.reports a:hover,.more:hover{background:#e9f5f2}
-#advanced{background:#e3efec;border-color:#a6c8c1;color:#174b46}
+.reports{margin-top:14px;font-size:14px}
+#advanced{width:100%;padding:10px 8px;font-size:14px;background:#e3efec;border-color:#a6c8c1;color:#174b46}
 #advanced:hover{background:#d1e8e2}
-.resources{margin-top:16px}
-.more{font-size:14px;color:#086859;margin-top:14px;padding:7px 12px}
+#references:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#references a{border:1px solid #bad2cf;background:white;border-radius:9px;padding:7px 6px;text-decoration:none;font-weight:600;text-align:center;align-content:center}
+#references a:hover{background:#e9f5f2}
+#references a small{display:block;font-size:12px;color:#50616b;font-weight:500}
+#public-note{grid-column:1 / -1;font-size:13px}
 #details tbody th{position:static;background:none;font:inherit;color:inherit}
 #report.advanced{width:min(880px,96vw);padding:0;border:1px solid #c3d3d1}
 #report.advanced[open]{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
@@ -120,12 +111,7 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 .advanced #details td,.advanced #details th{padding:5px 9px}
 .advanced .methods{white-space:normal;text-align:left}
 .advanced .methods th{white-space:nowrap}
-@media(max-width:960px){
- .reports{grid-template-columns:1fr 1fr}
-}
 @media(max-width:540px){
- .reports{grid-template-columns:1fr;gap:6px}
- .reports button,.reports a{text-align:left;padding-inline:14px}
  .advanced form{padding:10px 12px}
  .advanced #details{padding:0 12px 18px}
  .advanced section,.advanced #details th{font-size:13px}
@@ -162,16 +148,13 @@ header a:hover{color:#ffcf70}
 #lessons a{font-weight:650;text-underline-offset:3px}
 
 /* The chart and transcript views share the original, editable scores. */
-.result-header{padding:13px 20px;background:#123c44;color:#cfebe8;border-radius:14px;margin-bottom:16px}
-.result-header small{font-weight:550}
-#walk-title{color:white;font-size:25px;line-height:1.25}
-.views{display:flex;padding:3px;border-radius:10px;background:#092c33}
-.views button{padding:8px 13px;background:none;color:#dfeeed;border:0}
-.views [aria-pressed=true]{background:white;color:#12544d}
-.views button[aria-pressed=false]:hover{color:#ffcf70}
+.views{display:flex;padding:3px;border-radius:10px;background:#e0ebe8}
+.views button{padding:8px 13px;background:none;color:#174b46;border:0}
+.views [aria-pressed=true]{background:#096c61;color:white}
+.views button[aria-pressed=false]:hover{background:#f4faf9}
 .rounds:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .rounds section{border:1px solid #d6e1df;background:white;padding:18px 20px;border-radius:14px}
-.rounds h3{margin:0;color:#123c44;font-size:20px;letter-spacing:-.025em}
+.rounds h2{margin:0;color:#123c44;font-size:20px;letter-spacing:-.025em}
 .rounds p{margin:7px 0;font-size:15px}
 #charts{margin-bottom:16px}
 #charts section{display:flex;flex-direction:column}
@@ -189,6 +172,7 @@ header a:hover{color:#ffcf70}
  .text #workspace{grid-template-rows:max-content 1fr}
  #transcript{grid-column:2;grid-row:1 / 3}
  #walkthrough:not(.text) #explore{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #walkthrough:not(.text) .reports{margin-top:0}
 }
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
@@ -206,18 +190,20 @@ header a:hover{color:#ffcf70}
 #math .winner>*{color:#085f56;background:#e4f5ef;font-weight:700}
 .text #workspace{grid-template-columns:minmax(0, .95fr) minmax(0, 1.2fr)}
 #transcript{align-self:stretch;background:#242934;color:#e5e8ed;border-color:#242934}
-#transcript h3{color:#fff;font-size:17px}
+#transcript h2{color:#fff}
 #transcript a{color:#a7e8dc;font-weight:600;text-underline-offset:3px;font-size:14px}
 #live-text{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:66em;margin:14px 0 0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:960px){
+ .intro{gap:9px 8px}
+ .actions{order:1;flex-basis:100%;justify-content:start}
  #walkthrough .rounds:not([hidden]){grid-template-columns:minmax(0,1fr)}
  #workspace .grid{max-height:52vh}
 }
 @media(max-width:560px){
- .result-header{padding:10px 12px;gap:8px;margin-bottom:9px}
- .views{width:100%}
- #walk-title{font-size:21px}
- .views button{flex:1;font-size:14px;padding:7px 10px}
+ .intro{margin:10px 0}
+ h1{font-size:clamp(21px,5.7vw,28px)}
+ .views button{font-size:14px;padding:7px 9px}
+ #transcript h2{font-size:17px}
  #charts{margin-bottom:9px}
  .rounds:not([hidden]){gap:9px}
  .rounds section{padding:12px}
@@ -226,7 +212,7 @@ header a:hover{color:#ffcf70}
  #vote-bars .bar{grid-template-columns:74px 1fr 118px}
  #math th,#math td{padding:8px 3px;font-size:13px}
  #workspace .score{width:43px}
- #editor h3{font-size:17px}
+ #editor h2{font-size:17px}
  #undo{padding:6px 8px;font-size:14px}
  #live-text{font-size:12px;max-height:78em}
 }
@@ -239,4 +225,8 @@ header a:hover{color:#ffcf70}
  #lessons h2{font-size:18px}
  #lessons h3{font-size:16px;gap:8px}
  .resources{align-items:start;flex-direction:column}
+}
+@media(max-width:400px){
+ #show-text span{display:none}
+ #references:not([hidden]){grid-template-columns:1fr}
 }
