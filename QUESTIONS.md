@@ -731,6 +731,20 @@ Show the mode in words even when color is available. A closed election can still
 
 Apply current election permissions before building organization choices, search suggestions, counts and reports. Offer ascending and descending order. Here the numbers follow creation order. Use creation time with a stable ID to resolve equal timestamps if numbers are unavailable. Keep short numbers internal and retain the stable election ID in external links. Leave numbering scope open.
 
+<a id="title-sort"></a>
+#### Why did “With Voter IDs” appear before “aa20240301”?
+
+[BetterVoting issue 502](https://github.com/Equal-Vote/bettervoting/issues/502) illustrates what happens when uppercase letters sort ahead of lowercase letters. Keep newest first as the proposed default. When an administrator selects **Election title**, ignore capitalization while sorting and preserve the spelling on screen.
+
+| Direction | Expected order for four example titles |
+|---|---|
+| A–Z | aa20240301 1 → best xyz → What are good pizza toppings? → With Voter IDs 1 |
+| Z–A | With Voter IDs 1 → What are good pizza toppings? → best xyz → aa20240301 1 |
+
+**Check equal titles.** Keep “Board” and “board” together as distinct elections. Within each group, show the newest first in either direction, then use the stable election ID to break any remaining tie. Sort all authorized, filtered rows before dividing them into pages. Check that a report using the same settings gives the same order.
+
+**Which alphabet?** With Polish sorting, expect Lublin → Lwówek → Łódź → Mielec. Compare “ŁÓDŹ” and “łódź” as equal for sorting, including equivalent Unicode spellings. Keep accents and distinct letters. Decide whether the dashboard uses the administrator’s language or the organization’s language and how to handle a missing preference.
+
 <a id="quick-polls"></a>
 ### Rejected · Unverified quick polls as Secure STAR elections
 
