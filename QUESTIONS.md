@@ -11,7 +11,7 @@ Keep Q IDs stable.
 |---|---|
 | Records and audit | [Q-01](#q-01) Which record wins · [Q-02](#q-02) Who marks the paper · [Q-09](#q-09) Which audit |
 | Encrypted runoff | [Q-21](#q-21) Can the second round be verified without opening individual scores? |
-| Future scope | [Q-34](#q-34) Bloc STAR and multiple seats |
+| Future scope | [Q-34](#q-34) Bloc STAR and multiple seats · [Q-36](#q-36) Organizations and administrators |
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
 | Voter flow | [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
@@ -519,6 +519,28 @@ Record their rationale and the affected tests here.
 **Review exercise.** Compare a lost acknowledgement with an unrecorded submission. Identify the independent witness, evidence retention period and safe retry rule for each. If the cases cannot be distinguished, preserve uncertainty and block a verified result. Document which claims fail under coercion or a compromised device. See the [threat model](THREAT-MODEL.md).
 
 **Affects.** FR-01, FR-03, FR-05, FR-06, FR-08, SEC-001, SEC-018. Recovery, independent intent verification and software independence remain unresolved.
+
+<a id="q-36"></a>
+## Q-36 · Who runs the election when the administrator leaves?
+
+**User story.** As an HOA board member, I want a successor to administer our next election without sharing a former officer’s login or losing the evidence from our last election.
+
+**Origin.** [BetterVoting issue 493](https://github.com/Equal-Vote/bettervoting/issues/493) proposes a default organization per user and later support for several organizations. It is a design comparison. Secure STAR has no dependency on its schema or release plan.
+
+**Proposed minimum.** Give each election one accountable organization and a stable election ID. Record who may take which action, for which election and for how long. Preserve that history separately from ballots. Changing officers must leave the frozen election context, public evidence and verification results intact. Apply [independent approval](FSD.md#sec-007) to changes of authority. Leave the recovery authority and evidence required for a handover open for review.
+
+**Example.** One HOA runs two annual elections. North and South are [districts](GLOSSARY.md#contests) if they determine who can vote in a contest. Create separate organizations only when they govern elections independently. A person may serve both boards. Each board must explicitly authorize that person.
+
+| Synthetic review exercise | Expected observation |
+|---|---|
+| Replace the officer between annual elections. Retry with the former officer’s active session. | Deny further administration under the revoked grant. The successor can perform only approved actions. Last year’s evidence still verifies as before. |
+| Give a coordinator access to election 1 with 15 eligible voters. Request the restricted reports for election 2 with 8 voters in the same organization and election 3 with 500 in another. | Deny both requests unless separately authorized. Published results remain publicly verifiable. |
+| Give a monitor access to the eight-voter election. | Show only approved status information. Withhold individual participation, receipt lookups and unreleased totals. Review small-group disclosure under [Q-08](#q-08). |
+| Change a display name or copy another organization’s short URL. | The accountable body, permissions and election evidence remain unchanged. A URL never grants administrative rights. |
+
+**Defer** automatic account provisioning, parent and subsidiary hierarchies, cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
+
+**Affects.** FR-01.1, SEC-001 and SEC-007. These exercises are proposals outside active test coverage. Who can appoint a replacement if the only administrator is unavailable, and who checks that appointment?
 
 ## Ideas worth trying
 

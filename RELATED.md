@@ -9,6 +9,7 @@ Use this directory to find examples when a requirement is unclear. The [STAR Sec
 | [BetterVoting](https://bettervoting.com/) | Can a reader tell why the score leader lost the automatic runoff? |
 | [Documentation](https://docs.bettervoting.com/) | Which terms do election organizers and voters see? Can they distinguish equal scores from a tied contest? |
 | [Contribution guide](https://docs.bettervoting.com/contributions/0_contribution_guide.html) | How would a contributor describe a reproducible example for the upstream team? Keep upstream findings separate from our own test evidence. |
+| [BetterVoting issue 493](https://github.com/Equal-Vote/bettervoting/issues/493) | If the administrator leaves, who can run the next election? See [Q-36](QUESTIONS.md#q-36) for our proposed checks. |
 | [Equal-Vote/bettervoting source](https://github.com/Equal-Vote/bettervoting/) | Which object owns the candidate list, voting method and number of winners? |
 | [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) | Which small example would expose a misleading result display? |
 
