@@ -2,6 +2,48 @@
 
 **Research draft. Implementation remains on hold.** Start with the question you need to answer. For review decisions see [readiness](PROCESS.md).
 
+**New here?** Start with [the five-ballot puzzle](SCENARIOS.md). Then review [how the encrypted runoff works](RUNOFF.md). The current priority is one single-winner contest. See [what still blocks implementation](PROCESS.md).
+
+<a id="topics"></a>
+## Find a topic
+
+Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** or **HE**. The links take you to the maintained text. For a specific requirement or test ID, use the [full traceability matrix](traceability/RTM.md).
+
+| Topic and related terms | Standing | Read next |
+|---|---|---|
+| Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
+| Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |
+| Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) |
+| Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
+| Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
+| Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
+| Test or live, production, rehearsal, training | Draft | [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
+| Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |
+| Secret ballot, anonymity, coercion, buying votes, observer | Draft | [Privacy review](SECURITY-ASSURANCE.md#secret-ballot) · [AT-24](TESTS.md#at-24) |
+| Email, receipt, confirmation code, hash, CSV export, verification | Draft | [Receipt checks](ROADMAP.md#receipt-exports) · [SEC-002](FSD.md#sec-002) |
+| Edit after cast, replacement, challenge, spoiled ballot | Draft | [Attempt rules](FSD.md#fr-03) · [AT-21](TESTS.md#at-21) |
+| Blank, explicit zero, null ballot | Draft | [Q-04 · Alternatives](QUESTIONS.md#q-04) · [FT-30](TESTS.md#ft-30) |
+| Abstain, abstention, no opinion, NOTA, multiple races | Deferred | [Three-contest report](ROADMAP.md#abstention) |
+| Quorum, turnout, threshold, participation | Deferred | [Ten-member example](ROADMAP.md#abstention-quorum) |
+| Protest vote, range of scores, BV1680 | Example | [One-star ballots](testing/BPML.md#bv1680) |
+| Candidate order, random display, shuffle | Example | [Keep scores with IDs](RELATED.md#candidate-order) |
+| STAR runoff, second round, pairwise comparisons, HE, homomorphic encryption | Open | [Worked example](RUNOFF.md) · [Q-21](QUESTIONS.md#q-21) |
+| Tie, tiebreaker, tie-breaking, cycle | Draft | [Stopping rule](FSD.md#fr-04-6) · [Alternatives](QUESTIONS.md#q-03) |
+| Bloc STAR, Block STAR, multi-winner, seats | Deferred | [Two seats](ROADMAP.md#bloc) · [Four-seat tie](ROADMAP.md#bloc-08) |
+| N of M, selection limits, require full vote | Example | [Changing the second winner](ROADMAP.md#selection-limits) |
+| Approval, Plurality, Ranked Robin, proportional STAR | Deferred | [Compare methods](METHODS.md) · [Roadmap](ROADMAP.md#future-methods) |
+| Paper, audit, RLA, scanner, iPhone | Open | [Audit design](QUESTIONS.md#q-09) · [Deferred phone exercise](ROADMAP.md#phone-count) |
+| Remote voting, personal device, outage | Open | [Q-35 · Missing evidence](QUESTIONS.md#q-35) |
+| ElectionGuard, Microsoft, Rust, library | Reference | [Design comparison](ELECTIONGUARD.md) |
+| BetterVoting, sister projects, historical issues | Reference | [Related systems](RELATED.md) |
+| Testing, BPML, UAT, RTM, test methods | Reference | [Process list](testing/BPML.md) · [Methods](TESTS.md#methods) · [Acceptance](testing/ACCEPTANCE.md) |
+
+**Draft** means proposed behavior. **Open** means a decision remains. **Deferred** means outside the current work. **Rejected** records an explicit exclusion. Definitions, examples and references help explain the design. None of these labels indicates passed system tests.
+
+[How we handle new ideas](governance/WORKFLOW.md#intake)
+
+## Find a document by task
+
 | Task | First stop | Follow up |
 |---|---|---|
 | Define the problem | [Problem statement](requirements/PROBLEM.md) | [Goals](FSD.md#goals) |

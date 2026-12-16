@@ -1,6 +1,17 @@
 # How we manage the specification
 
-[Project map](../PROCESS.md) · [Lifecycle lesson](https://masiarek.github.io/requirements-guide/#lifecycle) · [AI collaboration](https://masiarek.github.io/requirements-guide/#agents) · [Reusable workbook](https://github.com/masiarek/requirements-guide/blob/main/templates.md)
+[Project map](../PROJECT_MAP.md) · [Lifecycle lesson](https://masiarek.github.io/requirements-guide/#lifecycle) · [AI collaboration](https://masiarek.github.io/requirements-guide/#agents) · [Reusable workbook](https://github.com/masiarek/requirements-guide/blob/main/templates.md)
+
+<a id="intake"></a>
+## How we handle new ideas
+
+1. Translate the suggestion into a user question and search the [topic index](../PROJECT_MAP.md#topics), glossary and existing IDs. Reuse the closest item. A synonym or screenshot rarely needs its own requirement.
+2. Identify the smallest useful change. A historical issue may give us an example or a test. Check the governing rule before treating external behavior as expected.
+3. Keep each decision in one place. Definitions belong in the glossary, unresolved decisions and rejection reasons in Questions, future work in the roadmap, comparisons in Related. Link to that location from the index when readers need a new search term.
+4. Promote an idea into the FSD only when it serves the current scope and has an observable outcome. Link a positive and negative check, review privacy implications and regenerate the RTM. Record outstanding decisions explicitly.
+5. In the PR state what changed, what stayed out and what was actually checked. Update the index when the decision changes. Leave duplicates without new files or IDs.
+
+**Example.** “Email a receipt”, “confirmation code” and “download my vote” all lead to [SEC-002](../FSD.md#sec-002). A new screenshot adds work only if it exposes a missing behavior, harmful disclosure or test gap.
 
 ## Writing standard
 
