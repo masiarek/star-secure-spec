@@ -567,6 +567,17 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 
 **Affects.** FR-01.1, SEC-001 and SEC-007. These exercises are proposals outside active test coverage. Who can appoint a replacement if the only administrator is unavailable, and who checks that appointment?
 
+<a id="q-37"></a>
+## Q-37 · When does voting start?
+
+**Origin.** [BetterVoting issue 324](https://github.com/Equal-Vote/bettervoting/issues/324) reported inconsistent date suggestions in Chrome and Safari. The issue closed when reviewers could no longer reproduce it in the new editor. Treat this as a regression scenario.
+
+**Proposed interaction.** Start a new scheduled election with empty dates. Selecting a time zone leaves both dates empty. After entry, show the local date, zone, UTC offset and corresponding UTC instant for both boundaries. Require review after a zone change. Reopening a saved draft on another device must preserve the chosen election schedule. A suggested date, the browser clock and a page refresh confer no permission to open voting.
+
+**Exercise.** In America/New_York, 8 March 2026 at 02:30 does not exist. On 1 November 2026 at 01:30 the administrator must distinguish UTC−04:00 (05:30 UTC) from UTC−05:00 (06:30 UTC). The two choices are an hour apart. See [FT-31](TESTS.md#ft-31).
+
+**Still open.** Decide whether manual opening is supported, which clock and event establish timely acceptance, how to handle submissions in progress at closing and who may authorize a change after opening. Preserve [FR-01.4](FSD.md#fr-01-4) for revisions after freeze and before voting.
+
 ## Ideas worth trying
 
 - **A reference counter and verifier in [STAR Toy](https://masiarek.github.io/star-toy/)** that runs every case in [the data](data/README.md) and every mutated report, so a reviewer can watch each check pass or fail.
