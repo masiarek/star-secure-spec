@@ -1,10 +1,10 @@
-# Before we write Rust
+# Readiness for implementation
 
 Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
 
 **[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
 
-**Readiness decision — hold implementation.** This is a proposed research baseline. The checks below review documents and invented arithmetic. No system, cryptographic implementation, participant study or independent assurance review has passed.
+**Readiness decision — start [Phase 1](GATES.md#gate-1) with synthetic records only.** The owner authorized this bounded experiment. Gate 1 acceptance and later implementation remain pending. The checks below review documents and invented arithmetic. No system, cryptographic implementation, participant study or independent assurance review has passed.
 
 **[Phase gates](GATES.md)** · What a programmer would ask before each phase, and what must be frozen to answer it.
 
@@ -36,7 +36,7 @@ Under the [two research profiles](FSD.md#scope), paper, polling-place and manage
 | Verification and audit | Review verdicts and contradiction precedence | Define canonical format, paper authority, emergency route, audit escalation and trustee loss. |
 | Human factors | Five planned user tasks and quality checks | Select study method, representative users, accessible equipment, thresholds and applicable standards. |
 | Performance and time | [BV2181 capacity calculator and measurement plan](CAPACITY.md) | Set workload, equipment, legal deadlines and performance budgets. |
-| Authorization | Draft roles and review process | Assign accountable people. Agree on a scoped baseline and record approval before implementation. |
+| Authorization | Draft roles and review process | Assign accountable people. Record owner acceptance before freezing Phase 1 or expanding scope. |
 
 ## Your first review exercise
 

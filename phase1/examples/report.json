@@ -1,0 +1,11 @@
+{
+  "setup": {"election": "base", "candidates": ["A", "B", "C"]},
+  "counted": 5,
+  "challenged": 1,
+  "abandoned": 1,
+  "scores": [15, 18, 6],
+  "finalists": ["B", "A"],
+  "preferences": [2, 3, 0],
+  "status": "DECIDED",
+  "winner": "A"
+}

@@ -1,9 +1,17 @@
-# Phase gates · What must be frozen before coding
+# Phase gates · When to start and when to freeze
 
-**Proposal for the owner's review.** Implementation stays on hold ([readiness](PROCESS.md)) until the owner approves a gate.
-A gate is a checkpoint where one phase's scope, rules, data formats, tests and expected results are complete and frozen.
-Frozen means tagged in git and changed only through [change control](governance/WORKFLOW.md#change-control-and-definition-of-done).
-Each gate below is written as the questions a programmer or an AI coding agent would ask before writing code, with what this library answers today and what is still missing.
+**Phase 1 is open for synthetic Rust work. Gate 1 is still open for review.** Adam authorized starting if the team could bound the work. The [plaintext prototype](phase1/README.md) uses existing examples with explicit working assumptions. All later implementation phases remain on hold.
+
+## How one owner and two agents can work
+
+| Moment | Who acts | Evidence to keep |
+|---|---|---|
+| Start a reversible experiment | One agent owns the branch. The other can challenge the examples in a separate review. | Scope, affected IDs, provisional choices and a hand-checked example in the PR. |
+| Improve the prototype | The writer can refactor, correct a defect against an existing answer or add tests within scope. | Run the checks, inspect review findings and record remaining concerns in the same PR. A missing second reviewer leaves an open review item. |
+| Change an expected outcome or trust assumption | Adam decides before adoption. Keep competing examples separate while the decision is open. | Show the old and new outcome, affected tests and reason. Never rewrite the answer key just to make a test pass. |
+| Freeze a baseline or start the next phase | Adam accepts a specific revision and separately authorizes any expansion. | Record unresolved risks and review evidence. Tag the accepted commit only after that decision. Reopen the affected checks when a frozen decision changes. |
+
+Use the pull request as the change record under [the workflow](governance/WORKFLOW.md#change-control-and-definition-of-done). Agent agreement can catch mistakes. Only the owner accepts the research baseline. Independent security assurance remains a separate task.
 
 [Project map](PROJECT_MAP.md) · [Roadmap](ROADMAP.md) · [Requirements](FSD.md) · [Tests](TESTS.md) · [Traceability matrix](traceability/RTM.md) · [Open questions](QUESTIONS.md)
 
@@ -17,7 +25,7 @@ Profile E is remote electronic voting and profile P is supervised voting with pa
 
 | Phase | What it builds | Gate status today |
 |---|---|---|
-| [1 · Plaintext reference](#gate-1) | A STAR counter and an independent verifier over synthetic election records. No encryption and no voting screens. | Closest. Rule decisions, the file formats and the test fixtures are missing. |
+| [1 · Plaintext reference](#gate-1) | A STAR counter and an independent verifier over synthetic election records. No encryption and no voting screens. | In progress. Run the [Rust exercise](phase1/README.md). Owner acceptance pending. |
 | [2 · Encrypted scoring round](#gate-2) | Key setup, encrypted scores, [homomorphic](HE.md) addition and threshold decryption, with verifier checks | Blocked by the suite, trustee, format and disclosure decisions |
 | [3 · Encrypted runoff and ties](#gate-3) | The second round under encryption and any tie-break openings | Blocked by [Q-21](QUESTIONS.md#q-21), [Q-08](QUESTIONS.md#q-08) and [Q-03](QUESTIONS.md#q-03) |
 | [4 · Remote voting flow](#gate-4) | Voter sign-in, commit, cast or challenge, receipts and disputes in profile E | Blocked by missing requirements for remote eligibility and credentials |
@@ -27,7 +35,7 @@ Profile E is remote electronic voting and profile P is supervised voting with pa
 <a id="gate-1"></a>
 ## Gate 1 · Plaintext reference counter and verifier
 
-**Proposed scope.**
+**Working scope.**
 Read a frozen election setup and a set of ballot records with their dispositions (cast, challenged or abandoned).
 Count both rounds under [FR-04](FSD.md#fr-04) and produce the result report that [FR-04.11](FSD.md#fr-04-11) describes.
 Have a separately built verifier recompute the count and return VERIFIED, INCOMPLETE or REJECTED with reasons ([FR-05.3](FSD.md#fr-05-3), [FR-05.4](FSD.md#fr-05-4)).
@@ -39,20 +47,26 @@ Leave out encryption, proofs, voter screens, accounts, paper audits and Bloc STA
 The plaintext parts of [AT-03a](TESTS.md#at-03a) and [AT-03c](TESTS.md#at-03c): substituted, omitted and duplicated ballots and altered finalists, ties or winners, but not the hash, commitment and proof checks, which wait for Phase 2.
 [FT-14](TESTS.md#ft-14) and [AT-18](TESTS.md#at-18) with the outside evidence supplied as an input file in place of witnesses and paper.
 
-| What a coder asks | What the library has now | What to close and freeze |
-|---|---|---|
-| What exactly am I building? | The roadmap's milestone and the proposed scope above. AGENTS.md and PROCESS.md hold implementation. | The owner approves the Phase 1 scope and lifts the hold for that scope only. |
-| Which requirements are in, and how important is each? | 71 requirement IDs. Priority exists only per roadmap milestone. | Phase, priority (Must, Should or Could) and status (proposed or approved) on every requirement, shown in the RTM. |
-| How are ties broken? | The draft stops on a tie ([FR-04.6](FSD.md#fr-04-6), [FR-04.9](FSD.md#fr-04-9)). STAR's published rule breaks it ([Q-03](QUESTIONS.md#q-03)). | Decide, or implement both as a setting frozen in the election setup. Expected results change with the choice, for example in `scored_runoff_tie`. |
-| Is a blank score a zero or an error? | [FR-02.2](FSD.md#fr-02-2) requires explicit zeros, under review in [Q-04](QUESTIONS.md#q-04). FT-30 tests both. | Decide. For Phase 1 accept only explicit integers 0 to 5 and reject anything else with a stated error. |
-| What do the input and output files look like? | Teaching files in [data](data/README.md), which say they are not a production format. | A JSON Schema, a machine-checkable description of a file format, for the election setup, the ballot records, the result report and the verifier report. |
-| What does the verifier report when something fails? | Three verdicts and their precedence ([status values](FSD.md#status-values)). | Reason codes, the report layout and which reason wins when several apply. |
-| What happens to abandoned attempts? | [FR-03.6](FSD.md#fr-03-6) never counts them. The replacement rule is open ([Q-07](QUESTIONS.md#q-07)). | For Phase 1, exclude them from the count and report how many there were. Defer Q-07's replacement rule to Phase 4 and record the deferral. |
-| Which tests can run automatically? | 22 of 70 tests name a data case. The rest describe the scenario in prose. | A fixture for each Phase 1 test: an input file with its expected output. |
-| Do the examples cover the edges? | 13 cases, all with three candidates. The checker assumes A, B and C. | The Phase 1 range of candidates and ballots ([Q-17](QUESTIONS.md#q-17)), and the outcome below the minimum: [FR-04.4](FSD.md#fr-04-4) needs two finalists, and a one-candidate contest is undefined. Then cases at the minimum and maximum of that range, all zeros, one ballot and invalid inputs such as a score of 6, a missing score and a duplicate ID, each with its expected error. |
-| Which language and repository, and what makes the verifier independent? | Rust is a candidate only ([ADR-04](architecture/DESIGN.md#decisions)). Verifier independence is open ([Q-15](QUESTIONS.md#q-15)). | Choose the language and repository. Decide whether the counter and verifier must share no counting code. |
-| When is Phase 1 done? | No definition. | Every Phase 1 fixture passes in CI, both programs match every expected field, and the owner records acceptance. If the owner requires independence, an inspection confirms that the verifier shares no counting code with the counter. |
-| Who signs off, and what is frozen? | 26 open questions, none decided. Six design decisions, all proposals with roles but no named people. | Named approvers, a decision record for each blocking question, and a `gate-1` git tag. |
+### Gate 1 working decisions
+
+These answers apply to the experiment only. The linked questions remain open for the election specification.
+
+| Question | Working answer and observable check |
+|---|---|
+| What is essential? | The plaintext portions listed above are Must for this prototype. No encrypted or operational requirement is approved. Priority labels for unrelated phases can wait. |
+| Which ties? | Use the [draft stop rule](FSD.md#fr-04-6) for [Q-03](QUESTIONS.md#q-03). Exactly two tied leaders advance. An ambiguous cutoff stops before the runoff. Equal runoff preferences produce UNRESOLVED_TIE even in scored_runoff_tie. |
+| Blanks and abandoned records? | [Q-04](QUESTIONS.md#q-04) uses explicit integers 0–5 only. Reject missing scores. Report CHALLENGED and ABANDONED separately and exclude both. Defer [Q-07](QUESTIONS.md#q-07) replacement to Phase 4. |
+| How large? | For [Q-17](QUESTIONS.md#q-17) exercise 2–100 candidates and 0–10,000 attempts within 4 MiB per file. One candidate fails. Zero cast ballots gives NO_BALLOTS. These bounds make regression tests repeatable. They establish no service capacity. |
+| What files and failures? | [Version 1 contract](phase1/README.md) and [schema](phase1/schema.json). REJECTED outranks INCOMPLETE. Malformed inputs exit separately before a verdict. |
+| How independent? | Rust binaries in this repository share types and validation. The counter sorts rows of totals. The verifier sums columns and selects by thresholds. They share no counting routine. Both were written by Codex. [Q-15](QUESTIONS.md#q-15) still needs a different reviewer to assess shared defects and the required level of independence. |
+| How do we measure progress? | Match all ten arithmetic examples field by field and reject all three altered examples. Exercise the limits, missing and contradictory evidence, changed finalists and invalid records in CI. See the [test source](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/reference.rs). |
+
+### Before tagging gate-1
+
+- [ ] Adam confirms the scope, tie and blank rules, limits and format for this research baseline. Record the accepted revision and any exceptions here or in its PR.
+- [ ] A different reviewer checks the two algorithms, fixture coverage and shared parsing risk. Review at least one case where the arithmetic agrees and outside evidence contradicts it.
+- [ ] Match the scoped checks above to executable examples and record any remaining gaps. Confirm the accepted revision passes CI and unresolved findings have an explicit disposition.
+- [ ] Adam records acceptance. Only then apply the tag. Phase 2 still needs a separate decision.
 
 <a id="gate-2"></a>
 ## Gate 2 · Encrypted scoring round
@@ -108,7 +122,9 @@ The plaintext parts of [AT-03a](TESTS.md#at-03a) and [AT-03c](TESTS.md#at-03c): 
 - **Profile P.** Paper versus encrypted record ([Q-01](QUESTIONS.md#q-01)), who marks the paper ([Q-02](QUESTIONS.md#q-02)), the audit method ([Q-09](QUESTIONS.md#q-09)) and provisional and emergency ballots ([Q-13](QUESTIONS.md#q-13)).
 - **Bloc STAR.** Seat rules and verification ([Q-34](QUESTIONS.md#q-34)) and the [roadmap milestones](ROADMAP.md).
 
-## What every gate needs
+## Planning checklist for later freezes
+
+Apply these items to the affected scope before freezing it. Keep the Phase 1 checklist above as the working exception for the plaintext prototype.
 
 - **Goals with a measure.** [G-1 to G-5](FSD.md#goals) are statements. Say how each phase shows progress toward them, for example how many independent verifiers must agree.
 - **Phase, priority and status on every requirement in scope**, with the RTM showing them next to the goal, story and blocking question.
@@ -117,11 +133,3 @@ The plaintext parts of [AT-03a](TESTS.md#at-03a) and [AT-03c](TESTS.md#at-03c): 
 - **Final expected results.** No expected result in scope may wait on an open decision or on vectors not yet written. Today 12 do: [FT-12](TESTS.md#ft-12) (Q-03), [FT-30](TESTS.md#ft-30) (Q-04), [FT-02](TESTS.md#ft-02) and [FT-18](TESTS.md#ft-18) (Q-12, Q-13), [FT-19](TESTS.md#ft-19) (ADR-03), [FT-22](TESTS.md#ft-22), [FT-23](TESTS.md#ft-23) and [FT-24](TESTS.md#ft-24) (proof vectors), [NT-02](TESTS.md#nt-02), [NT-03](TESTS.md#nt-03) and [NT-04](TESTS.md#nt-04) (thresholds, budgets, jurisdiction), and [UAT-04](testing/ACCEPTANCE.md#uat-04) (Q-13).
 - **A decision record with a named approver for each blocking question.**
 - **A git tag** (`gate-1`, `gate-2` and so on) and change control after it.
-
-## Close these first
-
-1. Approve the Phase 1 scope and lift the hold for that scope only.
-2. Decide ties ([Q-03](QUESTIONS.md#q-03)), blank scores ([Q-04](QUESTIONS.md#q-04)) and the Phase 1 candidate range ([Q-17](QUESTIONS.md#q-17)). All three change outputs.
-3. Write JSON Schemas for the election setup, ballot records, result report and verifier report.
-4. Turn the Phase 1 tests into fixtures with expected outputs, including edge cases and invalid inputs.
-5. Tag every requirement with phase, priority and status, and add those columns to the RTM.
