@@ -200,7 +200,26 @@ The verifier rejects any opening outside the policy ([SEC-004](FSD.md#sec)).
 
 Independent reviewers need the evidence authorized for their role. Keep unresolved issues visible even if results are withheld. Closing the polls alone never certifies an outcome. See [review rules](FSD.md#fr-05).
 
+<a id="disclosure-review"></a>
+#### What should “Publish results” do?
+
+[BetterVoting issue 500](https://github.com/Equal-Vote/bettervoting/issues/500) suggests one control and time for review after voting ends. Keep the simple action. Explain its effect before asking for confirmation.
+
+- **During voting**, disable publication. Apply the same limits to direct requests, downloads and reports. Hiding a button leaves other routes to the data.
+- **During review**, show “Voting closed · Review in progress.” Reviewers check the frozen record and independent evidence under [FR-05](FSD.md#fr-05). Administrators have no standing permission to read individual scores, even in a CSV with names removed.
+- **At release**, preview which fields will be public. Allow **Publish results** only under the agreed release policy. Record who authorized the release, when and which version was published. A public copy may survive withdrawal. Publication never certifies the result.
+
+**Walkthrough.** Voting closes at 17:00. At 17:15 the arithmetic checks out but required evidence is missing. Show **INCOMPLETE** and identify the missing check. Keep certification blocked. Whether a disputed report can be published with that warning remains open.
+
+#### Can an audit preserve ballot secrecy?
+
+[BetterVoting issue 499](https://github.com/Equal-Vote/bettervoting/issues/499) raises the possibility of contacting voters about specific ballots. Keep eligibility and participation checks separate from checking the encrypted count. An auditor may investigate a discrepancy without obtaining a list linking names to scores. Asking a voter to confirm their choices would defeat the secrecy goal.
+
+[EZ Vote’s options](https://www.ezvoteonline.com/M/Security-Options/) illustrate why these questions belong on separate lines. An organizer might see who participated and when while individual choices stay hidden. Delaying a ballot download until closing still exposes individual ballots. Showing only a winner leaves a different question open. What evidence lets an observer independently check that winner?
+
 **Try the privacy check.** An administrator sees totals of 31, 24 and 18 stars. One known voter casts a ballot. The totals become 36, 25 and 18. Subtraction reveals that voter’s scores of 5, 1 and 0. Check dashboards, exports and APIs for the same disclosure, including overlapping reports after close.
+
+**Would batches of ten fix this?** Suppose ten synthetic ballots (invented voting preferences) add 32, 19 and 9 stars for A, B and C. Nine classmates disclose that each gave 3, 2 and 1. Their combined scores are 27, 18 and 9. Subtraction reveals the tenth classmate’s exact scores of **5, 1 and 0**. A batch size alone cannot guarantee secrecy. Ask what an observer could combine across reports before approving any release.
 
 **Open decision.** Who authorizes release, and what can be published for a small group or a disputed result? An administrator-only result would also need a way for independent observers to check the outcome.
 
@@ -764,6 +783,8 @@ These labels are a proposal for the [dashboard](#dashboard-filters). Keep [fundi
 ## Q-38 · Does a private invitation make an election secure?
 
 **Recommendation for remote research.** Describe the entry route under “How voters reach the ballot”. Avoid a High, Medium or Low integrity switch. Every route must meet the same [eligibility and secrecy requirements](FSD.md#sec-001). The credential protocol remains open.
+
+**Setup exercise.** Replace the historical High, Medium and Low labels with three questions. Which link do voters open? Who creates, knows and can replace each credential? How many votes can count for one entitlement? A system-generated personal link can be forwarded. A shared page can still require individual authentication. A limit of ten submissions on an unrestricted link could mean one visitor tried ten times. See [who can see results](#results-viewing) for the separate disclosure decision.
 
 **Example.** Everyone in the HOA can visit `/m/oak-hill/board-2027`. The organization and election identifiers together locate the sign-in page. They are public and identical for everyone. An individual access key is separate. If it is a membership number, treat it as an identifier. Never use an address, membership number or existing school username as a secret.
 
