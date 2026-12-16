@@ -45,7 +45,7 @@ footer{justify-content:space-between}
 <body>
 <header><nav aria-label="Library">
 <a href="{{ '/' | relative_url }}"><span>★</span> STAR Secure</a>
-{% assign links = 'requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Start here,PROCESS.html|Readiness,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
+{% assign links = 'requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Start here,PROCESS.html|Readiness,GATES.html|Phase gates,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
 {% for link in links %}{% assign bits = link | split: '|' %}{% assign path = bits[0] | prepend: '/' %}
 <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ bits[1] }}</a>
 {% endfor %}
