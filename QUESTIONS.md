@@ -91,7 +91,7 @@ Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settl
 
 **Challenge.** With ten candidates that is ten extra actions, and many more for voters using audio or switch input.
 Every forgotten candidate blocks the ballot, which may raise the number of abandoned attempts.
-On paper STAR ballots a blank counts as zero.
+Under [published STAR rules](https://www.starvoting.org/blank_vs_zero) a blank candidate score counts as zero. See the [abstention report](ROADMAP.md#abstention) for the difference between a blank, an explicit zero and declining an entire contest.
 The rule's benefit is that the voter, not the device, chooses each zero, but the review screen and the paper show every zero anyway.
 
 **Options.** (a) Keep explicit zeros.
