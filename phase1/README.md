@@ -31,11 +31,13 @@ Open **How to play** for the rules. The first five reports use your current prac
 | Choose | What you can inspect |
 |---|---|
 | **Quick summary** | Who won or where the count stopped. **See charts & ballots** opens the walkthrough. |
-| **[Walk through this result](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the score and runoff charts. Check the point sums, each ballot’s preference and the number of votes needed to win. |
+| **[Walk through this result](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the score and runoff charts. Check how the stars add up, each ballot’s preference and the number of votes needed to win. |
 | **[Live text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | The current scores, ranks, finalists, runoff math and result in plain text. **Download .txt** saves this count. |
 | **All data & method comparisons** | Every row, candidate totals, and simulated winners under Score, Approval and Choose-One |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Every head-to-head comparison, method differences, grouped ballots, score distributions, both STAR rounds when held and the source scores. **Download .txt** saves the full report with your edits. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Compare its scoring round, runoff and preference matrix with your edits. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
+
+**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. The advanced report counts each star as one point. In the runoff, each ballot gives one vote to the finalist it rated higher. Equal scores give neither finalist a vote.
 
 **Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now leads 10–9 on points, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
 

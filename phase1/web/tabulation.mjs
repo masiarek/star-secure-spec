@@ -69,6 +69,10 @@ export function scoreOrder(scores) {
   return scores.map((_,i) => i).sort((i,j) => scores[j]-scores[i]);
 }
 
+export function stars(total) {
+  return total+(total === 1 ? ' star' : ' stars');
+}
+
 // The Library uses its own tiebreakers. This transcript follows the Rust
 // counter's decisions, including a stop at either kind of unresolved tie.
 export function liveText(title, report, ballots) {
@@ -80,7 +84,7 @@ export function liveText(title, report, ballots) {
   lines.push(numericRow(names), ...ballots.map(numericRow));
   const width = Math.max('Equal support'.length,...names.map(name => name.length));
   const result = (name,n,rank) => name.padStart(width)+'  —  '+String(n).padStart(3)+(rank ? '  —  '+rank : '');
-  lines.push('', '[STAR Voting: Scoring Round]', 'The two choices with the most points advance.');
+  lines.push('', '[STAR Voting: Scoring Round]', 'The two choices with the most stars advance.');
   const order = scoreOrder(scores);
   for (const i of order) {
     const rank = order.findIndex(j => scores[j] === scores[i])+1;
@@ -89,7 +93,7 @@ export function liveText(title, report, ballots) {
   }
   if (!finalists) {
     const cutoff = scores[order[1]];
-    lines.push('',counted ? 'Tie for a finalist spot at '+cutoff+(cutoff===1?' point.':' points.') : 'No ballots yet.',
+    lines.push('',counted ? 'Tie for a finalist spot at '+stars(cutoff)+'.' : 'No ballots yet.',
       'No runoff. No winner.');
   } else {
     const {expressed,equal,majority,rows} = runoffStats(report);

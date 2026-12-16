@@ -47,6 +47,7 @@ hr{border:0;border-top:1px solid #dae3e3;margin:18px 0}
 .choice-3{color:#a03269}
 .choice--1{color:#596975}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
+#scores .bar{grid-template-columns:min(103px,38%) 1fr 5em}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
 .public-results{border-top:1px solid #dae3e3;margin-top:14px;padding-top:12px}
@@ -194,7 +195,8 @@ header a:hover{color:#ffcf70}
 #charts section{display:flex;flex-direction:column}
 #charts section>p:first-of-type{min-height:2.9em}
 #charts section>div{margin:8px 0 14px}
-#charts .bar{grid-template-columns:91px 1fr 64px;gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
+#charts .bar{gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
+#point-bars .bar{grid-template-columns:91px 1fr 5em}
 #charts .bar div{height:20px;border-radius:5px}
 #vote-bars .bar{grid-template-columns:91px 1fr 138px}
 #vote-bars.threshold .bar>div{position:relative}
@@ -238,7 +240,7 @@ header a:hover{color:#ffcf70}
  .rounds:not([hidden]){gap:9px}
  .rounds section{padding:12px}
  .rounds p{font-size:14px}
- #charts .bar{font-size:14px;grid-template-columns:74px 1fr 48px;gap:5px}
+ #charts .bar{font-size:14px;grid-template-columns:74px 1fr 5em;gap:5px}
  #vote-bars .bar{grid-template-columns:74px 1fr 118px}
  #math th,#math td{padding:8px 3px;font-size:13px}
  #workspace .score{width:43px}

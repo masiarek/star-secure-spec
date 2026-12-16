@@ -1,4 +1,4 @@
-import {liveText, runoffStats, tabulation, tabulatedText} from './tabulation.mjs';
+import {liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {examples} from './scenarios.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -45,6 +45,8 @@ const extra = examples.surprise.add;
 assert.deepEqual(demo('surprise',[extra]).preferences,[3,3,0]);
 assert.equal(demo('surprise',[extra,extra]).winner,'Chocolate');
 assert.deepEqual(demo('lunch').scores,demo('dessert').scores);
+assert.deepEqual(demo('lunch').scores.map(stars),['10 stars','11 stars','0 stars']);
+assert.deepEqual([1,6,7,500].map(stars),['1 star','6 stars','7 stars','500 stars']);
 assert.equal(demo('breakfast').finalists,null);
 assert.deepEqual(demo('gelato').preferences,[2,2,0]);
 assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);

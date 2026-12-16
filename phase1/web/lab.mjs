@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
-import {comparisons, liveText, runoffStats, scoreOrder, tabulation, tabulatedText} from './tabulation.mjs?v=8';
-import {examples} from './scenarios.mjs?v=9';
+import {comparisons, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText} from './tabulation.mjs?v=9';
+import {examples} from './scenarios.mjs?v=10';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -127,7 +127,7 @@ function render() {
     : !counted ? 'Add a ballot to get started.' : finalists
       ? 'Both finalists have the same number of votes.'
       : 'A tie prevents choosing two finalists.';
-  bars('scores', names, scores, counted*5);
+  bars('scores', names, scores, counted*5, scores.map(stars));
   if (finalists) bars('runoff', [...finalists,'Equal'], preferences, counted);
   else el('runoff').textContent = 'Waiting for two finalists.';
   el('try').disabled = !example.next && counted >= 100;
@@ -179,7 +179,9 @@ function updateWalkthrough(report) {
   const stats = runoffStats(report);
   const title = example.title;
   el('walk-scenario').textContent = title;
-  el('scale').textContent = counted ? 'Up to '+(counted*5)+' points per choice.' : '';
+  el('scale').textContent = counted
+    ? 'Each choice can earn up to '+stars(counted*5)+(counted===1?' on one ballot.':' across '+counted+' ballots.')
+    : 'Give each choice 0 to 5 stars per ballot.';
   const [x,y] = preferences ?? [];
   el('walk-title').textContent = el('winner').textContent + (stats ? ' '+Math.max(x,y)+'–'+Math.min(x,y) : '');
   const text = liveText(title,report,ballots);
@@ -189,11 +191,11 @@ function updateWalkthrough(report) {
   el('sums').hidden = !counted;
   el('equations').replaceChildren(...names.map((name,i) => {
     const line = document.createElement('p');
-    line.textContent = name+' · '+ballots.map(row=>row[i]).join(' + ')+' = '+scores[i];
+    line.textContent = name+' · '+ballots.map(row=>row[i]).join(' + ')+' = '+stars(scores[i]);
     return line;
   }));
-  bars('point-bars',order.map(i=>names[i]),order.map(i=>scores[i]),counted*5,
-    order.map(i=>scores[i]+(scores[i]===1?' pt':' pts')));
+  const totals = order.map(i=>scores[i]);
+  bars('point-bars',order.map(i=>names[i]),totals,counted*5,totals.map(stars));
   el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' :
     counted ? 'Two finalists cannot be chosen yet.' : 'Add a ballot to start the count.';
   el('vote-bars').replaceChildren();
@@ -207,7 +209,7 @@ function updateWalkthrough(report) {
     el('vote-rule').textContent = 'No runoff. The count needs two finalists.';
     el('vote-note').textContent = counted ? 'The Lab leaves this tie unresolved.' : 'No votes to compare yet.';
     el('equation').textContent = counted
-      ? new Intl.ListFormat('en').format(tied)+' each scored '+cutoff+'. Change a score to see who advances.'
+      ? new Intl.ListFormat('en').format(tied)+' each received '+stars(cutoff)+'. Change a score to see who advances.'
       : 'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
     el('majority').textContent = '';
     return;
@@ -357,8 +359,8 @@ function openReport(kind, report) {
       } else {
         const [a,b] = finalists;
         const [x,y,equal] = preferences;
-        const [pointsA,pointsB] = finalists.map(name => scores[names.indexOf(name)]);
-        add('p',a+' reached the runoff with '+pointsA+' points and '+b+' with '+pointsB+'. Each ballot gives one vote to the finalist it scored higher, regardless of the point gap.');
+        const [totalA,totalB] = finalists.map(name => stars(scores[names.indexOf(name)]));
+        add('p',a+' reached the runoff with '+totalA+' and '+b+' with '+totalB+'. Each ballot gives one vote to the finalist it scored higher, however large or small the difference.');
         const outcome = winner
           ? winner+' won the runoff '+Math.max(x,y)+' to '+Math.min(x,y)+'.'
           : 'Both finalists got '+x+' runoff '+(x===1?'vote':'votes')+'. The tie stands.';
@@ -370,7 +372,7 @@ function openReport(kind, report) {
         const {rows, totals} = comparisons(report,ballots);
         table(['Method','Outcome','Rule or assumption'],rows);
         add('h3','Candidate totals');
-        table(['Choice','Points','Approvals','First choices'],totals);
+        table(['Choice','Total stars','Approvals','First choices'],totals);
         add('h3','All practice ballots');
         table(['#',...names,'Prefers'],ballots.map((row,i)=>[i+1,...row,el('rows').rows[i].cells[names.length+1].textContent]));
       }
