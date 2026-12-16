@@ -36,7 +36,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 |---|---|
 | Abandoned | Disposition of a committed attempt that the voter neither cast nor challenged. Never counted ([Q-07](QUESTIONS.md#q-07)). |
 | Activation | A poll worker enabling a device for exactly one attempt, with a token that carries no voter identity. |
-| Aggregate | The homomorphic sum of one column of ciphertexts, such as all scores for Ash. |
+| Aggregate | The homomorphic sum of one column of ciphertexts, such as all scores for Vanilla. |
 | Attempt | One ballot session on a device, from activation to disposition. Its ID, such as K92, identifies the attempt, not the voter. |
 | Ballot | The set of choices a voter is presented with or records. A ballot may contain several contests in the future model. |
 | Ballot style | The selection of contests and options presented to a particular group of eligible voters. |
@@ -73,7 +73,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Seat | One position to fill. Several equivalent positions can be filled through a single multi-winner contest. |
 | Software independence | The property that an undetected change in software cannot cause an undetectable change in the outcome (Rivest). |
 | STAR | Score Then Automatic Runoff. Not to be confused with STAR-Vote, a 2013 verifiable voting design ([Q-18](QUESTIONS.md#q-18)). |
-| <a id="synthetic-ballots"></a>Synthetic ballots (ballots with invented voting preferences) | In the [three-way tie example](SCENARIOS.md#cycle), one ballot gives Ash 3 stars, Birch 4 and Cedar 5. |
+| <a id="synthetic-ballots"></a>Synthetic ballots (ballots with invented voting preferences) | In the [three-way tie example](SCENARIOS.md#cycle), one ballot gives Vanilla 3 stars, Chocolate 4 and Mint 5. |
 | <a id="synthetic-election"></a>Synthetic election (a simulated election) | A practice election lets us try out a counting rule without deciding a real contest. |
 | <a id="synthetic-inputs"></a>Synthetic inputs (example data created for testing) | The three [sample ballots](data/ballots.csv) in the [three-way tie example](SCENARIOS.md#cycle) are the inputs. The 12–12–12 tie is the [expected result](data/RESULTS.md#cycle). |
 | <a id="synthetic-voters"></a>Synthetic voters (imaginary voters) | Each represents a person in an exercise. We can give them different preferences without using real voter records. |

@@ -33,6 +33,6 @@ Start with the [STAR Voting Education and Test-Case Library](https://masiarek.gi
 
 **US-11 · G-2.** As a results reader, I want to see how many ballots expressed no preference so I can tell whether a percentage describes everyone who cast a ballot or only those who preferred a finalist.
 
-**AC-11.** Given the Y fixture, the report shows Ash 0, Birch 1 and neither 2 out of three casts. If percentages appear, the reader can identify their denominator. No percentage is computed over zero expressed preferences.
+**AC-11.** Given the Y fixture, the report shows Cake 0, Pie 1 and neither 2 out of three casts. If percentages appear, the reader can identify their denominator. No percentage is computed over zero expressed preferences.
 
 Trace to [FR-04.11](../FSD.md#fr-04-11) and [UAT-06](../testing/ACCEPTANCE.md#uat-06). A correct winner alone would miss this reporting error. The example motivates the proposed clause. Review it with actual readers before approving.

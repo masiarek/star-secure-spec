@@ -28,12 +28,12 @@ undo
 demo
 ```
 
-Each added ballot prefers B to A. The first brings B level with A at 3–3. The second puts B ahead 4–3. Undo returns to the tie. The list explains which finalist each cast ballot favors and labels excluded attempts.
+The CLI uses A for Vanilla, B for Chocolate and C for Mint in the built-in example. Each added ballot prefers B to A. The first brings B level with A at 3–3. The second puts B ahead 4–3. Undo returns to the tie. The list explains which finalist each cast ballot favors and labels excluded attempts.
 
 Try your own contest. Each row needs one score per candidate, in the order shown. New ballots receive IDs such as P1.
 
 ```text
-new Ash Birch Cedar
+new Vanilla Chocolate Mint
 5 4 0
 0 5 1
 edit P1 5 0 0
@@ -59,7 +59,7 @@ cat target/result.json
 target/debug/verify examples/record.json target/result.json examples/evidence.json
 ```
 
-Birch has 18 points and Ash has 15. Cedar has 6. The finalists appear in score order, so preferences `[2,3,0]` mean two prefer Birch, three prefer Ash and nobody gives them equal scores. Ash wins. Only the five CAST attempts count. One challenged and one abandoned attempt remain visible in the report.
+Chocolate has 18 points and Vanilla has 15. Mint has 6. The finalists appear in score order, so preferences `[2,3,0]` mean two prefer Chocolate, three prefer Vanilla and nobody gives them equal scores. Vanilla wins. Only the five CAST attempts count. One challenged and one abandoned attempt remain visible in the report.
 
 Try two failures. Each verifier command below should exit with code 1. Run them separately if your shell stops on a failed command.
 

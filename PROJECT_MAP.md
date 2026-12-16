@@ -92,8 +92,8 @@ python3 -B traceability/lookup.py FT-21
 ## First review · Can equal totals produce different winners?
 
 1. Read [FR-04.7](FSD.md#fr-04-7) and [FR-04.8](FSD.md#fr-04-8). Identify how each ballot contributes to the runoff and how the winner is selected.
-2. In the [ballots](data/ballots.csv), find same_totals_x and same_totals_y. Sum each column. Mark each row for Ash, Birch or neither before opening the [answer key](data/RESULTS.md#same_totals_x).
-3. Compare your work with [FT-21](TESTS.md#ft-21). Both elections score 10, 11, 0. In X, Ash wins 2–1. In Y, two ballots rate the finalists equally and Birch wins 1–0.
+2. In the [ballots](data/ballots.csv), find same_totals_x and same_totals_y. Sum each column. Mark each row for A, B or neither before opening the [answer key](data/RESULTS.md#same_totals_x).
+3. Compare your work with [FT-21](TESTS.md#ft-21). Both elections score 10, 11, 0. In X, Pizza wins 2–1. In Y, two ballots rate the finalists equally and Pie wins 1–0.
 4. Give X the runoff report from Y. The expected verdict is rejection. Explain why checking the score totals alone misses this error. See [SEC-003](FSD.md#sec-003) and the [worked explanation](RUNOFF.md).
 
 Record disagreements under [Q-21](QUESTIONS.md#q-21). Expected observations describe proposed checks. They provide no evidence of execution.

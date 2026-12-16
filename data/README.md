@@ -7,7 +7,11 @@ We use [synthetic inputs](../GLOSSARY.md#synthetic-inputs) (example data created
 The [Bloc STAR fixture](bloc-two-seats.yaml) is a standalone future-scope example for the [roadmap](../ROADMAP.md#bloc). Its expected winners are separate from the single-winner catalogue.
 
 [Master data](master.json) defines the arithmetic profile only.
-It deliberately omits real election configuration and cryptographic material.
+The default columns A, B and C stand for Vanilla, Chocolate and Mint.
+The `case_labels` entries change only the display names for individual exercises.
+In the [Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html), compare `same_totals_x` with Lunch and `same_totals_y` with Dessert.
+The cutoff exercise uses the Breakfast names with a smaller set of ballots.
+The master file deliberately omits real election configuration and cryptographic material.
 
 [Ballots](ballots.csv) contains independent cases.
 Group by case before counting.

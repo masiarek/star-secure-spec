@@ -2,12 +2,12 @@ election_title: "BLOC-01 — A third-place scorer wins the second seat"
 voting_method: Bloc STAR
 num_winners: 2
 ballots: |-
-  Ash,Birch,Cedar
+  Peach,Berry,Lime
   5,4,5
   5,4,5
   5,4,5
   5,5,0
   4,5,0
 expected_winners:
-  - Ash
-  - Cedar
+  - Peach
+  - Lime

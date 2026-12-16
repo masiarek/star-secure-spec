@@ -66,7 +66,9 @@ def check_examples():
     require(swap["record_states"] == {"B17": "CAST", "K92": "CHALLENGED"}
             and swap["arithmetic"] == "CONSISTENT", "swap metadata")
     print(len(groups), "arithmetic cases and", len(variants), "altered reports checked")
-    return master["candidates"], groups, answers
+    for case, labels in master["case_labels"].items():
+        require(case in groups and list(labels) == candidates and len(set(labels.values())) == 3, case)
+    return master["candidates"], groups, answers, master["case_labels"]
 
 
 def check_capacity():

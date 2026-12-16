@@ -19,14 +19,14 @@ The score totals tell us who advanced. Can we use those totals and the number of
 
 ## How could the wrong winner look plausible?
 
-Consider [two synthetic elections](../RUNOFF.md) with three ballots each. Both give Ash 10 points, Birch 11 and the third candidate zero. Both advance Ash and Birch.
+Consider [two synthetic elections](../RUNOFF.md) with three ballots each. Both give columns A, B and C 10, 11 and 0 points. A and B advance in each contest. In lunch they are Pizza and Tacos. In dessert they are Cake and Pie.
 
-| Election | Prefer Ash | Prefer Birch | Rate both equally | Winner |
+| Election | Prefer A | Prefer B | Rate both equally | Winner |
 |---|---:|---:|---:|---|
-| X | 2 | 1 | 0 | Ash |
-| Y | 0 | 1 | 2 | Birch |
+| X | 2 | 1 | 0 | Pizza |
+| Y | 0 | 1 | 2 | Pie |
 
-If someone attaches Y’s runoff to X, the ballot count, score totals and finalists all still match. The winner changes. An independent reviewer needs evidence that **both rounds used the same [cast ballots](../GLOSSARY.md#cast)**. Publishing individual ballots could expose private choices.
+If someone attaches Y’s runoff to X, the ballot count, score totals and finalist IDs all still match. The winner changes. An independent reviewer needs evidence that **both rounds used the same [cast ballots](../GLOSSARY.md#cast)**. Publishing individual ballots could expose private choices.
 
 [FT-21](../TESTS.md#ft-21) tests this distinction. Even a perfect check of the published records leaves a separate question. How do we know that those records include every cast ballot exactly once and exclude [challenged attempts](../GLOSSARY.md#challenge)? That requires evidence from the voting process as well as the tally.
 

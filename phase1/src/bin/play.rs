@@ -17,7 +17,7 @@ const HELP: &str = "play [RECORD.json]
   remove ID          Delete one row
   list               Explain each ballot's contribution to the runoff
   result             Show both rounds
-  new Ash Birch Cedar   Start empty with 2–100 distinct IDs
+  new Vanilla Chocolate Mint   Start empty with 2–100 distinct IDs
   demo               Restore the built-in example
   undo               Reverse the last change (one level)
   save PATH          Write a new JSON record without overwriting a file
@@ -162,7 +162,7 @@ fn play(mut current: Record) -> io::Result<()> {
     let mut previous = None;
     println!("STAR  /  Score Then Automatic Runoff    •    Synthetic practice only");
     println!(
-        "Enter scores or try: list | new Ash Birch Cedar | undo | help | quit\nChanges stay in memory until saved."
+        "Enter scores or try: list | new Vanilla Chocolate Mint | undo | help | quit\nChanges stay in memory until saved."
     );
     show(&current);
     let mut lines = io::stdin().lock().lines();
@@ -203,7 +203,9 @@ fn play(mut current: Record) -> io::Result<()> {
                 }
                 Err(e) => {
                     let message = match e.as_str() {
-                        "CANDIDATE_LIMIT" => "Use 2 to 100 candidates. Try new Ash Birch Cedar.",
+                        "CANDIDATE_LIMIT" => {
+                            "Use 2 to 100 candidates. Try new Vanilla Chocolate Mint."
+                        }
                         "DUPLICATE_ID" => "IDs must be unique.",
                         "INVALID_ID" => "Use 1–64 letters A–Z, a–z, digits, _ or - per ID.",
                         "READ_ERROR" => "Could not read that record. Check the path.",

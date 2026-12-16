@@ -14,6 +14,15 @@ function demo(key, extra = []) {
   });
 }
 
+// The answer key and the lab use the same labels in A, B, C order.
+const master = JSON.parse(readFileSync(new URL('../../data/master.json', import.meta.url)));
+for (const [key, scenario] of Object.entries({
+  base:'surprise', cutoff:'breakfast', same_totals_x:'lunch', same_totals_y:'dessert'
+})) {
+  const labels = master.case_labels[key] ?? master.candidates;
+  assert.deepEqual(['A','B','C'].map(id => labels[id]), examples[scenario].names, key);
+}
+
 // Expected winner or unresolved state before and after the suggested action.
 const outcomes = {
   surprise: ['Vanilla','UNRESOLVED_TIE'],

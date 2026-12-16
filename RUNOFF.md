@@ -8,21 +8,21 @@
 
 ## Can the score totals tell us?
 
-Adapted from [STAR Toy, same totals, same winner?](https://github.com/masiarek/star-toy/blob/main/FSD.md#lesson-5). Cedar scores zero on every ballot. Both elections advance Ash and Birch. Cover the last two columns and predict each winner.
+Adapted from [STAR Toy, same totals, same winner?](https://github.com/masiarek/star-toy/blob/main/FSD.md#lesson-5). In the [Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html), load Lunch for X and Dessert for Y. A and B are Pizza and Tacos in X, Cake and Pie in Y. Soup and Flan each score zero in column C. Cover the last two columns and predict each winner.
 
 | Ballot | X scores A, B | Y scores A, B | X prefers | Y prefers |
 |---|---|---|---|---|
-| 1 | 5, 4 | 5, 5 | Ash | Neither |
-| 2 | 5, 4 | 5, 5 | Ash | Neither |
-| 3 | 0, 3 | 0, 1 | Birch | Birch |
-| Totals | 10, 11 | 10, 11 | Ash wins 2–1 | Birch wins 1–0 |
+| 1 | 5, 4 | 5, 5 | Pizza | Neither |
+| 2 | 5, 4 | 5, 5 | Pizza | Neither |
+| 3 | 0, 3 | 0, 1 | Tacos | Pie |
+| Totals | 10, 11 | 10, 11 | Pizza wins 2–1 | Pie wins 1–0 |
 
 Even a perfect decryption of the score totals returns exactly the same numbers. No rule using only those totals can return both correct winners. The information was lost during aggregation.
 
 ## One candidate design
 
-1. **Before the finalists are known**, the device compares the scores for each possible pair. For Ash and Birch it creates two indicators. Higher Ash gives (1,0), higher Birch gives (0,1), equal gives (0,0).
-2. **At commitment**, encrypt the scores and indicators. Require a proof that the hidden scores and comparisons agree for every pair and belong to this ballot. A check that each bit is zero or one would also accept a reversed preference, or the bits (1,1) that turn Y's Birch win into a tie ([FT-23](TESTS.md#ft-23)).
+1. **Before the finalists are known**, the device compares the scores for each possible pair. For Pizza and Tacos it creates two indicators. Higher Pizza gives (1,0), higher Tacos gives (0,1), equal gives (0,0).
+2. **At commitment**, encrypt the scores and indicators. Require a proof that the hidden scores and comparisons agree for every pair and belong to this ballot. A check that each bit is zero or one would also accept a reversed preference, or the bits (1,1) that turn Y's Pie win into a tie ([FT-23](TESTS.md#ft-23)).
 3. **First round**, add the encrypted score columns over the authenticated cast set. Check the permitted openings and derive finalists. Stop if the draft rule cannot select two.
 4. **Second round**, add the two matching encrypted preference columns over exactly that set. For X the plaintext equivalents are 1+1+0 and 0+0+1. Open the permitted aggregate results with proofs. Neither is 3 − 2 − 1 = 0.
 5. **Verify**, independently recomputing both rounds and checking dispositions against evidence outside the device. Block unauthorized openings. Do not open individual cast choices.

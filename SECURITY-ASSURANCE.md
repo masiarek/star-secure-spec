@@ -6,7 +6,7 @@
 
 ## Could every calculation pass and the outcome still be wrong?
 
-Imagine a voter selects Ash 5 and Birch 4. A faulty device records Ash 4 and Birch 5. If it calculates the preference from the recorded scores, the comparison is internally consistent. A verifier can reproduce a vote for Birch. **What independent evidence would reveal that the voter preferred Ash?** Try this question before reading SQ-01 and SQ-02.
+Imagine a voter selects Vanilla 5 and Chocolate 4. A faulty device records Vanilla 4 and Chocolate 5. If it calculates the preference from the recorded scores, the comparison is internally consistent. A verifier can reproduce a vote for Chocolate. **What independent evidence would reveal that the voter preferred Vanilla?** Try this question before reading SQ-01 and SQ-02.
 
 ## Review checklist
 
