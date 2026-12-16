@@ -65,3 +65,29 @@ For an exact import, record a versioned source, candidate order, ballot multipli
 **Scope.** Use plaintext teaching data. Aggregate candidate totals alone cannot recover this distribution. For example, (0, 3, 0, 0, 0) plus two all-zero ballots has the same totals as the original three ballots and ranges 3, 0, 0. Any encrypted range report needs separate evidence and disclosure review.
 
 **Historical context.** For [the BetterVoting election](https://bettervoting.com/tg284w/), [issue 1188](https://github.com/Equal-Vote/bettervoting/issues/1188) records the browser and beta setting behind the missing chart. [Issue 1187](https://github.com/Equal-Vote/bettervoting/issues/1187) concerned the administration screen. See also [the denominator discussion](https://github.com/Equal-Vote/bettervoting/issues/1487).
+
+<a id="span"></a>
+## Does a wider span express more preferences?
+
+**Teaching exercise only.** Imagine the finalists are A and B. The ballot (5, 5, 5, 0, 0) gives neither finalist a preference. The narrower ballot (4, 3, 3, 3, 3) gives A one full runoff preference. If the finalists are A and E, the first ballot also gives A one preference. Span alone cannot measure influence.
+
+For five candidates there are ten possible pairs. Count how many pairs have unequal scores to see how many possible runoffs the ballot distinguishes. Only the actual finalists matter for the single-winner runoff.
+
+| Scores in A–E order | Span | Distinct scores | Population variance | Pairs with a preference |
+|---|---:|---:|---:|---:|
+| 5, 5, 5, 0, 0 | 5 | 2 | 6 | 6 of 10 |
+| 5, 4, 3, 2, 0 | 5 | 5 | 2.96 | 10 of 10 |
+| 4, 4, 3, 3, 2 | 2 | 3 | 0.56 | 8 of 10 |
+| 5, 5, 5, 5, 5 | 0 | 1 | 0 | 0 of 10 |
+
+**Why six?** Each of three candidates scored 5 beats each of two candidates scored 0. That gives 3 × 2 = 6 strict comparisons. The other four pairs tie. Separately, the mean score is 3 and the average squared deviation is (3 × 4 + 2 × 9) / 5 = 6. The two sixes are a coincidence. The second row shows how the measures diverge.
+
+**Keep the denominator visible.** Under [STAR’s blank rule](https://www.starvoting.org/blank_vs_zero), three fives and two blanks give a span of 5. Looking only at the three marked fives gives a span and variance of zero. An explicit zero is a mark. A positive-only calculation discards it too. With no positive scores that calculation is undefined. Preserve raw blanks in synthetic exercises before converting them to zero. [Secure STAR currently requires explicit scores](../FSD.md#fr-02-2).
+
+### Three different checks
+
+- **Find a record.** [Tim Peters’ voter walkthrough](https://discuss.python.org/t/analyzing-the-2025-sc-election/105303/12) compares a receipt identifier with an exported row. This is read-only. For secret elections, use [encrypted evidence](../ROADMAP.md#receipt-exports) because a plaintext lookup can disclose choices to anyone holding the code.
+- **Reproduce the outcome.** [His original count](https://discuss.python.org/t/analyzing-the-2025-sc-election/105303) runs Bloc STAR. Reproducing a result from a file still leaves the completeness and authenticity of the input to verify.
+- **Explore voting patterns.** Histograms and repeated searches for a candidate who defeats every remaining opponent answer different questions. A tied pair can prevent a strict Condorcet winner even when Bloc STAR fills every seat. See [BetterVoting’s report proposal](https://github.com/Equal-Vote/bettervoting/issues/1196).
+
+Use invented ballots for these statistics. They establish neither voter intent nor correct inclusion. Adding them to encrypted election reports would require separate evidence and disclosure review.
