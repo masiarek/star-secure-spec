@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
 import {liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText} from './tabulation.mjs?v=10';
-import {examples, matchesStartingBallots} from './scenarios.mjs?v=11';
+import {examples, matchesStartingBallots, randomBallot} from './scenarios.mjs?v=12';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -85,6 +85,12 @@ function edit(change) {
   render();
 }
 
+function addBallot(scores) {
+  edit(() => ballots.push(scores));
+  const grid = el('rows').closest('.grid');
+  grid.scrollTop = grid.scrollHeight;
+}
+
 function render() {
   const record = {
     setup: {election:'demo', candidates:names},
@@ -99,7 +105,9 @@ function render() {
   el('lesson').textContent = (original ? '' : 'Original example · ') + example.lesson;
   el('count').textContent = counted;
   el('undo').disabled = !undoHistory.length;
-  el('add').disabled = counted >= 100;
+  const full = counted >= 100;
+  el('add').disabled = el('add-random').disabled = full;
+  el('try').disabled = !example.next && full;
   const focus = document.activeElement.id;
   el('rows').replaceChildren();
   ballots.forEach((row,i) => {
@@ -138,7 +146,6 @@ function render() {
   });
   if (focus) el(focus)?.focus({preventScroll:true});
 
-  el('try').disabled = !example.next && counted >= 100;
   updateWalkthrough(report);
 }
 
@@ -251,14 +258,15 @@ try {
   };
   el('undo').onclick = () => { ballots = undoHistory.pop(); render(); };
   el('add').onclick = () => {
-    edit(() => ballots.push(names.map(() => 0)));
+    addBallot(names.map(() => 0));
     el('score-'+(ballots.length-1)+'-0').focus();
   };
+  el('add-random').onclick = () => addBallot(randomBallot(names));
   el('try').onclick = () => {
     if (example.next) {
       scenario.value = example.next;
       reset();
-    } else edit(() => ballots.push([...example.add]));
+    } else addBallot([...example.add]);
   };
   showView(initialReport === 'steps' ? 'steps' : 'text');
   reset();

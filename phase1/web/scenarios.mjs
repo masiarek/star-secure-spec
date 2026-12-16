@@ -110,3 +110,8 @@ export function matchesStartingBallots({rows}, ballots) {
   return ballots.length === rows.length && ballots.every((row,i) =>
     row.length === rows[i].length && row.every((score,j) => score === rows[i][j]));
 }
+
+// Each practice score is an independent draw. Equal scores and zeros are valid.
+export function randomBallot(names, draw = Math.random) {
+  return names.map(() => Math.floor(draw()*6));
+}

@@ -28,6 +28,8 @@ The Lab stops when a tie blocks a decision under [Q-03](../QUESTIONS.md#q-03). B
 
 The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score to update the result at the top of the report. Switch to **Charts** to see both rounds and the result below the runoff bars. Your edits and **Undo** history carry over. Open **How to play** for the rules.
 
+**Add ballot** starts a row with zeros. **Add random ballot** independently picks a whole number from 0 to 5 for each choice. All six scores are equally likely. A ballot can give several choices the same score, even all zeros. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
+
 Copy the page address to share the current scenario and view. Opening the link starts with the original ballots. Use **Download .txt** to keep a count that includes your edits.
 
 The **BetterVoting results** and **Larry Hastings report** links appear together only when every ballot matches the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring both links back.
