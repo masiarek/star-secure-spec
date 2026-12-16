@@ -577,6 +577,18 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 | Give a monitor access to the eight-voter election. | Show only approved status information. Withhold individual participation, receipt lookups and unreleased totals. Review small-group disclosure under [Q-08](#q-08). |
 | Change a display name or copy another organization’s short URL. | The accountable body, permissions and election evidence remain unchanged. A URL never grants administrative rights. |
 
+<a id="try-setup"></a>
+### Try the administrator’s role
+
+**A worked example.** Imagine you run a club election. You want to see what members will see before you share your email address. You can follow these steps without an account.
+
+1. **Preview the ballot.** Open [the practice ballot](practice.html). Give Carmen 5 stars, Ella 4 and Blake 0. If Ella and Blake reach the runoff, your ballot counts for Ella. Reset the example when you finish.
+2. **Find the right election.** In the [sample dashboard](#dashboard-filters), you are User 2. Two elections have the title “Board.” Which one is still accepting votes?
+3. **Check your answer.** Election 4 is Live and Open. Election 5 is a closed Test. In this example, sharing the newest election by mistake would send members to the rehearsal. Check the organization, mode and status before sending invitations.
+4. **Plan a fresh draft.** [See what you can reuse](ROADMAP.md#rehearsal) after a rehearsal. No invitation is sent during this walkthrough.
+
+**Future demo proposal.** [BetterVoting issue 496](https://github.com/Equal-Vote/bettervoting/issues/496) and [issue 872](https://github.com/Equal-Vote/bettervoting/issues/872) ask how to earn trust before registration. Offer each visitor a fresh local example with an editable title, closing time and ballot preview. Explain up front that resetting or reloading discards edits. Avoid shared demo accounts. Check that a second visitor starts with the original example and that neither visitor can send messages or change a saved election.
+
 <a id="administrator-registration"></a>
 ### How does a new administrator get started?
 
