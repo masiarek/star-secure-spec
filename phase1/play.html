@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=3">
-<script type="module" src="web/lab.mjs?v=3"></script>
+<link rel="stylesheet" href="web/lab.css?v=7">
+<script type="module" src="web/lab.mjs?v=7"></script>
 </head>
 <body>
 <header><div class="wrap line"><strong><span class="star">★</span> STAR Secure</strong><button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button></div></header>
@@ -59,13 +59,21 @@
   <div id="runoff"></div>
 </section>
 </div>
-<footer class="line">
-  <span>Practice only · Edits stay in this tab</span>
-  <nav aria-label="Result reports">
-    <button id="summary" disabled>Quick summary</button>
-    <button id="steps" disabled>Walk through this result</button>
-    <button id="data" disabled>All data &amp; method comparisons</button>
+<footer>
+  <nav class="reports" aria-label="Result reports">
+    <button id="summary" aria-haspopup="dialog" disabled>Quick summary</button>
+    <button id="steps" aria-haspopup="dialog" disabled>Walk through this result</button>
+    <button id="data" aria-haspopup="dialog" disabled>All data &amp; method comparisons</button>
+    <button id="advanced" aria-haspopup="dialog" disabled>Advanced · Full tabulation</button>
   </nav>
+  <div class="line resources">
+    <span>Practice only · Edits stay in this tab</span>
+    <nav aria-label="Learn more about STAR Voting">
+      <a href="https://masiarek.github.io/star-voting-library/" target="_blank" rel="noopener">STAR Voting Library</a>
+      <a href="https://www.equalvote.org/" target="_blank" rel="noopener">Equal Vote Coalition</a>
+      <a href="https://www.starvoting.org/" target="_blank" rel="noopener">STAR Voting</a>
+    </nav>
+  </div>
 </footer>
 <dialog id="report" aria-labelledby="report-title">
   <form method="dialog" class="line">
