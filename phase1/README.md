@@ -8,14 +8,16 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
-Use **Voting method** to switch lessons in the same tab. The top bar opens Single Winner STAR, Bloc STAR and Approval Voting in separate tabs. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
+Use **Voting method** to switch lessons in the same tab. The top bar opens Single Winner STAR, Bloc STAR, Approval Voting and Ranked Robin in separate tabs. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
 - **[Approval Voting](https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html)** uses checkboxes. Each check gives that choice one approval. The highest total wins the single seat. The Lab uses the boxes you check. The [method comparison](../METHODS.md) on a STAR result estimates approvals from scores.
+- **[Ranked Robin](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html)** compares each pair of choices. A win counts as one and a draw counts as half for each side. Open **Compare with instant runoff** to follow [the same nine rankings](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario=nine&compare=irv) through an elimination and a transfer. Add two ballots and see what changes.
+- **[Range (Score Voting)](https://masiarek.github.io/star-voting-library/06_Other/Range/voting_lab/play.html)** elects the highest total scorer. Try the Library’s 0–5, 0–9 and 0–10 examples. Switch between STAR and Range in Lunch or Dessert to compare the same starting scores. In STAR the two highest scorers advance to a runoff.
 - **[Plurality (Choose One)](https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html)** gives each voter one choice. Whoever gets the most votes wins, even without a majority. Try [Chocolate in STAR](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=chocolate) and follow the link next to the result. The two labs provide separate ballots for the same seven fictional voters. Their first choices alone cannot tell us their other ratings.
 
-The Library hosts the other three labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
+The Library hosts the other five labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
