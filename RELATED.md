@@ -13,6 +13,29 @@ Use this directory to find examples when a requirement is unclear. The [STAR Sec
 | [Equal-Vote/bettervoting source](https://github.com/Equal-Vote/bettervoting/) | Which object owns the candidate list, voting method and number of winners? |
 | [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) | Which small example would expose a misleading result display? |
 
+<a id="candidate-labels"></a>
+### What if two candidates have the same name?
+
+[BetterVoting issue 504](https://github.com/Equal-Vote/bettervoting/issues/504) shows three rows labeled “aaa” with scores of 2, 5 and 3. Even if the software records every score correctly, how could the voter tell who received the five?
+
+**Proposed setup check.** Allow people to share a name. Before freezing a contest, flag indistinguishable ballot labels in every setup path, including imports. Highlight all affected rows and preserve the organizer’s entries.
+
+> Rows 1 and 2 both say “Alex Lee.” Add a distinguishing detail voters will recognize, or remove the extra row if you entered the same candidate twice.
+
+**Worked example.** Suppose the club approves chapter names for this purpose. Keep one stable ID per candidate within the contest. Show the full label wherever voters need to distinguish candidates.
+
+| Candidate ID | Ballot and review label | Example score |
+|---|---|---|
+| A | Alex Lee (North Chapter) | 2 |
+| B | Alex Lee (South Chapter) | 5 |
+| C | Sam Ortiz | 3 |
+
+Repeat the example in [display order](#candidate-order) C, A, B. Enter 3, 2, 5. The review screen, audio readout and paper where applicable should still give South Chapter’s Alex Lee five stars. Check that the published totals identify both Alex Lees separately. Keep individual scores off the voter’s receipt.
+
+**Review questions.** Would capitalization, extra spaces or equivalent Unicode spellings hide a duplicate? Can both labels still be distinguished on a narrow screen and when read aloud? Flag possible collisions for review without merging records. The same label in a different contest is a separate case.
+
+[FR-01.1](FSD.md#fr-01-1) covers ordered IDs. Decide which distinguishing details are permitted and how to authenticate the mapping from each ID to its displayed and spoken labels. As a check, swap just the two chapter labels while keeping the IDs fixed. A review of the IDs alone would miss the error.
+
 <a id="candidate-order"></a>
 ### Can the ballot change order without changing a vote?
 

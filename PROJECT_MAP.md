@@ -39,6 +39,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Quorum, turnout, threshold, participation | Deferred | [Ten-member example](ROADMAP.md#abstention-quorum) |
 | Voting styles, backup choices, equal weight, opposite ballots | Lesson | [Compare scores](METHODS.md#styles) · [Balance two ballots](METHODS.md#opposites) |
 | Protest vote, range of scores, BV1680, span, differentiation, variance | Example | [Compare measures](testing/BPML.md#span) · [One-star ballots](testing/BPML.md#bv1680) |
+| Duplicate candidate names, ballot labels, same name | Example | [Distinguish candidates](RELATED.md#candidate-labels) |
 | Candidate order, random display, shuffle | Example | [Keep scores with IDs](RELATED.md#candidate-order) |
 | STAR runoff, second round, pairwise comparisons, HE, homomorphic encryption | Open | [Worked example](RUNOFF.md) · [Q-21](QUESTIONS.md#q-21) |
 | Tie, tiebreaker, tie-breaking, cycle, drawing lots | Draft | [Stopping rule](FSD.md#fr-04-6) · [Alternatives](QUESTIONS.md#q-03) · [Ballot order draw](QUESTIONS.md#ballot-order-draw) |
