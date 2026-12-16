@@ -38,6 +38,8 @@ const outcomes = {
   fruit: ['Apple','Apple'],
   sorbet: ['Berry','UNRESOLVED_TIE'],
   snacks: ['Popcorn','Popcorn'],
+  chocolate: ['Milk','UNRESOLVED_TIE'],
+  pets: ['Cat','Cat'],
   empty: ['NO_BALLOTS','Muffin']
 };
 for (const [key, {next,add}] of Object.entries(examples)) {
@@ -140,7 +142,7 @@ const cycle = advanced('empty',[[5,4,0],[0,5,4],[4,0,5]]);
 assert.match(cycle.text,/Condorcet winner .*None/);
 assert.match(cycle.text,/Condorcet loser .*None/);
 
-// The teaching guide follows the menu. Its nine links must point to the same cases.
+// The teaching guide follows the menu. Its links must point to the same cases.
 const lab = readFileSync(new URL('../play.html',import.meta.url),'utf8');
 // The editor and live count are on the page together, outside any dialog.
 const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer '));
@@ -151,11 +153,12 @@ const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p 
 // Navigation stays outside the starting-ballot references that disappear after an edit.
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
 const labs = [...header.matchAll(/<a id="lab-(\w+)" href="([^"]+)"([^>]*)>/g)];
-assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval']);
+assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval','plurality']);
 assert.deepEqual(labs.map(m=>new URL(m[2]).pathname),[
   '/star-secure-spec/phase1/play.html',
   '/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html',
-  '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html'
+  '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html',
+  '/star-voting-library/06_Other/Plurality/voting_lab/play.html'
 ]);
 for (const [,key,href,attrs] of labs) {
   assert.equal(new URL(href).origin,'https://masiarek.github.io');
@@ -210,8 +213,23 @@ const publicResults = [...readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
   Object.values(examples).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
 assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length);
-for (const {rows,libraryCase,betterVotingId} of Object.values(examples)) {
-  if (rows.length) assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
+assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
+const pairs = {
+  chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
+  pets: ['method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star',[9,6,7],[45,78,62],[15,7,0]]
+};
+for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Object.entries(examples)) {
+  assert.equal(Boolean(plurality),Object.hasOwn(pairs,key));
+  if (plurality) {
+    const [path,first,scores,preferences] = pairs[key];
+    assert.equal(libraryPath,path);
+    const report = advanced(key);
+    assert.deepEqual(report.table('Candidate').slice(1).map(row=>row[3]),first);
+    const most = examples[key].names[first.indexOf(Math.max(...first))];
+    assert.deepEqual(report.table('Method').at(-1).slice(0,2),['Plurality',most+' · Different winner']);
+    assert.deepEqual(demo(key).scores,scores);
+    assert.deepEqual(demo(key).preferences,preferences);
+  } else if (rows.length) assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
   else assert.equal(libraryCase,'bakery_worked_example');
 }
 assert.deepEqual(demo('snacks').preferences,[4,0,0]);
@@ -254,6 +272,10 @@ for (const [key,{names,lotOrder}] of Object.entries(examples)) {
   assert.deepEqual([...lotOrder].sort(),[...names].sort(),key);
   checkPractice(key);
 }
+const extraVanilla = checkPractice('chocolate',[...examples.chocolate.rows,examples.chocolate.add]);
+assert.equal(extraVanilla.result.winner,'Vanilla');
+assert.deepEqual(extraVanilla.result.preferences,[4,4,0]);
+assert.deepEqual(demo('pets',[examples.pets.add]).preferences,[15,7,1]);
 const replay = checkPractice('snacks',tieExamples.snacks.rows);
 assert.deepEqual(replay.result.scores,[54,37,37]);
 assert.deepEqual(replay.result.finalists,['Popcorn','Chips']);

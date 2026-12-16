@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=19">
-<script type="module" src="web/lab.mjs?v=18"></script>
+<link rel="stylesheet" href="web/lab.css?v=20">
+<script type="module" src="web/lab.mjs?v=19"></script>
 </head>
 <body>
 <header>
   <div class="wrap line">
     <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
     <nav class="lab-links" aria-label="Voting labs">
-      <a id="lab-star" href="https://masiarek.github.io/star-secure-spec/phase1/play.html?v=labs-1" aria-current="page" target="_blank" rel="noopener noreferrer" aria-label="Single Winner STAR (opens in a new tab)">Single Winner STAR</a>
-      <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
-      <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
+      <a id="lab-star" href="https://masiarek.github.io/star-secure-spec/phase1/play.html?v=labs-2" aria-current="page" target="_blank" rel="noopener noreferrer" aria-label="Single Winner STAR (opens in a new tab)"><span>Single Winner </span>STAR</a>
+      <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-2" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
+      <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-2" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
+      <a id="lab-plurality" href="https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html?v=labs-2" target="_blank" rel="noopener noreferrer" aria-label="Plurality (opens in a new tab)">Plurality</a>
     </nav>
     <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create an election on BetterVoting.com (opens in a new tab)"><span class="create-action">Create an election on </span>BetterVoting.com <span aria-hidden="true">↗</span></a>
     <nav class="resources" aria-label="Learn more about STAR Voting">
@@ -30,7 +31,7 @@
     <button>Close</button>
   </form>
   <p><strong>Single Winner STAR Voting</strong> fills one seat. Choose <strong>Bloc STAR Voting</strong> under <strong>Voting method</strong> for the Library’s multi-winner lessons. You’ll start with two seats and can change the number of winners. Switching methods opens the other set of practice ballots.</p>
-  <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the nine lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
+  <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
   <ol>
     <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
@@ -40,7 +41,7 @@
   <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
   <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
   <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
-  <p>Choose <strong>Approval Voting</strong> to try a checklist ballot. The links at the top open a new tab so you can keep your edits here.</p>
+  <p>Choose <strong>Approval Voting</strong> to try a checklist ballot or <strong>Plurality</strong> to pick one choice. Chocolate and Pets open the corresponding example when you switch between STAR and Plurality. The links at the top open a new tab so you can keep your edits here.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
   <p><strong>Thank you, Larry Hastings,</strong> for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. Your round-by-round reports inspired the Lab’s live text report.</p>
 </dialog>
@@ -61,6 +62,7 @@
         <option value="star" selected>Single Winner STAR Voting</option>
         <option value="bloc">Bloc STAR Voting</option>
         <option value="approval">Approval Voting</option>
+        <option value="plurality">Plurality (Choose One)</option>
       </select>
     </label>
     <label class="scenario">Scenario <span id="position" aria-live="polite" aria-atomic="true"></span><select id="scenario" disabled></select></label>
@@ -110,6 +112,10 @@
               <button id="show-charts" aria-controls="charts math" disabled>Charts</button>
             </div>
           </div>
+        </div>
+        <div id="paired" hidden>
+          <span id="comparison"></span>
+          <a id="compare-plurality" target="_blank" rel="noopener noreferrer">Compare the same voters in Plurality ↗</a>
         </div>
         <div id="transcript">
           <pre id="live-text" tabindex="0" aria-label="Current STAR tabulation"></pre>
@@ -165,7 +171,7 @@
 <footer class="study">
   <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
   <span id="objective"></span>
-  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-1" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
+  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-2" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
   <a class="donate" href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
 </footer>
 <dialog id="lessons" aria-labelledby="guide-title">
@@ -173,7 +179,7 @@
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>
     <button>Close</button>
   </form>
-  <p>We chose familiar foods and at most five starting ballots so you can check every result by hand. First follow a count, then compare two counts, then build one of your own.</p>
+  <p>The first eight examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the <strong>Text report</strong> or switch to <strong>Charts</strong>.</p>
   <p>Compare the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a> with each scenario’s public BetterVoting results. New public votes can change the charts. Your practice edits stay in the Lab.</p>
@@ -219,7 +225,16 @@
     </details>
   </section>
   <section>
-    <h3><span>9</span> Can you build a surprise?</h3>
+    <h3><span>9–10</span> What can a single choice tell us?</h3>
+    <p>In Plurality, each person chooses one favorite and the choice with the most votes wins. Try <a href="?scenario=chocolate" target="_blank" rel="noopener">Chocolate</a> and <a href="?scenario=pets" target="_blank" rel="noopener">Pets</a> in both labs. Each pair supplies two sets of ballots from the same fictional voters. You cannot recover their star ratings from their first choices.</p>
+    <details>
+      <summary>Compare the winners</summary>
+      <p>Vanilla wins Plurality with three votes. The four chocolate fans split evenly between Milk and Dark. Their STAR ballots give both chocolates enough stars to advance. Milk wins 4–2 with one equal rating.</p>
+      <p>Dog gets nine first choices, Fish seven and Cat six. In STAR, Cat and Fish advance. All nine Dog voters prefer Cat to Fish, so Cat wins 15–7.</p>
+    </details>
+  </section>
+  <section>
+    <h3><span>11</span> Can you build a surprise?</h3>
     <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most stars but make Bagel win the runoff 2–1?</p>
     <p><a href="?scenario=empty&amp;example=tie" target="_blank" rel="noopener">Replay a two-ballot draw</a>. Bagel and Muffin tie at every step. Choose the underlined result to find out why the draw skips Donut.</p>
     <details>
