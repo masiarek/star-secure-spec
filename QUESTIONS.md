@@ -724,6 +724,27 @@ Use a paper exercise or an isolated simulator with a local outbox and simulated 
 
 The allowance, pricing basis and waiver policy remain open. The exercise checks decisions and counts. To measure actual capacity, run a separate [capacity study](CAPACITY.md) with synthetic workloads such as 1,000 and 10,000 ballots and measure bulk invitation processing separately.
 
+<a id="practice-approval"></a>
+### How do practice approval and practice payment differ?
+
+**Approval** records who agreed to the proposed work. **Payment** records whether an agreed charge was settled. A waiver covers the cost without recording money received. Opening an election requires its own authorization.
+
+| Step | Isolated training exercise | Proposed future live process |
+|---|---|---|
+| Start | A trainer selects **Practice · Large election**. A practice-only feature flag can expose the exercise with a 20-voter allowance. | Use the organization’s approved service terms. Ignore practice flags and test thresholds. |
+| Review | A trainee acting as reviewer accepts or declines the fictional request. Try a decline and check that no invoice appears. | An authorized reviewer records scope, cost and approval. Confirm the organizer agrees before requesting payment. |
+| Request payment | Capture a **TEST · Payment requested** message for `billing@example.invalid` in a local outbox. Disable external delivery. | Use a verified billing contact and an agreed payment channel. Show **Needs payment** while the charge is outstanding. |
+| Confirm payment | Simulate success twice. Expect one **TEST · Payment received** notice for the practice administrator and one change to **Covered**. | Reconcile the payment against the request using verified financial records. Notify the administrator once and retain the reference. |
+| Schedule | Withhold opening approval after payment. Ask why the exercise still cannot open. Reset clears the exercise and its local outbox. | The administrator reviews readiness and completes [the scheduling steps](#scheduled-status). Only an authorized opening at the appropriate time changes **Scheduled** to **Open**. |
+
+**Sample administrator notice**
+
+> TEST · Payment received. Your practice election is still a draft. Review the voter list, correct any delivery problems and confirm the voting window before requesting approval to open.
+
+Try a separate import with a missing required name, an incomplete postal address and a malformed phone number. Report row and field for each error under the selected delivery rules. An unused phone field should never prevent an email invitation. Keep invalid input separate from an address that passes import and later bounces.
+
+STAR Secure has no live election or billing service. The [practice isolation check](ROADMAP.md#rehearsal) should cover attempts to reuse a simulated approval, payment or outbox in a live workflow. All three should be refused. The responsible reviewers and acceptable evidence remain open decisions.
+
 ### Where could voluntary donations go?
 
 Start with a willing nonprofit’s existing donation page. Confirm who receives the funds, which expenses they will cover and how spending will be reported. A North Carolina nonprofit could be considered on the same terms. No recipient has been selected.
@@ -749,6 +770,24 @@ These links are for research. Recheck terms with the chosen partner before publi
 4. Revoke Blair’s role while the list is open. On the next request deny restricted access and refresh the list. A historical creator entry cannot restore access.
 
 Menu placement remains deferred. The exercise tests authorization regardless of how someone reaches the page.
+
+<a id="admin-preferences"></a>
+### Which settings should an election administrator be able to save?
+
+**Proposed account menu → Administrator settings.** Show the active account and organization. Give each setting a value, its source and a way to restore the default. Preview the effect before saving.
+
+| Section | Example choices | When the choice applies |
+|---|---|---|
+| My display | Language, time zone for my clock, date format, table sort, number of rows | My own dashboard, across sign-ins. Always show the election time zone alongside any converted opening time. |
+| My notifications | In-app or email for optional reminders, immediate or daily summary | My own reminders for the selected organization. Required notices and voter invitations follow separate rules. |
+| My defaults for new drafts | Preferred election time zone, ballot language and an approved notice template | Only future drafts I create in the selected organization. Show the proposed values for confirmation during setup. |
+| Practice | Show training hints and offer the [25-voter exercise](#large-election-rehearsal) | My learning experience. Starting a rehearsal requires a separate action in the practice environment. |
+
+For a new draft, apply mandatory organization rules first. For an editable field, use the administrator’s explicit draft choice, then their saved preference for that organization, then the organization default. Ask for any missing required value. Explain conflicts and show who can change a locked field. Saving or resetting preferences leaves existing elections and other administrators’ settings unchanged.
+
+Keep eligibility, ballot secrecy, candidate order, instruction confirmation, vote limits, result release, role grants and payment approval out of personal preferences. A feature flag is a switch that makes an experimental feature available. Seeing a control grants no authority to use it.
+
+**Try it.** Alex saves a Spanish notice template for Oak Hill. Open an existing English draft, then create a new Oak Hill draft. Only the new draft should offer the Spanish template. Switch to Pine Hill and check that Oak Hill’s template disappears. Reset Oak Hill’s preference and confirm that the next draft inherits Oak Hill’s default. One decision remains open. Which preferences should sync across devices?
 
 <a id="active-account"></a>
 ### Which administrator is signed in?
