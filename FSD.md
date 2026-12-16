@@ -31,6 +31,8 @@ Undecided points link to [open questions](QUESTIONS.md), and terms are defined i
 
 [Bloc STAR is planned as a future extension](ROADMAP.md#bloc). It does not change this single-winner baseline.
 
+**Rejected for Secure STAR elections.** [Account-free quick polls with an unverified organizer and open voting](QUESTIONS.md#quick-polls). An IP address cannot establish voter eligibility or a unique voting entitlement.
+
 **Out of scope.** Mixed profiles within one election, mail voting, multi-winner STAR, write-in candidates, ballots with several contests, and voter registration.
 Several of these are legal requirements in real elections ([Q-11](QUESTIONS.md#q-11)).
 
