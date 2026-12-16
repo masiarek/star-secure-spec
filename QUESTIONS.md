@@ -636,6 +636,17 @@ The BetterVoting example puts **Register** inside **Sign in**. For a future host
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
 - **Sign in** to return to [elections you manage](#managed-elections).
 
+<a id="direct-signup"></a>
+**Which sign-up link can I share?** [BetterVoting issue 525](https://github.com/Equal-Vote/bettervoting/issues/525) suggests a permanent address for registration. In a future service, use the same public path, such as `/signup`, for the home page button, help articles and printed QR codes. This example path has no registration service behind it today.
+
+> **Create an administrator account**
+>
+> Use this account to set up elections. Here to vote? Follow your election invitation. Just exploring? [Try a practice ballot](practice.html).
+
+Show this introduction with the registration form so visitors arriving directly know where they are. Each visitor starts a fresh registration. Keep personal details, invitation keys and temporary sign-in parameters out of the shared link. The link should work without an existing session. The registration process may still use cookies or temporary parameters after arrival.
+
+**Try sharing it.** Copy the public link before registration. Start signing up, then open the original link in a second browser with no prior visit. Expect a fresh form with no details from the first visitor. Repeat after the first session expires. Opening the link alone creates no account and grants no role.
+
 **Review exercise.** Two people register using the same association name. Neither gains control of the association by typing its name. How should the first representative prove authority? Who can approve the next administrator? Keep those questions open. Voters following an [invitation](#q-38) should never need administrator registration.
 
 Give the organization a permanent internal ID that survives a change of officers. If branded links are added later, a short name (URL slug) must be unique wherever it appears. For example, two administrators could each choose `oak` under a per-user rule, but only one organization can occupy the shared path `/org/oak`.
@@ -723,6 +734,19 @@ These links are for research. Recheck terms with the chosen partner before publi
 4. Revoke Blair’s role while the list is open. On the next request deny restricted access and refresh the list. A historical creator entry cannot restore access.
 
 Menu placement remains deferred. The exercise tests authorization regardless of how someone reaches the page.
+
+<a id="active-account"></a>
+### Which administrator is signed in?
+
+[BetterVoting issue 526](https://github.com/Equal-Vote/bettervoting/issues/526) asks how to recognize the active account. Before sending notices or publishing results, the administrator also needs to know which organization and election the action affects.
+
+> **Alex Lee** · Oak Hill · Election administrator · **Sign out**
+
+Use a chosen display name in the administrator navigation bar. Keep the full email address private by default. On a small screen, initials can open an accessible account menu that identifies the account and organization. Two people can share initials or names. Offer a distinguishing account label in that menu. Keep administrator identity off voter ballots and receipts.
+
+**Review exercise.** Alex administers Oak Hill and monitors Pine Hill. Switch to Pine Hill with an Oak Hill confirmation still open. Check that the name, organization, role and available actions update together. Cancel the stale confirmation and recheck authority before any new action. After sign-out, the next person should see no previous account details.
+
+**Previous successful sign-in.** Consider showing the prior date, time and time zone privately in account settings with a way to report unfamiliar activity. On first use show “First sign-in.” A familiar time cannot establish that an account is safe. Leave retention and access rules open. Avoid collecting IP addresses just for this display and keep account activity separate from ballot records.
 
 <a id="dashboard-filters"></a>
 ### What does “All my organizations” include?
