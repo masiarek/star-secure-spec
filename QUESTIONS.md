@@ -552,7 +552,16 @@ See [BLOC-06](ROADMAP.md#bloc-06) for an unresolved first seat and the distincti
 3. Blair signs in. Show only South. A shared IP address, browser history or saved sandbox exercise grants no authority. Check permissions again on direct links and exports.
 4. Revoke Blair’s role while the list is open. On the next request deny restricted access and refresh the list. A historical creator entry cannot restore access.
 
-Menu placement and account-free quick polls remain deferred. The exercise tests authorization regardless of how someone reaches the page.
+Menu placement remains deferred. The exercise tests authorization regardless of how someone reaches the page.
+
+<a id="quick-polls"></a>
+### Rejected · Unverified quick polls as Secure STAR elections
+
+**Scope decision.** Exclude the open-link quick poll from both election profiles. Do not offer a reduced-integrity election setting or promote poll responses to cast ballots. A [local sandbox](ROADMAP.md#sandbox-copies) may still use invented ballots without an account. Informal public opinion polling belongs outside this project.
+
+**Two separate questions.** Who has authority to create and administer this election? What proves each voting entitlement was used at most once? Require evidence for both. A permanent voter account is one possible design choice. An invitation, email address or login alone does not establish both claims. Preserve ballot secrecy under [SEC-001](FSD.md#sec-001).
+
+**Counterexamples for design review.** Two eligible residents share one network address. Both must be able to vote. One resident submits twice from different networks using the same entitlement. At most one ballot may count. An IP-only rule can fail both checks. See [RFC 6269 on address sharing](https://www.rfc-editor.org/rfc/rfc6269.html). A correct encrypted sum cannot repair an invalid electorate.
 
 **Defer** automatic account provisioning, parent and subsidiary hierarchies, cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
 
