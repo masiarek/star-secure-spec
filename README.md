@@ -1,6 +1,8 @@
 # STAR Secure · Election specification library
 
-[What problem are we solving?](requirements/PROBLEM.md) · [Find a requirement, test or expected result](PROJECT_MAP.md)
+**[Start here · Find a topic, decision or test](PROJECT_MAP.md)**
+
+[What problem are we solving?](requirements/PROBLEM.md)
 
 **[Nine security questions](SECURITY-ASSURANCE.md)** · What can an independent observer actually establish?
 

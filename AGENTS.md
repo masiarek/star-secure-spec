@@ -17,6 +17,8 @@ For routine, reversible STAR Secure documentation improvements, act on recommend
 
 Distinguish publishing a proposal from approving a security claim, changing election rules or authorizing implementation. Keep open decisions explicit. Do not send material to external reviewers or services on the owner's behalf without explicit authorization.
 
+Follow the [idea intake process](governance/WORKFLOW.md#intake) when reviewing outside examples. Search PROJECT_MAP.md first and reuse existing decisions and test IDs.
+
 ## Working independently
 
 Adam authorizes proactive work within the requested scope. Choose sensible defaults, follow through on routine decisions, fix issues, verify changes and report outcomes without asking for repeated approval. Flag consequential assumptions. Pause for significant irreversible risk, unclear authority or a required approval. This preference preserves the research and human review boundaries above.

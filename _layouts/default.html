@@ -45,7 +45,7 @@ footer{justify-content:space-between}
 <body>
 <header><nav aria-label="Library">
 <a href="{{ '/' | relative_url }}"><span>★</span> STAR Secure</a>
-{% assign links = 'requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Project map,PROCESS.html|Readiness,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
+{% assign links = 'requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Start here,PROCESS.html|Readiness,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
 {% for link in links %}{% assign bits = link | split: '|' %}{% assign path = bits[0] | prepend: '/' %}
 <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ bits[1] }}</a>
 {% endfor %}
@@ -56,5 +56,32 @@ footer{justify-content:space-between}
 </main>
 <footer><a href="https://masiarek.github.io/requirements-guide/">Requirements Lab ↗</a><a href="https://github.com/masiarek/star-secure-spec">View the library on GitHub</a><a href="https://masiarek.github.io/star-toy/">Learn with STAR Toy ↗</a></footer>
 {% if page.name == 'CAPACITY.md' %}<script src="{{ '/capacity.js' | relative_url }}"></script>{% endif %}
+{% if page.name == 'PROJECT_MAP.md' %}
+<script>
+const topicTable = document.querySelector('main table');
+const filter = document.createElement('input');
+filter.type = 'search';
+filter.placeholder = 'Try receipt or tie';
+filter.style.cssText = 'font:inherit;padding:.45rem;width:min(100%,22rem)';
+const label = document.createElement('label');
+label.append('Filter topics ', filter);
+const count = document.createElement('p');
+count.setAttribute('role','status');
+topicTable.before(label, count);
+const rows = Array.from(topicTable.tBodies[0].rows);
+function filterTopics() {
+  const words = filter.value.toLowerCase().trim().split(/\s+/);
+  let visible = 0;
+  for (const row of rows) {
+    const terms = row.textContent.toLowerCase();
+    row.hidden = !words.every(word => word === 'he' ? /\bhe\b/.test(terms) : terms.includes(word));
+    if (!row.hidden) visible++;
+  }
+  count.textContent = visible ? visible + ' of ' + rows.length + ' topics' : 'No matches. Try a shorter term or clear the filter.';
+}
+filter.addEventListener('input',filterTopics);
+filterTopics();
+</script>
+{% endif %}
 </body>
 </html>
