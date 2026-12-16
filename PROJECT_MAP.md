@@ -32,6 +32,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
 | Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |
 | Secret ballot, anonymity, coercion, buying votes, observer | Draft | [Privacy review](SECURITY-ASSURANCE.md#secret-ballot) · [AT-24](TESTS.md#at-24) |
+| Hybrid voting, in person and online, duplicate imports | Deferred | [Q-35 · One contest across two channels](QUESTIONS.md#hybrid-voting) |
+| Submit ballot, review screen, approval, plurality, 0 or 1 | Example | [Review or receipt?](RELATED.md#review-or-receipt) |
 | Email, receipt, confirmation code, hash, CSV export, verification | Draft | [Receipt checks](ROADMAP.md#receipt-exports) · [SEC-002](FSD.md#sec-002) |
 | Edit after cast, replacement, challenge, spoiled ballot | Draft | [Attempt rules](FSD.md#fr-03) · [AT-21](TESTS.md#at-21) |
 | Blank, explicit zero, null ballot | Draft | [Q-04 · Alternatives](QUESTIONS.md#q-04) · [FT-30](TESTS.md#ft-30) |
