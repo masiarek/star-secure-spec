@@ -20,6 +20,7 @@ button:disabled{opacity:.5;cursor:default}
 .actions label{font-size:14px;font-weight:600}
 .actions select{display:block;width:100%;height:40px;padding:7px 9px}
 .actions .scenario{width:252px}
+.actions .method{width:244px}
 .actions{align-items:end;margin-left:auto}
 .scenario-nav{display:flex;gap:6px;align-self:end}
 .scenario-nav button,#reset{height:40px;padding:7px 12px}
@@ -137,6 +138,7 @@ header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
 header .create{margin-right:auto;margin-left:8px;font-weight:600}
 header a:hover{color:#ffcf70}
 #position{font-variant-numeric:tabular-nums}
+#other-lab{font-weight:650;text-underline-offset:4px;margin-left:auto;padding:5px 0}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
 #lessons{width:min(710px,94vw);padding:0 24px 22px;overscroll-behavior:contain;scroll-padding-top:94px}
 #lessons form{position:sticky;top:0;padding:16px 0;background:white;border-bottom:1px solid #dae3e3}
@@ -197,7 +199,7 @@ header a:hover{color:#ffcf70}
 .text #walk-title{color:#fff}
 .text #save-text{color:#a7e8dc}
 #live-text{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:66em;margin:14px 0 0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:960px){
+@media(max-width:1150px){
  .intro{gap:8px}
  .scenario-nav{align-self:center}
  .actions{order:1;flex-basis:100%;justify-content:start;gap:8px}
@@ -205,6 +207,7 @@ header a:hover{color:#ffcf70}
 }
 @media(max-width:670px){
  .actions{gap:6px}
+ .actions .method{width:100%}
  .actions .scenario{width:0;max-width:none}
  .actions select{font-size:14px}
 }
