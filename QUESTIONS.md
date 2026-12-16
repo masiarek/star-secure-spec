@@ -651,6 +651,32 @@ These links are for research. Recheck terms with the chosen partner before publi
 
 Menu placement remains deferred. The exercise tests authorization regardless of how someone reaches the page.
 
+<a id="dashboard-filters"></a>
+### What does “All my organizations” include?
+
+**Proposed dashboard exercise.** User 1 manages elections 1 and 2 in Org 1 and election 3 in Org 2. User 2 manages elections 4 and 5 in Org 3. The names, modes and dates below are invented. The table combines both accounts for review only.
+
+| Internal number | Organization | Election | [Mode](ROADMAP.md#rehearsal) | Voting status | Actual close (UTC) | Results |
+|---|---|---|---|---|---|---|
+| 5 | Org 3 | Board | Test | Closed | 3 May 2026, 18:00 | Practice only |
+| 4 | Org 3 | Board | Live | Open | — | Pending |
+| 3 | Org 2 | Officers | Live | Closed | 2 May 2026, 19:00 | Pending |
+| 2 | Org 1 | Budget | Test | Draft | — | Practice only |
+| 1 | Org 1 | Budget | Live | Closed | 1 May 2026, 20:00 | Published |
+
+Show the mode in words even when color is available. A closed election can still await results. Show the scheduled end separately from the recorded close. Keep [funding](#support-options) separate and visible only to authorized staff.
+
+| Search or filter | Expected internal numbers, newest created first |
+|---|---|
+| User 1 · All my organizations | 3, 2, 1 |
+| User 1 · Org 2 | 3 |
+| User 1 · Live and Closed | 3, 1 |
+| User 2 · All my organizations | 5, 4 |
+| User 2 · Board and Closed | 5 |
+| User 2 · Direct request for Org 2 | Deny access without disclosing election details |
+
+Apply current election permissions before building organization choices, search suggestions, counts and reports. Offer ascending and descending order. Here the numbers follow creation order. Use creation time with a stable ID to resolve equal timestamps if numbers are unavailable. Keep short numbers internal and retain the stable election ID in external links. Leave numbering scope open.
+
 <a id="quick-polls"></a>
 ### Rejected · Unverified quick polls as Secure STAR elections
 
@@ -660,7 +686,7 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 
 **Counterexamples for design review.** Two eligible residents share one network address. Both must be able to vote. One resident submits twice from different networks using the same entitlement. At most one ballot may count. An IP-only rule can fail both checks. See [RFC 6269 on address sharing](https://www.rfc-editor.org/rfc/rfc6269.html). A correct encrypted sum cannot repair an invalid electorate.
 
-**Defer** automatic account provisioning, parent and subsidiary hierarchies, cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
+**Defer** automatic account provisioning, parent and subsidiary hierarchies, unrestricted cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
 
 **Affects.** FR-01.1, SEC-001 and SEC-007. These exercises are proposals outside active test coverage. Who can appoint a replacement if the only administrator is unavailable, and who checks that appointment?
 
