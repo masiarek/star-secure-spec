@@ -172,3 +172,33 @@ Before any broader use, resolve [paper design](QUESTIONS.md#q-02), [audit indepe
 - Keep sandbox records outside election evidence. Never convert a saved demo into cast ballots. If encryption is exercised, create a fresh commitment with independent randomness for each copy. Only the plaintext totals and outcomes should repeat.
 
 Compare BetterVoting’s [demo multiplier](https://github.com/Equal-Vote/bettervoting/issues/349), [YAML proposal](https://github.com/Equal-Vote/bettervoting/issues/778) and [sandbox](https://bettervoting.com/sandbox). These are design references. No file compatibility is assumed.
+
+<a id="copies-vs-weight"></a>
+### Does one ballot with weight 3 equal three ballots?
+
+For the arithmetic below, yes. For voter accounting, no. Assume the same multiplier applies to both score and runoff contributions.
+
+| Scenario | Voters | Cast ballots | Total weight | A, B, C points | C over A |
+|---|---:|---:|---:|---|---|
+| Three sandbox copies, each weight 1 | 3 simulated | 3 | 3 | 12, 3, 15 | 3 voters |
+| One hypothetical voter with weight 3 | 1 | 1 | 3 | 12, 3, 15 | 1 voter contributing 3 units |
+
+**Suggested sandbox interaction.** Choose **Add sample ballots**, set A to 4, B to 1 and C to 5, then enter **Copies = 3**. Preview three rows before adding them. For similar ballots, duplicate a row, edit the changed scores and check the total. For example, changing one C from 5 to 4 gives C 14 points and a 2–0 runoff with one equal preference. Sharing a device only affects entry workflow. Clear the previous scores between independent entries.
+
+**Why use YAML?** CSV is enough for repeated rows. A reusable test case can also carry rules and expected results. This illustrative YAML uses an explicit count to disambiguate the shorthand `3: 4, 1, 5`. It is a design sketch for a future importer.
+
+```yaml
+format: sandbox-example-v1
+method: STAR
+seats: 1
+candidates: [A, B, C]
+ballots:
+  - copies: 3
+    scores: [4, 1, 5]
+expected:
+  ballots: 3
+  totals: [12, 3, 15]
+  winner: C
+```
+
+**Deferred policy question.** If an HOA ever assigns unequal voting rights, define the rule per contest and freeze each authorized entitlement before opening. A member might have three shares for a budget vote and one vote for a director. Keep weights off the ordinary ballot form. A different URL must never confer voting power. Reject a weight field in a copies-only import. Review quorum units, changes of ownership, privacy of distinctive weights and how to prove each entitlement was used once. For a 0–5 encrypted score with integer weights, size the maximum total using five times the sum of eligible weights. Revisit tie rules and verification before enabling such a profile.
