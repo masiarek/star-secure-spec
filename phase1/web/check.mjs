@@ -1,3 +1,4 @@
+import {tabulation, tabulatedText} from './tabulation.mjs';
 import {examples} from './scenarios.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -47,3 +48,46 @@ assert.deepEqual(demo('lunch').scores,demo('dessert').scores);
 assert.equal(demo('breakfast').finalists,null);
 assert.deepEqual(demo('gelato').preferences,[2,2,0]);
 assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
+
+// Read the same tables the browser displays, then check the plain-text export.
+function advanced(key, extra = []) {
+  const {title,rows} = examples[key];
+  const sections = tabulation(title,demo(key,extra),[...rows,...extra]);
+  const text = tabulatedText(sections);
+  assert.doesNotMatch(text,/NaN|Infinity|undefined/);
+  return {text, table: header => sections.flatMap(s => s.blocks)
+    .find(block => Array.isArray(block) && block[0][0] === header)};
+}
+const ice = advanced('surprise');
+assert.deepEqual(ice.table('Row ↓').slice(1), [
+  ['*Vanilla','—','3–0–2','3–0–2'],
+  ['*Chocolate','2–0–3','—','4–1–0'],
+  ['Mint','2–0–3','0–1–4','—']
+]);
+assert.deepEqual(ice.table('Count ×').slice(1), [[2,5,4,1],[2,0,5,2],[1,5,0,0]]);
+assert.deepEqual(ice.table('Method').slice(1).map(row => row[1]), [
+  'Vanilla','Chocolate · Different winner','Chocolate · Different winner','Vanilla'
+]);
+assert.match(ice.text,/Condorcet winner .*Vanilla/);
+assert.match(ice.text,/Condorcet loser .*Mint/);
+assert.match(ice.text,/Runoff reversal .*18 to 15.*3 to 2/);
+assert.match(ice.text,/Chocolate\s+2\s+2\s+0\s+0\s+0\s+1\s+18\s+3\.60/);
+assert.match(advanced('surprise',[extra]).text,/Unresolved runoff tie/);
+assert.match(advanced('surprise',[extra,extra]).text,/Chocolate wins by 1 vote/);
+assert.doesNotMatch(advanced('fruit').text,/Runoff reversal/);
+assert.match(advanced('breakfast').text,/Unresolved finalist tie/);
+assert.equal(advanced('breakfast').table('Preference'),undefined);
+assert.match(advanced('gelato').text,/Unresolved runoff tie/);
+assert.match(advanced('empty').text,/NO_BALLOTS/);
+assert.equal(advanced('empty').table('Row ↓'),undefined);
+assert.equal(advanced('empty',[[0,0,0]]).table('Method')[4][1],'No votes');
+assert.equal(advanced('dessert').table('Method')[4][1],'Unknown');
+assert.deepEqual(advanced('dessert').table('Preference').slice(1), [
+  ['Pie',1,'33.3%','100.0%'], ['Cake',0,'0.0%','0.0%'], ['Neither (equal)',2,'66.7%','—']
+]);
+const neither = advanced('empty',[[5,5,0]]);
+assert.deepEqual(neither.table('Preference')[1],['Bagel',0,'0.0%','Unavailable']);
+assert.doesNotMatch(neither.text,/Majority of expressed preferences =/);
+const cycle = advanced('empty',[[5,4,0],[0,5,4],[4,0,5]]);
+assert.match(cycle.text,/Condorcet winner .*None/);
+assert.match(cycle.text,/Condorcet loser .*None/);

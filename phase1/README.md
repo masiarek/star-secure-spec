@@ -10,7 +10,20 @@
 
 Start with **Ice cream · Runoff surprise**. Chocolate leads 18 to 15 on points, but three of five ballots prefer Vanilla. Click **Add 0 · 5 · 0** once for a tie and again for a Chocolate win. Choose **Lunch · Same totals A** and switch to **Dessert · Same totals B** to show why totals alone cannot determine the winner.
 
-Open **How to play** for the rules. Below the ballots, choose **Quick summary**, **Walk through this result** or **All data & method comparisons**. Each report uses your current edits. The last report compares the Rust STAR result with browser simulations of Score, Approval (3–5 stars) and Choose-One (unique highest score, all-zero rows abstain). Tied favorites leave the single choice unknown. No tie is broken by column order. The [Python comparison](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L2922) also explores ranked methods and uses candidate priority for some ties.
+Open **How to play** for the rules. Each of the four reports uses the current practice ballots. Close the report, edit a score and reopen it to see what changed.
+
+| Choose | What you can inspect |
+|---|---|
+| **Quick summary** | Who won or where the count stopped |
+| **Walk through this result** | The point sums and each ballot’s preference between the two finalists |
+| **All data & method comparisons** | Every row, candidate totals, and simulated winners under Score, Approval and Choose-One |
+| **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Every head-to-head comparison, method differences, grouped ballots, score distributions, both STAR rounds when held and the source scores. **Download .txt** saves the full report with your edits. |
+
+In the **preference matrix**, find the Vanilla row and Chocolate column. The entry **3–0–2** means three ballots scored Vanilla higher, zero scored both equally and two scored Chocolate higher. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. Try [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=advanced) to see why Pie earns 33.3% of all three ballots but 100% of the one expressed preference. If every ballot gives the finalists equal scores, the share of expressed preferences is unavailable.
+
+**What runs where?** The Rust counter supplies totals, finalists, preference counts, status and winner. The browser formats the reports and calculates the extra teaching comparisons from the synthetic scores. These include Approval (3–5 stars) and Choose-One (unique highest score, all-zero rows abstain). Tied favorites leave the single choice unknown. The full matrix is a practice exercise only. Its extra comparisons never break ties or change the Rust report or verifier format.
+
+The [STAR Voting Library’s tabulated cases](https://github.com/masiarek/star-voting-library/tree/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated) inspired the layout, especially [the example with three different winners](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated/three_winners_cw_score_runoff_tabulated.txt). The [Python comparison](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L2922) also explores ranked methods and uses candidate priority for some ties. The lab keeps the [draft stop rule](../QUESTIONS.md#q-03).
 
 The lab offers nine food scenarios with three or four choices and up to 100 synthetic cast rows. The opening example omits the two uncounted attempts. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
 

@@ -1,5 +1,5 @@
 import {counter} from './engine.mjs';
-
+import {comparisons, tabulation, tabulatedText} from './tabulation.mjs?v=7';
 import {examples} from './scenarios.mjs';
 
 const el = id => document.getElementById(id);
@@ -12,6 +12,10 @@ const scenario = el('scenario');
 for (const [key, item] of Object.entries(examples)) {
   scenario.add(new Option(item.title, key));
 }
+
+const params = new URLSearchParams(location.search);
+const requested = params.get('scenario');
+if (Object.hasOwn(examples,requested)) scenario.value = requested;
 
 function color(label) {
   return 'choice-'+names.indexOf(label);
@@ -50,7 +54,7 @@ function render() {
   };
   const report = tally(record);
   const {winner, counted, finalists, preferences, scores} = report;
-  for (const kind of ['summary','steps','data']) {
+  for (const kind of ['summary','steps','data','advanced']) {
     el(kind).disabled = false;
     el(kind).onclick = () => openReport(kind, report);
   }
@@ -142,6 +146,7 @@ try {
   reset();
   el('loading').hidden = true;
   el('lab').hidden = scenario.disabled = el('reset').disabled = false;
+  if (params.get('report') === 'advanced') el('advanced').click();
 } catch (err) {
   console.error(err);
   el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
@@ -150,6 +155,8 @@ try {
 // Build reports only when requested, from the current Rust result and its rows.
 function openReport(kind, report) {
   const {scores, finalists, preferences, counted, winner} = report;
+  const dialog = el('report');
+  dialog.classList.toggle('advanced', kind === 'advanced');
   const details = el('details');
   details.replaceChildren();
   el('report-title').textContent = el(kind).textContent;
@@ -159,82 +166,113 @@ function openReport(kind, report) {
     parent.append(node);
     return node;
   }
-  function table(headers, rows) {
-    const grid = add('div', '');
+  function table(headers, rows, parent = details) {
+    const grid = add('div', '', parent);
     grid.className = 'grid';
     const table = add('table','',grid);
+    if (parent !== details) {
+      table.setAttribute('aria-labelledby', parent.firstChild.id);
+      if (headers[0] === 'Method') table.className = 'methods';
+      grid.tabIndex = 0;
+    }
     const header = table.createTHead().insertRow();
-    for (const title of headers) add('th', title, header);
+    for (const title of headers) add('th', title, header).scope = 'col';
     const body = table.createTBody();
     for (const row of rows) {
       const tr = body.insertRow();
-      for (const value of row) tr.insertCell().textContent = value;
+      add('th', row[0], tr).scope = 'row';
+      for (const value of row.slice(1)) tr.insertCell().textContent = value;
     }
   }
-  add('h3', el('winner').textContent);
-  if (!counted) {
-    add('p','Choose Add ballot, then give each choice a score. Try giving your favorite 5 stars and your second choice 3. Open this report again to see how the ballot counts.');
-  } else {
-    add('p', counted + (counted === 1 ? ' practice ballot.' : ' practice ballots.'));
-    if (kind === 'steps') {
-      add('h3','1 · Add each column');
-      for (const [i,name] of names.entries()) {
-        add('p',name+'  ·  '+ballots.map(row=>row[i]).join(' + ')+' = '+scores[i]+' points');
+  if (kind === 'advanced') advancedReport();
+  else basicReport();
+  if (!dialog.open) dialog.showModal();
+  else dialog.querySelector('button').focus({preventScroll:true});
+  dialog.scrollTop = details.scrollTop = 0;
+
+  function advancedReport() {
+    const sections = tabulation(example.title, report, ballots);
+    const tools = add('div','');
+    tools.className = 'line tools';
+    const jump = add('select','',tools);
+    jump.setAttribute('aria-label','Jump to report section');
+    jump.add(new Option('Jump to section…',''));
+    const download = add('a','Download .txt',tools);
+    download.download = scenario.value+'_tabulated.txt';
+    download.href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(tabulatedText(sections));
+    sections.forEach(({heading,blocks},i) => {
+      const section = add('section','');
+      const h = add('h3',heading,section);
+      h.id = 'section-'+i;
+      h.tabIndex = -1;
+      jump.add(new Option(heading,h.id));
+      for (const block of blocks) {
+        if (Array.isArray(block)) table(block[0],block.slice(1),section);
+        else add('p',block,section);
       }
+    });
+    jump.onchange = () => {
+      if (!jump.value) return;
+      const heading = el(jump.value);
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
+      jump.value = '';
+    };
+    const library = add('a','See tabulated examples in the STAR Voting Library');
+    library.href = 'https://github.com/masiarek/star-voting-library/tree/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated';
+    library.target = '_blank';
+    library.rel = 'noopener';
+  }
+
+  function basicReport() {
+    if (kind === 'data') {
+      const more = add('button','Advanced · Full tabulation →');
+      more.className = 'more';
+      more.onclick = () => openReport('advanced',report);
     }
-    if (!finalists) {
-      const cutoff = [...scores].sort((a,b)=>b-a)[1];
-      const tied = names.filter((_,i)=>scores[i]===cutoff);
-      add('p',tied.join(', ')+' each scored '+cutoff+'. The lab leaves the tie unresolved. Try changing one of their scores.');
+    add('h3', el('winner').textContent);
+    if (!counted) {
+      add('p','Choose Add ballot, then give each choice a score. Try giving your favorite 5 stars and your second choice 3. Open this report again to see how the ballot counts.');
     } else {
-      const [a,b] = finalists;
-      const [x,y,equal] = preferences;
-      if (kind === 'steps') add('h3','2 · Compare the finalists on each ballot');
-      const [pointsA,pointsB] = finalists.map(name => scores[names.indexOf(name)]);
-      add('p',a+' reached the runoff with '+pointsA+' points and '+b+' with '+pointsB+'. Each ballot gives one vote to the finalist it scored higher, regardless of the point gap.');
+      add('p', counted + (counted === 1 ? ' practice ballot.' : ' practice ballots.'));
       if (kind === 'steps') {
-        const list = add('ol','');
-        for (const row of ballots) {
-          const left = row[names.indexOf(a)], right = row[names.indexOf(b)];
-          add('li',a+' '+left+' · '+b+' '+right+' → '+(left===right?'Equal scores, no preference':left>right?a:b),list);
+        add('h3','1 · Add each column');
+        for (const [i,name] of names.entries()) {
+          add('p',name+'  ·  '+ballots.map(row=>row[i]).join(' + ')+' = '+scores[i]+' points');
         }
       }
-      const outcome = winner
-        ? winner+' won the runoff '+Math.max(x,y)+' to '+Math.min(x,y)+'.'
-        : 'Both finalists got '+x+' runoff '+(x===1?'vote':'votes')+'. The tie stands.';
-      add('p',outcome+(equal ? ' Equal scores on '+equal+' '+(equal===1?'ballot.':'ballots.') : ''));
-    }
-    if (kind === 'data') {
-      add('h3','How would other methods count these scores?');
-      add('p','These are simulations. Voters might choose differently on another kind of ballot. Ties stay unresolved.');
-      const rows = [['STAR',winner ?? 'Unresolved tie','Top two, then runoff']];
-      function compare(method, totals, rule) {
-        const top = Math.max(...totals);
-        const leaders = names.filter((_,i)=>totals[i]===top);
-        const result = leaders.length===1 ? leaders[0] : 'Tie · '+leaders.join(', ');
-        rows.push([method,result+(winner && leaders.length===1 && result!==winner?' · Different winner':''),rule]);
+      if (!finalists) {
+        const cutoff = [...scores].sort((a,b)=>b-a)[1];
+        const tied = names.filter((_,i)=>scores[i]===cutoff);
+        add('p',tied.join(', ')+' each scored '+cutoff+'. The lab leaves the tie unresolved. Try changing one of their scores.');
+      } else {
+        const [a,b] = finalists;
+        const [x,y,equal] = preferences;
+        if (kind === 'steps') add('h3','2 · Compare the finalists on each ballot');
+        const [pointsA,pointsB] = finalists.map(name => scores[names.indexOf(name)]);
+        add('p',a+' reached the runoff with '+pointsA+' points and '+b+' with '+pointsB+'. Each ballot gives one vote to the finalist it scored higher, regardless of the point gap.');
+        if (kind === 'steps') {
+          const list = add('ol','');
+          for (const row of ballots) {
+            const left = row[names.indexOf(a)], right = row[names.indexOf(b)];
+            add('li',a+' '+left+' · '+b+' '+right+' → '+(left===right?'Equal scores, no preference':left>right?a:b),list);
+          }
+        }
+        const outcome = winner
+          ? winner+' won the runoff '+Math.max(x,y)+' to '+Math.min(x,y)+'.'
+          : 'Both finalists got '+x+' runoff '+(x===1?'vote':'votes')+'. The tie stands.';
+        add('p',outcome+(equal ? ' Equal scores on '+equal+' '+(equal===1?'ballot.':'ballots.') : ''));
       }
-      const approvals = names.map((_,i)=>ballots.filter(row=>row[i]>=3).length);
-      compare('Score',scores,'Highest point total');
-      compare('Approval',approvals,'3 or more stars counts as approval');
-      const first = names.map(()=>0);
-      let ambiguous = false;
-      for (const row of ballots) {
-        const high = Math.max(...row);
-        if (!high) continue;
-        if (row.indexOf(high)!==row.lastIndexOf(high)) ambiguous = true;
-        else first[row.indexOf(high)]++;
+      if (kind === 'data') {
+        add('h3','How would other methods count these scores?');
+        add('p','These are simulations. Voters might choose differently on another kind of ballot. Ties stay unresolved.');
+        const {rows, totals} = comparisons(report,ballots);
+        table(['Method','Outcome','Rule or assumption'],rows);
+        add('h3','Candidate totals');
+        table(['Choice','Points','Approvals','First choices'],totals);
+        add('h3','All practice ballots');
+        table(['#',...names,'Prefers'],ballots.map((row,i)=>[i+1,...row,el('rows').rows[i].cells[names.length+1].textContent]));
       }
-      if (ambiguous) rows.push(['Choose-One','Unknown','A ballot has tied favorites']);
-      else if (!first.some(Boolean)) rows.push(['Choose-One','No votes','All scores are zero']);
-      else compare('Choose-One',first,'One vote for a unique favorite. All-zero rows abstain.');
-      table(['Method','Outcome','Rule or assumption'],rows);
-      add('h3','Candidate totals');
-      table(['Choice','Points','Approvals','First choices'],names.map((name,i)=>[name,scores[i],approvals[i],ambiguous?'—':first[i]]));
-      add('h3','All practice ballots');
-      table(['#',...names,'Prefers'],ballots.map((row,i)=>[i+1,...row,el('rows').rows[i].cells[names.length+1].textContent]));
     }
   }
-  el('report').showModal();
-  el('report').scrollTop = 0;
 }
