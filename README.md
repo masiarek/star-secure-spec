@@ -9,7 +9,7 @@
 **Research draft 0.3 · Unsuitable for real elections.**
 The [scope](FSD.md#scope) prioritizes remote electronic voting. A separate supervised profile adds voter-verifiable paper.
 
-This public collection contains requirements, scenarios and synthetic reference data and documentation checks.
+This collection includes requirements, scenarios, [synthetic inputs](GLOSSARY.md#synthetic-inputs) (example data created for testing) and documentation checks.
 No voting software, approved cryptographic suite or election certification is provided.
 
 <a id="audiences"></a>
@@ -104,7 +104,7 @@ Then inspect [SEC-003](FSD.md#sec-003) to see what an independent verifier must 
 | What would disprove each claim? | [Acceptance tests](TESTS.md) |
 | What is still undecided? | [Open questions and challenged assumptions](QUESTIONS.md) |
 | What do the words mean? | [Glossary](GLOSSARY.md) |
-| Which inputs are shared across tests? | [Master data](data/master.json) · [Synthetic ballots](data/ballots.csv) · [Data dictionary](data/README.md) |
+| Which inputs are shared across tests? | [Master data](data/master.json) · [Synthetic ballots](data/ballots.csv) (invented voting preferences) · [Data dictionary](data/README.md) |
 
 For hands-on arithmetic, visit [STAR Toy](https://masiarek.github.io/star-toy/).
 Its small numbers, simulated checks and visible secrets are teaching aids.
