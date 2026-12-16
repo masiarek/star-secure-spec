@@ -162,6 +162,8 @@ header a:hover{color:#ffcf70}
 #charts section{display:flex;flex-direction:column}
 #charts section>p:first-of-type{min-height:2.9em}
 #charts section>div{margin:8px 0 14px}
+#charts .tiebreak{white-space:pre-line;background:#edf6f4;color:#23484a;border-left:3px solid #096c61;padding:9px 12px;margin:0 0 12px}
+#tie-info{font-size:14px;margin:10px 0 0}
 #charts .bar{gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
 #point-bars .bar{grid-template-columns:91px 1fr 5em}
 #charts .bar div{height:20px;border-radius:5px}
@@ -216,10 +218,11 @@ header a:hover{color:#ffcf70}
  #undo{padding:6px 8px;font-size:14px}
  #live-text{font-size:12px;max-height:78em}
 }
-@media(max-width:800px){
+@media(max-width:960px){
  header nav{flex-basis:100%;gap:6px 16px}
 }
 @media(max-width:540px){
+ header .create-action{display:none}
  header nav{font-size:13px;gap:6px 12px}
  #lessons{padding-inline:15px}
  #lessons h2{font-size:18px}

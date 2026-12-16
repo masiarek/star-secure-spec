@@ -1,6 +1,7 @@
 import {counter} from './engine.mjs';
-import {liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText} from './tabulation.mjs?v=10';
-import {examples, matchesStartingBallots, randomBallot} from './scenarios.mjs?v=12';
+import {liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=11';
+import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=13';
+import {practiceCount} from './tiebreaks.mjs?v=1';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -31,6 +32,7 @@ function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
   if (scenario.disabled) return;
   const url = new URL(location.href);
   url.searchParams.set('scenario',scenario.value);
+  if (example === examples[scenario.value]) url.searchParams.delete('example');
   if (kind === 'guide') url.searchParams.set('guide','scenarios');
   else {
     url.searchParams.delete('guide');
@@ -44,12 +46,13 @@ function color(label) {
   return 'choice-'+names.indexOf(label);
 }
 
-function reset() {
+function reset(replay = false) {
   undoHistory.length = 0;
   el('sums').open = false;
   el('live-text').scrollTop = 0;
+  example = (replay && tieExamples[scenario.value]) || examples[scenario.value];
+  for (const option of scenario.options) option.text = examples[option.value].title;
   updateLink();
-  example = examples[scenario.value];
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
   el('objective').textContent = example.objective;
@@ -96,12 +99,14 @@ function render() {
     setup: {election:'demo', candidates:names},
     attempts: ballots.map((scores,i) => ({id:'B'+i, state:'CAST', scores}))
   };
-  const report = tally(record);
+  const report = practiceCount(tally(record),ballots,example.lotOrder);
   const {counted, finalists} = report;
-  el('advanced').disabled = false;
-  el('advanced').onclick = () => openAdvanced(report);
   const original = matchesStartingBallots(example,ballots);
-  el('references').hidden = !original;
+  const title = original ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
+  scenario.selectedOptions[0].text = title;
+  el('advanced').disabled = false;
+  el('advanced').onclick = () => openAdvanced(title,report);
+  el('references').hidden = !matchesStartingBallots(examples[scenario.value],ballots);
   el('lesson').textContent = (original ? '' : 'Original example · ') + example.lesson;
   el('count').textContent = counted;
   el('undo').disabled = !undoHistory.length;
@@ -146,7 +151,7 @@ function render() {
   });
   if (focus) el(focus)?.focus({preventScroll:true});
 
-  updateWalkthrough(report);
+  updateWalkthrough(title,report);
 }
 
 function bars(id, labels, values, max, captions = values) {
@@ -179,18 +184,23 @@ function showView(kind) {
   updateLink(kind);
 }
 
-function updateWalkthrough(report) {
-  const {counted,scores,finalists,preferences,winner} = report;
+function updateWalkthrough(title,report) {
+  const {counted,scores,finalists,preferences,tiebreaks,winner} = report;
   const order = scoreOrder(scores);
   const stats = runoffStats(report);
-  const title = example.title;
   el('scale').textContent = counted
     ? 'Each choice can earn up to '+stars(counted*5)+(counted===1?' on one ballot.':' across '+counted+' ballots.')
     : 'Give each choice 0 to 5 stars per ballot.';
   const [x,y] = preferences ?? [];
-  const result = winner ? winner+' wins' : !counted ? 'No ballots' : finalists ? 'Runoff tie' : 'Finalist tie';
-  const outcome = result + (stats ? ' '+Math.max(x,y)+'–'+Math.min(x,y) : '');
+  const outcome = !counted ? 'No ballots' : winnerLabel(report)+
+    (report.decidedBy ? '' : ' '+Math.max(x,y)+'–'+Math.min(x,y));
   el('walk-title').textContent = outcome;
+  el('tie-info').hidden = !tiebreaks;
+  for (const round of ['scoring','runoff']) {
+    const lines = tiebreaks?.[round] ?? [];
+    el(round+'-tie').hidden = !lines.length;
+    el(round+'-tie').textContent = lines.join('\n');
+  }
   const text = liveText(title,report,ballots);
   el('live-text').textContent = text;
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
@@ -203,21 +213,16 @@ function updateWalkthrough(report) {
   }));
   const totals = order.map(i=>scores[i]);
   bars('point-bars',order.map(i=>names[i]),totals,counted*5,totals.map(stars));
-  el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' :
-    counted ? 'Two finalists cannot be chosen yet.' : 'Add a ballot to start the count.';
+  el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' : 'Add a ballot to start the count.';
   el('vote-bars').replaceChildren();
   el('vote-bars').classList.toggle('threshold',!!stats?.expressed);
   el('shares').replaceChildren();
-  el('math-title').textContent = stats ? 'Runoff math' : counted ? 'Which scores are tied?' : 'Try a first ballot';
+  el('math-title').textContent = stats ? 'Runoff math' : 'Try a first ballot';
   el('math').querySelector('.grid').hidden = !stats;
   if (!stats) {
-    const cutoff = scores[order[1]];
-    const tied = names.filter((_,i)=>scores[i]===cutoff);
     el('vote-rule').textContent = 'No runoff. The count needs two finalists.';
-    el('vote-note').textContent = counted ? 'Finalist tie. The Lab stops here.' : 'No ballots yet.';
-    el('equation').textContent = counted
-      ? new Intl.ListFormat('en').format(tied)+' each received '+stars(cutoff)+'. Change a score to see who advances.'
-      : 'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
+    el('vote-note').textContent = 'No ballots yet.';
+    el('equation').textContent = 'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
     el('majority').textContent = '';
     return;
   }
@@ -230,7 +235,7 @@ function updateWalkthrough(report) {
     ? 'The dashed line marks 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.');
   el('equation').textContent = plural(counted,'ballot')+' − '+equal+' with equal scores = '+plural(expressed,'preference');
   el('majority').textContent = expressed
-    ? 'Majority needed to win · '+plural(majority,'vote')+(winner?'':' · Tie stands')
+    ? 'Majority · '+plural(majority,'vote')+(report.decidedBy ? ' · Neither finalist reached it' : '')
     : 'Majority and preference shares are unavailable.';
   el('all-label').textContent = '% of '+plural(counted,'ballot');
   el('expressed-label').textContent = '% of '+plural(expressed,'preference');
@@ -249,7 +254,7 @@ try {
   const response = await fetch(new URL('./counter.wasm',import.meta.url));
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
-  scenario.onchange = el('reset').onclick = reset;
+  scenario.onchange = el('reset').onclick = () => reset();
   el('next').onclick = () => {
     scenario.selectedIndex = (scenario.selectedIndex+1) % scenario.length;
     reset();
@@ -269,7 +274,7 @@ try {
     } else addBallot([...example.add]);
   };
   showView(initialReport === 'steps' ? 'steps' : 'text');
-  reset();
+  reset(params.get('example') === 'tie');
   el('loading').hidden = true;
   el('show-text').disabled = el('show-charts').disabled = false;
   el('lab').hidden = scenario.disabled = el('reset').disabled = el('next').disabled = false;
@@ -284,7 +289,7 @@ try {
 }
 
 // Build the full tabulation on demand from the current Rust result and scores.
-function openAdvanced(report) {
+function openAdvanced(title,report) {
   updateLink('advanced');
   const dialog = el('report');
   const details = el('details');
@@ -312,7 +317,7 @@ function openAdvanced(report) {
       for (const value of row.slice(1)) tr.insertCell().textContent = value;
     }
   }
-  const sections = tabulation(example.title, report, ballots);
+  const sections = tabulation(title, report, ballots);
   const tools = add('div','');
   tools.className = 'line tools';
   const jump = add('select','',tools);

@@ -1,5 +1,6 @@
 import {liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
-import {examples, matchesStartingBallots, randomBallot} from './scenarios.mjs';
+import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
+import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
@@ -7,12 +8,15 @@ import {counter} from './engine.mjs';
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
 assert.deepEqual(run(record), JSON.parse(readFileSync('target/result.json')));
-function demo(key, extra = []) {
-  const {names, rows} = examples[key];
+function count(names,rows) {
   return run({
     setup:{election:'demo', candidates:names},
-    attempts:[...rows,...extra].map((scores,i) => ({id:String(i),state:'CAST',scores}))
+    attempts:rows.map((scores,i) => ({id:String(i),state:'CAST',scores}))
   });
+}
+function demo(key, extra = []) {
+  const {names, rows} = examples[key];
+  return count(names,[...rows,...extra]);
 }
 
 // The answer key and the lab use the same labels in A, B, C order.
@@ -24,7 +28,7 @@ for (const [key, scenario] of Object.entries({
   assert.deepEqual(['A','B','C'].map(id => labels[id]), examples[scenario].names, key);
 }
 
-// Expected winner or unresolved state before and after the suggested action.
+// Raw Rust outcomes remain unchanged by the separate Lab demonstration.
 const outcomes = {
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
@@ -198,3 +202,81 @@ assert.deepEqual(bakery.scores,[10,11,0]);
 assert.deepEqual(changed.scores,bakery.scores);
 assert.deepEqual([bakery.winner,bakery.preferences],['Bagel',[1,2,0]]);
 assert.deepEqual([changed.winner,changed.preferences],['Muffin',[1,0,2]]);
+
+// Exercise the Library rules with the actual Rust counter as input. Keep
+// the original result available to distinguish the two counts in reports.
+function checkPractice(key, ballots = examples[key].rows) {
+  const {title,names,lotOrder} = examples[key];
+  const raw = count(names,ballots);
+  const snapshot = structuredClone(raw);
+  const result = practiceCount(raw,ballots,lotOrder);
+  assert.deepEqual(raw,snapshot);
+  if (raw.status === 'UNRESOLVED_TIE') assert.equal(result.prototype,raw);
+  else assert.equal(result,raw);
+  const text = liveText(title,result,ballots);
+  const full = tabulatedText(tabulation(title,result,ballots));
+  for (const output of [text,full]) {
+    assert.doesNotMatch(output,/undefined|NaN|Infinity|wins by 0 votes/);
+    if (ballots.length) assert.doesNotMatch(output,/No winner|No runoff|leaves the tie unresolved/);
+    for (const line of Object.values(result.tiebreaks ?? {}).flat()) assert.ok(output.includes(line));
+  }
+  return {result,text,full};
+}
+for (const [key,{names,lotOrder}] of Object.entries(examples)) {
+  assert.deepEqual([...lotOrder].sort(),[...names].sort(),key);
+  checkPractice(key);
+}
+const replay = checkPractice('snacks',tieExamples.snacks.rows);
+assert.deepEqual(replay.result.scores,[54,37,37]);
+assert.deepEqual(replay.result.finalists,['Popcorn','Chips']);
+assert.deepEqual(replay.result.preferences,[11,5,0]);
+assert.equal(replay.result.winner,'Popcorn');
+assert.equal(replay.result.prototype.finalists,null);
+assert.match(replay.text,/Pretzels 6, Chips 6, equal 4/);
+assert.match(replay.text,/Five-star ratings · Pretzels 1, Chips 3/);
+assert.doesNotMatch(replay.text,/lot order/);
+assert.match(replay.full,/Row ↓\s+\*Popcorn\s+Pretzels\s+\*Chips/);
+assert.match(replay.full,/Popcorn wins by 6 votes/);
+const perfect = checkPractice('lunch',tieExamples.lunch.rows);
+assert.deepEqual(perfect.result.scores,[9,9,3]);
+assert.deepEqual(perfect.result.preferences,[1,1,0]);
+assert.equal(perfect.result.winner,'Pizza');
+assert.match(perfect.text,/Five-star ratings · Pizza 1, Tacos 1.*\n.*Pizza → Tacos/);
+assert.doesNotMatch(perfect.text,/Scoring tiebreak/);
+const lower = checkPractice('lunch',[[5,4,0],[3,5,3]]);
+assert.deepEqual(lower.result.preferences,[1,1,0]);
+assert.equal(lower.result.winner,'Tacos');
+assert.equal(lower.result.decidedBy,'total stars');
+assert.doesNotMatch(lower.text,/lot order/);
+const breakfast = checkPractice('breakfast');
+assert.deepEqual(breakfast.result.finalists,['Waffles','Toast']);
+assert.deepEqual(breakfast.result.preferences,[3,0,0]);
+assert.match(breakfast.text,/Five-star ratings · Toast 0, Eggs 0.*\n.*Toast → Eggs/);
+const gelato = checkPractice('gelato');
+assert.deepEqual(gelato.result.preferences,[2,2,0]);
+assert.equal(gelato.result.winner,'Coffee');
+assert.match(gelato.full,/Runoff tied 2–2.*\nTotal stars · Coffee 15, Pistachio 12/);
+assert.equal(checkPractice('surprise',[...examples.surprise.rows,extra]).result.winner,'Chocolate');
+assert.equal(checkPractice('sorbet',[...examples.sorbet.rows,examples.sorbet.add]).result.winner,'Berry');
+assert.equal(checkPractice('fruit').result.tiebreaks,undefined);
+assert.equal(checkPractice('empty').result.winner,null);
+const five = checkPractice('empty',[[5,1,0],[0,4,0]]);
+assert.equal(five.result.winner,'Bagel');
+assert.equal(five.result.decidedBy,'five-star ratings');
+assert.doesNotMatch(five.text,/lot order/);
+const lot = checkPractice('empty',[[0,0,0]]);
+assert.deepEqual(lot.result.finalists,['Donut','Bagel']);
+assert.equal(lot.result.winner,'Donut');
+assert.equal(lot.result.decidedBy,'lot order');
+assert.doesNotMatch(lot.text,/Majority needed|%/);
+// Three tied for second, then a tied runoff, as in the Library's ice cream example.
+const twice = checkPractice('sorbet',[[2,4,5,1],[5,1,0,4]]);
+assert.deepEqual(twice.result.finalists,['Peach','Lime']);
+assert.deepEqual(twice.result.preferences,[1,1,0]);
+assert.equal(twice.result.winner,'Peach');
+assert.equal(twice.result.decidedBy,'total stars');
+// All four earn 11 stars. Coconut has two 5s but loses every matchup.
+const multi = checkPractice('sorbet',[[0,0,0,5],[0,0,0,5],[5,4,2,1],[2,5,4,0],[4,2,5,0]]);
+assert.match(multi.text,/Matchups won · Peach 2, Berry 2, Lime 2, Coconut 0/);
+assert.deepEqual(multi.result.finalists,['Berry','Lime']);
+assert.equal(multi.result.winner,'Berry');

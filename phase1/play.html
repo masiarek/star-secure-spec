@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=15">
-<script type="module" src="web/lab.mjs?v=14"></script>
+<link rel="stylesheet" href="web/lab.css?v=16">
+<script type="module" src="web/lab.mjs?v=15"></script>
 </head>
 <body>
 <header>
   <div class="wrap line">
     <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
-    <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create an election on BetterVoting (opens in a new tab)">Create an election <span aria-hidden="true">↗</span></a>
+    <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create an election on BetterVoting.com (opens in a new tab)"><span class="create-action">Create an election on </span>BetterVoting.com <span aria-hidden="true">↗</span></a>
     <nav aria-label="Learn more about STAR Voting">
       <a href="https://www.equalvote.org/" target="_blank" rel="noopener">Equal Vote Coalition</a>
       <a href="https://www.starvoting.org/" target="_blank" rel="noopener">STAR Voting</a>
@@ -30,7 +30,8 @@
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
-  <p>If a tie stops the count, try adding a ballot.</p>
+  <p><strong>What if there’s a tie?</strong> If more choices tie than there are finalist spots, compare each tied pair. Count how many of those matchups each choice wins. If the runoff ties, compare total stars instead.</p>
+  <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
   <p>Follow both rounds in the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
   <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
@@ -57,12 +58,14 @@
         <h2><i>1</i> Scoring round</h2>
         <p>The two choices with the most stars advance. <span id="scale"></span></p>
         <div id="point-bars"></div>
+        <p id="scoring-tie" class="tiebreak" hidden></p>
         <p id="score-note"></p>
       </section>
       <section>
         <h2><i>2</i> Automatic runoff</h2>
         <p id="vote-rule"></p>
         <div id="vote-bars"></div>
+        <p id="runoff-tie" class="tiebreak" hidden></p>
         <p id="vote-note" aria-live="polite" aria-atomic="true"></p>
       </section>
     </div>
@@ -89,6 +92,7 @@
         </div>
         <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
+        <p id="tie-info" hidden>The Lab continues with <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library tiebreaks ↗</a>. The Rust prototype stops at the tie.</p>
       </section>
       <section id="math" hidden>
         <h2 id="math-title">Runoff math</h2>
@@ -158,7 +162,7 @@
   </section>
   <section>
     <h3><span>3–4</span> What do totals leave out?</h3>
-    <p>Now hold the totals steady. <a href="?scenario=lunch" target="_blank" rel="noopener">Lunch</a> and <a href="?scenario=dessert" target="_blank" rel="noopener">Dessert</a> both total 10, 11 and 0. Only the way those stars are spread across ballots changes.</p>
+    <p>Compare <a href="?scenario=lunch" target="_blank" rel="noopener">Lunch</a> with <a href="?scenario=dessert" target="_blank" rel="noopener">Dessert</a> one column at a time. Pizza and Cake each get 10 stars. Tacos and Pie each get 11. Soup and Flan each get 0. The same totals come from different ratings.</p>
     <p>In Lunch the first two ballots score the finalists 5 and 4. In Dessert they score them 5 and 5. Does the same column win both times?</p>
     <details>
       <summary>Compare the ballots</summary>
@@ -166,14 +170,16 @@
     </details>
   </section>
   <section>
-    <h3><span>5–7</span> Which ties stop the count?</h3>
+    <h3><span>5–7</span> How does each tie get resolved?</h3>
     <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. <a href="?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second. <a href="?scenario=gelato" target="_blank" rel="noopener">Gelato</a> has a tied runoff.</p>
-    <p>Which example still produces a winner under the lab’s rules?</p>
+    <p>Which tie needs no extra step? Where does a draw matter? When do total stars decide?</p>
     <details>
       <summary>Locate each tie</summary>
       <p><strong>Fruit.</strong> Apple and Mango each earn 10 stars. Both fit into the two finalist spots, and Apple wins 2–1.</p>
-      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. Only one spot remains, so the lab stops before the runoff. BetterVoting broke the tie by drawing lots. Toast advanced and Waffles won 3–0.</p>
-      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. The lab leaves it tied. BetterVoting used the star totals to break this tie, so Coffee won with 15 stars to Pistachio’s 12.</p>
+      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. One ballot favors each and one scores them equally. Neither gets a 5. The recorded draw gives Toast the second spot. Waffles beats Toast 3–0.</p>
+      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. Coffee wins the tiebreak with 15 stars to Pistachio’s 12.</p>
+      <p><strong>Try a perfect tie.</strong> In <a href="?scenario=lunch&amp;example=tie" target="_blank" rel="noopener">Lunch with two ballots</a>, Pizza and Tacos each get one vote, 9 stars and one five-star rating. The recorded draw puts Pizza ahead of Tacos. Lower Pizza’s second score by one star. Does the draw still matter?</p>
+      <p><strong>Extra challenge.</strong> In <a href="?scenario=snacks&amp;example=tie" target="_blank" rel="noopener">Snacks with 16 ballots</a>, two choices earn 37 stars apiece and tie head-to-head. Which ballots give Chips 5 stars?</p>
     </details>
   </section>
   <section>
@@ -182,7 +188,7 @@
     <p>Imagine adding one ballot with 5 for Peach and 0 for everyone else. Who leaves the runoff? Which earlier ballots now count for Peach?</p>
     <details>
       <summary>Trace the change</summary>
-      <p>Peach rises from 11 to 16, passing Lime at 12. Berry stays at 17. The first two ballots now favor Peach, as does the new one. The other three favor Berry. The runoff ends 3–3.</p>
+      <p>Peach rises from 11 to 16, passing Lime at 12. Berry stays at 17. The first two ballots now favor Peach, as does the new one. The other three favor Berry. The runoff ties 3–3, so Berry wins by one star.</p>
     </details>
   </section>
   <section>
