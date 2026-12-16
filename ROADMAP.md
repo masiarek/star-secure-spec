@@ -23,6 +23,8 @@
 
 Bloc STAR is majoritarian. A cohesive majority can win every seat. If the association wants proportional representation, review that goal before selecting this method. Electing a president and a treasurer separately would instead involve two distinct contests.
 
+[Does a two-seat contest limit positive scores?](#selection-limits) · [How to report abstentions](#abstention)
+
 **Learn the rule** in the [STAR Voting Library](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/index.html) and compare its [two-seat baseline](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/cases/cases_pages/00_c3_b3_bloc-baseline-2-seats.html).
 
 ### BLOC-01 · Can the third-highest scorer win?
@@ -202,3 +204,63 @@ expected:
 ```
 
 **Deferred policy question.** If an HOA ever assigns unequal voting rights, define the rule per contest and freeze each authorized entitlement before opening. A member might have three shares for a budget vote and one vote for a director. Keep weights off the ordinary ballot form. A different URL must never confer voting power. Reject a weight field in a copies-only import. Review quorum units, changes of ownership, privacy of distinctive weights and how to prove each entitlement was used once. For a 0–5 encrypted score with integer weights, size the maximum total using five times the sum of eligible weights. Revisit tie rules and verification before enabling such a profile.
+
+<a id="abstention"></a>
+## How should a contest report an abstention?
+
+**Proposed for future multi-contest ballots.** A member wants to vote for directors and treasurer while declining to choose a president. Offer **Abstain from this contest** alongside the scoring form. Keep the choice private. Show “President — abstained” on the private review screen and allow correction before commitment. Keep scores and abstention mutually exclusive. Ask before clearing scores. A missing answer prompts review and never silently becomes an abstention.
+
+### Worked report for one election with three contests
+
+Ten synthetic members each cast one ballot and all are eligible for all three contests. One member explicitly abstains for president and scores the other two contests. Everyone else scores all three. The table illustrates internal accounting with two finalists per contest. Small counts require [disclosure review](QUESTIONS.md#q-08) before any public release.
+
+| Contest | Eligible cast ballots | Explicit abstentions | Scored | Prefer first finalist | Prefer second | Equal scores |
+|---|---:|---:|---:|---:|---:|---:|
+| President | 10 | 1 | 9 | 5 | 3 | 1 |
+| Directors | 10 | 0 | 10 | 6 | 4 | 0 |
+| Treasurer | 10 | 0 | 10 | 4 | 5 | 1 |
+
+**Read the first row.** Ten ballots include this contest. One explicitly abstains. Of nine scored ballots, five favor the first finalist, three favor the second and one scores both equally. The abstention contributes to neither round. Count the member once in election participation. Never sum the three rows to report 30 voters.
+
+**Review checks.** Reject a report that adds the abstention to equal scores or counts it twice. Reject an attempt containing both scores and abstention for one contest. Changing the president choice must leave the other two contests intact. Exclude ineligible members from that contest’s denominator. If future rules allow skipped or invalid contests, reconcile those categories separately. Never deduce abstentions by subtraction from the runoff alone.
+
+**Encrypted evidence still needed.** Before adopting this feature, define how to prove each eligible entry contains either valid scores or an abstention, exclude abstentions from both rounds and verify the accounting totals without opening individual choices. Keep the decision off public receipts and identity records. Never publish linked patterns of abstention across contests.
+
+### What did the voter actually communicate?
+
+| Observation | Interpretation |
+|---|---|
+| No ballot cast | No participation recorded through a cast ballot. The reason is unknown. |
+| Candidate left blank | [Published STAR rules](https://www.starvoting.org/blank_vs_zero) count this as zero. [FR-02.2](FSD.md#fr-02-2) currently requires an explicit score. [Q-04](QUESTIONS.md#q-04) considers changing that input rule. |
+| Every score explicitly zero | A scored ballot with zero points and equal finalist scores. See [FT-30](TESTS.md#ft-30). |
+| Both finalists receive 5 | Equal runoff scores even though the voter awarded both maximum points. |
+| Explicit contest abstention | Record a deliberate choice to sit out this contest. The voter gives no reason. |
+| Candidate-level “no opinion” | Deferred. Giving A 1 and B 0 favors A over B. Omitting that comparison would change the rule and require new denominators and proofs. |
+| None of the Above (NOTA) | A separate proposal to reject the field. Decide what happens if it wins before considering adoption. |
+| Protest | A possible motivation. Never infer it from a blank, an abstention or [a low score pattern](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/protest_vote.html). |
+
+A completely unmarked ballot alone establishes neither intent nor validity. Use the declared rules. Once blanks and zeros have been encoded identically, the tally cannot distinguish them. Avoid collecting extra personal signals solely to subdivide the report.
+
+**Quorum check.** With 100 eligible people and three participating, report 3% participation. A declared minimum of 50 participants fails even with a unanimous 3–0 runoff. Without a minimum, low turnout alone does not invalidate the arithmetic. Specify separately whether abstentions count toward each [quorum](#participation).
+
+<a id="selection-limits"></a>
+## Two seats · Must I support two candidates?
+
+**Recommendation for Bloc STAR.** Leave “Require full vote” and limits on positive scores out of the standard method. Say “Two seats will be filled. Score each candidate from 0 to 5. You may give any number of candidates the same score.” An explicit zero satisfies score entry. There is no minimum number of positive scores.
+
+In the [N-of-M glossary](https://electionsecurityglossary.com/glossary/n-of-m-voting), M counts available choices and N is the vote allowance. Specify seats separately. “Choose up to two” permits one choice. “Choose exactly two” requires two. Neither instruction describes [STAR scoring](https://www.starvoting.org/faq). Three positive scores in a two-seat Bloc STAR contest are valid.
+
+### BLOC-07 · Can a limit change who wins?
+
+Try the same three voters twice. In the experimental column each keeps only the two highest scores and voluntarily changes the others to zero. Never silently rewrite an actual ballot.
+
+| Voter | Original A, B, C, D | Experimental A, B, C, D |
+|---|---|---|
+| 1 | 1, 4, 3, 5 | 0, 4, 0, 5 |
+| 2 | 4, 5, 3, 1 | 4, 5, 0, 0 |
+| 3 | 3, 2, 4, 1 | 3, 0, 4, 0 |
+| Totals | 8, 11, 10, 7 | 7, 9, 4, 5 |
+| Seat 1 | B beats C 2–1 | B beats A 2–1 |
+| Seat 2 after removing B | C beats A 2–1 | A beats D 2–1 |
+
+The second seat changes from C to A. Keep this as a sandbox comparison. The scoring restriction changes what voters can express even with identical tally software.

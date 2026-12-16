@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**71 requirement IDs · 62 test definitions · 120 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**71 requirement IDs · 63 test definitions · 124 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -17,7 +17,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-01.5](../FSD.md#fr-01-5) | [FT-02](../TESTS.md#ft-02) |
 | [FR-01.6](../FSD.md#fr-01-6) | [FT-03](../TESTS.md#ft-03), [NT-06](../TESTS.md#nt-06) |
 | [FR-02.1](../FSD.md#fr-02-1) | [FT-04](../TESTS.md#ft-04) |
-| [FR-02.2](../FSD.md#fr-02-2) | [FT-04](../TESTS.md#ft-04) |
+| [FR-02.2](../FSD.md#fr-02-2) | [FT-04](../TESTS.md#ft-04), [FT-30](../TESTS.md#ft-30) |
 | [FR-02.3](../FSD.md#fr-02-3) | [FT-05](../TESTS.md#ft-05), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
 | [FR-02.4](../FSD.md#fr-02-4) | [FT-05](../TESTS.md#ft-05), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
 | [FR-02.5](../FSD.md#fr-02-5) | [FT-06](../TESTS.md#ft-06) |
@@ -30,12 +30,12 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-03.6](../FSD.md#fr-03-6) | [FT-09](../TESTS.md#ft-09) |
 | [FR-03.7](../FSD.md#fr-03-7) | [FT-07](../TESTS.md#ft-07) |
 | [FR-04.1](../FSD.md#fr-04-1) | [FT-10](../TESTS.md#ft-10) |
-| [FR-04.2](../FSD.md#fr-04-2) | [FT-09](../TESTS.md#ft-09), [FT-11](../TESTS.md#ft-11) |
-| [FR-04.3](../FSD.md#fr-04-3) | [FT-11](../TESTS.md#ft-11), [FT-21](../TESTS.md#ft-21) |
+| [FR-04.2](../FSD.md#fr-04-2) | [FT-09](../TESTS.md#ft-09), [FT-11](../TESTS.md#ft-11), [FT-30](../TESTS.md#ft-30) |
+| [FR-04.3](../FSD.md#fr-04-3) | [FT-11](../TESTS.md#ft-11), [FT-21](../TESTS.md#ft-21), [FT-30](../TESTS.md#ft-30) |
 | [FR-04.4](../FSD.md#fr-04-4) | [FT-11](../TESTS.md#ft-11) |
 | [FR-04.5](../FSD.md#fr-04-5) | [FT-12](../TESTS.md#ft-12) |
 | [FR-04.6](../FSD.md#fr-04-6) | [FT-12](../TESTS.md#ft-12), [FT-22](../TESTS.md#ft-22) |
-| [FR-04.7](../FSD.md#fr-04-7) | [FT-11](../TESTS.md#ft-11), [FT-21](../TESTS.md#ft-21), [FT-23](../TESTS.md#ft-23), [FT-24](../TESTS.md#ft-24) |
+| [FR-04.7](../FSD.md#fr-04-7) | [FT-11](../TESTS.md#ft-11), [FT-21](../TESTS.md#ft-21), [FT-23](../TESTS.md#ft-23), [FT-24](../TESTS.md#ft-24), [FT-30](../TESTS.md#ft-30) |
 | [FR-04.8](../FSD.md#fr-04-8) | [FT-11](../TESTS.md#ft-11), [FT-21](../TESTS.md#ft-21) |
 | [FR-04.9](../FSD.md#fr-04-9) | [FT-12](../TESTS.md#ft-12) |
 | [FR-04.10](../FSD.md#fr-04-10) | [FT-12](../TESTS.md#ft-12) |
@@ -137,6 +137,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | <a id='map-ft-27'></a>[FT-27](../TESTS.md#ft-27) | [T](../TESTS.md#method-t) | [FR-01.1](../FSD.md#fr-01-1), [FR-05.2](../FSD.md#fr-05-2), [FR-05.3](../FSD.md#fr-05-3), [FR-05.4](../FSD.md#fr-05-4) |
 | <a id='map-ft-28'></a>[FT-28](../TESTS.md#ft-28) | [D](../TESTS.md#method-d) | [FR-03.2](../FSD.md#fr-03-2), [FR-06.1](../FSD.md#fr-06-1), [FR-06.2](../FSD.md#fr-06-2), [FR-08.1](../FSD.md#fr-08-1), [SEC-018](../FSD.md#sec-018) |
 | <a id='map-ft-29'></a>[FT-29](../TESTS.md#ft-29) | [A](../TESTS.md#method-a) | [FR-05.2](../FSD.md#fr-05-2), [FR-05.4](../FSD.md#fr-05-4), [FR-05.5](../FSD.md#fr-05-5) |
+| <a id='map-ft-30'></a>[FT-30](../TESTS.md#ft-30) | [T](../TESTS.md#method-t) | [FR-02.2](../FSD.md#fr-02-2), [FR-04.2](../FSD.md#fr-04-2), [FR-04.3](../FSD.md#fr-04-3), [FR-04.7](../FSD.md#fr-04-7) |
 | <a id='map-nt-02'></a>[NT-02](../TESTS.md#nt-02) | [T](../TESTS.md#method-t), [A](../TESTS.md#method-a) | [NFR-02](../FSD.md#nfr-02) |
 | <a id='map-nt-03'></a>[NT-03](../TESTS.md#nt-03) | [T](../TESTS.md#method-t) | [NFR-03](../FSD.md#nfr-03) |
 | <a id='map-nt-06'></a>[NT-06](../TESTS.md#nt-06) | [A](../TESTS.md#method-a), [T](../TESTS.md#method-t) | [FR-01.6](../FSD.md#fr-01-6), [NFR-03](../FSD.md#nfr-03) |
