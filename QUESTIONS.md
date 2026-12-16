@@ -740,6 +740,28 @@ Apply current election permissions before building organization choices, search 
 
 **Counterexamples for design review.** Two eligible residents share one network address. Both must be able to vote. One resident submits twice from different networks using the same entitlement. At most one ballot may count. An IP-only rule can fail both checks. See [RFC 6269 on address sharing](https://www.rfc-editor.org/rfc/rfc6269.html). A correct encrypted sum cannot repair an invalid electorate.
 
+<a id="response-limit"></a>
+#### What does a limit of 42 measure?
+
+[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](practice.html) runs locally and collects nothing.
+
+**Proposed wording for a shared demonstration**
+
+> **Maximum responses** · 42
+>
+> Anyone with the link can respond more than once. This exercise closes after 42 accepted responses or when the facilitator ends it, whichever comes first.
+
+Offer this choice only for a repeatable open-link exercise without a voter list. Use a positive whole number or choose **No response limit** explicitly. A very large number still sets a limit. A forecast of expected attendance should never close the exercise.
+
+| Try this in the example | Expected observation |
+|---|---|
+| At 41, someone opens the page or submits an invalid response. | Still open with 41 accepted responses. |
+| Two valid responses arrive together for the last place. | Accept exactly one and close in the same operation. Tell the other participant their response was excluded. |
+| Submit again after automatic closure. | Show “Closed · 42 responses received.” The total stays at 42. |
+| Start another round and end it manually at 17. | Keep 17 responses and record that the facilitator ended the round. |
+
+**Ask the class.** Could 21 people each responding twice produce the same count as 42 people responding once? Could one person fill every slot? Yes to both. Report responses only. Distinct participants, turnout and quorum remain unknown. See [eligibility](#q-38) and [scheduled closing](#scheduled-status) for elections.
+
 **Defer** automatic account provisioning, parent and subsidiary hierarchies, unrestricted cross-organization dashboards, branded links and ten-character naming rules. Revisit when a concrete workflow requires them. Holding an administrative role alone grants no voting entitlement, trustee share or right to open ballots.
 
 **Affects.** FR-01.1, SEC-001 and SEC-007. These exercises are proposals outside active test coverage. Who can appoint a replacement if the only administrator is unavailable, and who checks that appointment?
