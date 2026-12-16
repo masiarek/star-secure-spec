@@ -22,15 +22,12 @@ for (const [key, item] of Object.entries(examples)) {
 
 const params = new URLSearchParams(location.search);
 const initialReport = params.get('report');
-// The Library hosts a separate practice exercise. Only pass view preferences.
-function openBloc() {
-  const url = new URL(el('other-lab').href);
-  if (el('show-charts').getAttribute('aria-pressed') === 'true') url.searchParams.set('report','steps');
-  el('method').value = 'star';
-  location.assign(url);
-}
+// Only the view follows the method menu. The header links open fresh tabs.
 el('method').onchange = () => {
-  if (el('method').value === 'bloc') openBloc();
+  const target = new URL(el('lab-'+el('method').value).href);
+  if (el('show-charts').getAttribute('aria-pressed') === 'true') target.searchParams.set('report','steps');
+  el('method').value = 'star';
+  location.assign(target);
 };
 // Keep the original shared advanced-report link on its ice cream example.
 const requested = params.get('scenario') ?? (initialReport === 'advanced' ? 'surprise' : null);

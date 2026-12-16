@@ -8,7 +8,13 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
-The **Voting method** menu connects two sets of lessons. **Single Winner STAR Voting** opens here and fills one seat. **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** opens the Library’s separate practice page. The **Try Bloc STAR ↗** link at the bottom opens a new tab so you can keep your edits here. Start with two winners or change the number of seats. Each winner leaves the field, then all the ballots count again for the next seat. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner. [Q-34](../QUESTIONS.md#q-34) stays open.
+Use **Voting method** to switch lessons in the same tab. The links at the top open separate tabs so you can keep your edits while comparing methods.
+
+- **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
+- **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
+- **[Approval Voting](https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html)** uses checkboxes. Each check gives that choice one approval. The highest total wins the single seat. The Lab uses the boxes you check. The [method comparison](../METHODS.md) on a STAR result estimates approvals from scores.
+
+The Library hosts both additional labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
