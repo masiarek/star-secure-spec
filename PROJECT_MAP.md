@@ -19,6 +19,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Hosting, email costs, billing, sponsorship, donations | Open | [Q-36 · Keeping the service free](QUESTIONS.md#operating-costs) |
 | Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |
 | Results viewing, administrator access, live totals, secret ballot, show of hands | Open | [Q-08 · Who sees results and when](QUESTIONS.md#results-viewing) |
+| Primary contact for voters, help email, Reply-To, SMS notices | Open | [Q-36 · Who answers voters’ questions?](QUESTIONS.md#voter-contact) |
 | Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
