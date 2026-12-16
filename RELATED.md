@@ -58,6 +58,10 @@ Repeat the example in [display order](#candidate-order) C, A, B. Enter 3, 2, 5. 
 
 [BetterVoting issue 335](https://github.com/Equal-Vote/bettervoting/issues/335) discussed fixed and randomized displays. This historical example raises a test question for Secure STAR. It adds no administrator setting or default to the FSD.
 
+[BetterVoting issue 621](https://github.com/Equal-Vote/bettervoting/issues/621) describes an organizer surprised to see names shuffled after entering them in the order drawn by lot. **Proposed practice default — Keep order as entered.** Show this choice beside the candidates, with **Shuffle for this exercise** off. Preview the order before confirming. Alphabetical sorting would also change a drawn sequence.
+
+**Trainer check.** Draw C, A, B and enter that order. Ask a second administrator to reopen the draft. Both previews should show C, A, B even if their [dashboard preferences](QUESTIONS.md#admin-preferences) differ. Select shuffle explicitly for a separate rehearsal and explain why the next preview could still show C, A, B. A testing switch such as `FORCE_DISABLE_RANDOM_CANDIDATES` should never silently override the reviewed contest policy. Leave any binding election default open.
+
 [Can the same draw also break a tie?](QUESTIONS.md#ballot-order-draw)
 
 **Keep two orders distinct.** The [frozen election context](FSD.md#fr-01-1) lists candidate IDs in a fixed sequence for encryption and verification. A display policy determines which name the voter sees first. [Sandbox exercises](ROADMAP.md#sandbox-copies) use a repeatable order. Any future rotation policy needs separate review for accessibility, fairness and ballot secrecy.
