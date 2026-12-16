@@ -53,4 +53,4 @@ Rebuilding the aggregates is necessary but not sufficient.
 - **empty** tests a fully challenged contest. No winner can be inferred.
 - **scored_runoff_tie** tests a runoff tie between finalists with different score totals: Ash 8, Birch 4, preferences 1 to 1. This draft stops with UNRESOLVED_TIE. STAR's published tie-breaker would elect Ash, the finalist with the higher score ([Q-03](QUESTIONS.md#q-03)).
 
-[Machine-readable answers](data/expected.json) · [Full test plan](TESTS.md)
+[Worked answers](data/RESULTS.md) · [Machine-readable answers](data/expected.json) · [Full test plan](TESTS.md)

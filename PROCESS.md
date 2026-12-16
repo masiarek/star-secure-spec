@@ -45,4 +45,4 @@ Under the [two research profiles](FSD.md#scope), paper, polling-place and manage
 
 ## Maintaining this baseline
 
-The [documentation checker](https://github.com/masiarek/star-secure-spec/blob/main/traceability/check.py) validates the links between recognized IDs and recomputes synthetic arithmetic. GitHub runs it on pushes and pull requests. It never produces election verification evidence. For the broader method see [Requirements Lab on GitHub](https://github.com/masiarek/requirements-guide).
+The [documentation checker](https://github.com/masiarek/star-secure-spec/blob/main/traceability/check.py) validates the links between recognized IDs and recomputes synthetic arithmetic. Run `python3 traceability/check.py --write` to regenerate the [answer key](data/RESULTS.md) and traceability matrix. GitHub runs the checker on pushes and pull requests. It never produces election verification evidence. For the broader method see [Requirements Lab on GitHub](https://github.com/masiarek/requirements-guide).

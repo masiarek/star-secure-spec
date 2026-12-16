@@ -47,4 +47,4 @@ A unanimous aggregate reveals the group's shared preference. A one-ballot aggreg
 - [Counting under encryption](https://masiarek.github.io/star-voting-library/07_Concepts/topics/homomorphic_tallying.html) explains the two rounds, the pairwise matrix and alternative disclosure models.
 - [STAR rules](https://www.starvoting.org/star) and [BetterVoting](https://bettervoting.com/) provide context for the voting method.
 - [ElectionGuard comparison](ELECTIONGUARD.md) separates aggregate verification from STAR-specific consistency proofs.
-- [Expected answers](data/expected.json) use the keys same_totals_x and same_totals_y. FT-21 tests the rule. FT-22 tests the proposed representation. AT-03b tests a changed runoff set. AT-18 tests changed dispositions.
+- [Expected answers](data/RESULTS.md#same_totals_x) use the keys same_totals_x and same_totals_y. FT-21 tests the rule. FT-22 tests the proposed representation. AT-03b tests a changed runoff set. AT-18 tests changed dispositions.
