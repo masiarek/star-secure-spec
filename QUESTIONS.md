@@ -13,7 +13,7 @@ Keep Q IDs stable.
 | Encrypted runoff | [Q-21](#q-21) Can the second round be verified without opening individual scores? |
 | Future scope | [Q-34](#q-34) Bloc STAR and multiple seats · [Q-36](#q-36) Organizations and administrators |
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
-| Voter flow | [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
+| Voter flow | [Q-38](#q-38) Ballot access · [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
 | Scope and law | [Q-11](#q-11) Write-ins and many contests · [Q-13](#q-13) Provisional and emergency ballots · [Q-19](#q-19) Jurisdiction |
 | Engineering | [Q-15](#q-15) Verifier independence · [Q-17](#q-17) Number of candidates · [Q-18](#q-18) Name · [Q-20](#q-20) Cryptographic suite |
@@ -577,6 +577,33 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 **Exercise.** In America/New_York, 8 March 2026 at 02:30 does not exist. On 1 November 2026 at 01:30 the administrator must distinguish UTC−04:00 (05:30 UTC) from UTC−05:00 (06:30 UTC). The two choices are an hour apart. See [FT-31](TESTS.md#ft-31).
 
 **Still open.** Decide whether manual opening is supported, which clock and event establish timely acceptance, how to handle submissions in progress at closing and who may authorize a change after opening. Preserve [FR-01.4](FSD.md#fr-01-4) for revisions after freeze and before voting.
+
+<a id="q-38"></a>
+## Q-38 · Does a private invitation make an election secure?
+
+**Recommendation for remote research.** Describe the entry route under “How voters reach the ballot”. Avoid a High, Medium or Low integrity switch. Every route must meet the same [eligibility and secrecy requirements](FSD.md#sec-001). The credential protocol remains open.
+
+**Example.** Everyone in the HOA can visit `/m/oak-hill/board-2027`. The organization and election identifiers together locate the sign-in page. They are public and identical for everyone. An individual access key is separate. If it is a membership number, treat it as an identifier. Never use an address, membership number or existing school username as a secret.
+
+| Proposed route | Review decision |
+|---|---|
+| Shared page with individual authentication | Study this first. Verify eligibility for this election separately from the public address. |
+| Individual invitation link | Study delivery and recovery. A forwarded invitation can reach another person. Keep secrets out of logs, analytics and receipts. |
+| Administrator knows every access key and password | Reject. An administrator could submit the only counted ballot for an absent member. A duplicate check would still pass. |
+| Open link with unrestricted submissions | [Rejected for election use](#quick-polls). Keep synthetic exercises separate. |
+
+**When does the right to vote end?** Opening an invitation or viewing a ballot leaves the entitlement available. A challenge permits a fresh attempt. A confirmed CAST ends voting under [FR-03.5](FSD.md#fr-03-5). No editing after cast. If the response is lost, [resolve the pending attempt](#q-35) before authorizing another. A replacement credential must never create a second entitlement.
+
+**What can each check establish?**
+
+- HTTPS with TLS protects the connection. A compromised endpoint can still mishandle a selection. See [NIST authentication threats](https://pages.nist.gov/800-63-4/sp800-63b/security/).
+- Homomorphic encryption supports combining encrypted scores. It cannot determine whether an eligible voter supplied a score.
+- A [signed receipt](FSD.md#sec-002) lets the voter check a record fingerprint. Verify CAST status and the [complete tally](FSD.md#sec-003) separately. A private results URL alone proves none of these.
+- Limit participation records to an authorized purpose. Keep voter identities, invitation data and credentials out of ballot records. Review timing, exports, logs and receipt lookups together for links to voters. An administrator dashboard needs separate disclosure rules.
+
+**Open review.** Who independently checks enrollment and credential reissue? What evidence detects an administrator redirecting an invitation to themselves? How can reviewers reconcile eligible participation without reconstructing who cast which ballot? See [AT-20](TESTS.md#at-20) and [AT-21](TESTS.md#at-21).
+
+**Historical context.** The [BetterVoting discussion on ballot security](https://github.com/Equal-Vote/bettervoting/issues/93#issuecomment-1972481957) records a design change and further work under consideration. It provides no validation of Secure STAR or assurance about another product’s current behavior.
 
 ## Ideas worth trying
 
