@@ -956,6 +956,17 @@ These labels are a proposal for the [dashboard](#dashboard-filters). Keep [fundi
 
 **Credential custody.** Study system-generated credentials hidden from administrators. Hiding a field on screen is insufficient if one operator can export secrets, change recipients or reset access unchecked. Review issuance, delivery, support tools and recovery together. Independent voter authentication and dispute handling remain open questions.
 
+<a id="blank-roster-lines"></a>
+### Why did four pasted addresses produce five voter rows?
+
+[BetterVoting issue 625](https://github.com/Equal-Vote/bettervoting/issues/625) showed an extra row with an empty email field. A trailing line break was suspected. Try this proposed check with an empty practice roster.
+
+1. Paste `voter01@example.invalid` through `voter04@example.invalid`, one per line. Repeat with a final Enter, then with blank lines and spaces between entries. Try both Unix and Windows line endings.
+2. Expect **4 contacts to review** each time. Trim surrounding whitespace and skip empty lines before assigning any IDs. Blank input alone should show zero contacts and disable **Add**. Previewing sends nothing and leaves the roster unchanged.
+3. Replace the third address with `voter03`. Preserve the original line numbers, flag the malformed entry and let the organizer correct it before adding the batch. After correction and confirmation, expect four contacts and no blank record.
+
+**What if a row already has a voter ID?** A spreadsheet row containing `member03` and a blank email has information. Preserve that row. Flag the missing address if email is required, or check the selected alternative delivery channel. Never shift the next address up to fill the gap. Reconcile [voting entitlements](#shared-contacts) separately before issuing invitations.
+
 <a id="missing-invitation"></a>
 **A voter missed the invitation. Should support show the access key?**
 

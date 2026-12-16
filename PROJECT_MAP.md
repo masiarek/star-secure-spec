@@ -28,6 +28,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Results viewing, administrator access, live totals, secret ballot, show of hands | Open | [Q-08 · Who sees results and when](QUESTIONS.md#results-viewing) |
 | Primary contact for voters, help email, Reply-To, SMS notices | Open | [Q-36 · Who answers voters’ questions?](QUESTIONS.md#voter-contact) |
 | Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
+| Paste voter list, blank email, trailing newline, missing contact | Proposed | [Q-38 · Four addresses and five rows](QUESTIONS.md#blank-roster-lines) |
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Voter limit, maximum responses, classroom demo, automatic closure | Open | [Q-36 · What does 42 measure?](QUESTIONS.md#response-limit) |
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
