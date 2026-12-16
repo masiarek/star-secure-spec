@@ -49,6 +49,11 @@ hr{border:0;border-top:1px solid #dae3e3;margin:18px 0}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
+.public-results{border-top:1px solid #dae3e3;margin-top:14px;padding-top:12px}
+.public-results a{display:inline-flex;align-items:center;gap:8px;font-weight:650;text-underline-offset:3px}
+.public-results a:hover{color:#064d45}
+.public-results svg{flex:none}
+.public-results small{display:block;font-size:14px;margin-top:3px}
 footer{padding:19px 0;font-size:14px}
 a{color:#086859}
 @media(max-width:960px){
@@ -92,9 +97,12 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 #details .grid{max-height:35vh}
 #details th{position:sticky;top:0;background:#eef6f4;padding:6px}
 
-.reports{display:grid;grid-template-columns:1fr 1.25fr 1.6fr 1.3fr;gap:10px}
-.reports button,.more{border:1px solid #bad2cf;background:white;padding:11px 8px;text-decoration:none}
-.reports button:hover,.more:hover{background:#e9f5f2}
+.reports{display:grid;grid-template-columns:.85fr 1.25fr 1.6fr 1.32fr 1.2fr;gap:10px}
+.reports button,.reports a,.more{border:1px solid #bad2cf;background:white;padding:11px 8px;text-decoration:none}
+.reports a{border-radius:9px;font-weight:600;text-align:center;align-content:center;padding-block:6px}
+.reports a:not([href]){display:none}
+.reports small{display:block;color:#50616b;font-size:12px;font-weight:500}
+.reports button:hover,.reports a:hover,.more:hover{background:#e9f5f2}
 #advanced{background:#e3efec;border-color:#a6c8c1;color:#174b46}
 #advanced:hover{background:#d1e8e2}
 .resources{margin-top:16px}
@@ -123,10 +131,11 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 .advanced .methods th{white-space:nowrap}
 @media(max-width:960px){
  .reports{grid-template-columns:1fr 1fr}
+ .reports a{grid-column:1/-1}
 }
 @media(max-width:540px){
  .reports{grid-template-columns:1fr;gap:6px}
- .reports button{text-align:left;padding-inline:14px}
+ .reports button,.reports a{text-align:left;padding-inline:14px}
  .advanced form{padding:10px 12px}
  .advanced #details{padding:0 12px 18px}
  .advanced section,.advanced #details th{font-size:13px}
