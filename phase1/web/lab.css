@@ -3,11 +3,8 @@ body{margin:0;background:#f5f6f2;color:#50616b;font:16px/1.45 system-ui,sans-ser
 .wrap{width:min(1110px,94%);margin:auto}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header{background:#102d38;color:white;padding:12px 0;font-size:14px}
-header strong{font-size:19px;letter-spacing:.02em}
-.star{color:#ffcf70;font-size:23px;margin-right:5px}
 .intro{margin:24px 0}
 h1,h2,strong{color:#132f39}
-header strong{color:white}
 h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.2;letter-spacing:-.045em}
 h2{margin:0;font-size:21px;letter-spacing:-.025em}
 p{margin:5px 0 13px}
@@ -148,6 +145,7 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 
 header nav{display:flex;gap:8px 24px;justify-content:center;flex-wrap:wrap}
 header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
+header .create{margin-right:auto;margin-left:8px;font-weight:600}
 header a:hover{color:#ffcf70}
 #position{font-variant-numeric:tabular-nums}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
@@ -163,8 +161,8 @@ header a:hover{color:#ffcf70}
 #lessons summary{cursor:pointer;font-weight:650;color:#086859;padding:4px 0}
 #lessons details[open]{background:#f6f8f6;border-radius:10px;padding:10px 15px}
 #lessons a{font-weight:650;text-underline-offset:3px}
-@media(max-width:960px){
- header nav{order:1;flex-basis:100%;gap:6px 16px}
+@media(max-width:800px){
+ header nav{flex-basis:100%;gap:6px 16px}
 }
 @media(max-width:540px){
  header nav{font-size:13px;gap:6px 12px}
