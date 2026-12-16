@@ -17,6 +17,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Active administrator, navigation bar, initials, last login | Open | [Q-36 · Which account is active?](QUESTIONS.md#active-account) |
 | Dashboard, organization filter, election number, Test or Live, closed elections | Open | [Q-36 · Dashboard examples](QUESTIONS.md#dashboard-filters) |
+| Large election rehearsal, voter import errors, delivery retries, simulated payments | Proposed | [Q-36 · Practice with 25 voters](QUESTIONS.md#large-election-rehearsal) |
 | Support levels, fee waiver, Needs payment, fundraising platforms | Open | [Q-36 · Support and funding review](QUESTIONS.md#support-options) |
 | Hosting, email costs, billing, sponsorship, donations | Open | [Q-36 · Keeping the service free](QUESTIONS.md#operating-costs) |
 | Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |

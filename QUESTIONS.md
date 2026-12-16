@@ -709,6 +709,21 @@ Give designated staff a queue of outstanding requests across organizations. Show
 
 Check coverage before confirming the schedule. Compare actual usage with the estimate afterward to plan future capacity. A late invoice must never stop voting, delay results or block access to evidence.
 
+<a id="large-election-rehearsal"></a>
+### How can a trainer rehearse a large election with 25 voters?
+
+Use a paper exercise or an isolated simulator with a local outbox and simulated payments. No mailbox accounts, outgoing messages or charges are needed. Ask the trainee to predict each outcome before revealing the answer.
+
+| Exercise | Expected outcome under the example rules |
+|---|---|
+| Set the practice allowance to 20 eligible voters. Try 19, 20 and 21. | Only 21 triggers a capacity review. A custom request needs a scope review even at 19. Assess the consequences of an error and the evidence needed at every size. |
+| Generate 25 distinct voter IDs and addresses from `voter01@example.invalid` to `voter25@example.invalid`. Remove the @ from rows 7 and 12. Give row 25 the ID from row 1. | Preview 22 valid rows. Flag two malformed addresses and one repeated ID. Keep row 1. Send nothing. [Two voters sharing a mailbox](#shared-contacts) is a separate case. |
+| Correct the three rows and import again. Simulate one bounce and retry that invitation once. | Count 25 eligible voters, 25 initial invitations and 26 delivery attempts. The retry uses the same voting entitlement. |
+| Have 17 voters submit ballots covering three contests. | Under the example pricing model, count 25 eligible voters once across all contests. Ask the trainee to explain why neither turnout nor delivery attempts determine this estimate. |
+| Simulate an agreed fee, a failed payment, a successful retry and a repeated success notice. Then try a separate approved waiver. | Failure leaves **Needs payment**. Success records coverage once. A waiver gives coverage without payment. The election stays in draft throughout. |
+
+The allowance, pricing basis and waiver policy remain open. The exercise checks decisions and counts. To measure actual capacity, run a separate [capacity study](CAPACITY.md) with synthetic workloads such as 1,000 and 10,000 ballots and measure bulk invitation processing separately.
+
 ### Where could voluntary donations go?
 
 Start with a willing nonprofit’s existing donation page. Confirm who receives the funds, which expenses they will cover and how spending will be reported. A North Carolina nonprofit could be considered on the same terms. No recipient has been selected.
