@@ -22,9 +22,9 @@ export function comparisons(report, ballots) {
   }
   compare('Score', scores, 'Most stars');
   compare('Approval', approvals, 'Each score of 3 or more counts as approval');
-  if (ambiguous) rows.push(['Choose-One', 'Unknown', 'A ballot has tied favorites']);
-  else if (!first.some(Boolean)) rows.push(['Choose-One', 'No votes', 'All scores are zero']);
-  else compare('Choose-One', first, 'One vote for a unique favorite. All-zero rows abstain.');
+  if (ambiguous) rows.push(['Plurality', 'Unknown', 'A ballot has tied favorites']);
+  else if (!first.some(Boolean)) rows.push(['Plurality', 'No votes', 'All scores are zero']);
+  else compare('Plurality', first, 'One vote for a unique favorite. All-zero rows abstain.');
   const totals = names.map((name,i) => [name, scores[i], approvals[i], ambiguous ? '—' : first[i]]);
   return {rows, totals};
 }

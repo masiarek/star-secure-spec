@@ -1,5 +1,5 @@
 // The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
-// Each lotOrder is Results[0].perm from the Library's frozen BetterVoting
+// Each lotOrder is the corresponding race’s Results entry (perm) from the Library's frozen BetterVoting
 // export for that ID, translated to names. Reuse it for edits and Undo.
 export const examples = {
   snacks: {
@@ -99,6 +99,38 @@ export const examples = {
     tip: 'Can a single ballot change the finalists?',
     lesson: 'Peach trails Lime by one star. Give Peach 5 stars and watch which two flavors reach the runoff.',
     add: [5,0,0,0]
+  },
+  chocolate: {
+    title: 'Chocolate · Split vote',
+    betterVotingId: '9cff2d',
+    lotOrder: ['Milk','Vanilla','Dark'],
+    libraryPath: 'method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',
+    publicNote: 'BetterVoting · Race 2. Public votes can change the charts.',
+    objective: 'Find out what the first choices leave out.',
+    names: ['Milk','Dark','Vanilla'],
+    rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
+    plurality: 'Vanilla wins Plurality 3–2–2. Four voters rate both chocolates above Vanilla.',
+    tip: 'Why does Milk Chocolate win?',
+    lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
+    add: [0,0,5]
+  },
+  pets: {
+    title: 'Pets · 22 voters',
+    betterVotingId: 'ykjjhy',
+    lotOrder: ['Fish','Dog','Cat'],
+    libraryPath: 'method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star',
+    publicNote: 'BetterVoting · Race 4. Public votes can change the charts.',
+    objective: 'Trace how voters whose favorite misses the runoff can still decide the winner.',
+    names: ['Dog','Cat','Fish'],
+    rows: [
+      ...Array.from({length:9},()=>[5,3,1]),
+      ...Array.from({length:7},()=>[0,3,5]),
+      ...Array.from({length:6},()=>[0,5,3])
+    ],
+    plurality: 'Dog wins Plurality with 9 of 22 votes. All nine Dog voters rate Cat above Fish.',
+    tip: 'Whose ballots put Cat ahead?',
+    lesson: 'The first nine voters like Dog best. Each gives Cat 3 stars and Fish 1, so all nine prefer Cat in the runoff. Add a voter who only gives stars to Dog. Does the runoff change?',
+    add: [5,0,0]
   },
   empty: {
     title: 'Bakery · Start empty',

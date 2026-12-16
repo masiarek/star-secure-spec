@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=12';
-import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=14';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=13';
+import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
 import {practiceCount} from './tiebreaks.mjs?v=1';
 
 const el = id => document.getElementById(id);
@@ -14,7 +14,8 @@ let names, example;
 let tally, ballots;
 const undoHistory = [];
 const scenario = el('scenario');
-const libraryPages = 'https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/';
+const library = 'https://masiarek.github.io/star-voting-library/';
+const libraryPages = '01_STAR/02_Examples/voting_lab/cases/cases_pages/';
 
 for (const [key, item] of Object.entries(examples)) {
   scenario.add(new Option(item.title, key));
@@ -22,9 +23,10 @@ for (const [key, item] of Object.entries(examples)) {
 
 const params = new URLSearchParams(location.search);
 const initialReport = params.get('report');
-// Only the view follows the method menu. The header links open fresh tabs.
+// Paired examples share a lesson key, never the learner’s ballots.
 el('method').onchange = () => {
   const target = new URL(el('lab-'+el('method').value).href);
+  if (example?.plurality && el('method').value === 'plurality') target.searchParams.set('scenario',scenario.value);
   if (el('show-charts').getAttribute('aria-pressed') === 'true') target.searchParams.set('report','steps');
   el('method').value = 'star';
   location.assign(target);
@@ -87,7 +89,7 @@ function reset(replay = false) {
   el('bettervoting').href = 'https://bettervoting.com/'+example.betterVotingId+'/results';
   el('public-label').textContent = name+' · Public election';
   el('public-note').textContent = example.publicNote ?? 'Public votes can change the BetterVoting charts.';
-  el('hastings').href = libraryPages+example.libraryCase+'.html#what-the-engine-says';
+  el('hastings').href = library+(example.libraryPath ?? libraryPages+example.libraryCase)+'.html#what-the-engine-says';
   el('hastings-source').textContent = name+' · '+(example.rows.length ? 'Starting ballots' : 'Worked example');
   el('previous').title = 'Previous · '+scenario.options[neighbor(-1)].label;
   el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
@@ -99,6 +101,12 @@ function reset(replay = false) {
     th.textContent = label;
     if (!label) th.setAttribute('aria-label','Remove');
     el('headings').append(th);
+  }
+  if (example.plurality) {
+    const link = new URL(el('lab-plurality').href);
+    link.searchParams.set('scenario',scenario.value);
+    el('compare-plurality').href = link;
+    el('comparison').textContent = example.plurality;
   }
   el('tip').textContent = example.tip;
   el('try').textContent = example.next
@@ -132,6 +140,7 @@ function render() {
   scenario.selectedOptions[0].text = title;
   el('advanced').disabled = false;
   el('advanced').onclick = () => openAdvanced(title,report);
+  el('paired').hidden = !original || !example.plurality;
   el('references').hidden = !matchesStartingBallots(examples[scenario.value],ballots);
   el('lesson').textContent = (original ? '' : 'Original example · ') + example.lesson;
   el('count').textContent = counted;
