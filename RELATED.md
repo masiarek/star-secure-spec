@@ -13,6 +13,23 @@ Use this directory to find examples when a requirement is unclear. The [STAR Sec
 | [Equal-Vote/bettervoting source](https://github.com/Equal-Vote/bettervoting/) | Which object owns the candidate list, voting method and number of winners? |
 | [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) | Which small example would expose a misleading result display? |
 
+<a id="review-or-receipt"></a>
+### What does a 1 mean on the review screen?
+
+[BetterVoting issue 518](https://github.com/Equal-Vote/bettervoting/issues/518) shows a voter deciding whether to submit. At this point the voter can still correct mistakes. Put the method in parentheses after each contest title and show what the voter selected in words. Only the STAR example is in the current single-contest draft.
+
+| Before submission | Example review text |
+|---|---|
+| Club president (STAR Voting) | Alex Lee (North Chapter) — 2 stars · Alex Lee (South Chapter) — 5 stars · Sam Ortiz — 3 stars |
+| Budget (Choose one · Plurality) | You selected “Yes — approve.” |
+| Party venue (Approval Voting) | You approved Garden Hall and River Room. Library Hall was unselected. |
+
+For STAR, keep every score, including zero. For a choose-one question, show “No” or “Abstain” only when the voter chose that answer. A blank contest can say “No selection.” For approval, an unchecked venue tells us only that it received no approval. The voter’s reason is unknown.
+
+**Try a correction.** Use [the two Alex Lees](#candidate-labels). Change South Chapter’s score from 5 to 4. Check that the screen and audio each report 4 for South and 2 for North. Offer **Edit scores** and **Continue to cast or challenge** under the [review procedure](FSD.md#fr-02-3).
+
+**After casting**, provide the [signed receipt](FSD.md#sec-002). Explain separately whether the encrypted record matches, whether it was cast and whether the tally was verified. Keep selections out of the receipt, email and lookup page. See [receipt examples](ROADMAP.md#receipt-exports).
+
 <a id="candidate-labels"></a>
 ### What if two candidates have the same name?
 

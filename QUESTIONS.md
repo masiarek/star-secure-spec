@@ -578,6 +578,25 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 
 **Affects.** FR-01, FR-03, FR-05, FR-06, FR-08, SEC-001, SEC-018. Recovery, independent intent verification and software independence remain unresolved.
 
+<a id="hybrid-voting"></a>
+### Can someone vote online or in person in the same contest?
+
+[BetterVoting issue 515](https://github.com/Equal-Vote/bettervoting/issues/515) proposes both channels. [Issue 723](https://github.com/Equal-Vote/bettervoting/issues/723) discusses importing ballots. Importing a file alone cannot establish which ballots belong in the count. The [current draft](FSD.md#scope) requires one profile per election. This is a future research exercise.
+
+**One voting right across both channels.** A member submits online, loses the confirmation and comes to the polling place. Can independent evidence distinguish an accepted ballot from a failed attempt? A confirmed cast consumes the entitlement. If the outcome is uncertain, preserve the claim for review without counting a second ballot or silently dropping the first. Repeat with simultaneous attempts, a disconnected polling place and a repeated import. Keep the eligibility decision separate from the voter’s choices.
+
+**One pair of finalists.** Split the [five invented cast ballots](data/RESULTS.md#base) into two groups. Leave the challenged ballot out. The breakdown below is for teaching only. Publishing small channel totals could reveal choices [by subtraction](#disclosure-review).
+
+| Example group | Ash | Birch | Cedar | Preference between the combined finalists |
+|---|---:|---:|---:|---|
+| In person · K92, P21, M08 | 15 | 8 | 2 | 3 for Ash |
+| Online · Z44, F32 | 0 | 10 | 4 | 2 for Birch |
+| Combined | 15 | 18 | 6 | Ash wins 3–2 |
+
+The online group alone would send Birch and Cedar to a runoff. Add the scores across both groups first. Then count preferences between Birch and Ash on every accepted ballot. The two local runoff reports compare different pairs, so their counts cannot be added.
+
+**Still open.** How would reviewers reconcile paper custody and independent electronic evidence, detect omissions or duplicates across channels and resolve a disputed cast without linking voters to choices? A paper audit of the in-person group alone cannot check the remote ballots.
+
 <a id="q-36"></a>
 ## Q-36 · Who runs the election when the administrator leaves?
 
