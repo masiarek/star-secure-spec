@@ -18,6 +18,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Support levels, fee waiver, Needs payment, fundraising platforms | Open | [Q-36 · Support and funding review](QUESTIONS.md#support-options) |
 | Hosting, email costs, billing, sponsorship, donations | Open | [Q-36 · Keeping the service free](QUESTIONS.md#operating-costs) |
 | Organization, roles, administrator, succession | Open | [Q-36 · Who manages elections?](QUESTIONS.md#q-36) |
+| Anonymity, audit access, CSV, publication batches, Publish results | Open | [Q-08 · Disclosure review](QUESTIONS.md#disclosure-review) |
 | Results viewing, administrator access, live totals, secret ballot, show of hands | Open | [Q-08 · Who sees results and when](QUESTIONS.md#results-viewing) |
 | Primary contact for voters, help email, Reply-To, SMS notices | Open | [Q-36 · Who answers voters’ questions?](QUESTIONS.md#voter-contact) |
 | Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
