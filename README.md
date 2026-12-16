@@ -1,6 +1,6 @@
 # STAR Secure · Election specification library
 
-**[Try a practice ballot →](practice.html)** · No account or invitation needed.
+**[Try a practice ballot →](https://masiarek.github.io/star-secure-spec/practice.html)** · No account or invitation needed.
 
 **[Walk through an administrator’s first election →](QUESTIONS.md#try-setup)** · Read a worked example without signing up.
 

@@ -34,7 +34,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Anonymous quick poll, IP address | Rejected | [Why open links fail](QUESTIONS.md#quick-polls) |
 | Finalized, Scheduled, Ready to run, Running, invitation timing, early close | Open | [Q-37 · Dashboard walkthrough](QUESTIONS.md#scheduled-status) |
 | Schedule, opening, closing, time zone | Draft | [Q-37](QUESTIONS.md#q-37) · [FT-31](TESTS.md#ft-31) |
-| Practice ballot, test or live, production, rehearsal, training | Draft | [Try it](practice.html) · [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
+| Practice ballot, test or live, production, rehearsal, training | Draft | [Try it](https://masiarek.github.io/star-secure-spec/practice.html) · [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
 | Upload election parameters, import practice ballots later, JSON template, batch replay | Deferred | [Two-stage practice import](ROADMAP.md#practice-import) |
 | Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |

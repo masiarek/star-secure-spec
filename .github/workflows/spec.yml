@@ -10,3 +10,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 traceability/check.py
+      - run: python3 -m unittest discover -s traceability -p 'test_*.py'
