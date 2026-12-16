@@ -44,6 +44,7 @@ Rebuilding the aggregates is necessary but not sufficient.
 
 [STAR voting test library](https://github.com/masiarek/star-voting-library) · [STAR voting rules](https://www.starvoting.org/star) · [BetterVoting](https://bettervoting.com/)
 
+- <a id="cycle"></a>**cycle** uses the three ballots from [BetterVoting issue 347](https://github.com/Equal-Vote/bettervoting/issues/347). In A, B, C order they are (3, 4, 5), (5, 3, 4) and (4, 5, 3). Each candidate earns 12 points and one five-star score. In this plaintext exercise B beats A, C beats B and A beats C, each 2–1. Each wins one matchup. Under [FR-04.6](FSD.md#fr-04-6) stop at the scoring tie. Display “Three tied leaders · Runoff not held · No winner.” Leave runoff counts absent. A 0–0 graph would imply a comparison took place. Compare [the two-seat exercise](ROADMAP.md#bloc-06).
 - **all_equal** gives each candidate five points. No pair can be selected under the draft rule. Do not open a runoff.
 - **mixed** gives Ash 14, Birch 10 and Cedar 1. T07 and T09 favor Ash. T08 scores both finalists 4. Preferences total 2 + 0 + 1 = 3. Ash wins.
 
