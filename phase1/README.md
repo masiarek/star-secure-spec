@@ -10,6 +10,8 @@
 
 Start with **Ice cream · Runoff surprise**. Chocolate leads 18 to 15 on points, but three of five ballots prefer Vanilla. Click **Add 0 · 5 · 0** once for a tie and again for a Chocolate win. Choose **Lunch · Same totals A** and switch to **Dessert · Same totals B** to show why totals alone cannot determine the winner.
 
+Open **How to play** for the rules. Below the ballots, choose **Quick summary**, **Walk through this result** or **All data & method comparisons**. Each report uses your current edits. The last report compares the Rust STAR result with browser simulations of Score, Approval (3–5 stars) and Choose-One (unique highest score, all-zero rows abstain). Tied favorites leave the single choice unknown. No tie is broken by column order. The [Python comparison](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L2922) also explores ranked methods and uses candidate priority for some ties.
+
 The lab offers nine food scenarios with three or four choices and up to 100 synthetic cast rows. The opening example omits the two uncounted attempts. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
 
 To rebuild the published asset from this directory, run `rustup target add --toolchain stable wasm32-unknown-unknown` and `sh web/build.sh`. Commit the refreshed `web/counter.wasm` with any counter changes. After producing `target/result.json` below, run `node web/check.mjs`. To preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local lab](http://127.0.0.1:8000/play.html).

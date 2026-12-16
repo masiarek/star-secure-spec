@@ -4,11 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css">
-<script type="module" src="web/lab.mjs"></script>
+<link rel="stylesheet" href="web/lab.css?v=3">
+<script type="module" src="web/lab.mjs?v=3"></script>
 </head>
 <body>
-<header><div class="wrap line"><strong><span class="star">★</span> STAR Secure</strong><span>Synthetic data only</span></div></header>
+<header><div class="wrap line"><strong><span class="star">★</span> STAR Secure</strong><button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button></div></header>
+<dialog id="instructions" aria-labelledby="help-title">
+  <form method="dialog" class="line">
+    <h2 id="help-title">How to play</h2>
+    <button>Close</button>
+  </form>
+  <p>Pick a scenario. Each row represents one practice ballot. Change a score to see the result update.</p>
+  <ol>
+    <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
+    <li><strong>Find the finalists.</strong> Add each choice’s points. The two highest totals advance.</li>
+    <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
+  </ol>
+  <p>If a tie prevents picking two finalists or a winner, the lab shows the tie. Try adding a ballot.</p>
+  <p>Use <strong>Undo</strong> for the last change or <strong>Reset</strong> to restore the scenario. Practice ballots stay in this tab and disappear on reload.</p>
+</dialog>
 <main class="wrap">
 <div class="line intro">
   <div><h1>STAR Voting Lab</h1>Give your favorites 5 stars and your least favorites 0. Equal scores show equal support.</div>
@@ -22,11 +36,10 @@
 <div id="lab" hidden>
 <section class="paper">
   <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
-  <div class="scale" aria-hidden="true">
-    <span>Worst</span>
-    <b>0<small>–</small></b><b>1<small>★</small></b><b>2<small>★★</small></b>
-    <b>3<small>★★★</small></b><b>4<small>★★★★</small></b><b>5<small>★★★★★</small></b>
-    <span>Best</span>
+  <div class="scale">
+    <strong>0 · Worst</strong>
+    <span>1</span> <span>2</span> <span>3</span> <span>4</span>
+    <strong>5 · Best</strong>
   </div>
   <div class="grid"><table>
     <thead><tr id="headings"></tr></thead>
@@ -46,7 +59,21 @@
   <div id="runoff"></div>
 </section>
 </div>
-<footer class="line"><span>Rust · WebAssembly · Edits stay in this tab</span><a href="./">How the counter works ↗</a></footer>
+<footer class="line">
+  <span>Practice only · Edits stay in this tab</span>
+  <nav aria-label="Result reports">
+    <button id="summary" disabled>Quick summary</button>
+    <button id="steps" disabled>Walk through this result</button>
+    <button id="data" disabled>All data &amp; method comparisons</button>
+  </nav>
+</footer>
+<dialog id="report" aria-labelledby="report-title">
+  <form method="dialog" class="line">
+    <h2 id="report-title"></h2>
+    <button>Close</button>
+  </form>
+  <div id="details"></div>
+</dialog>
 </main>
 </body>
 </html>
