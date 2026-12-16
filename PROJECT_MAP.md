@@ -2,7 +2,7 @@
 
 **Research draft. Implementation remains on hold.** Start with the question you need to answer. For review decisions see [readiness](PROCESS.md).
 
-**New here?** Start with [the five-ballot puzzle](SCENARIOS.md). Then review [how the encrypted runoff works](RUNOFF.md). The current priority is one single-winner contest. See [what still blocks implementation](PROCESS.md).
+**New here?** Start with [the five-ballot puzzle](SCENARIOS.md). Then review [how the encrypted runoff works](RUNOFF.md). The current priority is one single-winner contest. See [what still blocks implementation](PROCESS.md) and [what each phase gate must freeze](GATES.md).
 
 <a id="topics"></a>
 ## Find a topic
