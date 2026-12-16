@@ -3,6 +3,11 @@
 One name per concept.
 Use these terms in every page, and add a term here before using a new one.
 
+<a id="roster-revision"></a>
+## Roster revision
+
+A **roster revision** identifies one version of the membership list. Adding or removing a member, changing eligibility or correcting a delivery address creates a new version even if the number of members stays the same. See the [invitation exercise](QUESTIONS.md#copy-email-privacy).
+
 <a id="contests"></a>
 ## One election, several contests
 
