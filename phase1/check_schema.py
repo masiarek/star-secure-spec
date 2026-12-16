@@ -25,3 +25,11 @@ for filename in ("examples/record.json", "examples/report.json", "examples/evide
     data = json.loads((root / filename).read_text(), object_pairs_hook=unique_fields,
                       parse_float=reject_number, parse_constant=reject_number)
     validator.validate(data)
+
+# The end anchor in a regular expression can match before a trailing newline.
+# The schema must reject such an ID just as strict_input_contract does in Rust.
+record = json.loads((root / "examples/record.json").read_text())
+for invalid in ("base\n", "base\r", "base\u2028", "base\u2029", "a" * 65, ""):
+    record["setup"]["election"] = invalid
+    if validator.is_valid(record):
+        raise ValueError(f"Schema accepted invalid ID {invalid!r}")
