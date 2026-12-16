@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=11">
-<script type="module" src="web/lab.mjs?v=10"></script>
+<link rel="stylesheet" href="web/lab.css?v=12">
+<script type="module" src="web/lab.mjs?v=11"></script>
 </head>
 <body>
 <header>
@@ -27,7 +27,7 @@
   <p>Start with Snacks and use <strong>Next</strong> below the reports, or choose any scenario. Each row represents one practice ballot. Change a score to see the result update.</p>
   <ol>
     <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
-    <li><strong>Find the finalists.</strong> Add each choice’s points. The two highest totals advance.</li>
+    <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance. Each star counts as one point in the advanced report.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p>If a tie prevents picking two finalists or a winner, the lab shows the tie. Try adding a ballot.</p>
@@ -60,8 +60,8 @@
 <section class="paper results">
   <div aria-live="polite" aria-atomic="true">
     <div class="banner"><small>LIVE RESULT</small><h2 id="winner"></h2><div id="why"></div></div>
-    <h2><i>1</i> Total scores</h2>
-    <p>Add up the points. The top two advance to the runoff.</p>
+    <h2><i>1</i> Total stars</h2>
+    <p>Add each choice’s stars across all ballots. The top two advance to the runoff.</p>
     <div id="scores"></div>
     <hr>
     <h2><i>2</i> Automatic runoff</h2>
@@ -103,22 +103,22 @@
     <button>Close</button>
   </form>
   <p>We chose familiar foods and at most five starting ballots so you can check every result by hand. First follow a count, then compare two counts, then build one of your own.</p>
-  <p><strong>STAR means Score Then Automatic Runoff.</strong> The two highest point totals earn a place in the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
+  <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Use <strong>Walk through this result</strong> to check your reasoning.</p>
   <p>Compare the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a> with each scenario’s public BetterVoting results. New public votes can change the charts. Your practice edits stay in the Lab.</p>
 
   <section>
-    <h3><span>1–2</span> How can the points leader lose?</h3>
+    <h3><span>1–2</span> How can the choice with the most stars lose?</h3>
     <p>Start with <a href="?scenario=snacks" target="_blank" rel="noopener">Snacks</a>. Everyone prefers Popcorn, so you can follow both steps without a close finish. Then try <a href="?scenario=surprise" target="_blank" rel="noopener">Ice cream</a> to see why STAR needs a second step.</p>
     <p>A ballot gives Vanilla 5 and Chocolate 4. How does it help Chocolate, and who gets its runoff vote?</p>
     <details>
       <summary>Check the two rounds</summary>
-      <p>Chocolate gets 4 points toward becoming a finalist. Vanilla gets 5 points and the ballot’s one runoff vote. Ballots 2 and 3 both do this. Chocolate leads 18–15 on points, but Vanilla wins the runoff 3–2.</p>
+      <p>Chocolate gets 4 stars toward becoming a finalist. Vanilla gets 5 stars and the ballot’s one runoff vote. Ballots 2 and 3 both do this. Chocolate earns 18 stars to Vanilla’s 15, but Vanilla wins the runoff 3–2.</p>
     </details>
   </section>
   <section>
     <h3><span>3–4</span> What do totals leave out?</h3>
-    <p>Now hold the totals steady. <a href="?scenario=lunch" target="_blank" rel="noopener">Lunch</a> and <a href="?scenario=dessert" target="_blank" rel="noopener">Dessert</a> both total 10, 11 and 0. Only the way those points are spread across ballots changes.</p>
+    <p>Now hold the totals steady. <a href="?scenario=lunch" target="_blank" rel="noopener">Lunch</a> and <a href="?scenario=dessert" target="_blank" rel="noopener">Dessert</a> both total 10, 11 and 0. Only the way those stars are spread across ballots changes.</p>
     <p>In Lunch the first two ballots score the finalists 5 and 4. In Dessert they score them 5 and 5. Does the same column win both times?</p>
     <details>
       <summary>Compare the ballots</summary>
@@ -131,9 +131,9 @@
     <p>Which example still produces a winner under the lab’s rules?</p>
     <details>
       <summary>Locate each tie</summary>
-      <p><strong>Fruit.</strong> Apple and Mango each earn 10 points. Both fit into the two finalist spots, and Apple wins 2–1.</p>
-      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 points. Only one spot remains, so the lab stops before the runoff. BetterVoting broke the tie by drawing lots. Toast advanced and Waffles won 3–0.</p>
-      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. The lab leaves it tied. BetterVoting used the point totals to break this tie, so Coffee won with 15 points to Pistachio’s 12.</p>
+      <p><strong>Fruit.</strong> Apple and Mango each earn 10 stars. Both fit into the two finalist spots, and Apple wins 2–1.</p>
+      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. Only one spot remains, so the lab stops before the runoff. BetterVoting broke the tie by drawing lots. Toast advanced and Waffles won 3–0.</p>
+      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. The lab leaves it tied. BetterVoting used the star totals to break this tie, so Coffee won with 15 stars to Pistachio’s 12.</p>
     </details>
   </section>
   <section>
@@ -147,7 +147,7 @@
   </section>
   <section>
     <h3><span>9</span> Can you build a surprise?</h3>
-    <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most points but make Bagel win the runoff 2–1?</p>
+    <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most stars but make Bagel win the runoff 2–1?</p>
     <details>
       <summary>See one solution and a second challenge</summary>
       <table aria-label="One solution for Bakery">
@@ -158,8 +158,8 @@
           <tr><th scope="row">3</th><td>0</td><td>5</td><td>0</td></tr>
         </tbody>
       </table>
-      <p>Bagel wins the first two ballots. Muffin wins the third by a big enough margin to lead on points, 11–10. The totals match Lunch and Dessert.</p>
-      <p><strong>Try one more change.</strong> Redistribute Muffin’s 11 points as 5, 5 and 1. Predict the new winner, then check the result against Dessert. How did the winner change while all three totals stayed the same?</p>
+      <p>Bagel wins the first two ballots. Muffin wins the third by a big enough margin to lead by one star, 11–10. The totals match Lunch and Dessert.</p>
+      <p><strong>Try one more change.</strong> Redistribute Muffin’s 11 stars as 5, 5 and 1. Predict the new winner, then check the result against Dessert. How did the winner change while all three totals stayed the same?</p>
     </details>
   </section>
 </dialog>
@@ -176,7 +176,7 @@
     <div class="rounds" id="charts">
       <section>
         <h3><i>1</i> Scoring round</h3>
-        <p>Add the stars in each column. The two highest totals advance. <span id="scale"></span></p>
+        <p>The two choices with the most stars advance. <span id="scale"></span></p>
         <div id="point-bars"></div>
         <p id="score-note"></p>
       </section>
@@ -190,7 +190,7 @@
     <div class="rounds" id="workspace">
       <section id="edit-here">
         <p>Change a score to update the report. <strong>Prefers</strong> compares only the two finalists.</p>
-        <details id="sums"><summary>Show point sums</summary><div id="equations"></div></details>
+        <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
       </section>
       <section id="math">
         <h3 id="math-title">Runoff math</h3>
