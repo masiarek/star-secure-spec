@@ -103,3 +103,10 @@ export const examples = {
     add: [4,5,1]
   }
 };
+
+// The public reports describe the starting example. Undo history, totals
+// and the winner alone cannot tell us whether its ballots are still on screen.
+export function matchesStartingBallots({rows}, ballots) {
+  return ballots.length === rows.length && ballots.every((row,i) =>
+    row.length === rows[i].length && row.every((score,j) => score === rows[i][j]));
+}
