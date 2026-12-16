@@ -2,7 +2,7 @@
 
 [Project map](../PROCESS.md) · [RTM lesson](https://masiarek.github.io/requirements-guide/#matrix) · [User stories](../requirements/STORIES.md)
 
-**71 requirement IDs · 59 test definitions · 108 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
+**71 requirement IDs · 62 test definitions · 120 links.** Every listed requirement has a proposed check. No system or user tests have run. A link does not prove full clause coverage.
 
 Generated from the FSD and the functional, security, quality and UAT test tables. FR section headings are groups. T means test, D demonstration, I inspection and A analysis.
 
@@ -10,7 +10,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 
 | Requirement | Planned checks |
 |---|---|
-| [FR-01.1](../FSD.md#fr-01-1) | [FT-01](../TESTS.md#ft-01) |
+| [FR-01.1](../FSD.md#fr-01-1) | [FT-01](../TESTS.md#ft-01), [FT-27](../TESTS.md#ft-27) |
 | [FR-01.2](../FSD.md#fr-01-2) | [FT-01](../TESTS.md#ft-01) |
 | [FR-01.3](../FSD.md#fr-01-3) | [FT-01](../TESTS.md#ft-01) |
 | [FR-01.4](../FSD.md#fr-01-4) | [FT-02](../TESTS.md#ft-02) |
@@ -23,7 +23,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-02.5](../FSD.md#fr-02-5) | [FT-06](../TESTS.md#ft-06) |
 | [FR-02.6](../FSD.md#fr-02-6) | [FT-06](../TESTS.md#ft-06) |
 | [FR-03.1](../FSD.md#fr-03-1) | [FT-07](../TESTS.md#ft-07) |
-| [FR-03.2](../FSD.md#fr-03-2) | [FT-07](../TESTS.md#ft-07) |
+| [FR-03.2](../FSD.md#fr-03-2) | [FT-07](../TESTS.md#ft-07), [FT-28](../TESTS.md#ft-28) |
 | [FR-03.3](../FSD.md#fr-03-3) | [FT-08](../TESTS.md#ft-08) |
 | [FR-03.4](../FSD.md#fr-03-4) | [FT-08](../TESTS.md#ft-08) |
 | [FR-03.5](../FSD.md#fr-03-5) | [FT-08](../TESTS.md#ft-08) |
@@ -41,18 +41,18 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FR-04.10](../FSD.md#fr-04-10) | [FT-12](../TESTS.md#ft-12) |
 | [FR-04.11](../FSD.md#fr-04-11) | [FT-11](../TESTS.md#ft-11), [UAT-06](../testing/ACCEPTANCE.md#uat-06) |
 | [FR-05.1](../FSD.md#fr-05-1) | [FT-13](../TESTS.md#ft-13) |
-| [FR-05.2](../FSD.md#fr-05-2) | [FT-13](../TESTS.md#ft-13) |
-| [FR-05.3](../FSD.md#fr-05-3) | [FT-13](../TESTS.md#ft-13), [UAT-05](../testing/ACCEPTANCE.md#uat-05) |
-| [FR-05.4](../FSD.md#fr-05-4) | [FT-14](../TESTS.md#ft-14), [FT-19](../TESTS.md#ft-19), [UAT-05](../testing/ACCEPTANCE.md#uat-05) |
-| [FR-05.5](../FSD.md#fr-05-5) | [FT-14](../TESTS.md#ft-14) |
+| [FR-05.2](../FSD.md#fr-05-2) | [FT-13](../TESTS.md#ft-13), [FT-27](../TESTS.md#ft-27), [FT-29](../TESTS.md#ft-29) |
+| [FR-05.3](../FSD.md#fr-05-3) | [FT-13](../TESTS.md#ft-13), [FT-27](../TESTS.md#ft-27), [UAT-05](../testing/ACCEPTANCE.md#uat-05) |
+| [FR-05.4](../FSD.md#fr-05-4) | [FT-14](../TESTS.md#ft-14), [FT-19](../TESTS.md#ft-19), [FT-27](../TESTS.md#ft-27), [FT-29](../TESTS.md#ft-29), [UAT-05](../testing/ACCEPTANCE.md#uat-05) |
+| [FR-05.5](../FSD.md#fr-05-5) | [FT-14](../TESTS.md#ft-14), [FT-29](../TESTS.md#ft-29) |
 | [FR-05.6](../FSD.md#fr-05-6) | [FT-13](../TESTS.md#ft-13), [UAT-05](../testing/ACCEPTANCE.md#uat-05) |
-| [FR-06.1](../FSD.md#fr-06-1) | [FT-15](../TESTS.md#ft-15) |
-| [FR-06.2](../FSD.md#fr-06-2) | [FT-15](../TESTS.md#ft-15), [UAT-03](../testing/ACCEPTANCE.md#uat-03) |
+| [FR-06.1](../FSD.md#fr-06-1) | [FT-15](../TESTS.md#ft-15), [FT-28](../TESTS.md#ft-28) |
+| [FR-06.2](../FSD.md#fr-06-2) | [FT-15](../TESTS.md#ft-15), [FT-28](../TESTS.md#ft-28), [UAT-03](../testing/ACCEPTANCE.md#uat-03) |
 | [FR-06.3](../FSD.md#fr-06-3) | [FT-15](../TESTS.md#ft-15), [UAT-03](../testing/ACCEPTANCE.md#uat-03) |
 | [FR-07.1](../FSD.md#fr-07-1) | [FT-16](../TESTS.md#ft-16) |
 | [FR-07.2](../FSD.md#fr-07-2) | [FT-17](../TESTS.md#ft-17) |
 | [FR-07.3](../FSD.md#fr-07-3) | [FT-17](../TESTS.md#ft-17) |
-| [FR-08.1](../FSD.md#fr-08-1) | [FT-18](../TESTS.md#ft-18), [UAT-04](../testing/ACCEPTANCE.md#uat-04) |
+| [FR-08.1](../FSD.md#fr-08-1) | [FT-18](../TESTS.md#ft-18), [FT-28](../TESTS.md#ft-28), [UAT-04](../testing/ACCEPTANCE.md#uat-04) |
 | [FR-08.2](../FSD.md#fr-08-2) | [FT-18](../TESTS.md#ft-18), [UAT-04](../testing/ACCEPTANCE.md#uat-04) |
 | [FR-08.3](../FSD.md#fr-08-3) | [FT-19](../TESTS.md#ft-19) |
 | [FR-09.1](../FSD.md#fr-09-1) | [FT-20](../TESTS.md#ft-20), [UAT-02](../testing/ACCEPTANCE.md#uat-02) |
@@ -75,7 +75,7 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [SEC-015](../FSD.md#sec-015) | [AT-15](../TESTS.md#at-15) |
 | [SEC-016](../FSD.md#sec-016) | [AT-16](../TESTS.md#at-16) |
 | [SEC-017](../FSD.md#sec-017) | [AT-17](../TESTS.md#at-17) |
-| [SEC-018](../FSD.md#sec-018) | [AT-18](../TESTS.md#at-18) |
+| [SEC-018](../FSD.md#sec-018) | [AT-18](../TESTS.md#at-18), [FT-28](../TESTS.md#ft-28) |
 | [SEC-019](../FSD.md#sec-019) | [AT-19](../TESTS.md#at-19) |
 | [NFR-02](../FSD.md#nfr-02) | [NT-02](../TESTS.md#nt-02), [UAT-01](../testing/ACCEPTANCE.md#uat-01) |
 | [NFR-03](../FSD.md#nfr-03) | [NT-03](../TESTS.md#nt-03), [NT-06](../TESTS.md#nt-06) |
@@ -134,6 +134,9 @@ Generated from the FSD and the functional, security, quality and UAT test tables
 | [FT-24](../TESTS.md#ft-24) | T, A | [SEC-005](../FSD.md#sec-005), [FR-04.7](../FSD.md#fr-04-7) |
 | [FT-25](../TESTS.md#ft-25) | A | [SEC-004](../FSD.md#sec-004), [SEC-014](../FSD.md#sec-014) |
 | [FT-26](../TESTS.md#ft-26) | T | [SEC-003](../FSD.md#sec-003), [SEC-004](../FSD.md#sec-004) |
+| [FT-27](../TESTS.md#ft-27) | T | [FR-01.1](../FSD.md#fr-01-1), [FR-05.2](../FSD.md#fr-05-2), [FR-05.3](../FSD.md#fr-05-3), [FR-05.4](../FSD.md#fr-05-4) |
+| [FT-28](../TESTS.md#ft-28) | D | [FR-03.2](../FSD.md#fr-03-2), [FR-06.1](../FSD.md#fr-06-1), [FR-06.2](../FSD.md#fr-06-2), [FR-08.1](../FSD.md#fr-08-1), [SEC-018](../FSD.md#sec-018) |
+| [FT-29](../TESTS.md#ft-29) | A | [FR-05.2](../FSD.md#fr-05-2), [FR-05.4](../FSD.md#fr-05-4), [FR-05.5](../FSD.md#fr-05-5) |
 | [NT-02](../TESTS.md#nt-02) | T, A | [NFR-02](../FSD.md#nfr-02) |
 | [NT-03](../TESTS.md#nt-03) | T | [NFR-03](../FSD.md#nfr-03) |
 | [NT-06](../TESTS.md#nt-06) | A, T | [FR-01.6](../FSD.md#fr-01-6), [NFR-03](../FSD.md#nfr-03) |

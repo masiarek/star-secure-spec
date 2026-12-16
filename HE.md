@@ -1,5 +1,7 @@
 # Homomorphic tally specification
 
+Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 [How does the encrypted second round work?](RUNOFF.md) · [Discuss Q-21](QUESTIONS.md#q-21)
 
 ## Why homomorphic?

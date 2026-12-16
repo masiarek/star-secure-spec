@@ -1,5 +1,7 @@
 # User stories and acceptance criteria
 
+Under the [two research profiles](../FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 [STAR Voting Education and Test-Case Library](https://masiarek.github.io/star-voting-library/) · [BetterVoting case mapping](../testing/BPML.md#bettervoting-test-catalogue)
 
 [Project map](../PROCESS.md) · [Writing lesson](https://masiarek.github.io/requirements-guide/#write) · [Goals and roles](../FSD.md#goals)

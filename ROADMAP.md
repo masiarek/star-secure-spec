@@ -7,13 +7,13 @@
 | Priority | Milestone | Evidence needed to move forward |
 |---|---|---|
 | Early learning · optional | [Plurality and Approval](METHODS.md) | Check binary ballots and method-specific reports before considering an encrypted prototype. |
-| Must · current | One supervised, single-winner STAR contest | Reproduce the [plaintext examples](SCENARIOS.md), resolve the [encrypted runoff](QUESTIONS.md#q-21) and document paper reconciliation, verification and disclosure decisions. |
+| Must · current | One electronic-first, single-winner STAR contest | Reproduce the [plaintext examples](SCENARIOS.md), resolve the [encrypted runoff](QUESTIONS.md#q-21) and document optional profile P reconciliation, verification and disclosure decisions. |
 | Should · next extension | One Bloc STAR contest with two seats | Reuse the single-winner checks, independently reproduce both seats, review additional disclosures and agree on tie and stopping rules. |
 | Deferred | More seats and larger candidate fields | Repeat the [capacity study](CAPACITY.md) for additional runoff proofs, openings and audit work. |
 | Deferred · future methods | [Proportional STAR and Ranked Robin](#future-methods) | Revisit each separately after the single-winner and Bloc STAR milestones. No release or order assigned. |
 | Low priority · deferred | [Voter quorum and winning thresholds](#participation) | Revisit when a specific organization requires a participation or winner rule. |
 | Optional experiment · deferred | [Phone-assisted paper counting](#phone-count) | Compare staff time and transcription accuracy against manual entry on mock ballots. |
-| Separate scope decisions | Multiple contests, district-specific rules and remote voting | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
+| Separate scope decisions | Multiple contests, district-specific rules and mixed voting channels | Each needs its own goals, electorate, threat assumptions and acceptance criteria. |
 
 <a id="bloc"></a>
 ## Bloc STAR · One board, two seats

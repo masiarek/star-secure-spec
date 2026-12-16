@@ -1,5 +1,7 @@
 # Acceptance tests
 
+Under the [two research profiles](FSD.md#scope), paper, polling-place and managed-device procedures apply only to P. Remote profile E requires independent cast evidence even without paper.
+
 Use [synthetic data](data/README.md) only.
 The arithmetic cases can be checked by hand.
 Security tests are specifications for a future implementation.
@@ -74,6 +76,9 @@ Each row defines the input and expected observation for one test ID. Run each li
 | <a id="ft-24"></a>FT-24 | SEC-005, FR-04.7 | T, A | For each of the 36 [score pairs](QUESTIONS.md#q-21-review) test all four binary indicator pairs in the precomputed design. Separately change the ballot context or candidate order while retaining the original proof. | Accept exactly the 36 truthful combinations with valid evidence. Reject 108 inconsistent pairs and every misbound proof. Cryptographic vectors and execution remain pending. |
 | <a id="ft-25"></a>FT-25 | SEC-004, SEC-014 | A | Review the [101 and 100 ballot reports](QUESTIONS.md#q-21-review) together, a unanimous group and a control with only the mixed 101 ballot report. | Identify the excluded preference and unanimity disclosure. The mixed control alone cannot identify the excluded preference without auxiliary information. Record policy gaps under Q-08. |
 | <a id="ft-26"></a>FT-26 | SEC-003, SEC-004 | T | Freeze STAR's published tie protocol ([Q-03](QUESTIONS.md#q-03)). Cast two ballots scoring Ash 5, Birch 4, Cedar 0 and Ash 3, Birch 4, Cedar 0. Verify the record with its valid five-star opening, then with an opening of a different aggregate in its place. Then run scored_runoff_tie with a five-star opening added. | Totals 8, 8, 0 and a 1–1 runoff trigger the five-star opening: Ash 1, Birch 0, so Ash wins. Accept the valid opening. Reject the substituted one. In scored_runoff_tie the score totals 8 and 4 settle the tie, so reject the five-star opening as untriggered. |
+| <a id="ft-27"></a>FT-27 | FR-01.1, FR-05.2, FR-05.3, FR-05.4 | T | Run E with complete evidence and no paper. Repeat in P with missing paper. Attempt to relabel P as E after opening. | Only E reports paper NOT_APPLICABLE. P stays INCOMPLETE. Reject the profile change. |
+| <a id="ft-28"></a>FT-28 | FR-03.2, FR-06.1, FR-06.2, FR-08.1, SEC-018 | D | In E interrupt a submission before acknowledgement. Retry and reconcile with one external acceptance, then repeat without evidence. | Count once with valid evidence. Without it show pending, withhold CAST and report incomplete evidence at close. |
+| <a id="ft-29"></a>FT-29 | FR-05.2, FR-05.4, FR-05.5 | A | In P provide a convincing runoff comparison for Ash and Birch but omit the evidence that Birch advanced over Cedar. Then supply paper totals placing Cedar strictly ahead of Birch for second. | Missing finalist evidence yields INCOMPLETE. Contradictory evidence yields REJECTED. Preserve the discrepancy and escalate under the audit plan. |
 
 ## Non-functional checks
 
