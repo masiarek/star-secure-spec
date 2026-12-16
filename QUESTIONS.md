@@ -75,8 +75,8 @@ Each ballot would need one more encrypted bit per candidate, with a proof that t
 A head-to-head tie-break between two tied candidates opens a pair other than the finalists, which [HE step 6](HE.md#verifier-steps) now forbids.
 A random draw needs a procedure anyone can check ([SEC-019](FSD.md#sec-019)).
 
-**Example.** In case `scored_runoff_tie`, Ash scores 8 and Birch 4, and the runoff is 1 to 1.
-This draft returns UNRESOLVED_TIE, and the published protocol elects Ash.
+**Example.** In case `scored_runoff_tie`, Vanilla scores 8 and Chocolate 4, and the runoff is 1 to 1.
+This draft returns UNRESOLVED_TIE, and the published protocol elects Vanilla.
 
 **Proposal.** Adopt one complete protocol, either the published one or the jurisdiction's law, and freeze it in the election context ([FR-01.1](FSD.md#fr-01)).
 List every conditional opening it can trigger in the disclosure policy ([Q-08](#q-08)).
@@ -87,13 +87,13 @@ Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settl
 
 **Recommendation for review.** Keep [display order](RELATED.md#candidate-order) separate from tie priority. If the governing rules call for a draw, use an independent, publicly checkable draw at the prescribed stage. A fixed display alone grants no priority.
 
-Try [ballot T02](data/RESULTS.md#runoff). Ash and Birch each earn five points, one five-star rating and zero runoff votes. The ballot gives neither finalist a preference. Suppose officials drew **Cedar, Ash, Birch** for the printed ballot. Cedar is outside the tie.
+Try [ballot T02](data/RESULTS.md#runoff). Vanilla and Chocolate each earn five points, one five-star rating and zero runoff votes. The ballot gives neither finalist a preference. Suppose officials drew **Mint, Vanilla, Chocolate** for the printed ballot. Mint is outside the tie.
 
 | Rule for the remaining tie | Result |
 |---|---|
 | Current draft | Unresolved tie |
-| First tied name in printed order | Ash wins |
-| Last tied name in printed order | Birch wins |
+| First tied name in printed order | Vanilla wins |
+| Last tied name in printed order | Chocolate wins |
 | Independent draw among tied finalists | The printed order tells us nothing about the winner. |
 
 If earlier placement helps attract votes, forward priority gives that position another advantage. Reverse priority favors the later position in a tie, but there is no reason to expect it to offset the effect on votes.
@@ -442,9 +442,9 @@ The table describes the precomputed-indicator design. Other designs may require 
 [AT-03](TESTS.md#at-03), the honest record, is the positive control for every row: a verifier that rejects everything fails it.
 
 **Why the arithmetic follows under the stated assumptions.** Combining encryptions homomorphically gives an encryption of the sum.
-The consistency proof makes each summand 1 exactly when that ballot scores Ash above Birch.
+The consistency proof makes each summand 1 exactly when that ballot scores Vanilla above Chocolate.
 The sum is at most M, far below the group order q, so nothing wraps around.
-The opened counts are therefore the numbers of cast ballots that score Ash higher and Birch higher, which is FR-04.7 and FR-04.8 on the plaintext ballots.
+The opened counts are therefore the numbers of cast ballots that score Vanilla higher and Chocolate higher, which is FR-04.7 and FR-04.8 on the plaintext ballots.
 
 **Why the consistency proof carries the weight.** The paper record and a challenge show the voter scores, never indicators.
 Without the proof, a device could flip runoff preferences that no voter sees and no receipt reveals.
@@ -455,14 +455,14 @@ That remains the job of challenges and paper ([Q-02](#q-02), [Q-16](#q-16)).
 **Counterexamples.** Each one passes a check that every bit is 0 or 1 and the bound on the sum of the counts.
 Check the full relation even when simpler constraints catch some errors.
 
-- In X, reverse X01's indicators from (1,0) to (0,1). Ash's 2–1 win becomes Birch's 2–1 win ([FT-22](TESTS.md#ft-22)).
-- In Y, give Y03, which scores Ash 0 and Birch 1, the indicators (1,1). Birch's 1–0 win becomes a 1–1 tie, and the counts still add up to 2, below M = 3 ([FT-23](TESTS.md#ft-23)).
-- Present a ballot's indicators for Birch and Ash with a valid proof for that order, labelled as the pair Ash and Birch. The proof is correct for the wrong statement. Bind each proof to its ordered pair.
+- In X, reverse X01's indicators from (1,0) to (0,1). Pizza's 2–1 win becomes Tacos's 2–1 win ([FT-22](TESTS.md#ft-22)).
+- In Y, give Y03, which scores Cake 0 and Pie 1, the indicators (1,1). Pie's 1–0 win becomes a 1–1 tie, and the counts still add up to 2, below M = 3 ([FT-23](TESTS.md#ft-23)).
+- Present a ballot's indicators for Chocolate and Vanilla with a valid proof for that order, labelled as the pair Vanilla and Chocolate. The proof is correct for the wrong statement. Bind each proof to its ordered pair.
 - Copy another ballot's indicators and proof. Bind each proof to its own ballot's score ciphertexts, which the verifier takes from the ballot, never from the proof.
 
 **What to publish.** Recommendation: keep [FR-04.11](FSD.md#fr-04-11) and publish the three finalist counts at contest level.
 
-- They are the STAR result as plaintext STAR reports it. Observers expect "Ash preferred on 2 ballots, Birch on 1, neither on 0".
+- They are the STAR result as plaintext STAR reports it. Observers expect "Pizza preferred on 2 ballots, Tacos on 1, neither on 0".
 - A risk-limiting audit of the runoff ([Q-09](#q-09)) plans its sample from the reported runoff margin. A winner-only report leaves it nothing to plan from.
 - The small-group leak already exists in the score totals: with one cast ballot they reveal the whole ballot. One proposed safeguard is a minimum size for every report below contest level, in both rounds ([Q-08](#q-08)), not a special runoff design.
   The contest result itself is always published, whatever its size. In a tiny contest the result is the leak, and the policy must say so.
@@ -521,9 +521,9 @@ The trustee limitation already identified above belongs in the claim itself. Two
 
 In [FT-23](TESTS.md#ft-23), (1,1) fails a simple per-ballot rule that at most one direction may be set. In [FT-22](TESTS.md#ft-22), reversing (1,0) to (0,1) passes that rule and still reverses a vote. Ask for evidence that ties and both directions follow from the exact encrypted scores for the specified ballot and ordered pair.
 
-**Reference answers for [FT-24](TESTS.md#ft-24).** Read Ash's score down the left and Birch's across the top. A means (1,0), B means (0,1), and = means (0,0).
+**Reference answers for [FT-24](TESTS.md#ft-24).** Read Vanilla's score down the left and Chocolate's across the top. A means (1,0), B means (0,1), and = means (0,0).
 
-| Ash / Birch | 0 | 1 | 2 | 3 | 4 | 5 |
+| Vanilla / Chocolate | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | 0 | = | B | B | B | B | B |
 | 1 | A | = | B | B | B | B |
@@ -536,7 +536,7 @@ Each cell has one valid bit pair. Reject the other three, including (1,1). Acros
 
 #### 4. What can observers infer from reports together?
 
-A minimum group size helps with small groups. Consider 101 ballots split 61 for Ash and 40 for Birch. A second report for a known subset of 100 shows 60 for Ash and 40 for Birch. If the excluded voter is known, the two reports reveal that person's preference even with a reporting minimum of 100. A unanimous result can also reveal everyone's direction. Compare [Q-08](#q-08) and [FT-25](TESTS.md#ft-25). Which overlapping, corrected or cumulative reports are permitted, and who reviews the combined disclosure?
+A minimum group size helps with small groups. Consider 101 ballots split 61 for Vanilla and 40 for Chocolate. A second report for a known subset of 100 shows 60 for Vanilla and 40 for Chocolate. If the excluded voter is known, the two reports reveal that person's preference even with a reporting minimum of 100. A unanimous result can also reveal everyone's direction. Compare [Q-08](#q-08) and [FT-25](TESTS.md#ft-25). Which overlapping, corrected or cumulative reports are permitted, and who reviews the combined disclosure?
 
 #### 5. Do we need to publish the exact margin?
 
@@ -587,13 +587,13 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 
 **One pair of finalists.** Split the [five invented cast ballots](data/RESULTS.md#base) into two groups. Leave the challenged ballot out. The breakdown below is for teaching only. Publishing small channel totals could reveal choices [by subtraction](#disclosure-review).
 
-| Example group | Ash | Birch | Cedar | Preference between the combined finalists |
+| Example group | Vanilla | Chocolate | Mint | Preference between the combined finalists |
 |---|---:|---:|---:|---|
-| In person · K92, P21, M08 | 15 | 8 | 2 | 3 for Ash |
-| Online · Z44, F32 | 0 | 10 | 4 | 2 for Birch |
-| Combined | 15 | 18 | 6 | Ash wins 3–2 |
+| In person · K92, P21, M08 | 15 | 8 | 2 | 3 for Vanilla |
+| Online · Z44, F32 | 0 | 10 | 4 | 2 for Chocolate |
+| Combined | 15 | 18 | 6 | Vanilla wins 3–2 |
 
-The online group alone would send Birch and Cedar to a runoff. Add the scores across both groups first. Then count preferences between Birch and Ash on every accepted ballot. The two local runoff reports compare different pairs, so their counts cannot be added.
+The online group alone would send Chocolate and Mint to a runoff. Add the scores across both groups first. Then count preferences between Chocolate and Vanilla on every accepted ballot. The two local runoff reports compare different pairs, so their counts cannot be added.
 
 **Still open.** How would reviewers reconcile paper custody and independent electronic evidence, detect omissions or duplicates across channels and resolve a disputed cast without linking voters to choices? A paper audit of the in-person group alone cannot check the remote ballots.
 

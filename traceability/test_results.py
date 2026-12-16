@@ -24,8 +24,16 @@ class ResultsTest(unittest.TestCase):
         self.assertIn("| T01 | Cast | 5 | 2 | 2 | Not held |", self.section("cutoff"))
         self.assertIn("| T02 | Cast | 5 | 5 | 0 | Neither |", self.section("runoff"))
 
+    def test_menu_labels(self):
+        master = json.loads((DATA / "master.json").read_text(encoding="utf-8"))
+        for key, labels in {"base": master["candidates"], **master["case_labels"]}.items():
+            header = " | ".join(labels[id] for id in "ABC")
+            self.assertIn(f"| ID | State | {header} | Runoff vote |", self.section(key))
+        self.assertIn("**Vanilla wins**", self.section("base"))
+        self.assertIn("| Reported | Vanilla | Chocolate | Mint | Neither |", self.page)
+
     def test_same_totals_different_winners(self):
-        for key, winner in [("same_totals_x", "Ash"), ("same_totals_y", "Birch")]:
+        for key, winner in [("same_totals_x", "Pizza"), ("same_totals_y", "Pie")]:
             self.assertIn("**10** | **11** | **0**", self.section(key))
             self.assertIn(f"**{winner} wins**", self.section(key))
 

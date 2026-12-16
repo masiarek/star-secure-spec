@@ -1,8 +1,13 @@
 {
   "version": "0.2",
   "election": "SYNTHETIC-01",
-  "contest": "Garden",
-  "candidates": {"A": "Ash", "B": "Birch", "C": "Cedar"},
+  "contest": "Ice cream",
+  "candidates": {"A": "Vanilla", "B": "Chocolate", "C": "Mint"},
+  "case_labels": {
+    "cutoff": {"A": "Waffles", "B": "Toast", "C": "Eggs"},
+    "same_totals_x": {"A": "Pizza", "B": "Tacos", "C": "Soup"},
+    "same_totals_y": {"A": "Cake", "B": "Pie", "C": "Flan"}
+  },
   "score_min": 0,
   "score_max": 5,
   "required_scores": 3,

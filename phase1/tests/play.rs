@@ -30,12 +30,18 @@ fn demo_and_undo() {
 }
 
 #[test]
+fn named_ice_cream_example() {
+    let s = session("new Vanilla Chocolate Mint\n5 0 0\n5 4 1\n5 4 1\n0 5 2\n0 5 2\nquit\n");
+    assert!(s.contains("Chocolate 2  |  Vanilla 3  |  Equal 0\n   Winner   Vanilla"));
+}
+
+#[test]
 fn edit_and_invalid_entries() {
-    let s=session("new Oak Elm\n5 0\nedit P1 0 5\nstate P1 abandoned\nundo\nnew X X\n6 0\n0\nremove P9\nlist\nremove P1\nresult\n");
-    assert!(s.contains("Winner   Oak") && s.contains("Winner   Elm"));
+    let s=session("new Cake Pie\n5 0\nedit P1 0 5\nstate P1 abandoned\nundo\nnew X X\n6 0\n0\nremove P9\nlist\nremove P1\nresult\n");
+    assert!(s.contains("Winner   Cake") && s.contains("Winner   Pie"));
     assert!(s.contains("0 cast   0 challenged   1 abandoned"));
     assert_eq!(s.matches("Unchanged.").count(), 4);
-    assert!(s.contains("[0, 5]   Elm"));
+    assert!(s.contains("[0, 5]   Pie"));
     assert!(s.contains("No cast ballots."));
 }
 #[test]
@@ -45,7 +51,7 @@ fn save_load_and_batch_agree() {
     let file = dir.join("my test.json");
     let path = file.display();
     let s = session(&format!(
-        "new Red Blue Green\n5 2 2\nsave {path}\ndemo\nsave {path}\nload {path}\nlist\n"
+        "new Waffles Toast Eggs\n5 2 2\nsave {path}\ndemo\nsave {path}\nload {path}\nlist\n"
     ));
     assert_eq!(s.matches("Unresolved tie for a finalist spot").count(), 2);
     assert!(s.contains("Could not save.") && s.contains("[5, 2, 2]   no runoff"));

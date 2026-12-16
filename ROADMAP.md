@@ -31,7 +31,7 @@ Bloc STAR is majoritarian. A cohesive majority can win every seat. If the associ
 
 Use [five synthetic ballots](data/bloc-two-seats.yaml). Score once. For each seat, choose the two highest-scoring remaining candidates and count each ballot's preference between them. Remove only the winner from consideration. Keep each ballot at full weight.
 
-| Number of ballots | Ash | Birch | Cedar |
+| Number of ballots | Peach | Berry | Lime |
 |---|---|---|---|
 | 3 | 5 | 4 | 5 |
 | 1 | 5 | 5 | 0 |
@@ -40,10 +40,10 @@ Use [five synthetic ballots](data/bloc-two-seats.yaml). Score once. For each sea
 
 | Seat | Finalists | Preferences | Neither | Elected |
 |---|---|---|---|---|
-| 1 | Ash and Birch | Ash 3, Birch 1 | 1 | Ash |
-| 2 | Birch and Cedar | Birch 2, Cedar 3 | 0 | Cedar |
+| 1 | Peach and Berry | Peach 3, Berry 1 | 1 | Peach |
+| 2 | Berry and Lime | Berry 2, Lime 3 | 0 | Lime |
 
-The first three ballots prefer Ash to Birch, then Cedar to Birch. The fourth ballot gives no preference in the first runoff and favors Birch in the second. **Ash and Cedar win.** Taking the two highest score totals would incorrectly seat Birch.
+The first three ballots prefer Peach to Berry, then Lime to Berry. The fourth ballot gives no preference in the first runoff and favors Berry in the second. **Peach and Lime win.** Taking the two highest score totals would incorrectly seat Berry.
 
 To reproduce the count, download the YAML file and run this from the [voting library](https://github.com/masiarek/star-voting-library) checkout, adjusting the download path if needed.
 
@@ -57,11 +57,11 @@ These are backlog cases. Keep them outside the single-winner [traceability matri
 
 | Case | Exercise | Expected observation |
 |---|---|---|
-| BLOC-01 | Reproduce the complete two-seat count above. | Ordered winners Ash, Cedar. Each seat accounts for five ballots including neither. |
-| BLOC-02 | Award seat two to the next highest scorer without checking preferences. | Reject Birch as the second winner. |
-| BLOC-03 | Include Ash as a finalist again or omit the first three ballots after Ash wins. | Reject the repeated candidate or changed cast set, even if the reported arithmetic is internally consistent. |
-| BLOC-04 | Run the same inputs for one seat. | Match the single-winner result for seat one, Ash. No second opening. |
-| BLOC-05 | Publish the Ash–Cedar comparison without authorization. | Reject the extra opening under a finalist-only policy. Neither seat used that pair. |
+| BLOC-01 | Reproduce the complete two-seat count above. | Ordered winners Peach, Lime. Each seat accounts for five ballots including neither. |
+| BLOC-02 | Award seat two to the next highest scorer without checking preferences. | Reject Berry as the second winner. |
+| BLOC-03 | Include Peach as a finalist again or omit the first three ballots after Peach wins. | Reject the repeated candidate or changed cast set, even if the reported arithmetic is internally consistent. |
+| BLOC-04 | Run the same inputs for one seat. | Match the single-winner result for seat one, Peach. No second opening. |
+| BLOC-05 | Publish the Peach–Lime comparison without authorization. | Reject the extra opening under a finalist-only policy. Neither seat used that pair. |
 | BLOC-06 | [Three candidates remain tied](#bloc-06) with no final fallback. | Report zero seats awarded. Do not run either runoff. |
 
 <a id="bloc-06"></a>
@@ -137,7 +137,7 @@ For a future HOA profile, identify the governing rule before configuring any lim
 - **Paper-only entry.** Read a standardized 0–5 grid using optical mark recognition. Display each proposed score next to its paper row for human confirmation. Keep the original paper for independent review.
 - **Check an existing electronic tally.** Treat the scan as a separate comparison. Never add the paper copy as a second vote. Route disagreements to reconciliation under [FR-05](FSD.md#fr-05).
 
-Preserve the scores together per ballot in the private counting process. Column totals alone cannot reproduce the [automatic runoff](RUNOFF.md). If Ash and Birch advance, a ballot marked 5, 4, 0 contributes one preference for Ash. The phone must not decide the official result.
+Preserve the scores together per ballot in the private counting process. Column totals alone cannot reproduce the [automatic runoff](RUNOFF.md). If Vanilla and Chocolate advance, a ballot marked 5, 4, 0 contributes one preference for Vanilla. The phone must not decide the official result.
 
 ### What would justify continuing?
 
@@ -306,13 +306,13 @@ The second seat changes from C to A. Keep this as a sandbox comparison. The scor
 <a id="bloc-08"></a>
 ## BLOC-08 · Can a tie for seat one change who gets seat four?
 
-**Yes. With the supplied priority A → B → C → D → E, the winners in order are Ash, Cedar, Dogwood and Elm.** Birch ties for the highest score and misses every seat. This four-seat exercise is outside the active single-winner specification.
+**Yes. With the supplied priority A → B → C → D → E, the winners in order are Apple, Pear, Plum and Kiwi.** Mango ties for the highest score and misses every seat. This four-seat exercise is outside the active single-winner specification.
 
 ### Reproduce the count
 
 Use [the compact ballot file](data/bloc-four-seats.csv). Expand each copy into a separate ballot. Keep all 16 ballots at full weight for every seat. Choose the two highest remaining scorers, compare their scores on each ballot and remove only the winner. For a tied runoff compare total points, then five-star counts, then use the earliest tied candidate in the predeclared priority list if one exists.
 
-| Copies | A · Ash | B · Birch | C · Cedar | D · Dogwood | E · Elm |
+| Copies | A · Apple | B · Mango | C · Pear | D · Plum | E · Kiwi |
 |---:|---:|---:|---:|---:|---:|
 | 8 | 3 | 0 | 1 | 1 | 1 |
 | 5 | 0 | 4 | 0 | 0 | 0 |
@@ -320,7 +320,7 @@ Use [the compact ballot file](data/bloc-four-seats.csv). Expand each copy into a
 | 1 | 0 | 2 | 5 | 4 | 3 |
 | Points | 24 | 24 | 19 | 16 | 13 |
 
-**Seat 1.** Both leaders advance. Eight ballots prefer Ash and eight prefer Birch. Both have 24 points and neither has a five-star rating. Without a final fallback, report an unresolved runoff, zero seats awarded and seats 2–4 pending. This differs from [BLOC-06](#bloc-06), where no runoff could begin.
+**Seat 1.** Both leaders advance. Eight ballots prefer Apple and eight prefer Mango. Both have 24 points and neither has a five-star rating. Without a final fallback, report an unresolved runoff, zero seats awarded and seats 2–4 pending. This differs from [BLOC-06](#bloc-06), where no runoff could begin.
 
 ### Two controlled runs
 
@@ -328,19 +328,19 @@ Each cell gives the winner first, followed by the opponent, preference counts an
 
 | Seat | A before B | B before A |
 |---|---|---|
-| 1 | Ash over Birch by priority, 8–8, equal 0 | Birch over Ash by priority, 8–8, equal 0 |
-| 2 | Cedar over Birch, 11–5, equal 0 | Ash over Cedar, 8–3, equal 5 |
-| 3 | Dogwood over Birch, 11–5, equal 0 | Cedar over Dogwood, 3–0, equal 13 |
-| 4 | Elm over Birch, 9–5, equal 2 | Dogwood over Elm, 3–0, equal 13 |
-| Left out | Birch | Elm |
+| 1 | Apple over Mango by priority, 8–8, equal 0 | Mango over Apple by priority, 8–8, equal 0 |
+| 2 | Pear over Mango, 11–5, equal 0 | Apple over Pear, 8–3, equal 5 |
+| 3 | Plum over Mango, 11–5, equal 0 | Pear over Plum, 3–0, equal 13 |
+| 4 | Kiwi over Mango, 9–5, equal 2 | Plum over Kiwi, 3–0, equal 13 |
+| Left out | Mango | Kiwi |
 
-**Check the last seat by hand.** With Ash first, eight ballots prefer Elm 1 to Birch 0 and one prefers Elm 3 to Birch 2. Five favor Birch and two score both 1. Elm earns 8 × 1 + 2 × 1 + 1 × 3 = 13 points. A report showing a zero-point fifth candidate or an 8–0 final runoff cannot describe this input. Birch loses three comparisons but ties Ash, so Birch does not meet the strict definition of a Condorcet loser, who loses to every opponent.
+**Check the last seat by hand.** With Apple first, eight ballots prefer Kiwi 1 to Mango 0 and one prefers Kiwi 3 to Mango 2. Five favor Mango and two score both 1. Kiwi earns 8 × 1 + 2 × 1 + 1 × 3 = 13 points. A report showing a zero-point fifth candidate or an 8–0 final runoff cannot describe this input. Mango loses three comparisons but ties Apple, so Mango does not meet the strict definition of a Condorcet loser, who loses to every opponent.
 
 ### Comparing tabulators
 
 - Freeze the ballot data, candidate IDs, seats, rule version and fallback before comparing runs. In a sandbox, supply the exact priority order separately from [ballot display order](RELATED.md#candidate-order). A seed alone requires both programs to use the same generator, ordering and shuffle procedure.
 - Compare the first differing step. A different authorized priority can explain a different committee. It cannot explain different initial score totals. Reject awarding both tied finalists seats together or reusing later results after changing the first winner.
-- For encrypted verification, check the same cast set and the authorized pair for each seat. After Ash wins, the next comparison must be Birch versus Cedar. After Birch wins, it must be Ash versus Cedar. A valid proof for the wrong pair cannot establish the next seat.
+- For encrypted verification, check the same cast set and the authorized pair for each seat. After Apple wins, the next comparison must be Mango versus Pear. After Mango wins, it must be Apple versus Pear. A valid proof for the wrong pair cannot establish the next seat.
 - A reproducible test order makes no claim about a fair draw. Keep discretionary overrides out of the count. A future draw procedure would need independently checkable evidence and a rule against rerolls.
 
 Sources include the [original starvote fixture](https://github.com/larryhastings/starvote/blob/7c1c46f1dd00625260be5fdb6a5f74aa8fdfab09/test_elections/test_election_bloc_star_and_electowiki.starvote), [BetterVoting issue 358](https://github.com/Equal-Vote/bettervoting/issues/358) and its [historical tie-order change](https://github.com/Equal-Vote/bettervoting/pull/379). The table uses renamed candidates and independently recomputed counts.
@@ -380,7 +380,7 @@ Sources include the [original starvote fixture](https://github.com/larryhastings
 **Try the two-file exercise.** The setup below uses JSON for named fields. Assume the preview assigns practice ID `demo7` and revision `r1`. The second file uses CSV with candidate IDs as column headings.
 
 ```json
-{"version":1,"contest":"chair","method":"STAR","seats":1,"candidates":{"A":"Ash","B":"Birch","C":"Cedar"}}
+{"version":1,"contest":"chair","method":"STAR","seats":1,"candidates":{"A":"Vanilla","B":"Chocolate","C":"Mint"}}
 ```
 
 ```csv
@@ -392,9 +392,9 @@ demo7,r1,chair,b1,0,5,2
 demo7,r1,chair,b1,0,5,2
 ```
 
-Birch leads with 18 points, Ash has 15 and Cedar has 6. Ash wins the runoff 3–2. Compare the five counted rows in the [answer key](data/RESULTS.md#base). Equal scores across two rows can represent two ballots. Replaying batch `b1` must leave the count at five. Reject changed contents under the same batch ID.
+Chocolate leads with 18 points, Vanilla has 15 and Mint has 6. Vanilla wins the runoff 3–2. Compare the five counted rows in the [answer key](data/RESULTS.md#base). Equal scores across two rows can represent two ballots. Replaying batch `b1` must leave the count at five. Reject changed contents under the same batch ID.
 
-**Try a failure before counting.** Change the last Cedar score to 6. Expect “Row 5, C — enter an integer from 0 through 5” and zero rows added. Try a stale revision or duplicate column heading. Both should also leave the rehearsal unchanged.
+**Try a failure before counting.** Change the last Mint score to 6. Expect “Row 5, C — enter an integer from 0 through 5” and zero rows added. Try a stale revision or duplicate column heading. Both should also leave the rehearsal unchanged.
 
 **One file?** A self-contained lesson could package setup and sample ballots together using the [YAML example](#copies-vs-weight). Preview both sections before saving anything and retain separate confirmation steps. The file format and version rules remain open. [FT-32](TESTS.md#ft-32) covers copying a rehearsal into a fresh draft. These import exercises extend beyond that check.
 

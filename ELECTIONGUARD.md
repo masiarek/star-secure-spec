@@ -23,16 +23,16 @@ Search the PDF for the numbered **Verification** boxes below. The numbers refer 
 
 **Auditor story.** I want to reconstruct both rounds without learning individual cast scores. Verification 9 checks both components of an aggregate ciphertext. For STAR, repeat the check for every required column, including both directions of the runoff.
 
-The illustration uses [invented plaintext ballots](data/ballots.csv) so you can check the arithmetic. Each square represents one preference. The letters identify Ash and Birch.
+The illustration uses [invented plaintext ballots](data/ballots.csv) so you can check the arithmetic. Each square represents one preference. The letters identify Vanilla and Chocolate.
 
 | Report | Scores A / B / C | Runoff preferences | Expected verdict |
 |---|---|---|---|
-| AT-03 · Honest | 15 / 18 / 6 | A ■■■ 3 · B ■■ 2 | VERIFIED with complete evidence. Ash wins. |
+| AT-03 · Honest | 15 / 18 / 6 | A ■■■ 3 · B ■■ 2 | VERIFIED with complete evidence. Vanilla wins. |
 | AT-03a · B17 replaces K92 twice | 10 / 23 / 6 | A ■■ 2 · B ■■■ 3 | REJECTED. Score and runoff aggregates disagree with the cast set. |
 | AT-03b · Replacement in runoff alone | 15 / 18 / 6 | A ■■ 2 · B ■■■ 3 | REJECTED. The score check passes and the runoff check fails. |
 | AT-18 · Published dispositions also swapped | 10 / 23 / 6 | A ■■ 2 · B ■■■ 3 | Aggregation agrees with the altered record. REJECTED with contradictory independent evidence, INCOMPLETE without it. |
 
-**Why the last two rows matter.** K92 favors Ash. B17 favors Birch. Substitution removes one preference from Ash and adds one to Birch. The count stays five. AT-03b asks whether the tally follows the record. AT-18 asks whether the record reflects what happened. These examples specify expected outcomes. They contain no cryptographic proof vectors.
+**Why the last two rows matter.** K92 favors Vanilla. B17 favors Chocolate. Substitution removes one preference from Vanilla and adds one to Chocolate. The count stays five. AT-03b asks whether the tally follows the record. AT-18 asks whether the record reflects what happened. These examples specify expected outcomes. They contain no cryptographic proof vectors.
 
 ## A test for the STAR extension
 
