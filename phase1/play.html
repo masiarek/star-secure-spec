@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting Lab · STAR Secure</title>
-<link rel="stylesheet" href="web/lab.css?v=17">
-<script type="module" src="web/lab.mjs?v=16"></script>
+<link rel="stylesheet" href="web/lab.css?v=18">
+<script type="module" src="web/lab.mjs?v=17"></script>
 </head>
 <body>
 <header>
@@ -24,6 +24,7 @@
     <h2 id="help-title">How to play</h2>
     <button>Close</button>
   </form>
+  <p><strong>Single Winner STAR Voting</strong> fills one seat. Choose <strong>Bloc STAR Voting</strong> under <strong>Voting method</strong> for the Library’s multi-winner lessons. You’ll start with two seats and can change the number of winners. Switching methods opens the other set of practice ballots.</p>
   <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the nine lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
   <ol>
     <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
@@ -49,6 +50,12 @@
 <div class="line intro">
   <h1>STAR Voting Lab</h1>
   <div class="line actions">
+    <label class="method">Voting method
+      <select id="method" autocomplete="off">
+        <option value="star" selected>Single Winner STAR Voting</option>
+        <option value="bloc">Bloc STAR Voting</option>
+      </select>
+    </label>
     <label class="scenario">Scenario <span id="position" aria-live="polite" aria-atomic="true"></span><select id="scenario" disabled></select></label>
     <button id="reset" disabled>↺ Reset</button>
   </div>

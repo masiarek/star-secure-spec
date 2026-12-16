@@ -148,6 +148,7 @@ assert.doesNotMatch(main,/<dialog/);
 assert.match(main,/id="editor"/);
 assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
 const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
+assert.match(intro,/id="method"[\s\S]*?Single Winner STAR Voting[\s\S]*?Bloc STAR Voting/);
 assert.match(intro,/id="scenario"[\s\S]*?id="previous"[\s\S]*?id="next"/);
 for (const id of ['previous','next','show-text','show-charts']) {
   assert.equal(lab.split('id="'+id+'"').length-1,1);

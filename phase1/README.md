@@ -8,6 +8,8 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
+The **Voting method** menu connects two sets of lessons. **Single Winner STAR Voting** opens here and fills one seat. **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** opens the Library’s separate practice page. Start with two winners or change the number of seats. Each winner leaves the field, then all the ballots count again for the next seat. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner. [Q-34](../QUESTIONS.md#q-34) stays open.
+
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
 The lab opens with **Snacks**. Each example starts with at most five invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Bakery and Snacks. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.

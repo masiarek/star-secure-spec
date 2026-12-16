@@ -22,6 +22,16 @@ for (const [key, item] of Object.entries(examples)) {
 
 const params = new URLSearchParams(location.search);
 const initialReport = params.get('report');
+// The Library hosts a separate practice exercise. Only pass view preferences.
+function openBloc() {
+  const url = new URL('https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html');
+  if (el('show-charts').getAttribute('aria-pressed') === 'true') url.searchParams.set('report','steps');
+  el('method').value = 'star';
+  location.assign(url);
+}
+el('method').onchange = () => {
+  if (el('method').value === 'bloc') openBloc();
+};
 // Keep the original shared advanced-report link on its ice cream example.
 const requested = params.get('scenario') ?? (initialReport === 'advanced' ? 'surprise' : null);
 if (Object.hasOwn(examples,requested)) scenario.value = requested;
