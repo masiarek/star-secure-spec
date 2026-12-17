@@ -10,7 +10,7 @@ Follow a club vote from the first draft to the final count. Each step links to a
 <a id="election-steps"></a>
 ## An election in five steps
 
-Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**, short for Score Then Automatic Runoff, members give each choice 0 to 5 stars. The two highest totals advance. Each ballot backs the finalist it scored higher. Equal scores give neither finalist a vote.
+Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**, short for Score Then Automatic Runoff, members give each choice 0 to 5 stars. The two highest totals advance. Each ballot backs the finalist it scored higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
 **Organizing the vote?** [Start with the organizer’s first visit](#first-visit). Anyone can preview a practice ballot. Only someone the club has authorized should set up its election.
 

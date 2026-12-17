@@ -26,7 +26,7 @@ title: Try a practice ballot
 <output id="effect" aria-live="polite" aria-atomic="true"></output>
 <p><button type="button" id="restore">Reset example</button></p>
 </div>
-<p>In a full election, the two highest score totals determine the finalists. Here you can explore every possible pair on one ballot. Equal scores give neither finalist a vote.</p>
+<p>In a full election, the two highest score totals determine the finalists. Here you can explore every possible pair on one ballot. Both scores count toward the star totals. Matching scores show equal support in the runoff.</p>
 <a href="METHODS.html#styles">Compare voting styles →</a> · <a href="data/RESULTS.html#base">See a five-ballot count →</a>
 </section>
 <script>
@@ -53,7 +53,7 @@ title: Try a practice ballot
       names.map((name, i) => name + ' ' + points[i]).join(' · '),
       '<strong>If these two reach the runoff</strong>'];
     for (const [a, b] of [[1, 2], [0, 1], [0, 2]]) {
-      const vote = points[a] === points[b] ? 'No preference' :
+      const vote = points[a] === points[b] ? 'Equal support (no preference)' :
         '1 vote for ' + names[points[a] > points[b] ? a : b];
       lines.push(names[a] + ' vs. ' + names[b] + ' → ' + vote);
     }

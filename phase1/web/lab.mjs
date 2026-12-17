@@ -1,17 +1,19 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=18';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=19';
 import {connectComparison} from './compare-view.mjs?v=7';
 import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs?v=17';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
+const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
 el('help').onclick = () => el('instructions').showModal();
 el('guide').onclick = () => {
   el('lessons').showModal();
   el('lessons').scrollTop = 0;
   updateLink('guide');
 };
-let names, example;
+let names, example, localExample;
+const scenarioData = key => key === 'file' ? localExample : examples[key];
 let tally, ballots, tieMode, draw;
 const undoHistory = [];
 const scenario = el('scenario');
@@ -64,8 +66,9 @@ function shareLink(url) {
 function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
   if (scenario.disabled) return;
   const url = new URL(location.href);
-  url.searchParams.set('scenario',scenario.value);
-  if (example === examples[scenario.value]) url.searchParams.delete('example');
+  if (scenario.value === 'file') url.searchParams.delete('scenario');
+  else url.searchParams.set('scenario',scenario.value);
+  if (example === scenarioData(scenario.value)) url.searchParams.delete('example');
   if (kind === 'guide') url.searchParams.set('guide','scenarios');
   else {
     url.searchParams.delete('guide');
@@ -83,12 +86,75 @@ function neighbor(step) {
   return (scenario.selectedIndex + step + scenario.length) % scenario.length;
 }
 
+// Validate into a separate draft. A failed check, Cancel or a stale file read
+// must never replace an edit, a scenario or its Undo history.
+const picker = el('practice-picker');
+const sample = examples.snacks;
+el('sample-file').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(
+  ['voting_method: STAR','num_winners: 1','ballots: |-',
+    ...[sample.names,...sample.rows].map(row => '  '+row.join(','))].join('\n')+'\n'
+);
+let pendingFile;
+function clearFile() {
+  picker.value = '';
+  pendingFile = null;
+  el('file-actions').hidden = true;
+  el('file-check').textContent = '';
+  el('file-check').removeAttribute('data-error');
+}
+el('cancel-file').onclick = () => { clearFile(); picker.focus(); };
+picker.onchange = async () => {
+  const file = picker.files[0];
+  pendingFile = null;
+  el('file-actions').hidden = true;
+  const status = el('file-check');
+  status.removeAttribute('data-error');
+  if (!file) return clearFile();
+  status.textContent = 'Checking all rows…';
+  try {
+    const {readPractice} = await import('./practice-file.mjs?v=1');
+    const {choices,rows,draw:order} = await readPractice(file,'lab');
+    if (picker.files[0] !== file) return;
+    // Check the same WASM boundary as edits, before changing the live editor.
+    countScores(choices,rows,order ? {rule:'STAR',lot_order:order} : {rule:'STOP'});
+    pendingFile = {
+      title:'Practice file · Starting ballots', names:choices, rows,
+      lotOrder:order ?? choices, initialTieMode:order ? 'draw' : 'stop',
+      objective:'Explore the scores in your file. Reloading clears this local example.',
+      tip:'Practice file', lesson:'Change one score, then check who advances and who wins. Use Undo to reverse the edit.',
+      add:choices.map((_,i) => i === 0 ? 5 : 0)
+    };
+    status.textContent = 'Ready to load '+plural(rows.length,'ballot')+' for '+choices.join(', ')+'. '+
+      (order ? 'The final tie draw lists '+order.join(', ')+' in that order.' :
+        'No draw was supplied. The Lab will stop at a tie that needs a decision. You can change this in Tiebreak settings.');
+    el('file-actions').hidden = false;
+  } catch (error) {
+    if (picker.files[0] !== file) return;
+    status.setAttribute('data-error','');
+    status.textContent = (error.constructor === Error ? error.message : 'Could not read the practice file. Check the format and try again.')+
+      ' Your current ballots are unchanged.';
+    picker.value = '';
+  }
+};
+el('load-file').onclick = () => {
+  if (!pendingFile) return;
+  localExample = pendingFile;
+  if (!scenario.querySelector('[value="file"]')) scenario.add(new Option(localExample.title,'file'));
+  scenario.value = 'file';
+  reset();
+  el('practice-file').open = false;
+  el('rows').closest('.grid').scrollTop = 0;
+  el('score-0-0').focus({preventScroll:true});
+  el('editor').scrollIntoView({block:'start'});
+};
+
 function reset(replay = false) {
+  clearFile();
   undoHistory.length = 0;
   el('sums').open = false;
   el('live-text').scrollTop = 0;
-  example = (replay && tieExamples[scenario.value]) || examples[scenario.value];
-  for (const option of scenario.options) option.text = examples[option.value].title;
+  example = (replay && tieExamples[scenario.value]) || scenarioData(scenario.value);
+  for (const option of scenario.options) option.text = scenarioData(option.value).title;
   updateLink();
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
@@ -99,7 +165,8 @@ function reset(replay = false) {
   if (result) el('bettervoting').href = result;
   else el('bettervoting').removeAttribute('href');
   el('public-note').textContent = example.publicNote ?? 'Both reports use the starting ballots.';
-  el('hastings').href = library+(example.libraryPath ?? libraryPages+example.libraryCase)+'.html#what-the-engine-says';
+  if (example === localExample) el('hastings').removeAttribute('href');
+  else el('hastings').href = library+(example.libraryPath ?? libraryPages+example.libraryCase)+'.html#what-the-engine-says';
   el('previous').title = 'Previous · '+scenario.options[neighbor(-1)].label;
   el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
   names = example.names;
@@ -108,7 +175,7 @@ function reset(replay = false) {
   restoreDraw();
   el('draw-positions').replaceChildren(...names.map((_,i) => {
     const label = document.createElement('label');
-    label.textContent = ['First','Second','Third','Fourth'][i];
+    label.textContent = ['First','Second','Third','Fourth','Fifth'][i];
     const select = document.createElement('select');
     for (const name of names) select.add(new Option(name,name));
     select.onchange = () => edit(() => {
@@ -151,7 +218,7 @@ function addBallot(scores) {
 }
 
 function restoreDraw() {
-  tieMode = 'draw';
+  tieMode = example.initialTieMode ?? 'draw';
   draw = [...example.lotOrder];
 }
 
@@ -209,7 +276,7 @@ function showBalance(report) {
 function render() {
   const report = countScores(names,ballots,tiePolicy());
   const {counted, finalists} = report;
-  const originalRule = tieMode === 'draw' && draw.every((name,i) => name === example.lotOrder[i]);
+  const originalRule = tieMode === (example.initialTieMode ?? 'draw') && draw.every((name,i) => name === example.lotOrder[i]);
   el('tie-mode').value = tieMode;
   el('tie-rule-note').textContent = {
     draw:'If the STAR tests still leave a tie, the first tied name in this list takes priority.',
@@ -225,7 +292,7 @@ function render() {
   el('advanced').disabled = false;
   el('advanced').onclick = () => openAdvanced(title,report);
   el('paired').hidden = !original || !example.plurality;
-  el('references').hidden = !originalRule || !matchesStartingBallots(examples[scenario.value],ballots);
+  el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(examples[scenario.value],ballots);
   el('tip').textContent = (original ? '' : 'Original example · ') + example.tip;
   el('lesson').textContent = example.lesson;
   el('count').textContent = counted;
@@ -412,8 +479,7 @@ function updateWalkthrough(title,report) {
     return;
   }
   const {expressed,equal,majority,rows} = stats;
-  const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
-  el('vote-rule').textContent = 'Each ballot backs the finalist it rated higher. Equal scores give neither a vote.';
+  el('vote-rule').textContent = 'Each ballot backs the finalist it rated higher. Equal scores count toward both totals and show equal support in the runoff.';
   bars('vote-bars',finalists,preferences,expressed,
     rows.slice(0,2).map(([,n,,pct])=>plural(n,'vote')+(expressed?' · '+pct.replace('.0%','%'):'')));
   el('vote-note').textContent = expressed
@@ -466,6 +532,10 @@ try {
   el('show-text').disabled = el('show-charts').disabled = false;
   el('lab').hidden = scenario.disabled = el('reset').disabled = false;
   el('previous').disabled = el('next').disabled = false;
+  if (location.hash === '#practice-file') {
+    el('practice-file').open = true;
+    el('practice-file').scrollIntoView({block:'center'});
+  }
   if (location.hash === '#balance' && !el('balance').hidden) {
     el('balance').open = true;
     el('balance').scrollIntoView({block:'center'});

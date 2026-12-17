@@ -115,7 +115,7 @@ export function explainRunoff({decidedBy, winner, finalists, preferences, setup,
   const [first,second] = finalists;
   const lines = [
     'The runoff tied '+x+'–'+y+'. '+(equal ? equal+(equal === 1 ? ' ballot rated' : ' ballots rated')+' the finalists equally. ' : '')+
-      'Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote.',
+      'Each ballot gives one vote to the finalist it scored higher. Equal scores count toward both totals and show equal support in the runoff.',
     'To break a runoff tie, add up the stars each finalist received on all ballots, including equal ratings. '+
       first+' received '+stars(scores[a])+' and '+second+' received '+stars(scores[b])+'.'
   ];

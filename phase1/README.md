@@ -27,6 +27,18 @@ Use **Voting method** to switch lessons in the same tab. The top bar marks Singl
 
 The Library hosts the other five labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
 
+### Check a practice file
+
+Open [Check a practice file](https://masiarek.github.io/star-secure-spec/phase1/play.html#practice-file) and download **Snacks YAML**. Choose the file, check the three names and four ballots, then select **Load practice ballots**. Popcorn earns 14 stars, Pretzels 10 and Chips 3. All four ballots prefer Popcorn to Pretzels. A failed check or **Cancel** leaves your edits and Undo history intact. Reloading clears the file.
+
+* A CSV is a table with comma-separated names in the first row and one score per choice below. Use whole numbers from 0 through 5. A YAML exercise adds named settings. Write `voting_method: STAR` and `num_winners: 1`. See [the file guide and examples](https://masiarek.github.io/star-voting-library/YAML_library/index.html#practice-files).
+* Use 2–5 distinct names, up to 32 characters each. Start with a letter or digit and use only A–Z, a–z, digits, underscores and hyphens. Keep files within 32 KiB and 100 ballots including copies. The Lab checks the entire file before showing a preview. It calculates the winner from the scores.
+* With no draw in the file, the Lab stops at a tie that needs a decision. A complete `lot_numbers` list sets the order for the last tiebreak. You can experiment under **Tiebreak settings**.
+
+For blanks or abstentions, [try the Room](https://star-voting-room.mobileoleander3.chatgpt.site/#practice-file) with its own rules and draw. [Preview a classroom handout](https://star-voting-room.mobileoleander3.chatgpt.site/classroom) without starting a room. Teachers can [return to their rooms](https://star-voting-room.mobileoleander3.chatgpt.site/?view=teacher) or [read how to close voting](https://star-voting-room.mobileoleander3.chatgpt.site/teacher-help). The [paper review exercise](../data/star-ballot/index.md#import-review) shows how the right winner can hide an import error.
+
+**Maintainers.** The browser loads the checker only when someone chooses a file. To reproduce `web/practice-file.mjs`, use [the Library source and lockfile](https://github.com/masiarek/star-voting-library/tree/051287702c2552bc12c45773ac8da7e173983a40/YAML_library/validation). In that directory run `npm ci --ignore-scripts` and `npm test`. Copy `dist/practice-file.mjs` including its license notices and rerun the Lab checks below.
+
 ### One group of voters, three counts
 
 **Ice cream.** Two of the five voters give Vanilla 5 stars, Chocolate 4 and Mint 1. Both can support Chocolate and still prefer Vanilla. This is how their choices count alongside the other three ballots.
@@ -136,7 +148,7 @@ Copy the page address to share the current scenario and view. Opening the link s
 | **BetterVoting results ↗** | Check the starting ballots in a closed election. BetterVoting applies its own tie rules. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
-**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. The advanced tables and their text download label these totals **Stars**. In the runoff, each ballot gives one vote to the finalist it rated higher. Equal scores give neither finalist a vote.
+**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. The advanced tables and their text download label these totals **Stars**. In the runoff, each ballot gives one vote to the finalist it rated higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
 **Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now has 10 stars to Popcorn’s 9, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
 

@@ -5,7 +5,7 @@ title: STAR Ballot Format v0.1
 
 **Draft for practice and review.** A paper ballot has a zero beside Alex, a blank beside Blair and a written abstention beside Casey. In a spreadsheet, enter `0,BLANK,ABSTAIN`. Anyone reading the file can tell what was on the paper, even if a practice rule later gives all three candidates zero stars.
 
-[See eight ballots](#eight) · [Resolve two marks](#review) · [Compare file choices](#profiles) · [Check a file](#validate) · [Review the open decisions](../../QUESTIONS.md#paper-decisions)
+[See eight ballots](#eight) · [Resolve two marks](#review) · [Compare file choices](#profiles) · [Check before loading](#import-review) · [File requirements](#validate) · [Review the open decisions](../../QUESTIONS.md#paper-decisions)
 
 A **cast vote record (CVR)** describes selections in a contest. The draft also preserves papers awaiting review and papers set aside, so a reviewer knows which records reached the count. Only use invented ballots. Individual scores can identify people even without names.
 
@@ -24,6 +24,23 @@ A **cast vote record (CVR)** describes selections in a contest. The draft also p
 | [Worked answer · JSON](expected.json) | Six scored rows, two race abstentions and one equal preference |
 | [Two marks · JSON](impact.json) · [Review queue · JSON](review.json) | Original marks, including multiple scores and unused papers |
 | [Input schema](schema.json) · [CSV dictionaries](profiles.json) | File structure and exact token meanings |
+
+<a id="import-review"></a>
+## Check a practice file before loading it
+
+**Have scores to try?** [Check a file in the Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html#practice-file) to count it locally in one browser tab. [Start a practice room](https://star-voting-room.mobileoleander3.chatgpt.site/#practice-file) to review a batch with a group. Both read simple score tables. The detailed JSON records and CSV views above are separate exercises for reviewing paper marks.
+
+| Step | What to check | If something fails |
+|---|---|---|
+| 1. Identify the input | Keep the original. Match the contest, method, seats, column order and score scale. In the paper exercise also check the setup revision and the [dictionary](#profiles). | Stop if the source gives only rankings. Knowing that Alex outranks Blair cannot tell you whether the scores were 5 and 4 or 5 and 0. |
+| 2. Validate every row | Check for repeated names, missing columns, invalid scores and too many copies. Confirm what blanks and abstentions mean. | Correct the source and check the whole file again. Never silently drop a row or turn a missing value into zero. |
+| 3. Preview | Compare the names and ballot count with your source. Check the tie rule. In the Room, review the paper entries before casting the batch. | Cancel if the settings or ballot count differ. Selecting a file alone never submits a vote. |
+| 4. Recount | Independently add the stars and compare the finalists on each ballot. Check totals, preferences, equal support and exclusions against the report. | Keep the original expected result. Reproduce any discrepancy with the smallest invented example you can share. |
+| 5. Save an example | After review, record the inputs, rules, expected figures and how you derived them. Include a failing file and its expected error when testing a rejection. | Leave the case open if someone else cannot reproduce the result. |
+
+**Can the right winner hide a bad import?** Yes. In the [eight-paper example](#eight), Blair wins 3–2. One scored ballot shows equal support and two people abstain from the race. Replace both abstentions with rows of zeros and Blair still wins 3–2. The star totals also stay the same. But the report now shows eight scored ballots instead of six, three equal comparisons instead of one, and no race abstentions. That conversion fails the check.
+
+For a hands-on example, [download the Room’s eight practice ballots](https://star-voting-room.mobileoleander3.chatgpt.site/abstentions.yaml). Inside the YAML ballot block, `-` marks a blank, `&` marks a candidate abstention and `~,~,~` sits out a three-choice race. Enable both abstention options and choose **Compare as zero** to reproduce the 3–2 result. [Compare the two rules](#room) or [look up the file symbols](https://masiarek.github.io/star-voting-library/YAML_library/index.html#practice-abstentions).
 
 <a id="profiles"></a>
 ## Who chooses the vocabulary?
@@ -63,7 +80,7 @@ Use a separate file for rankings. [Condorcet Election Format (CEF)](https://gith
 <a id="eight"></a>
 ## Eight papers, six scored ballots
 
-[STAR means Score Then Automatic Runoff](../../RUNOFF.md). The two highest star totals advance. Each scored ballot then gives one vote to the finalist it scored higher. Equal scores give neither finalist a vote.
+[STAR means Score Then Automatic Runoff](../../RUNOFF.md). The two highest star totals advance. Each scored ballot then gives one vote to the finalist it scored higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
 For this exercise only, `illustrative-zero-1` gives a blank or candidate abstention zero points and uses that zero in comparisons. A whole race abstention stays outside the scored set. These assumptions let us reproduce the example and test other interpretations. Standard STAR [counts a blank as zero](https://www.starvoting.org/blank_vs_zero). A written candidate abstention needs a separate decision.
 
@@ -139,7 +156,7 @@ Quorum is the minimum participation required to conduct business. The eight rows
 <a id="validate"></a>
 ## Before accepting a file
 
-This is a proposal for synthetic single-winner exercises with two to five choices. It adds no importer or new rule to the [Phase 1 prototype](../../phase1/README.md). A profile changes spelling only. The rule in the setup controls what the counter may use.
+This is a proposal for synthetic single-winner exercises with two to five choices. The [Lab file check](#import-review) accepts a smaller set of scored examples. The detailed paper format remains a proposal. A profile changes spelling only. The rule in the setup controls what the counter may use.
 
 * Use UTF-8. The JSON record names the version, contest, setup revision, batch and candidate IDs. The setup can travel separately with CSV. Match it before reading scores. The draw lists every candidate ID once and is used only under the stated practice tie procedure.
 * Use comma-separated CSV with the exact header in [the sample](words.csv), replacing A, B, C with the setup’s candidate IDs in alphabetical order. The first nine columns identify format, version, profile, practice, revision, contest, batch, unique row number and status. One batch uses one profile. A setup lists the profiles it accepts. Reordering rows never changes their meaning.
@@ -154,4 +171,4 @@ This is a proposal for synthetic single-winner exercises with two to five choice
 
 [STAR Voting Room](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html) is a separate practice activity. Before voting, export the setup. While voting, share progress only with the group. **Vote again** adds a fresh submission. Only the organizer can close early, in the original browser profile or with the private organizer link. Progress reports include the room code. Anyone with that code can submit while voting is open. After closing, share final totals or a text explanation. JSON totals include pairwise counts for recalculation. With individual saving enabled before opening, only the organizer can open **Show saved ballots** after closing. **Download report with ballots** includes each row and its runoff outcome. The shared text download always contains group totals only. A room that saved only totals cannot supply the original rows. Try scoring Vanilla 3, leaving Chocolate blank and scoring Mint 5. The exported marks read `3,BLANK,5`, `3,^,5` or `3,-,5`. All three count as 3, 0, 5. An explicitly marked zero stays 0 in every version.
 
-**Review boundary.** Real CVR publication, legal interpretation, secure storage, binding records to evidence, eligibility and certification remain outside this draft. The existing [explicit-entry exercise](../../TESTS.md#ft-30) stays unchanged. The proposal draws on the supplied paper exercises, [BetterVoting’s blank score discussion](https://github.com/Equal-Vote/bettervoting/issues/858) and [the roadmap](../../ROADMAP.md#practice-import).
+**Review boundary.** Real CVR publication, legal interpretation, secure storage, binding records to evidence, eligibility and certification remain outside this draft. The existing [explicit-entry exercise](../../TESTS.md#ft-30) stays unchanged. The proposal draws on the supplied paper exercises, [BetterVoting’s blank score discussion](https://github.com/Equal-Vote/bettervoting/issues/858) and [the roadmap](../../ROADMAP.md#practice-import). The review steps draw on [BetterVoting’s YAML test proposal](https://github.com/Equal-Vote/bettervoting/issues/778). For a worked example of data lost in conversion, see [the Library’s CSV lesson](https://masiarek.github.io/star-voting-library/YAML_library/csv_ambiguity.html).
