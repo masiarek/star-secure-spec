@@ -1,7 +1,7 @@
 import {counter} from './engine.mjs';
 import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=16';
-import {connectComparison} from './compare-view.mjs?v=4';
-import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
+import {connectComparison} from './compare-view.mjs?v=5';
+import {closedResults, examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=16';
 import {practiceCount} from './tiebreaks.mjs?v=2';
 
 const el = id => document.getElementById(id);
@@ -93,13 +93,13 @@ function reset(replay = false) {
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
   el('objective').textContent = example.objective;
-  // Only the public demo ID leaves this page. Practice scores stay in the Lab.
-  const name = example.title.split(' · ')[0];
-  el('bettervoting').href = 'https://bettervoting.com/'+example.betterVotingId+'/results';
-  el('public-label').textContent = name+' · Public election';
-  el('public-note').textContent = example.publicNote ?? 'Public votes can change the BetterVoting charts.';
+  el('references').open = false;
+  const result = closedResults(example.betterVotingId);
+  el('bettervoting').hidden = !result;
+  if (result) el('bettervoting').href = result;
+  else el('bettervoting').removeAttribute('href');
+  el('public-note').textContent = example.publicNote ?? 'Both reports use the starting ballots.';
   el('hastings').href = library+(example.libraryPath ?? libraryPages+example.libraryCase)+'.html#what-the-engine-says';
-  el('hastings-source').textContent = name+' · '+(example.rows.length ? 'Starting ballots' : 'Worked example');
   el('previous').title = 'Previous · '+scenario.options[neighbor(-1)].label;
   el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
   names = example.names;

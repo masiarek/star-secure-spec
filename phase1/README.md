@@ -12,7 +12,7 @@
 
 Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine). STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. [RCV-IRV](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) (instant runoff voting) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
 
-Choose **Compare methods** beside **Practice ballots** to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
+Choose **Compare voting methods** below **Advanced · Full tabulation** to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
 Use **Voting method** to switch lessons in the same tab. The top bar marks Single Winner STAR as the current Lab. Its links to Bloc STAR, Approval Voting and Ranked Robin open in new tabs. Open **How to play** for the three steps and tie rules, then **More** for reports and links. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
 
@@ -35,7 +35,7 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 | Approval | Check Vanilla and Chocolate if 3 or more stars mean approval | Chocolate wins 4–3. With a cutoff of 5 stars, Vanilla would win 3–2. |
 | Plurality | Choose their single favorite, Vanilla | Vanilla wins 3–2. |
 
-Check the [original five ballots and all three counts](https://masiarek.github.io/star-voting-library/method_comparisons/ice_cream/index.html) against [BetterVoting BV2307](https://bettervoting.com/qfd68v/results). The three races appear in the same order as the table. Public votes can change the live results.
+Check the [original five ballots and all three counts](https://masiarek.github.io/star-voting-library/method_comparisons/ice_cream/index.html) against [BetterVoting BV2307](https://bettervoting.com/qfd68v/results). The three races appear in the same order as the table. The election is closed with the original five ballots.
 
 **[Why say RCV-IRV?](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html)** In the U.S., “ranked choice voting” (RCV) often refers to instant runoff voting (IRV). The same label can cover different counts. [Portland, Oregon](https://www.portland.gov/vote/ranked-choice-voting-rcv/single-winner-vs-multi-winner-rcv) calls both its single-winner mayoral election and its multi-winner council elections RCV.
 
@@ -71,10 +71,10 @@ The lab opens with **Snacks**. The first eight examples start with at most five 
 | 3–4 | [Lunch](https://bettervoting.com/qdpg77/results), [Dessert](https://bettervoting.com/w4jf67/results) | Pizza and Cake each earn 10 stars, Tacos and Pie 11, Soup and Flan 0. The first two ballots favor Pizza 5–4 in Lunch and give both finalists 5 in Dessert. Pizza wins 2–1 and Pie wins 1–0. |
 | 5–7 | [Fruit](https://bettervoting.com/3wffgk/results), [Breakfast](https://bettervoting.com/g2vym7/results), [Gelato](https://bettervoting.com/cbkjwv/results) | Move a tie from first place to the last finalist spot and then into the runoff. Find the tie that needs no extra step, the one that needs a draw and the one decided by total stars. |
 | 8 | [Sorbet](https://bettervoting.com/rrt23b/results) | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
-| 9–10 | [Chocolate](https://bettervoting.com/9cff2d/results), [Pets](https://bettervoting.com/ykjjhy/results) | Compare first choices with separate STAR ballots. In Chocolate, Vanilla wins Plurality 3–2–2 while Milk wins the STAR runoff 4–2. In Pets, Dog leads 9–7–6 in Plurality while Cat beats Fish 15–7 in STAR. |
+| 9–10 | [Chocolate](https://bettervoting.com/9cff2d/results), Pets (saved count below) | Compare first choices with separate STAR ballots. In Chocolate, Vanilla wins Plurality 3–2–2 while Milk wins the STAR runoff 4–2. In Pets, Dog leads 9–7–6 in Plurality while Cat beats Fish 15–7 in STAR. |
 | 11 | [Bakery](https://bettervoting.com/d96kcr/results) | Build a three-ballot example where the choice with the most stars loses. Redistribute one candidate’s stars to change the winner without changing the totals. |
 
-**Comparing the charts.** The BetterVoting link below the practice ballots opens that scenario’s public election in a new tab. Practice edits stay in the Lab. Public votes can change the charts, so use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Bakery starts with no votes and has no chart until someone votes there.
+**Comparing the charts.** Open **Original example** below the full tabulation. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Bakery starts empty. The Library shows one possible solution.
 
 ### How the Lab breaks ties
 
@@ -106,14 +106,14 @@ The Lab opens with the **Text report** beside the practice ballots. On a small s
 
 Copy the page address to share the current scenario and view. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits.
 
-The **BetterVoting results** and **Larry Hastings report** links appear together only when the ballots and tie settings match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring both links back.
+**Advanced · Full tabulation** follows your edits. **Original example** appears only when the ballots and tie settings match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring the original example back.
 
 | Choose | What you can inspect |
 |---|---|
 | **[Text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | Follow the live count from the scores on each ballot through the finalists, runoff math and result. |
 | **[Charts](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the star totals and runoff votes. Check each ballot’s preference and the number of votes needed for a majority. |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Use **Jump to section** to compare voting methods, inspect every head-to-head matchup or check the scores on your current ballots. **Download .txt** saves the full report with your edits. |
-| **BetterVoting results ↗** | Open the selected scenario’s public charts in a new tab. Public votes and tie rules can affect that result. |
+| **BetterVoting results ↗** | Check the starting ballots in a closed election. BetterVoting applies its own tie rules. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
 **Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. The advanced tables and their text download label these totals **Stars**. In the runoff, each ballot gives one vote to the finalist it rated higher. Equal scores give neither finalist a vote.
