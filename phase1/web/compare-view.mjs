@@ -1,5 +1,5 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=4';
-import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=17';
+import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=18';
 import {closedResults, examples} from './scenarios.mjs?v=17';
 
 const el = id => document.getElementById(id);

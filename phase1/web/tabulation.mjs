@@ -12,7 +12,7 @@ export function comparisons(report, ballots) {
     if (row.indexOf(high) !== row.lastIndexOf(high)) ambiguous = true;
     else first[row.indexOf(high)]++;
   }
-  const rows = [['STAR', winner ?? 'Unresolved tie', report.tiebreaks ? 'Runoff with Library tiebreaks' : 'Top two, then runoff']];
+  const rows = [['STAR', winner ?? 'Unresolved tie', report.tiebreaks ? 'Runoff with Lab tiebreaks' : 'Top two, then runoff']];
   const alternatives = {};
   function compare(method, totals, rule) {
     const top = Math.max(...totals);
@@ -228,7 +228,7 @@ export function tabulation(title, report, ballots) {
     : finalists ? 'Unresolved runoff tie' : 'Unresolved finalist tie';
   const ballotCount = counted + (counted === 1 ? ' ballot' : ' ballots');
   const headline = [title, 'Synthetic practice only · '+ballotCount+' · '+names.length+' candidates',
-    'Single Winner STAR Voting · '+outcome+' · '+(report.tiebreaks ? 'Library tiebreaks' : status)];
+    'Single Winner STAR Voting · '+outcome+' · '+(report.tiebreaks ? 'Lab tiebreaks' : status)];
   if (report.setup.tie_policy) headline.push(tieSettings(report));
   const order = scoreOrder(scores);
   const why = reversal(report);

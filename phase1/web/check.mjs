@@ -367,9 +367,25 @@ assert.equal(twice.result.winner,'Peach');
 assert.equal(twice.result.decidedBy,'total stars');
 // All four earn 11 stars. Coconut has two 5s but loses every matchup.
 const multi = checkPractice('sorbet',[[0,0,0,5],[0,0,0,5],[5,4,2,1],[2,5,4,0],[4,2,5,0]]);
-assert.match(multi.text,/Matchups won · Peach 2, Berry 2, Lime 2, Coconut 0/);
+assert.match(multi.text,/Matchups lost · Peach 1, Berry 1, Lime 1, Coconut 3/);
+assert.match(multi.text,/Eliminated · Coconut[.]\nCompare Peach, Berry, and Lime again[.]/);
+assert.match(multi.text,/Matchups lost · Peach 1, Berry 1, Lime 1[.]\nFive-star ratings · Peach 1, Berry 1, Lime 1[.]/);
 assert.deepEqual(multi.result.finalists,['Berry','Lime']);
 assert.equal(multi.result.winner,'Berry');
+
+// Q-03. The first pass leaves B and C tied. A second pass settles it.
+const repeatedRows = [[5,0,2,0,2],[0,3,1,0,3],[4,2,2,4,1],[0,1,5,3,5],[3,4,2,5,1],[3,3,1,1,1]];
+const repeated = practiceCount(count(['A','B','C','D','E'],repeatedRows,{rule:'STAR'}),repeatedRows);
+assert.deepEqual(repeated.finalists,['A','B']);
+assert.equal(repeated.winner,'B');
+const steps = repeated.tiebreaks.scoring.join(' ');
+assert.match(steps,/Matchups lost · B 1, C 1, D 2, E 2/);
+assert.match(steps,/Compare B and C again[.] Head-to-head · B 3, C 2, equal 1/);
+assert.doesNotMatch(steps,/Five-star|lot order/);
+const drawnRows = [[0,1,2],[0,1,3],[1,2,0],[4,1,0]];
+const drawn = practiceCount(count(['A','B','C'],drawnRows,{rule:'STAR'}),drawnRows);
+assert.deepEqual(drawn.finalists,['B','C']);
+assert.match(drawn.tiebreaks.scoring.join(' '),/Matchups lost · A 1, B 0, C 0[.] Eliminated · A/);
 
 // The Lab compares the same voters. The Library's BV2151 and BV2150 differ
 // only by two Andy-first ballots. BV2225 and BV2226 have identical rankings.

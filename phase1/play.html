@@ -40,7 +40,7 @@
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
-  <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Whoever lost the most matchups drops out, and the rest are compared again. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied" target="_blank" rel="noopener noreferrer">three beginner examples ↗</a>.</p>
+  <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Set aside the choices with the most losses if enough remain. If too few remain, those advance and the others compete for the last spot. Repeat until the spots are filled or everyone still tied has the same number of losses. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied" target="_blank" rel="noopener noreferrer">three beginner examples ↗</a>.</p>
   <details id="more-help">
     <summary>More</summary>
     <p>Practicing with a group? <a href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer">Start a STAR Voting Room</a> to share a fictional poll. Repeat ballots are allowed. <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html" target="_blank" rel="noopener noreferrer">Read the guide and check the count</a>.</p>
@@ -60,7 +60,9 @@
   </form>
   <div id="tie-steps"></div>
   <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds" target="_blank" rel="noopener noreferrer">Read the Library’s tie rules and examples ↗</a></p>
-  <a href="index.html#how-the-lab-breaks-ties" target="_blank" rel="noopener noreferrer">Technical notes on the Rust counter ↗</a>
+  <p>With three or more tied choices, the Lab compares losses again as the group shrinks. The Library’s reference counter counts wins once.
+    <a href="../QUESTIONS.html#repeat-head-to-head" target="_blank" rel="noopener noreferrer">See how that can change the winner ↗</a></p>
+  <a href="index.html#how-the-lab-breaks-ties" target="_blank" rel="noopener noreferrer">How this Lab breaks ties ↗</a>
 </dialog>
 <main class="wrap">
 <div id="star-lab">
