@@ -1,14 +1,87 @@
 //! Counting path for count, play and the browser demo. The verifier does its own recount.
-use star_plaintext::{Record, Report, State};
+use star_plaintext::{Attempt, Record, Report, Setup, State, TiePolicy, TieStep};
 use std::cmp::Reverse;
+
+fn preferences(cast: &[&Attempt], i: usize, j: usize) -> [u32; 3] {
+    let mut votes = [0; 3];
+    for a in cast {
+        use std::cmp::Ordering::*;
+        votes[match a.scores[i].cmp(&a.scores[j]) {
+            Greater => 0,
+            Less => 1,
+            Equal => 2,
+        }] += 1;
+    }
+    votes
+}
+
+// Refine only the group straddling the last available place. A candidate
+// already through on the preceding test must keep that place.
+fn break_tie(
+    setup: &Setup,
+    cast: &[&Attempt],
+    group: &mut [usize],
+    places: usize,
+    totals: &[u32],
+    first_step: TieStep,
+) -> Option<TieStep> {
+    let TiePolicy::Star { lot_order } = setup.tie_policy.as_ref()? else {
+        return None;
+    };
+    let mut points = vec![0; totals.len()];
+    if first_step == TieStep::HeadToHead {
+        for (k, &i) in group.iter().enumerate() {
+            for &j in &group[k + 1..] {
+                let [x, y, _] = preferences(cast, i, j);
+                if x != y {
+                    points[if x > y { i } else { j }] += 1;
+                }
+            }
+        }
+    } else {
+        points.copy_from_slice(totals);
+    }
+    let mut tied = group;
+    let mut needed = places;
+    for step in [first_step, TieStep::FiveStarRatings] {
+        if step == TieStep::FiveStarRatings {
+            for &i in tied.iter() {
+                points[i] = cast.iter().filter(|a| a.scores[i] == 5).count() as u32;
+            }
+        }
+        tied.sort_by_key(|&i| Reverse(points[i]));
+        let cutoff = points[tied[needed - 1]];
+        if cutoff > points[tied[needed]] {
+            return Some(step);
+        }
+        let start = tied.partition_point(|&i| points[i] > cutoff);
+        let end = tied.partition_point(|&i| points[i] >= cutoff);
+        tied = &mut tied[start..end];
+        needed -= start;
+    }
+    if let Some(order) = lot_order {
+        tied.sort_by_key(|&i| {
+            order
+                .iter()
+                .position(|id| id == &setup.candidates[i])
+                .unwrap()
+        });
+        Some(TieStep::LotOrder)
+    } else {
+        // Column order is an explicit practice fallback, never a simulated draw.
+        tied.sort_unstable();
+        Some(TieStep::ColumnOrder)
+    }
+}
 
 pub fn count(Record { setup, attempts }: &Record) -> Report {
     let mut scores = vec![0; setup.candidates.len()];
-    let (mut counted, mut challenged, mut abandoned) = (0, 0, 0);
+    let mut cast = Vec::new();
+    let (mut challenged, mut abandoned) = (0, 0);
     for a in attempts {
         match a.state {
             State::Cast => {
-                counted += 1;
+                cast.push(a);
                 for (sum, x) in scores.iter_mut().zip(&a.scores) {
                     *sum += *x as u32;
                 }
@@ -21,7 +94,7 @@ pub fn count(Record { setup, attempts }: &Record) -> Report {
     order.sort_by_key(|&i| Reverse(scores[i]));
     let mut report = Report {
         setup: setup.clone(),
-        counted,
+        counted: cast.len() as u32,
         challenged,
         abandoned,
         scores,
@@ -29,31 +102,55 @@ pub fn count(Record { setup, attempts }: &Record) -> Report {
         preferences: None,
         status: "UNRESOLVED_TIE".into(),
         winner: None,
+        scoring_tiebreak: None,
+        runoff_tiebreak: None,
     };
-    if counted == 0 {
+    if cast.is_empty() {
         report.status = "NO_BALLOTS".into();
         return report;
     }
     // Exactly two tied leaders still advance.
-    if order.len() > 2 && report.scores[order[1]] == report.scores[order[2]] {
-        return report;
+    let cutoff = report.scores[order[1]];
+    let end = order.partition_point(|&i| report.scores[i] >= cutoff);
+    if end > 2 {
+        let start = usize::from(report.scores[order[0]] > cutoff);
+        report.scoring_tiebreak = break_tie(
+            setup,
+            &cast,
+            &mut order[start..end],
+            2 - start,
+            &report.scores,
+            TieStep::HeadToHead,
+        );
+        if report.scoring_tiebreak.is_none() {
+            return report;
+        }
     }
     let (i, j) = (order[0], order[1]);
-    let mut votes = [0; 3];
-    for a in attempts.iter().filter(|a| a.state == State::Cast) {
-        use std::cmp::Ordering::*;
-        votes[match a.scores[i].cmp(&a.scores[j]) {
-            Greater => 0,
-            Less => 1,
-            Equal => 2,
-        }] += 1;
-    }
-    let names = &report.setup.candidates;
+    let votes = preferences(&cast, i, j);
+    let names = &setup.candidates;
     report.finalists = Some([names[i].clone(), names[j].clone()]);
     report.preferences = Some(votes);
-    if votes[0] != votes[1] {
-        report.status = "DECIDED".into();
-        report.winner = Some(names[if votes[0] > votes[1] { i } else { j }].clone());
-    }
+    let winner = if votes[0] == votes[1] {
+        let mut pair = [i, j];
+        report.runoff_tiebreak = break_tie(
+            setup,
+            &cast,
+            &mut pair,
+            1,
+            &report.scores,
+            TieStep::TotalStars,
+        );
+        if report.runoff_tiebreak.is_none() {
+            return report;
+        }
+        pair[0]
+    } else if votes[0] > votes[1] {
+        i
+    } else {
+        j
+    };
+    report.status = "DECIDED".into();
+    report.winner = Some(names[winner].clone());
     report
 }

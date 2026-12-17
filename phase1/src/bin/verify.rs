@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use star_plaintext::{read_json, record, Record, Report, State};
+use star_plaintext::{read_json, record, Record, Report, State, TiePolicy, TieStep};
 use std::{collections::BTreeMap, path::Path, process::ExitCode};
 
 // Recompute by column. Select by score thresholds without sorting candidates.
@@ -28,6 +28,8 @@ fn recount(Record { setup, attempts }: Record) -> Report {
         finalists: None,
         preferences: None,
         winner: None,
+        scoring_tiebreak: None,
+        runoff_tiebreak: None,
     };
     if cast.is_empty() {
         return out;
@@ -40,21 +42,98 @@ fn recount(Record { setup, attempts }: Record) -> Report {
         .map(|i| out.scores[i])
         .max()
         .unwrap();
-    let others: Vec<_> = (0..n)
-        .filter(|&i| i != first && out.scores[i] == second_score)
-        .collect();
-    let [second] = others[..] else { return out };
     let prefers =
         |i: usize, j: usize| cast.iter().filter(|a| a.scores[i] > a.scores[j]).count() as u32;
+    let fives = |i: usize| cast.iter().filter(|a| a.scores[i] == 5).count();
+    let ids = &out.setup.candidates;
+    let priority = match &out.setup.tie_policy {
+        Some(TiePolicy::Star {
+            lot_order: Some(order),
+        }) => Some((order, TieStep::LotOrder)),
+        Some(TiePolicy::Star { lot_order: None }) => Some((ids, TieStep::ColumnOrder)),
+        _ => None,
+    };
+
+    // Find each highest group without sorting. A win is worth one even
+    // when the margin is large. A draw gives no wins to either side.
+    let mut chosen: Vec<_> = (0..n).filter(|&i| out.scores[i] > second_score).collect();
+    let mut tied: Vec<_> = (0..n).filter(|&i| out.scores[i] == second_score).collect();
+    if chosen.len() + tied.len() > 2 {
+        let Some((order, last)) = priority else {
+            return out;
+        };
+        let opponents = tied.clone();
+        for step in [TieStep::HeadToHead, TieStep::FiveStarRatings, last] {
+            let mut points = vec![0; n];
+            for &i in &tied {
+                points[i] = match step {
+                    TieStep::HeadToHead => opponents
+                        .iter()
+                        .filter(|&&j| j != i && prefers(i, j) > prefers(j, i))
+                        .count(),
+                    TieStep::FiveStarRatings => fives(i),
+                    _ => n - order.iter().position(|id| id == &ids[i]).unwrap(),
+                };
+            }
+            while chosen.len() < 2 {
+                let best = tied.iter().map(|&i| points[i]).max().unwrap();
+                let (leaders, rest): (Vec<_>, Vec<_>) =
+                    tied.into_iter().partition(|&i| points[i] == best);
+                if leaders.len() + chosen.len() > 2 {
+                    tied = leaders;
+                    break;
+                }
+                chosen.extend(leaders);
+                tied = rest;
+            }
+            if chosen.len() == 2 {
+                out.scoring_tiebreak = Some(step);
+                break;
+            }
+        }
+    } else {
+        chosen.extend(tied);
+    }
+    let (first, second) = (chosen[0], chosen[1]);
     let x = prefers(first, second);
     let y = prefers(second, first);
     out.preferences = Some([x, y, out.counted - x - y]);
-    let ids = &out.setup.candidates;
     out.finalists = Some([ids[first].clone(), ids[second].clone()]);
-    if x != y {
-        out.status = "DECIDED".into();
-        out.winner = Some(ids[if y > x { second } else { first }].clone());
-    }
+    let winner = if x != y {
+        if y > x {
+            second
+        } else {
+            first
+        }
+    } else {
+        let Some((order, last)) = priority else {
+            return out;
+        };
+        if out.scores[first] != out.scores[second] {
+            out.runoff_tiebreak = Some(TieStep::TotalStars);
+            first
+        } else if fives(first) != fives(second) {
+            out.runoff_tiebreak = Some(TieStep::FiveStarRatings);
+            if fives(first) > fives(second) {
+                first
+            } else {
+                second
+            }
+        } else {
+            out.runoff_tiebreak = Some(last);
+            let id = order
+                .iter()
+                .find(|&id| id == &ids[first] || id == &ids[second])
+                .unwrap();
+            if id == &ids[first] {
+                first
+            } else {
+                second
+            }
+        }
+    };
+    out.status = "DECIDED".into();
+    out.winner = Some(ids[winner].clone());
     out
 }
 

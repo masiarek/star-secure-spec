@@ -25,7 +25,11 @@ fn demo_and_undo() {
     let s = session("list\n0 5 0\n0 5 0\nundo\nquit\n");
     assert!(s.contains("excluded (challenged)") && s.contains("excluded (abandoned)"));
     assert!(s.contains("Winner   A") && s.contains("Winner   B"));
-    assert_eq!(s.matches("Unresolved tie in the runoff").count(), 2);
+    assert_eq!(
+        s.matches("Runoff tiebreak   total stars\n   Winner   B")
+            .count(),
+        2
+    );
     assert!(s.contains("B 4  |  A 3"));
 }
 
@@ -53,15 +57,33 @@ fn save_load_and_batch_agree() {
     let s = session(&format!(
         "new Waffles Toast Eggs\n5 2 2\nsave {path}\ndemo\nsave {path}\nload {path}\nlist\n"
     ));
-    assert_eq!(s.matches("Unresolved tie for a finalist spot").count(), 2);
-    assert!(s.contains("Could not save.") && s.contains("[5, 2, 2]   no runoff"));
+    assert_eq!(
+        s.matches("Finalist tiebreak   ballot column order").count(),
+        2
+    );
+    assert!(s.contains("Could not save.") && s.contains("[5, 2, 2]   Waffles"));
     let out = Command::new(env!("CARGO_BIN_EXE_count"))
         .arg(&file)
         .output()
         .unwrap();
     assert!(out.status.success());
     let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(report["status"], "UNRESOLVED_TIE");
+    assert_eq!(
+        report["setup"]["tie_policy"],
+        serde_json::json!({"rule":"STAR"})
+    );
+    assert_eq!(report["finalists"], serde_json::json!(["Waffles", "Toast"]));
+    assert_eq!(report["scoring_tiebreak"], "COLUMN_ORDER");
     assert_eq!(report["scores"], serde_json::json!([5, 2, 2]));
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn choose_tie_rule_before_first_row() {
+    let s = session("new Bagel Muffin Donut\nties star Muffin Donut\nties star Donut Muffin Bagel\n5 3 1\n3 5 1\nties star\nnew A B C\nties stop\n5 2 2\n");
+    assert!(s.contains("List each candidate ID once"));
+    assert!(s.contains("Recorded draw   Donut → Muffin → Bagel"));
+    assert!(s.contains("Runoff tiebreak   recorded lot order\n   Winner   Muffin"));
+    assert!(s.contains("Set the tie rule before adding rows"));
+    assert!(s.contains("Unresolved tie for a finalist spot"));
 }
