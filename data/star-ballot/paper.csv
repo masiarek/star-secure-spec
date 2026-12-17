@@ -1,0 +1,9 @@
+format,version,profile,practice,revision,contest,batch,row,status,A,B,C
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,1,SUBMITTED,0,0,1
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,2,SUBMITTED,~,~,~
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,3,SUBMITTED,2,^,1
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,4,SUBMITTED,^,4,0
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,5,SUBMITTED,&,3,1
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,6,SUBMITTED,5,&,1
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,7,SUBMITTED,&,1,1
+STAR-BALLOTS,0.1,paper-1,paper8,r1,chair,b1,8,SUBMITTED,~,~,~

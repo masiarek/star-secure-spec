@@ -1,0 +1,18 @@
+{
+  "practice":"paper8","revision":"r1","contest":"chair","batch":"b1",
+  "rules":"illustrative-zero-1",
+  "submitted":8, "scored":6, "raceAbstentions":2, "review":0, "spoiled":0, "spoiledReissued":0,
+  "markedZero":{"A":1,"B":1,"C":1},
+  "blank":{"A":1,"B":1,"C":0},
+  "candidateAbstentions":{"A":2,"B":1,"C":0},
+  "includingRaceAbstentions":{"A":4,"B":3,"C":2},
+  "scoringRows":[
+    {"row":1,"scores":[0,0,1]}, {"row":3,"scores":[2,0,1]},
+    {"row":4,"scores":[0,4,0]}, {"row":5,"scores":[0,3,1]},
+    {"row":6,"scores":[5,0,1]}, {"row":7,"scores":[0,1,1]}
+  ],
+  "scoreOrder":["A","B","C"],
+  "stars":{"A":7,"B":8,"C":5}, "finalists":["B","A"],
+  "runoff":{"A":2,"B":3,"equal":1}, "winner":"B",
+  "quorum":"UNKNOWN"
+}

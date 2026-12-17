@@ -88,6 +88,15 @@ Suppose a club selects a chair and a treasurer on the same day. The club holds o
 
 The links pin the reviewed TypeScript definitions. Screen labels and database tables may differ. Keep election identity and contest identity distinct in the FSD. Review storage details only when a concrete interoperability requirement calls for it, such as importing results by contest. At that point, document source versions, field meanings, unsupported cases and an independently checked example before mapping fields.
 
+<a id="condorcet-vote"></a>
+## Condorcet.Vote · What can we recalculate?
+
+The [technical guide](https://condorcet.vote/en/technical-documentation) separates the setup, the records used in a count and an independent calculation. See the [project repositories](https://github.com/CondorcetVote), the [tally library](https://github.com/julien-boudry/Condorcet) and [CryptoVote](https://github.com/CondorcetVote/cryptoVote). No cryptographic suite or service is selected here.
+
+**Try a translation.** A voter gives Vanilla 5 and Chocolate 4. Another gives Vanilla 5 and Chocolate 0. Both rank Vanilla first in a two-choice contest. The [Condorcet Election Format](https://github.com/CondorcetVote/CondorcetElectionFormat) captures that ranking but loses four stars if used alone. Rankings can inform a Ranked Robin exercise. For STAR keep the [original marks and score rules](data/star-ballot/index.md).
+
+**Separate two questions.** The [STAR Voting Room checker](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html#check) can recompute a practice outcome from a saved totals file. With optional ballot rows it can add up individual scores too. Neither file proves that the correct ballots were included. See [SEC-018](FSD.md#sec-018) and [SEC-003](FSD.md#sec-003) for the research questions about accepted ballots and verification.
+
 ## Helios · What can a voter check?
 
 Read the [Helios voter FAQ](https://vote.heliosvoting.org/faq) for its ballot tracker, public verification and trustee explanations. Ask a voter what finding a tracker establishes. Then ask what additional evidence an independent observer would need to confirm the winner.

@@ -370,6 +370,8 @@ Sources include the [original starvote fixture](https://github.com/larryhastings
 <a id="practice-import"></a>
 ## Can I load the election setup now and supply practice ballots later?
 
+For paper entry and report design, [compare eight original papers with their counted scores](data/star-ballot/index.md#eight). The [proposed file checks](data/star-ballot/index.md#validate) extend this exercise to ambiguous marks. The numeric example below keeps its existing format.
+
 **Deferred training proposal.** [BetterVoting issue 616](https://github.com/Equal-Vote/bettervoting/issues/616) suggests two uploads or one file with two sections. Start with a reusable setup template as in [issue 90](https://github.com/Equal-Vote/bettervoting/issues/90). A trainer can then ask the class to predict the result before revealing the synthetic ballots.
 
 1. **Preview the setup.** Show the format version, contest, method, seats and candidate IDs with their labels. For this lesson accept one single-winner STAR contest. Flag the mixed Plurality, Approval and STAR example as unsupported. Let the trainer prepare a separate STAR template. Never silently drop contests or apply [personal defaults](QUESTIONS.md#admin-preferences) over imported choices.

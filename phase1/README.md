@@ -4,6 +4,8 @@
 
 **Synthetic records only.** These exercises expose every score. They have no encryption, authentication, signatures, eligibility checks or certification. A matching witness file can be fabricated. The exercises test arithmetic and consistency only.
 
+**Practicing with a group?** [Start a STAR Voting Room](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html). This separate teaching activity keeps shared totals, allows repeat submissions and can export fictional ballot rows if enabled before opening. It makes no claim about voter eligibility or ballot secrecy.
+
 ## Present the count
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.

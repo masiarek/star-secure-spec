@@ -1,0 +1,23 @@
+{
+  "format": "STAR-BALLOTS",
+  "version": "0.1",
+  "setup": {
+    "practice": "paper8", "revision": "r1", "contest": "chair",
+    "method": "STAR", "seats": 1, "source": "PAPER",
+    "candidates": {"A":"Alex", "B":"Blair", "C":"Casey"},
+    "profiles": ["words-1", "paper-1", "dash-1"],
+    "rules": "illustrative-zero-1",
+    "draw": ["B","C","A"]
+  },
+  "batch": "b1",
+  "ballots": [
+    {"row":1, "status":"SUBMITTED", "marks":{"A":0, "B":0, "C":1}},
+    {"row":2, "status":"SUBMITTED", "race":"ABSTAIN"},
+    {"row":3, "status":"SUBMITTED", "marks":{"A":2, "B":"BLANK", "C":1}},
+    {"row":4, "status":"SUBMITTED", "marks":{"A":"BLANK", "B":4, "C":0}},
+    {"row":5, "status":"SUBMITTED", "marks":{"A":"ABSTAIN", "B":3, "C":1}},
+    {"row":6, "status":"SUBMITTED", "marks":{"A":5, "B":"ABSTAIN", "C":1}},
+    {"row":7, "status":"SUBMITTED", "marks":{"A":"ABSTAIN", "B":1, "C":1}},
+    {"row":8, "status":"SUBMITTED", "race":"ABSTAIN"}
+  ]
+}

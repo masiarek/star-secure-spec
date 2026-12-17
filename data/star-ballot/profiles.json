@@ -1,0 +1,18 @@
+{
+  "format":"STAR-BALLOTS",
+  "version":"0.1",
+  "profiles":{
+    "words-1":{
+      "mark":{"BLANK":"BLANK","ABSTAIN":"ABSTAIN","RACE_ABSTAIN":"RACE_ABSTAIN"},
+      "status":{"SUBMITTED":"SUBMITTED","REVIEW":"REVIEW","SPOILED":"SPOILED","SPOILED_REISSUED":"SPOILED_REISSUED"}
+    },
+    "paper-1":{
+      "mark":{"^":"BLANK","&":"ABSTAIN","~":"RACE_ABSTAIN"},
+      "status":{"SUBMITTED":"SUBMITTED","REVIEW":"REVIEW","?":"SPOILED","%":"SPOILED_REISSUED"}
+    },
+    "dash-1":{
+      "mark":{"-":"BLANK","&":"ABSTAIN","~":"RACE_ABSTAIN"},
+      "status":{"SUBMITTED":"SUBMITTED","REVIEW":"REVIEW","?":"SPOILED","%":"SPOILED_REISSUED"}
+    }
+  }
+}
