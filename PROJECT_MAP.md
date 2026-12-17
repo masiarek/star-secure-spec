@@ -18,6 +18,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Organizer sign-in, single sign-on, OpenID Connect, OIDC, WebFinger, identity provider, email domain, Pocket ID, passkey | Open | [Sign-in walkthrough](testing/BPML.md#passkey) · [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
 | Terms of use, changes during voting, account deletion | Open | [Q-19 · Service terms](QUESTIONS.md#terms-of-use) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
+| Election options, presets, condominium, ownership shares, several seats, sensitive vote | Example | [Compare five drafts](architecture/DESIGN.md#options) |
 | Administrator settings, personal preferences, new draft defaults, notifications | Proposed | [Q-36 · Administrator settings](QUESTIONS.md#admin-preferences) |
 | My profile, first name, last name, display name, Keycloak redirect, loading failure | Proposed | [Q-36 · Correct a name](QUESTIONS.md#edit-profile) |
 | Active administrator, navigation bar, initials, last login | Open | [Q-36 · Which account is active?](QUESTIONS.md#active-account) |
@@ -72,7 +73,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Open source, Condorcet PHP, ElephStamp, timestamps, curve25519-dalek, Caddy | Example | [What each component can show](RELATED.md#open-source) |
 | ElectionGuard, Microsoft, Rust, library | Reference | [Design comparison](ELECTIONGUARD.md) |
 | BetterVoting, sister projects, historical issues | Reference | [Related systems](RELATED.md) |
-| Election lifecycle, organizer steps, BPML, business process master list | Reference | [An election in five steps](testing/BPML.md#election-steps) · [Checks and owners](testing/BPML.md#election-checks) · [Runoff processes](testing/BPML.md#suggested-bpml-entries) |
+| Polling place, voting booth, ballot box, public recount, verification | Example | [What can I check for myself?](ABOUT.md#polling-place) · [Five-ballot puzzle](SCENARIOS.md) |
+| How an election works, election lifecycle, organizer steps, BPML, business process master list | Reference | [Five election steps](testing/BPML.md) · [Who checks each step](testing/BPML.md#election-checks) · [Runoff checks](testing/BPML.md#runoff-checks) |
 | Testing, UAT, RTM, test methods | Reference | [Methods](TESTS.md#methods) · [Acceptance](testing/ACCEPTANCE.md) · [Traceability](traceability/RTM.md) |
 
 **Draft** means proposed behavior. **Open** means a decision remains. **Deferred** means outside the current work. **Rejected** records an explicit exclusion. Definitions, examples and references help explain the design. None of these labels indicates passed system tests.

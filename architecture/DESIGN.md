@@ -4,6 +4,78 @@ Under the [two research profiles](../FSD.md#scope), paper, polling-place and man
 
 [Project map](../PROCESS.md) · [Encrypted tally obligations](../HE.md) · [Threat model](../THREAT-MODEL.md) · [Open questions](../QUESTIONS.md)
 
+<a id="options"></a>
+## Election options
+
+**Draft preview for discussion.** [Condorcet.Vote](https://condorcet.vote/en) illustrates advanced settings with example elections. Here, open a scenario to see what changes from the club example and what would stop setup. Choosing an example on this page changes no election.
+
+<div class="options" markdown="0">
+<details name="draft-options" open>
+<summary>Club · One seat</summary>
+<p>Who will lead the club? In STAR Voting, members give each candidate 0 to 5 stars. The top two by total stars advance. Each ballot backs the finalist scored higher.</p>
+<dl>
+<dt>Method and seats</dt><dd>Single-winner STAR · 1 seat</dd>
+<dt>Ballot</dt><dd>Secret · Explicit scores in this draft</dd>
+<dt>Voting rights</dt><dd>One equal vote per eligible member</dd>
+<dt>Voting credentials</dt><dd>Issuance and recovery still open</dd>
+<dt>Close</dt><dd>Confirm the deadline and time zone. Require independent approval to close.</dd>
+</dl>
+<p><strong>Design example.</strong> The practice counter uses visible, invented scores. It cannot provide these protections.</p>
+</details>
+<details name="draft-options">
+<summary>Condominium · Ownership shares</summary>
+<p><strong>Deferred.</strong> The board wants a budget vote by ownership share. Keep this separate from its election of officers.</p>
+<dl>
+<dt>Method and seats</dt><dd>Budget resolution · No officer seat</dd>
+<dt>Ballot</dt><dd>Keep choices secret. A named roll call falls outside this design.</dd>
+<dt>Voting rights</dt><dd><strong>Change requested</strong> · Ownership shares. Check joint owners and duplicate claims.</dd>
+<dt>Voting credentials</dt><dd>Who can exercise each share remains open.</dd>
+<dt>Close</dt><dd>Confirm the schedule and independent approval for each contest.</dd>
+</dl>
+<p>Stop until the governing rules, independent verification and privacy review cover <a href="../ROADMAP.md#copies-vs-weight">unequal voting rights</a>. Never create extra ballots for a member by copying a row.</p>
+</details>
+<details name="draft-options">
+<summary>Rankings · Ranked Robin</summary>
+<p><strong>Teaching comparison.</strong> Compare candidates two at a time. The candidate who beats every rival wins if one exists.</p>
+<dl>
+<dt>Method and seats</dt><dd><strong>Change requested</strong> · Ranked Robin, 1 seat</dd>
+<dt>Ballot</dt><dd>Secret rankings. Specify how to treat omitted or equal ranks and tied leaders.</dd>
+<dt>Voting rights</dt><dd>One equal vote per member</dd>
+<dt>Voting credentials</dt><dd>Still open</dd>
+<dt>Close</dt><dd>Same review as the club example</dd>
+</dl>
+<p>Try the <a href="https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html">Ranked Robin Lab</a>. A ranking cannot recover the original star scores. A secure ranked count would need its own specification.</p>
+</details>
+<details name="draft-options">
+<summary>Board · Three seats</summary>
+<p><strong>Deferred.</strong> In the proposed Bloc STAR exercise, count one seat at a time. Remove the winner and repeat on the same cast ballots.</p>
+<dl>
+<dt>Method and seats</dt><dd><strong>Change requested</strong> · Bloc STAR, 3 seats</dd>
+<dt>Ballot</dt><dd>Secret scores · 0 to 5 per candidate</dd>
+<dt>Voting rights</dt><dd>Each member’s ballot keeps equal weight in every round.</dd>
+<dt>Voting credentials</dt><dd>Still open</dd>
+<dt>Close</dt><dd>Freeze one cast set before counting any seat.</dd>
+</dl>
+<p>Simply taking the top three scores can change who wins. Review the <a href="../QUESTIONS.md#q-34">seat-by-seat rule</a> and stop at an unresolved tie.</p>
+</details>
+<details name="draft-options">
+<summary>Contested vote · Key custody</summary>
+<p><strong>Open research.</strong> A club wants voters to generate their own voting keys. Test loss of a device between issuance and casting.</p>
+<dl>
+<dt>Method and seats</dt><dd>Single-winner STAR · 1 seat</dd>
+<dt>Ballot</dt><dd>Secret in every scenario</dd>
+<dt>Voting rights</dt><dd>One equal vote per member, including after recovery</dd>
+<dt>Voting credentials</dt><dd><strong>Change requested</strong> · Voter-held keys. No custody model approved.</dd>
+<dt>Close</dt><dd>Keep the scheduled cutoff and independent approval. Reconcile disputed attempts first.</dd>
+</dl>
+<p>A sign-in passkey and a voting credential serve different purposes. Before adopting any scheme, show how <a href="../QUESTIONS.md#remote-authorization">replacement preserves one voting right</a> and keeps votes private.</p>
+</details>
+</div>
+
+**Where settings come from.** Show the value and source of each field. Mandatory rules take priority. An example can suggest editable fields for a new draft. Preserve explicit choices, flag conflicts and let the organizer cancel without changing the draft. [Personal defaults](../QUESTIONS.md#admin-preferences) cannot change secrecy, eligibility, weights or review roles.
+
+**Try switching.** Start a three-seat board draft and switch to the club example. Show the seat change, discard incompatible settings only after confirmation and require a fresh review. Trying a new example after the setup is frozen leaves the original intact. [FR-01.1 through FR-01.4](../FSD.md#fr-01-1) require a complete published setup and a new ID for a change before voting. [FT-01](../TESTS.md#ft-01) checks missing settings. [AT-07](../TESTS.md#at-07) checks independent approval.
+
 ## Information flow
 
 This is a logical model for review. It defines neither a wire format nor an approved protocol.

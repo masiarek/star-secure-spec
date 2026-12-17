@@ -868,6 +868,8 @@ Menu placement remains deferred. The exercise tests authorization regardless of 
 <a id="admin-preferences"></a>
 ### Which settings should an election administrator be able to save?
 
+[Compare five election drafts](architecture/DESIGN.md#options) to see which settings belong to the election. **Open for Q-36.** Who may approve an example for reuse? Which changes require a fresh review by a second officer?
+
 **Proposed account menu → Administrator settings.** Show the active account and organization. Give each setting a value, its source and a way to restore the default. Preview the effect before saving.
 
 | Section | Example choices | When the choice applies |

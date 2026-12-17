@@ -40,12 +40,21 @@ footer{justify-content:space-between}
 .audiences h3{margin:.45rem 0 0;font-size:1.35rem}
 .audiences p{margin:.6rem 0 1.1rem}
 .audiences a{margin-top:auto;font-weight:650}
+.options{display:grid;gap:.5rem}
+.options details{background:#f1f6fc;border:1px solid #c9d9e6;border-radius:.7rem;padding:.8rem 1.2rem}
+.options details[open]{background:#f2faf8;border-color:#78b5aa}
+.options summary{color:#12554f}
+.options dl{display:grid;grid-template-columns:30% 1fr;margin:0}
+.options dt,.options dd{border-top:1px solid #c9deda;margin:0;padding:.55rem 0}
+.options dt{font-weight:650;color:#355866;padding-right:.7rem}
+.options dd strong{color:#8d4208}
+@media(max-width:600px){.options dl{display:block}.options dt{padding-bottom:0}.options dd{border:0;padding-top:0}}
 </style>
 </head>
 <body>
 <header><nav aria-label="Library">
 <a href="{{ '/' | relative_url }}"><span>★</span> STAR Secure</a>
-{% assign links = 'ABOUT.html|About,requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Start here,PROCESS.html|Readiness,GATES.html|Phase gates,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
+{% assign links = 'ABOUT.html|About,testing/BPML.html|How an election works,requirements/PROBLEM.html|Problem,PROJECT_MAP.html|Start here,PROCESS.html|Readiness,GATES.html|Phase gates,traceability/RTM.html|RTM,FSD.html|Requirements,HE.html|Encrypted tally,THREAT-MODEL.html|Threat model,SCENARIOS.html|Scenarios,TESTS.html|Tests,QUESTIONS.html|Questions,GLOSSARY.html|Glossary,data/|Data' | split: ',' %}
 {% for link in links %}{% assign bits = link | split: '|' %}{% assign path = bits[0] | prepend: '/' %}
 <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ bits[1] }}</a>
 {% endfor %}
