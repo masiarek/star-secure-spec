@@ -7,7 +7,7 @@ Under the [two research profiles](../FSD.md#scope), paper, polling-place and man
 <a id="options"></a>
 ## Election options
 
-**Draft preview for discussion.** [Condorcet.Vote](https://condorcet.vote/en) illustrates advanced settings with example elections. Here, open a scenario to see what changes from the club example and what would stop setup. Choosing an example on this page changes no election.
+**Draft preview for discussion.** Start with the club election. Open another example to see which settings change and what questions remain. Exploring these examples changes no election.
 
 <div class="options" markdown="0">
 <details name="draft-options" open>
@@ -75,6 +75,8 @@ Under the [two research profiles](../FSD.md#scope), paper, polling-place and man
 **Where settings come from.** Show the value and source of each field. Mandatory rules take priority. An example can suggest editable fields for a new draft. Preserve explicit choices, flag conflicts and let the organizer cancel without changing the draft. [Personal defaults](../QUESTIONS.md#admin-preferences) cannot change secrecy, eligibility, weights or review roles.
 
 **Try switching.** Start a three-seat board draft and switch to the club example. Show the seat change, discard incompatible settings only after confirmation and require a fresh review. Trying a new example after the setup is frozen leaves the original intact. [FR-01.1 through FR-01.4](../FSD.md#fr-01-1) require a complete published setup and a new ID for a change before voting. [FT-01](../TESTS.md#ft-01) checks missing settings. [AT-07](../TESTS.md#at-07) checks independent approval.
+
+We’re grateful to the [Condorcet.Vote](https://condorcet.vote/en) team for the idea of [comparing election settings through examples](https://condorcet.vote/en/advanced-options). The five drafts above show how that idea could work in STAR Secure.
 
 ## Information flow
 
