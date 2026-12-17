@@ -5,8 +5,9 @@ import {examples} from './scenarios.mjs?v=15';
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
 const list = values => new Intl.ListFormat('en').format(values);
-const icecream = {
+export const icecream = {
   ...examples.surprise,
+  source:'bv2307_qfd68v',
   question:'Can you like two flavors and still have a favorite?',
   setup:'Five people vote. Two of them give these scores. For this example, 3 or more stars count as approval.',
   insight:'The same two people help Chocolate win Approval and help Vanilla win STAR and Plurality. They like both flavors and prefer Vanilla.',
@@ -138,8 +139,10 @@ function showIrv(names, rows, complete=false) {
 }
 
 function showVoters({names,rows}, key) {
-  el('voter-title').textContent = 'How to read '+(rows.length===1?'this ballot':'the '+rows.length+' ballots');
   const starter = key==='icecream';
+  el('voter-title').textContent = starter
+    ? 'See all five ballots and check the results'
+    : 'How to read '+(rows.length===1?'this ballot':'the '+rows.length+' ballots');
   el('reading-ranks').textContent = starter
     ? 'The first column says how many voters gave those stars. The last two columns show how we translated those scores into checks and single choices.'
     : 'STAR uses the number of stars. The last column shows the order those scores imply for the ranked methods. “=” means equally preferred. Each row groups identical ballots.';
@@ -228,7 +231,10 @@ function showSources(key, source) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
   }
-  if (key==='scores') {
+  if (key==='icecream') {
+    link('Original counts for all three methods','method_comparisons/ice_cream/index.html');
+    el('race-order').textContent = 'show STAR first, Approval second and Plurality third.';
+  } else if (key==='scores') {
     link('Compare both sets of scores','method_comparisons/preference_vs_support/index.html');
     el('race-order').textContent = 'show STAR first, RCV-IRV second and Ranked Robin third.';
   } else {
