@@ -97,6 +97,31 @@ The [technical guide](https://condorcet.vote/en/technical-documentation) separat
 
 **Separate two questions.** The [STAR Voting Room checker](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html#check) can recompute a practice outcome from a saved totals file. With optional ballot rows it can add up individual scores too. Neither file proves that the correct ballots were included. See [SEC-018](FSD.md#sec-018) and [SEC-003](FSD.md#sec-003) for the research questions about accepted ballots and verification.
 
+For the organizer experience, try [two sign-ins by one officer](QUESTIONS.md#organizer-sign-in) and [a change of terms during voting](QUESTIONS.md#terms-of-use). For ranked ballots, compare the [two Copeland scoring scales](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/index.html#compare-the-count-with-condorcet-php) and [reserved characters in each file format](data/star-ballot/index.md#condorcet).
+
+<a id="cryptovote"></a>
+### What would we change for STAR Secure?
+
+[CryptoVote at revision b435f12](https://github.com/CondorcetVote/cryptoVote/tree/b435f12034972502dcc7687648da400533f80b60) describes a **ring signature**. A verifier can check that a member of a list of keys signed a message without learning which one. An election-specific tag lets a service recognize repeat use of that key. The service still has to prevent two acceptances, and enrollment has to prevent two keys granting the same person two votes.
+
+**Keep the testing idea.** Give the command-line and browser programs the same invented records and an answer checked by hand. Change one fact and check the reason for the verdict. A reviewer should be able to identify the source revision, [locked dependencies](https://github.com/masiarek/star-secure-spec/blob/main/phase1/Cargo.lock), [build steps and examples](phase1/README.md#reproduce-the-checks). Publishing code alone cannot establish which build a voter received. Two builds of the same verifier still need [independent review](QUESTIONS.md#q-15).
+
+**Change the evidence.** CryptoVote describes readable ballots and an optional proof of who controls a voting key. Its authors report no independent audit at this revision. For [secret STAR ballots](FSD.md#sec-001), keep individual cast scores private and exclude transferable evidence of a vote from [receipts](FSD.md#sec-010). A valid signature alone cannot establish that the [encrypted runoff agrees with the scores](QUESTIONS.md#q-21) or that [all accepted ballots were counted](FSD.md#sec-018). Test [challenges and replacement keys](QUESTIONS.md#remote-authorization) before considering a credential design.
+
+<a id="open-source"></a>
+### Which components are worth studying?
+
+[Condorcet.Vote’s component list](https://condorcet.vote/en/open-source) separates several jobs. These are comparisons for review. Phase 1 uses its own plaintext counter and verifier.
+
+| Component | What we could learn or try | Limit |
+|---|---|---|
+| [Condorcet PHP](https://github.com/julien-boudry/Condorcet) | Compare the same head-to-head results under several ranked methods. | STAR still needs the original stars to pick finalists. |
+| [curve25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek) | Study the arithmetic behind CryptoVote if a reviewed protocol requires it. | The [choice of protocol](QUESTIONS.md#q-20) remains open. |
+| [ElephStamp](https://github.com/CondorcetVote/Elephstamp) | A completed [OpenTimestamps proof](https://condorcet.vote/en/technical-documentation/timestamping) gives outside evidence that a particular file existed by a certain time. | Confirmation may take hours. It cannot decide whether a particular ballot arrived before closing. |
+| [Caddy](https://caddyserver.com/docs/quick-starts/static-files) | A future rehearsal could serve public demonstration files on a machine we control with [HTTPS](https://caddyserver.com/docs/automatic-https), which protects the connection. | Hosting, election operations and evidence of ballot acceptance are separate decisions. Keep private files outside the published directory. |
+
+**Try two histories.** Two observers save different closing records for the same election. Both files could have valid timestamps. [AT-08](TESTS.md#at-08) requires comparing the copies and blocking certification on disagreement. Retain independent copies first. Evaluate timestamps only as additional evidence for a public checkpoint. Leave ballot data and voter identifiers out of the timestamping service.
+
 ## Helios · What can a voter check?
 
 Read the [Helios voter FAQ](https://vote.heliosvoting.org/faq) for its ballot tracker, public verification and trustee explanations. Ask a voter what finding a tracker establishes. Then ask what additional evidence an independent observer would need to confirm the winner.
