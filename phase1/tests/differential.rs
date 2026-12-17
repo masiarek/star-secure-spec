@@ -2,10 +2,11 @@
 //! STAR tie ladder, on thousands of small synthetic elections built to tie often.
 //! The verifier must also accept a sample of the counter's reports.
 //!
-//! The model ranks candidates by one sort key instead of seating them step by
-//! step, so a mistake shared by `tally` and `verify` cannot hide behind the same
-//! control flow. It follows the Library's LH engine: matchups won are counted
-//! once among the tied group. See QUESTIONS.md#repeat-head-to-head.
+//! The model states the repeated head-to-head rung as a recursion and the later
+//! rungs as one sort key, so a mistake shared by `tally` and `verify` cannot hide
+//! behind the same control flow. It follows the ladder decided in
+//! QUESTIONS.md#repeat-head-to-head: the most-beaten tied candidates drop out
+//! and the rest are compared again.
 #[path = "../src/bin/tally/mod.rs"]
 mod tally;
 
@@ -135,45 +136,35 @@ fn model(r: &Record) -> Value {
     // Scoring round. Everyone at or above the second-highest total is in contention.
     let mut totals = stars.clone();
     totals.sort_unstable_by_key(|&s| Reverse(s));
+    let mut finalists: Vec<usize> = (0..n).filter(|&i| stars[i] > totals[1]).collect();
     let group: Vec<usize> = (0..n).filter(|&i| stars[i] == totals[1]).collect();
-    let in_contention = (0..n).filter(|&i| stars[i] >= totals[1]).count();
-    let wins = |i: usize| -> usize {
-        if !group.contains(&i) {
-            return 0;
-        }
-        group
-            .iter()
-            .filter(|&&j| prefer(i, j) > prefer(j, i))
-            .count()
-    };
-    let key = |i: usize| {
-        (
-            Reverse(stars[i]),
-            Reverse(wins(i)),
-            Reverse(fives(i)),
-            priority[i],
-        )
-    };
-    let mut ranked: Vec<usize> = (0..n).collect();
-    ranked.sort_by_key(|&i| key(i));
-    if in_contention > 2 {
+    if finalists.len() + group.len() > 2 {
         if !star {
             return out;
         }
-        // The rung that separates second place from third decided the tie.
-        let (second, third) = (key(ranked[1]), key(ranked[2]));
-        out["scoring_tiebreak"] = json!(if second.1 != third.1 {
+        let beats = |i: usize, j: usize| prefer(i, j) > prefer(j, i);
+        let (seated, mut tied, left) = repeat_head_to_head(group, 2 - finalists.len(), &beats);
+        finalists.extend(seated);
+        out["scoring_tiebreak"] = json!(if left == 0 {
             "HEAD_TO_HEAD"
-        } else if second.2 != third.2 {
-            "FIVE_STAR_RATINGS"
         } else {
-            floor
+            // Five-star ratings, then priority. The pair at the cutoff names the rung.
+            tied.sort_by_key(|&i| (Reverse(fives(i)), priority[i]));
+            let rung = if fives(tied[left - 1]) != fives(tied[left]) {
+                "FIVE_STAR_RATINGS"
+            } else {
+                floor
+            };
+            finalists.extend(&tied[..left]);
+            rung
         });
+    } else {
+        finalists.extend(group);
     }
-    let (a, b) = (ranked[0], ranked[1]);
-    let mut finalists = [names[a].clone(), names[b].clone()];
-    finalists.sort();
-    out["finalists"] = json!(finalists);
+    let (a, b) = (finalists[0], finalists[1]);
+    let mut pair = [names[a].clone(), names[b].clone()];
+    pair.sort();
+    out["finalists"] = json!(pair);
 
     // Automatic runoff, then total stars, five-star ratings and priority.
     let winner = match prefer(a, b).cmp(&prefer(b, a)) {
@@ -202,6 +193,31 @@ fn model(r: &Record) -> Value {
     out["status"] = json!("DECIDED");
     out["winner"] = json!(names[winner]);
     out
+}
+
+/// The repeated head-to-head rung for `places` open places. Returns the
+/// candidates it seats, those still tied when it can go no further, and the
+/// places left for them. A drawn matchup is not a loss.
+fn repeat_head_to_head(
+    group: Vec<usize>,
+    places: usize,
+    beats: &dyn Fn(usize, usize) -> bool,
+) -> (Vec<usize>, Vec<usize>, usize) {
+    if group.len() == places {
+        return (group, vec![], 0);
+    }
+    let losses = |i: usize| group.iter().filter(|&&j| beats(j, i)).count();
+    let worst = group.iter().map(|&i| losses(i)).max().unwrap();
+    let (beaten, survivors): (Vec<usize>, Vec<usize>) =
+        group.iter().partition(|&&i| losses(i) == worst);
+    if survivors.is_empty() {
+        (vec![], group, places)
+    } else if survivors.len() >= places {
+        repeat_head_to_head(survivors, places, beats)
+    } else {
+        let (seated, tied, left) = repeat_head_to_head(beaten, places - survivors.len(), beats);
+        ([survivors, seated].concat(), tied, left)
+    }
 }
 
 /// Project a report onto the model's fields and check its runoff arithmetic.
@@ -265,7 +281,7 @@ fn counter_matches_an_independent_model_and_the_verifier_accepts_it() {
                 rungs.insert(format!("{field} {step}"));
             }
         }
-        if case % 25 == 0 {
+        if case % 5 == 0 {
             assert_eq!(verify(case, &r, &report)["verdict"], "VERIFIED");
         }
     }
@@ -284,12 +300,12 @@ fn counter_matches_an_independent_model_and_the_verifier_accepts_it() {
     }
 }
 
-/// Four candidates tie for second. B and C each win two matchups, and B beats C.
-/// One pass, as in the Library's engine, sends B and C to five-star ratings, so C
-/// advances and A wins 4–2. Eliminating D and E first and comparing B with C again
-/// would seat B, who then beats A 3–2. QUESTIONS.md#repeat-head-to-head records the choice.
+/// Four candidates tie for second. B and C each lose one matchup, D and E two,
+/// and B beats C. Repeating head-to-head drops D and E, then C, so B advances and
+/// beats A 3–2. Counting matchups won once, as the Library's engine does today,
+/// would leave B and C to five-star ratings, seat C and elect A.
 #[test]
-fn head_to_head_is_counted_once_among_the_tied_group() {
+fn head_to_head_repeats_among_the_candidates_still_tied() {
     let r = election(
         "four-way",
         &["A", "B", "C", "D", "E"],
@@ -305,9 +321,31 @@ fn head_to_head_is_counted_once_among_the_tied_group() {
     );
     let report = serde_json::to_value(tally::count(&r)).unwrap();
     assert_eq!(report["scores"], json!([15, 13, 13, 13, 13]));
-    assert_eq!(report["finalists"], json!(["A", "C"]));
-    assert_eq!(report["scoring_tiebreak"], "FIVE_STAR_RATINGS");
-    assert_eq!(report["winner"], "A");
+    assert_eq!(report["finalists"], json!(["A", "B"]));
+    assert_eq!(report["preferences"], json!([2, 3, 1]));
+    assert_eq!(report["scoring_tiebreak"], "HEAD_TO_HEAD");
+    assert_eq!(report["winner"], "B");
     assert_eq!(decided(&r, &report), model(&r));
     assert_eq!(verify(usize::MAX, &r, &report)["verdict"], "VERIFIED");
+}
+
+/// ROADMAP.md's control case. B beats A 3–1 and both matchups with C are drawn.
+/// A is the only candidate with a loss, so A drops out and B and C advance.
+/// Counting wins instead would seat B and send A and C to five-star ratings.
+#[test]
+fn a_drawn_matchup_is_not_a_loss() {
+    let r = election(
+        "control",
+        &["A", "B", "C"],
+        Some(TiePolicy::Star { lot_order: None }),
+        &[&[0, 1, 2], &[0, 1, 3], &[1, 2, 0], &[4, 1, 0]],
+    );
+    let report = serde_json::to_value(tally::count(&r)).unwrap();
+    assert_eq!(report["scores"], json!([5, 5, 5]));
+    assert_eq!(report["finalists"], json!(["B", "C"]));
+    assert_eq!(report["scoring_tiebreak"], "HEAD_TO_HEAD");
+    assert_eq!(report["runoff_tiebreak"], "COLUMN_ORDER");
+    assert_eq!(report["winner"], "B");
+    assert_eq!(decided(&r, &report), model(&r));
+    assert_eq!(verify(usize::MAX - 1, &r, &report)["verdict"], "VERIFIED");
 }

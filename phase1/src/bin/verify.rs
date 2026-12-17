@@ -54,23 +54,52 @@ fn recount(Record { setup, attempts }: Record) -> Report {
         _ => None,
     };
 
-    // Find each highest group without sorting. A win is worth one even
-    // when the margin is large. A draw gives no wins to either side.
+    // Find each highest group without sorting candidates by score. A loss
+    // counts once however large the margin. A drawn matchup is not a loss.
     let mut chosen: Vec<_> = (0..n).filter(|&i| out.scores[i] > second_score).collect();
     let mut tied: Vec<_> = (0..n).filter(|&i| out.scores[i] == second_score).collect();
     if chosen.len() + tied.len() > 2 {
         let Some((order, last)) = priority else {
             return out;
         };
-        let opponents = tied.clone();
-        for step in [TieStep::HeadToHead, TieStep::FiveStarRatings, last] {
+        // Repeated head-to-head: count each candidate's matchup losses against
+        // the others still tied. The most-beaten leave while the rest can fill
+        // the spots; if not, the rest advance and the most-beaten meet again.
+        loop {
+            let lost: Vec<usize> = (0..n)
+                .map(|i| {
+                    tied.iter()
+                        .filter(|&&j| prefers(j, i) > prefers(i, j))
+                        .count()
+                })
+                .collect();
+            let worst = tied.iter().map(|&i| lost[i]).max().unwrap();
+            let (beaten, mut rest): (Vec<_>, Vec<_>) =
+                tied.iter().partition(|&&i| lost[i] == worst);
+            if rest.is_empty() {
+                // Everyone lost equally often. Later steps read column order.
+                tied.sort_unstable();
+                break;
+            }
+            rest.sort_by_key(|&i| (lost[i], i));
+            if chosen.len() + rest.len() < 2 {
+                chosen.append(&mut rest);
+                tied = beaten;
+            } else if chosen.len() + rest.len() == 2 {
+                chosen.append(&mut rest);
+                out.scoring_tiebreak = Some(TieStep::HeadToHead);
+                break;
+            } else {
+                tied = rest;
+            }
+        }
+        for step in [TieStep::FiveStarRatings, last] {
+            if chosen.len() == 2 {
+                break;
+            }
             let mut points = vec![0; n];
             for &i in &tied {
                 points[i] = match step {
-                    TieStep::HeadToHead => opponents
-                        .iter()
-                        .filter(|&&j| j != i && prefers(i, j) > prefers(j, i))
-                        .count(),
                     TieStep::FiveStarRatings => fives(i),
                     _ => n - order.iter().position(|id| id == &ids[i]).unwrap(),
                 };
