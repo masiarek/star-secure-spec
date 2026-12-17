@@ -739,6 +739,8 @@ Give the organization a permanent internal ID that survives a change of officers
 
 **Proposed walkthrough.** Route only to a preapproved provider. If none is configured, offer help or an already approved alternative without revealing whether an account exists. If the provider’s [response fails validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), deny access. Never lower the sign-in requirements to complete a request.
 
+See [the passkey walkthrough](testing/BPML.md#passkey) for what the browser carries, what the two services exchange directly and how an officer can sign in successfully yet lack permission.
+
 **Try changing officers.** A new treasurer inherits the mailbox. The [provider and its account identifier](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) distinguish accounts even when an address is reused. Never transfer permissions based on matching email alone. Remove the former treasurer’s role and retry from an existing session. Then have the same officer sign in two ways to request and approve closure. [AT-07](TESTS.md#at-07) still needs two people.
 
 **Open.** Who approves providers, connects accounts, verifies distinct people and handles recovery? Keep organizer sign-in separate from [voter access](#q-38). Keep account identifiers and sign-in tokens out of ballots, receipts and public records [to protect ballot secrecy](FSD.md#sec-001).

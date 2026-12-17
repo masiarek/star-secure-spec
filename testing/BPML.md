@@ -34,6 +34,23 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 
 **Open decision for [Q-36](../QUESTIONS.md#q-36).** What evidence establishes the first officer’s authority and who checks it? Until that is settled, keep the request pending in this exercise. Voter access and organizer accounts belong to [Phase 4](../GATES.md#gate-4) and [Phase 5](../GATES.md#gate-5), respectively.
 
+<a id="passkey"></a>
+### What happens when an officer uses a passkey?
+
+Imagine an officer returning to Oak Club. [Pocket ID](https://pocket-id.org/docs/introduction) is one example of an [OpenID Connect provider](../GLOSSARY.md#oidc), a service that can confirm which account signed in. A **passkey** lets a device prove control of that account when the officer unlocks it. This design exercise assumes a future STAR Secure server and a provider the club has already approved.
+
+| Step | Who communicates | What crosses the boundary |
+|---|---|---|
+| 1 · Start | Browser → STAR Secure | The officer chooses the club’s sign-in option. STAR Secure starts a sign-in request and sends the browser to the approved provider. |
+| 2 · Sign in | Browser ↔ Provider | The officer uses a passkey. The provider checks it and any group restrictions. The private key stays out of STAR Secure. |
+| 3 · Return | Provider → Browser → STAR Secure | The browser brings a short-lived, single-use code back to the registered return address. |
+| 4 · Verify | STAR Secure server ↔ Provider | The server exchanges the code directly, checks that the response belongs to this sign-in and validates the provider’s signed identity statement. |
+| 5 · Check authority | STAR Secure → Browser | The club’s current permissions determine which elections and actions the officer may access. Signing in alone grants no right to close a vote. |
+
+**Try two failures.** The browser reaches the provider but the STAR Secure server cannot. The exchange cannot finish, so the officer stays signed out. Now let the exchange succeed after the club has revoked the officer’s role. The account is recognized, but the club’s controls stay unavailable.
+
+**Still open.** Who can restore access after a lost passkey? How is a changed provider approved? See [Q-36](../QUESTIONS.md#organizer-sign-in), [the provider setup example](https://condorcet.vote/en/oidc-sign-in), [the standard code flow](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowSteps) and [current guidance on binding the code to the request](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1). This walkthrough selects no provider, deploys no service and issues no voting credentials.
+
 <a id="election-checks"></a>
 ## What to check at each step
 
