@@ -9,7 +9,7 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 **Before step 1**, [try the organizer’s first visit](#first-visit). Anyone can preview a practice ballot. Only a person with permission for the club should set up its election.
 
 1. **Describe the election.** Name the club, write the question and list Vanilla, Chocolate and Mint. Preview the ballot. Check that a voter can tell each choice apart.
-2. **Confirm the rules.** Choose a rehearsal or a live election. Set the schedule, time zone, tie procedure and checks. Test with invented ballots. Freeze the approved setup and publish it **before** voting opens.
+2. **[Confirm the rules](../architecture/DESIGN.md#options).** Choose a rehearsal or a live election. Set the schedule, time zone, tie procedure and checks. Test with invented ballots. Freeze the approved setup and publish it **before** voting opens.
 3. **Prepare voter access.** Check who may vote and who can help if an invitation goes missing. Keep the voter list private. Sending a second invitation must never give someone a second vote.
 4. **Open voting.** Members score and review their choices. Once the system fixes a ballot, its voter can cast it or challenge it to check the recording and start again. Keep scores and runoff totals hidden while voting is open.
 5. **Close, count and publish.** Account for every attempt, freeze the closing record and count both rounds from the same cast ballots. Publish the permitted results and evidence for independent checks. Report the verification verdict separately. An authorized person still decides certification.

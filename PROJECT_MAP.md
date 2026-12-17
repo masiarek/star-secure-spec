@@ -18,6 +18,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Organizer sign-in, single sign-on, OpenID Connect, OIDC, WebFinger, identity provider, email domain, Pocket ID, passkey | Open | [Sign-in walkthrough](testing/BPML.md#passkey) · [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
 | Terms of use, changes during voting, account deletion | Open | [Q-19 · Service terms](QUESTIONS.md#terms-of-use) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
+| Election options, presets, condominium, ownership shares, several seats, sensitive vote | Example | [Compare five drafts](architecture/DESIGN.md#options) |
 | Administrator settings, personal preferences, new draft defaults, notifications | Proposed | [Q-36 · Administrator settings](QUESTIONS.md#admin-preferences) |
 | My profile, first name, last name, display name, Keycloak redirect, loading failure | Proposed | [Q-36 · Correct a name](QUESTIONS.md#edit-profile) |
 | Active administrator, navigation bar, initials, last login | Open | [Q-36 · Which account is active?](QUESTIONS.md#active-account) |
