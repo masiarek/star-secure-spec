@@ -282,7 +282,7 @@ function checkPractice(key, ballots = examples[key].rows) {
   assert.equal(result.status,ballots.length ? 'DECIDED' : 'NO_BALLOTS');
   assert.equal(result.winner,raw.winner);
   assert.deepEqual(result.finalists,raw.finalists);
-  const text = liveText(title,result,ballots);
+  const text = liveText(title,result,ballots,key === 'pets');
   const full = tabulatedText(tabulation(title,result,ballots));
   assert.ok(text.startsWith('[Single Winner STAR Voting]'));
   assert.match(text,/\[Scoring round\]/);
@@ -445,7 +445,15 @@ assert.match(iceText,/\[Different winners · estimates\]\nSTAR · Vanilla wins.*
 assert.doesNotMatch(iceText,/Plurality|Ranked Robin|RCV-IRV|instant runoff/i);
 for (const key of ['snacks','fruit','empty']) assert.doesNotMatch(checkPractice(key).text,/Runoff reversal|Different winners/);
 assert.doesNotMatch(checkPractice('surprise',[...examples.surprise.rows,extra]).text,/Runoff reversal|Different winners/);
-assert.match(checkPractice('pets').text,/RCV-IRV \(instant runoff\) · Fish wins/);
+const pets = checkPractice('pets');
+assert.match(pets.text,/RCV-IRV \(instant runoff\) · Fish wins/);
+assert.match(pets.text,/Both choose Cat. Cat beats Dog 13–9 and Fish 15–7\./);
+assert.match(pets.text,/No rival can reach Cat/);
+assert.deepEqual(rankedRobin(examples.pets.names,examples.pets.rows).schulze.winners,[1]);
+const editedPets = checkPractice('pets',[[5,2,0],[4,1,0]]);
+assert.match(editedPets.text,/Both choose Dog. Dog beats Cat 2–0 and Fish 2–0/);
+assert.doesNotMatch(editedPets.text,/Both choose Cat/);
+assert.doesNotMatch(checkPractice('pets',[]).text,/Schulze/);
 assert.match(checkPractice('chocolate').text,/Plurality · Vanilla/);
 assert.match(lab,/id="compare-methods" href="#compare"/);
 assert.match(lab,/<a href="#compare-icecream">Ice cream<\/a>/);
@@ -467,3 +475,37 @@ assert.equal(count(bakeryNames,bakeryRows,{rule:'STOP'}).status,'UNRESOLVED_TIE'
 for (const policy of [null,{rule:'STAR',lot_order:null},{rule:'STAR',lot_order:['Bagel','Donut','Donut']},{rule:'STOP',lot_order:bakeryNames}]) {
   assert.throws(()=>count(bakeryNames,bakeryRows,policy));
 }
+
+// Condorcet.Vote's cycle. Preserve the rankings while assigning illustrative
+// stars, and distinguish a tie from disjoint winners before any draw.
+const cycleLesson = lessons.cycle;
+const cycleSTAR = count(cycleLesson.names,cycleLesson.rows);
+assert.deepEqual(cycleSTAR.scores,[320,310,270]);
+assert.deepEqual(cycleSTAR.preferences,[35,65,0]);
+assert.equal(cycleSTAR.winner,'Camille');
+assert.equal(instantRunoff(cycleLesson.names,cycleLesson.rows).winner,'Camille');
+const cycleRR = rankedRobin(cycleLesson.names,cycleLesson.rows);
+assert.deepEqual(cycleRR.copeland,[0,0,0]);
+assert.deepEqual(cycleRR.ties[0].margins,[20,10,-30]);
+assert.equal(cycleRR.winner,'Adele');
+assert.deepEqual(cycleRR.schulze.paths,[[0,60,75],[65,0,65],[60,60,0]]);
+assert.deepEqual(cycleRR.schulze.winners,[1]);
+assert.ok(cycleRR.schulze.different);
+assert.match(liveText('Cycle',cycleSTAR,cycleLesson.rows),/Schulze picks Camille/);
+assert.match(tabulatedText(tabulation('Cycle',cycleSTAR,cycleLesson.rows)),/Different winners.*Schulze picks Camille/);
+const rerated = cycleLesson.rows.map(([a,b,c])=>[a,b,c===5 ? c : c+1]);
+const both = count(cycleLesson.names,rerated);
+assert.equal(both.winner,'Adele');
+assert.match(liveText('Cycle',both,rerated),/Different winners.*Schulze picks Camille/);
+const flat = rankedRobin(cycleLesson.names,[[1,1,1]]);
+assert.equal(flat.winner,null);
+assert.deepEqual(flat.schulze.winners,[0,1,2]);
+assert.ok(flat.schulze.same && !flat.schulze.different);
+assert.ok(rankedRobin(nine.names,nine.rows).schulze.same);
+assert.equal(rankedRobin(nine.names,[]).schulze,null);
+const divided = rankedRobin(cycleLesson.names,[[5,5,0],[0,5,5],[5,0,5]]);
+assert.ok(divided.schulze.same);
+const {compareSchulze} = await import('./schulze.mjs');
+const overlap = compareSchulze(cycleLesson.names,[[0,1,2],[1,0,2],[0,0,0]],[0]);
+assert.ok(!overlap.same && !overlap.different);
+assert.deepEqual(overlap.winners,[0,1]);

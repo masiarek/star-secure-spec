@@ -234,7 +234,7 @@ footer .room{margin-left:auto}
 #math .winner>*{color:#085f56;background:#e4f5ef;font-weight:700}
 .text #results{align-self:stretch;background:#242934;color:#e5e8ed;border-color:#242934}
 .text #walk-title{color:#fff}
-.text #save-text,#live-text .rcv-name{color:#a7e8dc}
+.text #save-text,#live-text a{color:#a7e8dc}
 #live-text{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:66em;margin:14px 0 0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1150px){
  .intro{gap:8px}

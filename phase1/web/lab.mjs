@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=16';
-import {connectComparison} from './compare-view.mjs?v=5';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=17';
+import {connectComparison} from './compare-view.mjs?v=6';
 import {closedResults, examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=16';
 import {practiceCount} from './tiebreaks.mjs?v=2';
 
@@ -30,7 +30,7 @@ el('method').onchange = () => {
   if (option.value==='star') return;
   const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
   if ((option.value === 'plurality' && example?.plurality) ||
-      (option.value === 'robin' && scenario.value === 'chocolate') ||
+      (option.value === 'robin' && ['chocolate','pets'].includes(scenario.value)) ||
       (option.value === 'range' && ['lunch','dessert'].includes(scenario.value))) {
     target.searchParams.set('scenario',scenario.value);
   }
@@ -269,9 +269,20 @@ function showView(kind) {
 
 // Leave the text download identical to what the reader sees.
 function showReportText(node, text) {
-  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV)/g);
+  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV|\[Ranked Robin and Schulze\])/g);
   node.replaceChildren(...parts.map((part,i) => {
     if (i % 2 === 0) return part;
+    if (part === '[Ranked Robin and Schulze]') {
+      const link = document.createElement('a');
+      const pets = scenario.value === 'pets' && !el('references').hidden;
+      link.href = library+(pets ? 'method_comparisons/pet_poll_four_methods/index.html#why-schulze-chooses-cat'
+        : 'method_comparisons/robin_star/index.html');
+      link.textContent = part;
+      link.title = pets ? 'See how the 22 pet ballots compare in the STAR Voting Library' : 'Compare the rules in the STAR Voting Library';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }
     if (part === 'RCV-IRV') {
       const link = document.querySelector('.method-cards .rcv-name').cloneNode(false);
       link.textContent = part;
@@ -335,7 +346,7 @@ function updateWalkthrough(title,report) {
     el(round+'-tie').hidden = !lines.length;
     showReportText(el(round+'-tie'),lines.join('\n'));
   }
-  const text = liveText(title,report,ballots);
+  const text = liveText(title,report,ballots,scenario.value === 'pets');
   showOutcome(el('live-text'),text,report);
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
   el('save-text').download = scenario.value+'_live.txt';

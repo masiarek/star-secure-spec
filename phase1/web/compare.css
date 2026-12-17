@@ -70,3 +70,6 @@
 }
 #method-comparison #blair-choice{margin:0 0 14px;width:fit-content;background:white}
 #blair-choice label{min-width:96px}
+#schulze-check{color:#17564c;font-weight:650;margin:7px 0}
+#schulze-check.different{background:#fff1d6;color:#753b04;border-left:4px solid #c56c0d;padding:8px 10px;border-radius:4px}
+#schulze-check:empty{display:none}

@@ -1,7 +1,9 @@
 // Worked examples from the STAR Voting Library, BV2151, BV2150 and BV2225–26.
 // Keep these lessons separate from the practice editor and its Undo stack.
+import {compareSchulze} from './schulze.mjs?v=1';
 import {headToHead} from './tiebreaks.mjs?v=2';
 
+const copies = (n,...scores) => Array.from({length:n},()=>[...scores]);
 const names = ['Andy','Beth','Carl'];
 const nine = [[5,3,1],[5,3,1],[1,5,3],[1,5,3],[1,5,3],[3,1,5],[1,3,5],[1,3,5],[1,3,5]];
 const eleven = [[5,3,1],[5,3,1],...nine];
@@ -21,6 +23,15 @@ export const lessons = {
     insight:'The two new voters put Carl last, yet their ballots make Carl the RCV-IRV winner. Without them, Beth, their second choice, wins. This is the No-Show paradox.',
     next:'equal', action:'Try equal favorites →'
   },
+  cycle: {
+    // Condorcet.Vote supplies ranks. The illustrative scores and ASCII IDs are local.
+    names:['Adele','Camille','Sophie'],
+    rows:[...copies(40,3,5,1), ...copies(35,5,1,3), ...copies(25,1,3,5)],
+    question:'What happens when everyone wins one matchup?',
+    setup:'100 voters form a cycle. Camille beats Adele, Adele beats Sophie, and Sophie beats Camille. We give first, second and third choices 5, 3 and 1 stars for the STAR example.',
+    insight:'Copeland leaves a three-way tie. Ranked Robin adds margins and elects Adele at +20. Schulze follows Camille’s wins through Adele to Sophie. The weaker link has 65 votes, stronger than Sophie’s 60 over Camille.',
+    next:'nine', action:'Start again with nine →'
+  },
   equal: {
     names, rows:[[5,5,1],...eleven.slice(1)],
     question:'What if one voter likes Andy and Beth equally?',
@@ -33,7 +44,6 @@ export const lessons = {
 // BV2225 and BV2226 supply complete rankings, including the last choice.
 // The only difference between the two sets of scores is Blair's second-place rating.
 export function support(stars) {
-  const copies = (n,...scores) => Array.from({length:n},()=>[...scores]);
   return {
     names:['Alex','Blair','Cole'],
     rows:[...copies(15,5,stars,0),...copies(6,1,5,0),...copies(15,0,stars,5)],
@@ -43,7 +53,7 @@ export function support(stars) {
     insight:stars===1
       ? 'Blair wins both one-on-one contests but misses the STAR runoff with 60 stars. Try 4 stars and watch the finalists.'
       : 'Blair gains 90 stars and wins the STAR runoff 21–15. RCV-IRV eliminates Blair first even though Blair beats both rivals one on one. This is called center squeeze.',
-    next:'nine', action:'Start again with nine →'
+    next:'cycle', action:'Try a cycle →'
   };
 }
 
@@ -93,7 +103,10 @@ export function rankedRobin(names, rows) {
     leaders = leaders.filter((_,i)=>margins[i] === Math.max(...margins));
     if (opponents.length === field.length) break;
   }
-  return {matrix,scores,ties,leaders,winner:leaders.length===1 ? names[leaders[0]] : null};
+  const votes = matrix.map(row=>row.map(pair=>pair?.[0] ?? 0));
+  const schulze = rows.length ? compareSchulze(names,votes,leaders) : null;
+  const copeland = scores.map(s=>2*s-(names.length-1));
+  return {matrix,scores,ties,leaders,schulze,copeland,winner:leaders.length===1 ? names[leaders[0]] : null};
 }
 
 // Read positive scores in descending order. A lower tie needs no decision

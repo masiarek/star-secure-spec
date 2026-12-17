@@ -63,6 +63,18 @@ Open **How to read the ballots** for the voters grouped by first choice and the 
 
 These are teaching assumptions. They do not settle an election rule.
 
+### Do Ranked Robin and Schulze agree?
+
+In the [Pets text report](play.html?scenario=pets&report=text), **Cat beats Dog 13–9 and Fish 15–7**. Each method chooses Cat. Open the linked report heading for [the 22 ballots and the reasoning](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/index.html#why-schulze-chooses-cat). These are comparisons inferred from the scores. The STAR winner still comes from the two highest totals and their runoff.
+
+Try [a three-way cycle](play.html#compare-cycle) using [Condorcet.Vote’s example rankings](https://condorcet.vote/en/condorcet-ranking). With 40 voters ranking Camille first, 35 Adele and 25 Sophie, everyone wins once and loses once. Copeland gives everyone zero for wins minus losses. Ranked Robin breaks the tie by adding margins. Adele’s 75–25 win and 35–65 loss give her a net lead of 20 votes.
+
+**Schulze chooses Camille.** A path is a chain of wins. Camille beats Adele with 65 votes and Adele beats Sophie with 75. The weaker win has 65 votes, more than Sophie’s 60 against Camille. That indirect path is stronger than the return path. Open the Ranked Robin card to see the comparisons. A warning means the two methods have no winner in common. A shared winner inside a tie is labeled separately.
+
+The cycle uses invented ratings of 5, 3 and 1 for first, second and third. The STAR totals are Adele 320, Camille 310 and Sophie 270. Camille wins the runoff 65–35. If every voter who can give Sophie one more star does so, Sophie reaches 345 without changing any ranking. Adele then beats Sophie 75–25.
+
+The browser adapts [Condorcet PHP’s Schulze winning-votes method](https://github.com/julien-boudry/Condorcet/tree/e86a1fd8e03215ab72541fdccac8966c3f74c162/src/Algo/Methods/Schulze) with its MIT notice in `web/schulze.mjs`. These teaching comparisons run locally and have no role in the STAR count or verification. [Compare 15 criteria](https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/compare.html) · [Ranked Robin versus Copeland](https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/index.html)
+
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
 The lab opens with **Snacks**. The first eight examples start with at most five invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Bakery and Snacks. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
