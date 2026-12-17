@@ -4,6 +4,8 @@
 
 We use [synthetic inputs](../GLOSSARY.md#synthetic-inputs) (example data created for testing) to check the count without using real voter records.
 
+**[STAR Ballot Format v0.1](star-ballot/index.md)** is a separate paper-entry and reporting proposal. Compare three CSV spellings of eight papers and see how an unresolved double mark can change the winner. The Phase 1 record and catalogue below stay unchanged.
+
 The [Bloc STAR fixture](bloc-two-seats.yaml) is a standalone future-scope example for the [roadmap](../ROADMAP.md#bloc). Its expected winners are separate from the single-winner catalogue.
 
 [Master data](master.json) defines the arithmetic profile only.

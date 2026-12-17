@@ -40,6 +40,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Practice ballot, test or live, production, rehearsal, training | Draft | [Try it](https://masiarek.github.io/star-secure-spec/practice.html) · [Isolation check](ROADMAP.md#rehearsal) · [FT-32](TESTS.md#ft-32) |
 | RCV, IRV, RCV-IRV, ranked choice voting, instant runoff | Terminology | [Why the name matters](phase1/README.md#one-group-of-voters-three-counts) · [Library terminology guide](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) |
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
+| STAR Ballot Format, paper entry, multiple marks, spoiled paper, CSV words or symbols | Proposed | [Eight papers and three CSV views](data/star-ballot/index.md) · [Open decisions](QUESTIONS.md#paper-decisions) |
+| Group practice, STAR Voting Room, saved results | Example | [Run a group exercise and check the outcome](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html) · [What transfers from Condorcet.Vote](RELATED.md#condorcet-vote) |
 | Upload election parameters, import practice ballots later, JSON template, batch replay | Deferred | [Two-stage practice import](ROADMAP.md#practice-import) |
 | Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |
 | Secret ballot, anonymity, coercion, buying votes, observer | Draft | [Privacy review](SECURITY-ASSURANCE.md#secret-ballot) · [AT-24](TESTS.md#at-24) |

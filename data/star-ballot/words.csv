@@ -1,0 +1,9 @@
+format,version,profile,practice,revision,contest,batch,row,status,A,B,C
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,1,SUBMITTED,0,0,1
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,2,SUBMITTED,RACE_ABSTAIN,RACE_ABSTAIN,RACE_ABSTAIN
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,3,SUBMITTED,2,BLANK,1
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,4,SUBMITTED,BLANK,4,0
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,5,SUBMITTED,ABSTAIN,3,1
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,6,SUBMITTED,5,ABSTAIN,1
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,7,SUBMITTED,ABSTAIN,1,1
+STAR-BALLOTS,0.1,words-1,paper8,r1,chair,b1,8,SUBMITTED,RACE_ABSTAIN,RACE_ABSTAIN,RACE_ABSTAIN
