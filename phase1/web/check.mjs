@@ -1,4 +1,5 @@
-import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {otherCounts} from './compare-view.mjs';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
@@ -152,23 +153,28 @@ assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
 const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
 // Navigation stays outside the starting-ballot references that disappear after an edit.
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
+const help = lab.slice(lab.indexOf('<dialog id="instructions"'),lab.indexOf('</dialog>'));
+const [basics,more] = help.split('<details id="more-help">');
+assert.equal(basics.match(/<li>/g).length,3);
+assert.match(basics,/What if there’s a tie/);
+assert.match(more,/<summary>More<\/summary>[\s\S]*Voting method[\s\S]*Text report[\s\S]*BetterVoting results[\s\S]*Larry Hastings/);
+assert.match(header,/<span id="lab-star" aria-current="page"><span>Single Winner <\/span>STAR<\/span>/);
 const labs = [...header.matchAll(/<a id="lab-(\w+)" href="([^"]+)"([^>]*)>/g)];
-assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval','robin']);
+assert.deepEqual(labs.map(m=>m[1]), ['bloc','approval','robin']);
 assert.deepEqual(labs.map(m=>new URL(m[2]).pathname),[
-  '/star-secure-spec/phase1/play.html',
   '/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html',
   '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html',
   '/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html'
 ]);
-for (const [,key,href,attrs] of labs) {
+for (const [,,href,attrs] of labs) {
   assert.equal(new URL(href).origin,'https://masiarek.github.io');
   assert.ok(new URL(href).searchParams.get('v'));
   assert.match(attrs,/target="_blank" rel="noopener noreferrer"/);
-  assert.equal(attrs.includes('aria-current="page"'),key==='star');
+  assert.doesNotMatch(attrs,/aria-current/);
 }
-assert.ok(lab.includes('id="other-lab" href="'+labs[1][2]+'" target="_blank"'));
+assert.ok(lab.includes('id="other-lab" href="'+labs[0][2]+'" target="_blank"'));
 assert.match(lab,/<footer [\s\S]*?href="https:\/\/www\.equalvote\.org\/donate"[^>]*>Donate to Equal Vote ↗<\/a>/);
-assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),[...labs.map(m=>m[1]),'range','plurality']);
+assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),['star',...labs.map(m=>m[1]),'range','plurality']);
 assert.doesNotMatch(header,/plurality|range|irv/i);
 const rangeLab = new URL(intro.match(/<option value="range" data-url="([^"]+)"/)[1]);
 assert.equal(rangeLab.origin+rangeLab.pathname,
@@ -357,8 +363,15 @@ assert.equal(multi.result.winner,'Berry');
 const {lessons, support, rankedRobin, instantRunoff, irvTrial, ranking} = await import('./compare.mjs');
 const {nine,eleven,equal} = lessons;
 assert.deepEqual(eleven.rows,[[5,3,1],[5,3,1],...nine.rows]);
+assert.match(eleven.insight,/Carl last.*Carl the RCV-IRV winner.*Beth, their second choice, wins.*No-Show paradox/);
 assert.deepEqual(equal.rows,[[5,5,1],...eleven.rows.slice(1)]);
 const one = support(1), four = support(4);
+assert.match(four.insight,/21–15.*center squeeze/);
+const ordered = rows=>patterns(rows,{byFavorite:true});
+assert.deepEqual(ordered(nine.rows),[[2,5,3,1],[3,1,5,3],[1,3,1,5],[3,1,3,5]]);
+assert.deepEqual(ordered(eleven.rows),[[4,5,3,1],...ordered(nine.rows).slice(1)]);
+assert.deepEqual(ordered(equal.rows)[0],[1,5,5,1]);
+assert.deepEqual(ordered(four.rows),[[15,5,4,0],[6,1,5,0],[15,0,4,5]]);
 assert.deepEqual(one.rows.map(row=>ranking(one.names,row)),four.rows.map(row=>ranking(four.names,row)));
 assert.equal(ranking(equal.names,equal.rows[0]),'Andy = Beth › Carl');
 for (const [item,totals,runoff,winners,votes] of [
@@ -379,24 +392,52 @@ for (const [item,totals,runoff,winners,votes] of [
   assert.equal(robin.scores[1],2);
 }
 assert.deepEqual(rankedRobin(equal.names,equal.rows).matrix[1][0],[6,1,4]);
+// The estimates come from the original scores, including when a voter tries
+// either first choice only in the RCV-IRV card.
+for (const [{names,rows},plurality,score,approval] of [
+  [nine,'Carl 4 · Beth 3 · Andy 2','Beth = Carl 31 · Andy 19','Beth 8 · Carl 7 · Andy 3'],
+  [eleven,'Andy = Carl 4 · Beth 3','Beth 37 · Carl 33 · Andy 29','Beth 10 · Carl 7 · Andy 5'],
+  [equal,'Unknown · a voter has tied favorites','Beth 39 · Carl 33 · Andy 29','Beth 10 · Carl 7 · Andy 5'],
+  [one,'Alex = Cole 15 · Blair 6','Alex 81 · Cole 75 · Blair 60','Alex = Cole 15 · Blair 6'],
+  [four,'Alex = Cole 15 · Blair 6','Blair 150 · Alex 81 · Cole 75','Blair 36 · Alex = Cole 15']
+]) {
+  assert.deepEqual(otherCounts(count(names,rows),rows),{plurality,score,approval});
+}
+assert.equal(otherCounts(count(nine.names,[[0,0,0]]),[[0,0,0]]).plurality,'No votes');
 assert.match(instantRunoff(equal.names,equal.rows).note,/Ballot 1/);
 assert.equal(instantRunoff(equal.names,irvTrial('Andy')).winner,'Carl');
 assert.equal(instantRunoff(equal.names,irvTrial('Beth')).winner,'Beth');
 assert.deepEqual(equal.rows[0],[5,5,1]);
 assert.match(instantRunoff(nine.names,[[0,0,0]]).note,/No ballot/);
-assert.match(instantRunoff(nine.names,[[5,0,0],[0,5,0],[0,0,5]]).note,/tie for last/);
+assert.match(instantRunoff(nine.names,[[5,0,0],[0,5,0],[0,0,5]]).note,/^Tie for last place/);
+const finalTie = instantRunoff(nine.names,[[5,0,0],[5,0,0],[0,5,0],[0,5,0],[0,0,5]]);
+assert.deepEqual(finalTie.rounds.map(r=>[r.active,r.votes,r.count]),[
+  [[0,1,2],[2,2,1],5], [[0,1],[2,2,0],4]
+]);
+assert.equal(finalTie.winner,undefined);
+assert.match(finalTie.note,/^Final tie · Andy and Beth each have 2 votes/);
+assert.doesNotMatch(finalTie.note,/last place/);
 assert.equal(instantRunoff(nine.names,[[5,3,3],[0,5,1],[0,5,0]]).winner,'Beth');
 assert.deepEqual(rankedRobin(nine.names,[[5,5,0]]).scores,[1.5,1.5,0]);
 assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
 const iceText = checkPractice('surprise').text;
+const iceCase = examples.surprise;
+const starterCounts = comparisons(demo('surprise'),iceCase.rows);
+assert.deepEqual(iceCase.rows.slice(1,3),[[5,4,1],[5,4,1]]);
+assert.deepEqual(starterCounts.totals,[['Vanilla',15,3,3],['Chocolate',18,4,2],['Mint',6,0,0]]);
+assert.deepEqual(starterCounts.alternatives,{Score:'Chocolate',Approval:'Chocolate',Plurality:'Vanilla'});
+assert.deepEqual(iceCase.names.map((_,i)=>iceCase.rows.filter(row=>row[i]===5).length),[3,2,0]);
 assert.match(iceText,/\[Runoff reversal\]\nChocolate earned 18 stars and Vanilla earned 15 stars.*Vanilla won the runoff 3 to 2/);
 assert.match(iceText,/\[Different winners · estimates\]\nSTAR · Vanilla wins.*\nApproval .*Chocolate wins with 4 approvals to 3 for Vanilla/);
-assert.doesNotMatch(iceText,/Plurality|Ranked Robin|Instant runoff/);
+assert.doesNotMatch(iceText,/Plurality|Ranked Robin|RCV-IRV|instant runoff/i);
 for (const key of ['snacks','fruit','empty']) assert.doesNotMatch(checkPractice(key).text,/Runoff reversal|Different winners/);
 assert.doesNotMatch(checkPractice('surprise',[...examples.surprise.rows,extra]).text,/Runoff reversal|Different winners/);
-assert.match(checkPractice('pets').text,/Instant runoff · Fish wins/);
+assert.match(checkPractice('pets').text,/RCV-IRV \(instant runoff\) · Fish wins/);
 assert.match(checkPractice('chocolate').text,/Plurality · Vanilla/);
 assert.match(lab,/id="compare-methods" href="#compare"/);
+assert.match(lab,/<a href="#compare-icecream">Ice cream<\/a>/);
+assert.match(lab,/<a href="#compare-scores">4 · Change the stars<\/a>/);
+assert.match(lab,/<a class="rcv-name" href="https:\/\/masiarek\.github\.io\/star-voting-library\/06_Other\/RCV_IRV\/concepts\/RCV-IRV-confusing-name\.html" target="_blank" rel="noopener noreferrer"[^>]*>RCV-IRV ↗<\/a>/);
 
 const bakeryRows = tieExamples.empty.rows;
 const bakeryNames = examples.empty.names;

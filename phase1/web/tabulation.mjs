@@ -1,4 +1,4 @@
-import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=2';
+import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=3';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -58,18 +58,24 @@ function differences(report, ballots) {
   const robin = rankedRobin(names,ballots).winner;
   if (robin && robin!==winner) lines.push('Ranked Robin · '+robin+' wins when we compare every pair.');
   const irv = instantRunoff(names,ballots).winner;
-  if (irv && irv!==winner) lines.push('Instant runoff · '+irv+' wins using the order of positive scores.');
+  if (irv && irv!==winner) lines.push('RCV-IRV (instant runoff) · '+irv+' wins using the order of positive scores.');
   return lines;
 }
 
-export function patterns(ballots) {
+export function patterns(ballots, {byFavorite=false}={}) {
   const groups = new Map();
   for (const row of ballots) {
     const key = row.join(',');
     if (!groups.has(key)) groups.set(key, [0, ...row]);
     groups.get(key)[0]++;
   }
-  return [...groups.values()].sort((a,b) => b[0] - a[0]);
+  const rows = [...groups.values()];
+  if (byFavorite) {
+    // Keep the first-choice groups in column order. This affects display only.
+    const favorite = ([,...scores])=>scores.indexOf(Math.max(...scores));
+    return rows.sort((a,b)=>favorite(a)-favorite(b));
+  }
+  return rows.sort((a,b) => b[0] - a[0]);
 }
 
 // Share the denominators across the charts, live text and advanced report.

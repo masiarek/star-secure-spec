@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=15';
-import {connectComparison} from './compare-view.mjs?v=2';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=16';
+import {connectComparison} from './compare-view.mjs?v=3';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
 import {practiceCount} from './tiebreaks.mjs?v=2';
 
@@ -27,6 +27,7 @@ const initialReport = params.get('report');
 // Paired examples share a lesson key, never the learner’s ballots.
 el('method').onchange = () => {
   const option = el('method').selectedOptions[0];
+  if (option.value==='star') return;
   const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
   if ((option.value === 'plurality' && example?.plurality) ||
       (option.value === 'robin' && scenario.value === 'chocolate') ||
@@ -267,10 +268,15 @@ function showView(kind) {
 }
 
 // Leave the text download identical to what the reader sees.
-function showDraw(node, text) {
-  const parts = text.split(/(Recorded lot order · [^\n]+)/g);
+function showReportText(node, text) {
+  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV)/g);
   node.replaceChildren(...parts.map((part,i) => {
     if (i % 2 === 0) return part;
+    if (part === 'RCV-IRV') {
+      const link = document.querySelector('.method-cards .rcv-name').cloneNode(false);
+      link.textContent = part;
+      return link;
+    }
     const draw = document.createElement('strong');
     draw.className = 'draw';
     draw.textContent = part;
@@ -296,7 +302,7 @@ function explainTie(report) {
 }
 
 function showOutcome(node, text, report) {
-  if (!report.decidedBy) return showDraw(node,text);
+  if (!report.decidedBy) return showReportText(node,text);
   const label = winnerLabel(report);
   const at = text.lastIndexOf(label);
   const link = document.createElement('button');
@@ -307,7 +313,7 @@ function showOutcome(node, text, report) {
   link.setAttribute('aria-haspopup','dialog');
   link.setAttribute('aria-controls','tie-help');
   link.onclick = () => explainTie(report);
-  showDraw(node,text.slice(0,at));
+  showReportText(node,text.slice(0,at));
   node.append(link,text.slice(at+label.length));
 }
 
@@ -327,7 +333,7 @@ function updateWalkthrough(title,report) {
   for (const round of ['scoring','runoff']) {
     const lines = tiebreaks?.[round] ?? [];
     el(round+'-tie').hidden = !lines.length;
-    showDraw(el(round+'-tie'),lines.join('\n'));
+    showReportText(el(round+'-tie'),lines.join('\n'));
   }
   const text = liveText(title,report,ballots);
   showOutcome(el('live-text'),text,report);

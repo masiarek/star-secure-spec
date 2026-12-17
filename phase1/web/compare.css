@@ -7,17 +7,22 @@
 .compare-tabs [aria-current],.compare-tabs [aria-current]:hover{background:#096c61;color:white}
 .compare-intro h2{font-size:22px}
 .compare-intro p{margin-bottom:16px}
-.method-cards{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-.method-cards article,.comparison-input{background:white;padding:18px 20px;border-radius:14px;border:1px solid #d6e1df}
-.method-cards article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;font-size:15px}
-.method-cards h2{font-size:21px}
-.method-cards h3{margin:0 0 12px;background:#133c44;color:white;font-size:19px;padding:9px 13px;border-radius:8px;letter-spacing:-.02em}
+#icecream-scores:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 26px;list-style:none;padding:0;margin:0 0 16px;color:#173c47;font-weight:600;font-size:15px}
+#icecream-scores span{display:block;color:#925300;font-size:19px;letter-spacing:2px}
+.method-cards,#other-counts dl{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.method-cards article[hidden]{display:none}
+.method-cards article{background:white;padding:16px 20px;border-radius:14px;border:1px solid #d6e1df;font-size:15px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+.method-cards h2{font-size:17px}
+.method-cards .rcv-name{white-space:nowrap}
+.method-cards h3{margin:3px 0 0;color:#096c61;font-size:24px;letter-spacing:-.03em}
 .method-cards p{margin:4px 0}
-.method-cards .method-rule{margin:6px 0 15px}
+.method-cards article>p{color:#354e58;margin-bottom:10px}
+.method-cards details>p{margin:10px 0}
 .method-cards .bar{grid-template-columns:minmax(66px,29%) 1fr 68px;font-size:15px;gap:8px}
 .method-cards .bar div{height:12px;border-radius:4px}
 .method-cards .bar+p{padding-top:10px;border-top:1px solid #dee7e5;margin-top:14px}
-.method-cards summary{color:#086357;cursor:pointer;font-weight:600}
+#method-comparison summary{color:#086357;cursor:pointer;font-weight:650;padding:4px 0}
+#method-comparison summary:hover{text-decoration:underline}
 #irv-count>div+div{padding-top:9px;margin-top:10px;border-top:1px solid #dee7e5}
 #method-comparison fieldset{margin:0 0 10px;padding:8px;border-radius:8px;border:1px solid #92bdb5}
 #method-comparison fieldset legend{color:#132f39;font-weight:650}
@@ -27,32 +32,41 @@
 #takeaway p{margin:0;flex:1 1 60%}
 #next-example{background:#fffdf8;border:1px solid #e6b975;border-radius:9px;padding:9px 13px;text-decoration:none;color:#614212}
 #next-example:hover{background:white;text-decoration:underline}
+#method-comparison>details{border-top:1px solid #d6e1df;padding:8px 0}
+#method-comparison>details[open]{background:white;padding:12px 18px;border:1px solid #d6e1df;border-radius:12px;margin-bottom:12px}
 .comparison-input .grid{max-height:48vh}
 .comparison-input th{color:#23484a;background:#eef6f4;position:sticky;top:0}
 .comparison-input th,.comparison-input td{padding:8px}
 .comparison-input tr>:last-child{text-align:left}
 #irv-assumption{font-size:14px;margin:10px 0 0}
+#ranked-only:not([hidden]){display:inline-block;margin-top:10px}
 #check-example{margin-top:20px;font-size:15px}
 #check-example p{margin-bottom:6px}
+#other-counts dt,#other-counts dd:last-child{color:#132f39;font-weight:650}
+#other-counts dd{margin:4px 0;font-size:15px}
+#other-counts p{font-size:14px;margin:5px 0}
 @media(max-width:1040px){
  .method-cards{gap:10px}
  .method-cards article{padding:14px}
 }
 @media(max-width:960px){
- .method-cards{grid-template-columns:1fr}
- .method-cards article{display:block;grid-row:auto}
+ .method-cards,#other-counts dl{grid-template-columns:1fr}
+ .method-cards article{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;grid-row:auto;padding:10px 14px}
+ .method-cards h3{font-size:19px;margin:0 0 0 auto}
+ .method-cards article>:is(p,div,details){flex-basis:100%;min-width:0}
+ .method-cards article>p{margin-bottom:4px}
  .method-cards .bar{grid-template-columns:90px 1fr 72px}
 }
 @media(max-width:670px){
  #method-comparison{padding-top:12px}
  .compare-heading{gap:6px}
  .compare-tabs{margin:10px 0 14px;display:grid;grid-template-columns:1fr 1fr}
- .compare-tabs a:first-child{grid-column:1/-1}
+ #icecream-scores:not([hidden]){display:grid;gap:4px}
+ #icecream-scores li{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .compare-tabs a{padding:9px 2px;font-size:14px;align-content:center}
- .compare-intro h2,.method-cards h2{font-size:19px}
- .comparison-input{padding:12px}
+ .compare-intro h2{font-size:19px}
+ #method-comparison>details[open]{padding:10px}
  .comparison-input th,.comparison-input td{padding:6px 4px}
 }
 #method-comparison #blair-choice{margin:0 0 14px;width:fit-content;background:white}
 #blair-choice label{min-width:96px}
-.more-examples{margin-top:18px;font-size:15px}

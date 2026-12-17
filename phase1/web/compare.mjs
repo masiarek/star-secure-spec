@@ -10,22 +10,22 @@ export const lessons = {
   nine: {
     names, rows:nine, source:'bv2151_97hbpw',
     question:'Can three different counts agree?',
-    setup:'Nine people are choosing one council member. Each voter gives 5 stars to their first choice, 3 to their second and 1 to their third. STAR uses the scores. Both ranked methods use the order.',
-    insight:'Beth starts with just three first choices. Both Andy voters prefer Beth to Carl, giving Beth the fifth vote needed to win.',
+    setup:'Nine voters are choosing a council member. Andy has 2 first choices, Beth has 3 and Carl has 4.',
+    insight:'All three methods elect Beth. Plurality counts only first choices, so Carl would win with 4.',
     next:'eleven', action:'Add two Andy voters →'
   },
   eleven: {
     names, rows:eleven, source:'bv2150_dxg8pb',
     question:'What changes with two more voters?',
-    setup:'The original nine voters keep their ballots. Two more give Andy 5 stars, Beth 3 and Carl 1. That puts Andy ahead of Beth on first choices.',
-    insight:'Beth beats each rival one on one, yet has the fewest first choices. IRV eliminates Beth first. All three Beth voters put Carl next.',
+    setup:'The original nine voters keep their ballots. Two new voters prefer Andy, then Beth, then Carl. Now Andy has 4 first choices, Beth has 3 and Carl has 4.',
+    insight:'The two new voters put Carl last, yet their ballots make Carl the RCV-IRV winner. Without them, Beth, their second choice, wins. This is the No-Show paradox.',
     next:'equal', action:'Try equal favorites →'
   },
   equal: {
     names, rows:[[5,5,1],...eleven.slice(1)],
     question:'What if one voter likes Andy and Beth equally?',
-    setup:'One of the eleven voters changes Beth from 3 to 5 stars. Now Andy and Beth both get 5, and Carl gets 1. Try each first choice in the IRV panel.',
-    insight:'That voter still prefers Beth to Carl in STAR’s runoff. In Ranked Robin the voter backs both against Carl and sits out Andy versus Beth. The two possible IRV orders give different winners.',
+    setup:'One voter raises Beth from 3 to 5 stars, level with Andy. Try putting each one first in RCV-IRV.',
+    insight:'This voter still prefers both favorites to Carl. STAR and Ranked Robin can keep the tie. RCV-IRV needs a first choice here, and that choice changes the winner.',
     next:'scores', action:'Try a new election →'
   }
 };
@@ -38,16 +38,16 @@ export function support(stars) {
     names:['Alex','Blair','Cole'],
     rows:[...copies(15,5,stars,0),...copies(6,1,5,0),...copies(15,0,stars,5)],
     source:stars===1 ? 'bv2225_ywx39y' : 'bv2226_82gg36',
-    question:'Can a winner change if everyone keeps the same ranking?',
-    setup:'In a new election, 6 voters put Blair first and 30 put Blair second. Change the stars those 30 voters give Blair. Their favorites still get 5 and their last choices get 0.',
+    question:'Can Blair win without becoming anyone else’s favorite?',
+    setup:'Six voters already give Blair 5 stars. The other 30 give their favorite 5 stars and their least favorite 0. Try giving Blair 1 or 4 stars on those 30 ballots.',
     insight:stars===1
       ? 'Blair wins both one-on-one contests but misses the STAR runoff with 60 stars. Try 4 stars and watch the finalists.'
-      : 'Blair gains 90 stars and reaches the STAR runoff. The rankings stay the same, so neither ranked count changes.',
+      : 'Blair gains 90 stars and wins the STAR runoff 21–15. RCV-IRV eliminates Blair first even though Blair beats both rivals one on one. This is called center squeeze.',
     next:'nine', action:'Start again with nine →'
   };
 }
 
-// Only the hypothetical IRV ballot changes. Preserve every STAR and Ranked
+// Only the hypothetical RCV-IRV ballot changes. Preserve every STAR and Ranked
 // Robin comparison, including the equal score on the first ballot.
 export function irvTrial(first) {
   const {rows} = lessons.equal;
@@ -124,7 +124,8 @@ export function instantRunoff(names, rows, complete=false) {
     const last = active.filter(i=>votes[i]===min);
     if (last.length>1) {
       const tied = new Intl.ListFormat('en').format(last.map(i=>names[i]));
-      return {rounds,note:tied+' tie for last place. A tiebreak rule is needed to continue.'};
+      const label = active.length===2 ? 'Final tie' : 'Tie for last place';
+      return {rounds,note:label+' · '+tied+' each have '+min+(min===1?' vote.':' votes.')+' A tiebreak rule is needed to continue.'};
     }
     round.out = last[0];
     active = active.filter(i=>i!==round.out);
