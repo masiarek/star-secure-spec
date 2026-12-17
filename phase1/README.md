@@ -4,7 +4,7 @@
 
 **Synthetic records only.** These exercises expose every score. They have no encryption, authentication, signatures, eligibility checks or certification. A matching witness file can be fabricated. The exercises test arithmetic and consistency only.
 
-**Practicing with a group?** [Start a STAR Voting Room](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html). This separate teaching activity keeps shared totals, allows repeat submissions and can export fictional ballot rows if enabled before opening. It makes no claim about voter eligibility or ballot secrecy.
+**Practicing with a group?** [Start a STAR Voting Room](https://star-voting-room.mobileoleander3.chatgpt.site/) or [read the guide and check a result](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html). This separate teaching activity keeps shared totals, allows repeat submissions and can export fictional ballot rows if enabled before opening. It makes no claim about voter eligibility or ballot secrecy.
 
 ## Present the count
 

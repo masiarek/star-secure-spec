@@ -142,23 +142,18 @@ header .lab-links{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;bac
 .lab-links a:hover{background:#24515c}
 .lab-links [aria-current]{color:#104d45;background:#dcf1ed}
 header .resources{display:flex;justify-content:center;gap:6px 11px;flex-wrap:wrap}
-header .create{font-weight:600;margin-right:auto}
-footer .donate{font-weight:600;text-underline-offset:4px}
-@media(max-width:540px),(min-width:1121px) and (max-width:1250px){
- header .create-action{display:none}
-}
-@media(max-width:1120px){
+header .destinations{display:flex;align-items:center;gap:14px;font-weight:600;white-space:nowrap}
+header .room{color:#ffcf70;text-decoration-color:#cbaf74}
+footer a{font-weight:600;text-underline-offset:4px;padding:5px 0}
+footer .room{margin-left:auto}
+@media(max-width:1279px){
  header .resources{flex-basis:100%}
- header .create{margin-right:0}
+ footer .room{margin-left:0}
 }
 @media(max-width:960px){
  header .wrap{max-width:none}
 }
-@media(min-width:820px) and (max-width:900px){
- header .lab-links,header .resources{order:1;flex-basis:auto;font-size:13px}
- .lab-links>*{padding-inline:6px}
-}
-@media(max-width:819px){
+@media(max-width:900px){
  header .wrap{gap:9px}
  header .lab-links{order:1;flex-basis:100%}
  .lab-links>*{flex:auto;text-align:center;padding-inline:3px}
@@ -169,7 +164,18 @@ footer .donate{font-weight:600;text-underline-offset:4px}
  .lab-links>*>span{display:none}
 }
 #position{font-variant-numeric:tabular-nums}
-#other-lab{font-weight:650;text-underline-offset:4px;margin-left:auto;padding:5px 0}
+@media(max-width:425px){
+ header .room span:first-child{display:none}
+ header .destinations{gap:9px}
+ #help{font-size:13px;padding:7px 8px}
+}
+@media(max-width:365px){
+ header .wrap{width:97%;gap:8px 4px}
+ #help{padding-inline:5px}
+ header .destinations{font-size:12px;gap:7px}
+ header .resources{font-size:12px;gap:4px 6px}
+}
+#other-lab{font-weight:650}
 .study{display:flex;align-items:baseline;gap:3px 14px;flex-wrap:wrap}
 #lessons{width:min(710px,94vw);padding:0 24px 22px;overscroll-behavior:contain;scroll-padding-top:94px}
 #lessons form{position:sticky;top:0;padding:16px 0;background:white;border-bottom:1px solid #dae3e3}

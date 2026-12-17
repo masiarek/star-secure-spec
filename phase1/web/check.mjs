@@ -161,6 +161,11 @@ assert.equal(basics.match(/<li>/g).length,3);
 assert.match(basics,/What if there’s a tie/);
 assert.match(more,/<summary>More<\/summary>[\s\S]*Voting method[\s\S]*Text report[\s\S]*BetterVoting results[\s\S]*Larry Hastings/);
 assert.match(header,/<span id="lab-star" aria-current="page"><span>Single Winner <\/span>STAR<\/span>/);
+const roomLink = 'href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer"';
+assert.ok(header.includes(roomLink));
+assert.ok(lab.slice(lab.indexOf('<footer'),lab.indexOf('</footer>')).includes(roomLink));
+assert.ok(more.includes(roomLink) && more.includes('voting_lab/room.html'));
+assert.ok(header.includes('href="https://bettervoting.com/"') && !header.includes('Create on '));
 const labs = [...header.matchAll(/<a id="lab-(\w+)" href="([^"]+)"([^>]*)>/g)];
 assert.deepEqual(labs.map(m=>m[1]), ['bloc','approval','robin']);
 assert.deepEqual(labs.map(m=>new URL(m[2]).pathname),[
