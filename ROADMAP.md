@@ -215,7 +215,7 @@ expected:
 <a id="budget-vote"></a>
 ### Did the budget pass?
 
-[BetterVoting issue 519](https://github.com/Equal-Vote/bettervoting/issues/519) shows why “Abstain wins” answers the wrong question. A plurality contest treated Abstain as a competing option. For a future budget motion, count **Yes**, **No** and **Abstain** separately. Apply the approval rule announced before voting.
+For a future budget motion, count **Yes**, **No** and **Abstain** separately. Abstention records a decision to sit out the choice. Apply the approval rule announced before voting.
 
 **Example report.** Of 13 ballots, 5 said Yes, 2 said No and 6 explicitly abstained. Assume quorum was met. The same responses give different outcomes under two possible rules.
 
@@ -226,7 +226,9 @@ expected:
 
 If the rule or quorum evidence is missing, show **Decision pending**. The 13 responses alone cannot establish [quorum](#abstention-quorum). With zero Yes and zero No, the first rule has no denominator. Flag that case for the predeclared procedure.
 
-**Check the wording.** A later comment on the issue describes counting skipped contests as abstentions. In this proposal, show “Skipped” separately from “Abstained” on the [private review screen](RELATED.md#review-or-receipt). If all six had skipped, claiming that six people deliberately abstained would add information the ballot never recorded. A STAR runoff with equal finalist scores likewise tells us only that the ballot gave neither finalist a preference.
+**Check the wording.** Show “Skipped” separately from “Abstained” on the [private review screen](RELATED.md#review-or-receipt). If all six had skipped, claiming that six people deliberately abstained would add information the ballot never recorded. A STAR runoff with equal finalist scores likewise tells us only that the ballot gave neither finalist a preference.
+
+**Background.** [BetterVoting issue 519](https://github.com/Equal-Vote/bettervoting/issues/519) illustrates what happens when Abstain competes with Yes and No. A later comment discusses treating skipped contests as abstentions.
 
 <a id="abstention-quorum"></a>
 ### Ten eligible voters · Does an abstention count toward quorum?
@@ -372,7 +374,7 @@ Sources include the [original starvote fixture](https://github.com/larryhastings
 
 For paper entry and report design, [compare eight original papers with their counted scores](data/star-ballot/index.md#eight). The [proposed file checks](data/star-ballot/index.md#validate) extend this exercise to ambiguous marks. The numeric example below keeps its existing format.
 
-**Deferred training proposal.** [BetterVoting issue 616](https://github.com/Equal-Vote/bettervoting/issues/616) suggests two uploads or one file with two sections. Start with a reusable setup template as in [issue 90](https://github.com/Equal-Vote/bettervoting/issues/90). A trainer can then ask the class to predict the result before revealing the synthetic ballots.
+**Deferred training proposal.** Start with a reusable setup template. Ask the class to predict the result before revealing the synthetic ballots.
 
 1. **Preview the setup.** Show the format version, contest, method, seats and candidate IDs with their labels. For this lesson accept one single-winner STAR contest. Flag the mixed Plurality, Approval and STAR example as unsupported. Let the trainer prepare a separate STAR template. Never silently drop contests or apply [personal defaults](QUESTIONS.md#admin-preferences) over imported choices.
 2. **Confirm and freeze a practice draft.** Assign a fresh practice ID and a revision identifying the reviewed setup. Give the trainer a blank ballot file for that revision. Exclude email addresses, voter IDs, credentials and approvals. Freezing sends no invitations and opens no voting.
@@ -399,6 +401,8 @@ Chocolate leads with 18 points, Vanilla has 15 and Mint has 6. Vanilla wins the 
 **Try a failure before counting.** Change the last Mint score to 6. Expect “Row 5, C — enter an integer from 0 through 5” and zero rows added. Try a stale revision or duplicate column heading. Both should also leave the rehearsal unchanged.
 
 **One file?** A self-contained lesson could package setup and sample ballots together using the [YAML example](#copies-vs-weight). Preview both sections before saving anything and retain separate confirmation steps. The file format and version rules remain open. [FT-32](TESTS.md#ft-32) covers copying a rehearsal into a fresh draft. These import exercises extend beyond that check.
+
+**Background.** BetterVoting contributors proposed [a reusable setup](https://github.com/Equal-Vote/bettervoting/issues/90) and [separate uploads or two sections in one file](https://github.com/Equal-Vote/bettervoting/issues/616).
 
 <a id="receipt-exports"></a>
 ## What should a voter be able to prove?

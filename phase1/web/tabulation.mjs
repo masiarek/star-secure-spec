@@ -1,4 +1,4 @@
-import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=3';
+import {rankedRobin, instantRunoff} from './compare.mjs?v=4';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -12,7 +12,7 @@ export function comparisons(report, ballots) {
     if (row.indexOf(high) !== row.lastIndexOf(high)) ambiguous = true;
     else first[row.indexOf(high)]++;
   }
-  const rows = [['STAR', winner ?? 'Unresolved tie', report.tiebreaks ? 'Runoff with Library tiebreaks' : 'Top two, then runoff']];
+  const rows = [['STAR', winner ?? 'Unresolved tie', report.tiebreaks ? 'Runoff with Lab tiebreaks' : 'Top two, then runoff']];
   const alternatives = {};
   function compare(method, totals, rule) {
     const top = Math.max(...totals);
@@ -44,7 +44,7 @@ function reversal({winner,finalists,preferences,setup,scores}) {
 
 // Only report a difference when the alternate count has a definite winner.
 // Score is already explained by the runoff reversal.
-function differences(report, ballots) {
+function differences(report, ballots, robin) {
   const {winner,setup:{candidates:names}} = report;
   const {alternatives,totals} = comparisons(report,ballots);
   const lines = [];
@@ -55,7 +55,6 @@ function differences(report, ballots) {
       approvals(approval)+(approvals(approval)===1?' approval':' approvals')+' to '+approvals(winner)+' for '+winner+'.');
   }
   if (first && first!==winner) lines.push('Plurality · '+first+' has the most first choices.');
-  const robin = rankedRobin(names,ballots).winner;
   if (robin && robin!==winner) lines.push('Ranked Robin · '+robin+' wins when we compare every pair.');
   const irv = instantRunoff(names,ballots).winner;
   if (irv && irv!==winner) lines.push('RCV-IRV (instant runoff) · '+irv+' wins using the order of positive scores.');
@@ -145,16 +144,36 @@ function tieSettings({setup:{tie_policy:policy}}) {
   return 'STAR tiebreaks · '+(policy.lot_order ? 'Draw priority · '+policy.lot_order.join(' → ') : 'Final fallback · Ballot column order');
 }
 
-export function liveText(title, report, ballots) {
+function explainRankings(names, {matrix,scores,schulze}) {
+  const top = scores.indexOf(names.length-1);
+  if (top !== -1) {
+    const winner = names[top];
+    const wins = matrix[top].flatMap((pair,i) => pair ? [names[i]+' '+pair[0]+'–'+pair[2]] : []);
+    return [
+      'Both choose '+winner+'. '+winner+' beats '+new Intl.ListFormat('en').format(wins)+'.',
+      winner+' is the Condorcet winner, the choice that beats every rival head to head.',
+      'Schulze follows chains of wins. No rival can reach '+winner+' because nobody beats '+winner+'.'
+    ];
+  }
+  return [schulze.summary,
+    'Schulze compares chains of wins. Each chain is as strong as its weakest win, measured in votes for the winner.',
+    ...(schulze.detail ? [schulze.detail] : [])];
+}
+
+export function liveText(title, report, ballots, showRankings = false) {
   const {setup:{candidates:names}, counted, scores, finalists, winner, tiebreaks} = report;
   const ballotUnit = counted === 1 ? 'ballot' : 'ballots';
   const lines = ['[Single Winner STAR Voting]', title+' · Practice'];
   if (report.setup.tie_policy && (tiebreaks || report.setup.tie_policy.rule === 'STOP')) lines.push(tieSettings(report));
+  const ranked = counted ? rankedRobin(names,ballots) : null;
   if (winner) {
     const why = reversal(report);
     if (why) lines.push('', '[Runoff reversal]', why);
-    const different = differences(report,ballots);
+    const different = differences(report,ballots,ranked.winner);
     if (different.length) lines.push('', '[Different winners · estimates]', 'STAR · '+winner+' wins.', ...different);
+  }
+  if (ranked && (showRankings || ranked.schulze.different)) {
+    lines.push('', '[Ranked Robin and Schulze]', 'Use the order of each ballot’s scores.', ...explainRankings(names,ranked));
   }
   lines.push('', 'Tabulating '+counted+' '+ballotUnit+'.');
   const numericRow = row => row.map((v,i) => String(v).padStart(names[i].length)).join(', ');
@@ -209,7 +228,7 @@ export function tabulation(title, report, ballots) {
     : finalists ? 'Unresolved runoff tie' : 'Unresolved finalist tie';
   const ballotCount = counted + (counted === 1 ? ' ballot' : ' ballots');
   const headline = [title, 'Synthetic practice only · '+ballotCount+' · '+names.length+' candidates',
-    'Single Winner STAR Voting · '+outcome+' · '+(report.tiebreaks ? 'Library tiebreaks' : status)];
+    'Single Winner STAR Voting · '+outcome+' · '+(report.tiebreaks ? 'Lab tiebreaks' : status)];
   if (report.setup.tie_policy) headline.push(tieSettings(report));
   const order = scoreOrder(scores);
   const why = reversal(report);
@@ -221,7 +240,8 @@ export function tabulation(title, report, ballots) {
     return sections;
   }
 
-  const matrix = matchups(names, ballots);
+  const robin = rankedRobin(names,ballots);
+  const {matrix} = robin;
   const label = name => finalists?.includes(name) ? '*'+name : name;
   const beatsAll = names.find((_,i) => matrix[i].every(pair => !pair || pair[0] > pair[2]));
   const losesAll = names.find((_,i) => matrix[i].every(pair => !pair || pair[0] < pair[2]));
@@ -240,7 +260,10 @@ export function tabulation(title, report, ballots) {
   section('Method comparisons',
     'Simulations use the same scores. Voters might choose differently on another ballot.',
     [['Method','Outcome','Rule or assumption'], ...rows],
-    [['Candidate','Stars','Approvals','First choices'], ...totals]);
+    [['Candidate','Stars','Approvals','First choices'], ...totals],
+    'Ranked Robin · '+(robin.winner ?? 'Tie · '+robin.leaders.map(i=>names[i]).join(', ')),
+    'Copeland · wins minus losses · '+robin.copeland.map((v,i)=>names[i]+' '+v).join(', '),
+    'Schulze · Winning votes', ...explainRankings(names,robin));
   section('Ballot patterns', 'Identical ballots are grouped. Each copy counts once.',
     [['Count ×', ...names], ...patterns(ballots)]);
   const ratings = [5,4,3,2,1,0];

@@ -63,6 +63,18 @@ Open **How to read the ballots** for the voters grouped by first choice and the 
 
 These are teaching assumptions. They do not settle an election rule.
 
+### Do Ranked Robin and Schulze agree?
+
+In the [Pets text report](play.html?scenario=pets&report=text), **Cat beats Dog 13–9 and Fish 15–7**. Each method chooses Cat. Open the linked report heading for [the 22 ballots and the reasoning](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/index.html#why-schulze-chooses-cat). These are comparisons inferred from the scores. The STAR winner still comes from the two highest totals and their runoff.
+
+Try [a three-way cycle](play.html#compare-cycle). With 40 voters ranking Camille first, 35 Adele and 25 Sophie, everyone wins once and loses once. Copeland gives everyone zero for wins minus losses. Ranked Robin breaks the tie by adding margins. Adele’s 75–25 win and 35–65 loss give her a net lead of 20 votes.
+
+**Schulze chooses Camille.** A path is a chain of wins. Camille beats Adele with 65 votes and Adele beats Sophie with 75. The weaker win has 65 votes, more than Sophie’s 60 against Camille. That indirect path is stronger than the return path. Open the Ranked Robin card to see the comparisons. A warning means the two methods have no winner in common. A shared winner inside a tie is labeled separately.
+
+The cycle uses invented ratings of 5, 3 and 1 for first, second and third. The STAR totals are Adele 320, Camille 310 and Sophie 270. Camille wins the runoff 65–35. If every voter who can give Sophie one more star does so, Sophie reaches 345 without changing any ranking. Adele then beats Sophie 75–25.
+
+The rankings come from [Condorcet.Vote’s cycle](https://condorcet.vote/en/condorcet-ranking). We supplied the star ratings for this exercise. The browser adapts [Condorcet PHP’s Schulze winning-votes method](https://github.com/julien-boudry/Condorcet/tree/e86a1fd8e03215ab72541fdccac8966c3f74c162/src/Algo/Methods/Schulze) with its MIT notice in `web/schulze.mjs`. These teaching comparisons run locally and have no role in the STAR count or verification. [Compare 15 criteria](https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/compare.html) · [Ranked Robin versus Copeland](https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/index.html)
+
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
 The lab opens with **Snacks**. The first eight examples start with at most five invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Bakery and Snacks. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
@@ -78,9 +90,15 @@ The lab opens with **Snacks**. The first eight examples start with at most five 
 
 **Comparing the charts.** Open **Original example** below the full tabulation. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Bakery starts empty. The Library shows one possible solution.
 
+### Can two opposite ballots cancel out?
+
+[Try it with ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise&report=steps#balance). Vanilla starts ahead 3–2. Choose **Add both ballots**. The first scores Vanilla, Chocolate and Mint 5, 2 and 1. The second gives them 0, 3 and 4. Every flavor gains 5 stars. The totals go from 15, 18 and 6 to 20, 23 and 11. Each finalist gains one runoff vote. Vanilla still wins by one, now 4–3. One **Undo** removes both new ballots.
+
+**When could the winner change?** Start instead with just two ballots, (5, 4, 0) and (4, 5, 0). The finalists tie on votes, total stars and five-star ratings. The ice cream draw favors Chocolate. Add the same opposite pair. The votes still tie 2–2 and the totals are 14 each, but Vanilla now has two 5s to Chocolate’s one. Vanilla wins before the draw. [Explore the six-choice version](https://masiarek.github.io/star-voting-library/01_STAR/03_Criteria/equal_and_opposite/index.html#what-if-a-tiebreak-is-needed).
+
 ### How the Lab breaks ties
 
-The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.
+Start with [one tie in each round](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied). The [full Library guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html) explains the sequence of checks. For a tie among three or more choices, this Lab shows the losses and the remaining choices at each comparison. Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.
 
 - **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Whoever lost the most matchups drops out, as long as enough choices remain for the open places. Compare the rest again until nobody else drops out. A drawn matchup is not a loss. If dropping the most-beaten would leave too few, the others advance and the most-beaten compete for the last place. Keep any spots already earned. This [repeated head-to-head](../QUESTIONS.md#repeat-head-to-head) can differ from the Library engine, which counts matchups won once.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.

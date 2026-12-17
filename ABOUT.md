@@ -27,7 +27,7 @@ Can a voter check that their ballot counted while keeping their choices private?
 <a id="polling-place"></a>
 ## What can I check for myself?
 
-[Condorcet.Vote’s verification illustration](https://condorcet.vote/en#garanties) pairs familiar polling place safeguards with its online system. Here is how to ask the same questions about the STAR Secure exercise. All seven ballot attempts are invented and their scores are visible.
+Imagine you’re watching Oak Club count its votes. Which checks could you repeat at home? In this STAR Secure exercise, you can inspect all seven ballot attempts. The scores are invented and visible to everyone.
 
 | At a polling place | What can I check in STAR Secure today? |
 |---|---|
@@ -38,6 +38,8 @@ Can a voter check that their ballot counted while keeping their choices private?
 | **Seal on the box** · Did the record change? | [Swap the labels on K92 and B17](data/RESULTS.md#disposition_swap). There are still five cast ballots, but now Chocolate wins 3–2. An independent copy of the original labels exposes the change. |
 
 **Why a recount alone can miss a switch.** Both versions add up. The [practice verifier](phase1/README.md#try-a-count-and-a-challenge) can compare a report with separately supplied sample evidence. Establishing that a real record is genuine and complete would need [independent evidence](FSD.md#sec-018). A real election would also need a separate certification decision.
+
+Thank you to the Condorcet.Vote team for the [polling place illustration](https://condorcet.vote/en#garanties) that inspired this comparison.
 
 ## What does the public record establish?
 

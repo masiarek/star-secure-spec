@@ -10,7 +10,7 @@ export function headToHead(ballots, a, b) {
 // Rust determines both the result and the last step used in each round.
 // Reconstruct just the numbers the reader needs to follow those steps.
 const reasons = {
-  HEAD_TO_HEAD:'head-to-head wins', TOTAL_STARS:'total stars',
+  HEAD_TO_HEAD:'the head-to-head comparison', TOTAL_STARS:'total stars',
   FIVE_STAR_RATINGS:'five-star ratings', LOT_ORDER:'lot order', COLUMN_ORDER:'ballot column order'
 };
 
@@ -46,18 +46,35 @@ export function practiceCount(raw, ballots) {
     const places = scores.some(x=>x>cutoff) ? 1 : 2;
     scoring.push(list(tied)+' tie at '+cutoff+(cutoff === 1 ? ' star' : ' stars')+
       ' for '+(places === 1 ? 'one spot.' : 'two spots.'));
-    const wins = names.map(() => 0);
-    for (const [k,i] of tied.entries()) {
-      for (const j of tied.slice(k+1)) {
-        const [x,y,equal] = headToHead(ballots,i,j);
-        scoring.push('Head-to-head · '+names[i]+' '+x+', '+names[j]+' '+y+', equal '+equal+'.');
-        if (x !== y) wins[x > y ? i : j]++;
+    // Explain Phase 1's repeated comparison (Q-03). A drawn pair gives
+    // neither side a loss. Rust already supplied the finalists and last step.
+    let group = tied, remaining = places;
+    while (group.length > remaining) {
+      const losses = names.map(() => 0);
+      for (const [k,i] of group.entries()) {
+        for (const j of group.slice(k+1)) {
+          const [x,y,equal] = headToHead(ballots,i,j);
+          scoring.push('Head-to-head · '+names[i]+' '+x+', '+names[j]+' '+y+', equal '+equal+'.');
+          if (x !== y) losses[x < y ? i : j]++;
+        }
       }
-    }
-    if (tied.length > 2) scoring.push('Matchups won · '+values(tied,wins)+'.');
-    if (scoreStep !== 'HEAD_TO_HEAD') {
-      const remaining = atCutoff(tied,places,wins,reasons.HEAD_TO_HEAD,scoring);
-      explainFurther(remaining.ids,remaining.places,scoreStep,scoring);
+      if (group.length > 2) scoring.push('Matchups lost · '+values(group,losses)+'.');
+      const most = Math.max(...group.map(i => losses[i]));
+      const better = group.filter(i => losses[i] < most);
+      if (!better.length) {
+        explainFurther(group,remaining,scoreStep,scoring);
+        break;
+      }
+      if (better.length >= remaining) {
+        const out = group.filter(i => losses[i] === most);
+        if (group.length > 2) scoring.push('Eliminated · '+list(out)+'.');
+        group = better;
+      } else {
+        scoring.push(list(better)+' advances with fewer losses.');
+        remaining -= better.length;
+        group = group.filter(i => losses[i] === most);
+      }
+      if (group.length > remaining) scoring.push('Compare '+list(group)+' again.');
     }
     if (places === 1) {
       if (scoreStep === 'LOT_ORDER') scoring.push('The draw gives '+finalists[1]+' the second spot.');

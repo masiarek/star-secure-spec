@@ -11,6 +11,8 @@
 4. Promote an idea into the FSD only when it serves the current scope and has an observable outcome. Link a positive and negative check, review privacy implications and regenerate the RTM. Record outstanding decisions explicitly.
 5. In the PR state what changed, what stayed out and what was actually checked. Update the index when the decision changes. Leave duplicates without new files or IDs.
 
+**Credit design ideas.** Answer the reader’s question in STAR Secure terms first. Link to our guide or worked example for the next step. Thank the original authors at the end of the topic or page and link to the specific idea. Keep sources for standards, data and quotations beside the claims they support. Use [Related projects](../RELATED.md) for side-by-side comparisons.
+
 **Example.** “Email a receipt”, “confirmation code” and “download my vote” all lead to [SEC-002](../FSD.md#sec-002). A new screenshot adds work only if it exposes a missing behavior, harmful disclosure or test gap.
 
 ## Writing standard

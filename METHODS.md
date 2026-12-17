@@ -31,6 +31,8 @@ Changing Ella’s score from 1 to 4 gives her **three more points** toward reach
 <a id="opposites"></a>
 ## Can two ballots cancel out?
 
+[Try two opposite ballots in the ice cream Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise&report=steps#balance). Predict whether Vanilla’s 3–2 lead will grow, shrink or stay the same. Choose **Add both ballots**, then **Undo** to compare.
+
 Try making the opposite of any STAR ballot. For each candidate, subtract the first voter’s score from 5. Can you predict the second voter’s scores before reading down the column?
 
 | Candidate | Voter 1 | Voter 2 | Points added |
@@ -60,6 +62,17 @@ These are separate ballot files for 22 simulated voters. The candidate order is 
 | Approval | 9 Dog + Cat, 13 Cat + Fish | 9 (40.9%) | 22 (100%) | 13 (59.1%) | Cat |
 
 **Why does the second row add to 200%?** Each person approved two pets. Cat received 22 of 44 marks but was approved on all 22 ballots. A label saying “50% of voters approved Cat” fails the reporting check. Each percentage below uses ballots unless the report explicitly names another denominator.
+
+<a id="pet-schulze"></a>
+### Why does Schulze choose Cat?
+
+Read the [22 STAR ballots](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html#what-the-engine-says) in order of preference. Seven Fish fans join six Cat fans to put Cat ahead of Dog **13–9**. Nine Dog fans join the six Cat fans to put Cat ahead of Fish **15–7**. Cat beats every rival directly. That makes Cat the **Condorcet winner**.
+
+**Ranked Robin** counts two wins for Cat. **Schulze** also checks chains of wins. Draw an arrow from each winner to the opponent it beat. Both arrows touching Cat point outward. No chain can lead back to Cat, so Schulze also picks Cat.
+
+These comparisons use the scores to infer rankings. They add no new races to the original poll. [See the Pets report](phase1/play.html?scenario=pets&report=text) · [Edit the rankings](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario=pets&compare=irv) · [Try a cycle with different winners](phase1/play.html#compare-cycle)
+
+### Repeat the original counts
 
 Run these in the [voting library](https://github.com/masiarek/star-voting-library) checkout.
 

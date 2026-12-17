@@ -157,6 +157,10 @@ export const examples = {
   }
 };
 
+// Add this pair as one edit in the ice cream lesson.
+const firstBallot = [5,2,1];
+export const oppositeBallots = [firstBallot,firstBallot.map(score => 5-score)];
+
 // Optional practice replays. Reset returns to the regular lesson.
 export const tieExamples = {
   empty: {

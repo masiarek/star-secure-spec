@@ -1,6 +1,6 @@
-import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=3';
-import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=16';
-import {closedResults, examples} from './scenarios.mjs?v=16';
+import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=4';
+import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=18';
+import {closedResults, examples} from './scenarios.mjs?v=17';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -63,7 +63,10 @@ function showStar(names, report) {
 }
 
 function showRobin(names, rows) {
-  const {scores,matrix,winner,ties,leaders} = rankedRobin(names,rows);
+  const {scores,matrix,winner,ties,leaders,schulze,copeland} = rankedRobin(names,rows);
+  const flag = el('schulze-check');
+  flag.textContent = schulze.summary;
+  flag.classList.toggle('different',schulze.different);
   el('robin-outcome').textContent = winner ? winner+' wins' : 'Tie · '+list(leaders.map(i=>names[i]));
   const why = el('robin-why');
   const top = names.indexOf(winner);
@@ -72,7 +75,7 @@ function showRobin(names, rows) {
       : 'The Library’s tiebreak leaves the leaders tied. This comparison has no draw order.';
   } else if (scores[top]===names.length-1) {
     const wins = matrix[top].flatMap((pair,i)=>pair ? [names[i]+' '+pair[0]+'–'+pair[2]] : []);
-    why.textContent = winner+' beats '+list(wins)+' in separate matchups.';
+    why.textContent = winner+' beats '+list(wins)+' in separate matchups. No chain of wins leads back to '+winner+'.';
   } else {
     why.textContent = winner+' leads with '+scores[top]+' matchup wins, counting a draw as half a win.';
   }
@@ -86,6 +89,7 @@ function showRobin(names, rows) {
       line(panel,result+' '+Math.max(a,b)+'–'+Math.min(a,b)+(equal?' · '+equal+' equal':''));
     }
   }
+  line(panel,'Copeland · wins minus losses · '+copeland.map((v,i)=>names[i]+' '+v).join(', ')+'. This gives the same order before tiebreaks.');
   if (ties.length) {
     line(panel,'The Library’s tiebreak adds each leader’s margins, the votes for them minus the votes against. Compare tied leaders first, then all opponents if needed.');
     ties.forEach(({leaders,margins},i)=>{
@@ -93,6 +97,8 @@ function showRobin(names, rows) {
     });
     if (!winner) line(panel,'We stop here. The Ranked Robin Lab uses a recorded draw or, if none is available, ballot column order.');
   }
+  line(panel,'Schulze compares chains of victories in both directions. Each chain is as strong as its smallest winning vote count. A candidate wins if nobody has a stronger path back.');
+  if (schulze.detail) line(panel,schulze.detail);
 }
 
 function irvReason(names, {winner,note,rounds}) {
@@ -165,6 +171,8 @@ function showVoters({names,rows}, key) {
     note.textContent = 'A voter could choose a different approval cutoff. If everyone approved only 5-star flavors, Vanilla would win 3–2.';
   } else if (key==='scores') {
     note.textContent = 'The Library’s BV2225 and BV2226 give the same order for all 36 voters, including each last choice. Only Blair’s stars change.';
+  } else if (key==='cycle') {
+    note.textContent = 'The original rankings use Adèle. This Lab uses Adele as the candidate ID. Other score choices can change STAR without changing the rankings.';
   } else if (key) {
     const source = key==='nine' ? 'BV2151' : 'BV2150';
     note.textContent = 'The Library converted the rankings in '+source+' to 5, 3 and 1 stars. Real voters might choose different scores.'+
@@ -218,11 +226,17 @@ function showSources(key, source) {
   rankedOnly.hidden = key!=='nine' && key!=='eleven';
   if (!rankedOnly.hidden) rankedOnly.href = library+'05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario='+key+'&compare=irv';
   else rankedOnly.removeAttribute('href');
-  el('check-example').hidden = !source;
+  el('check-example').hidden = !source && key!=='cycle';
   const result = closedResults(source?.split('_')[1]);
   el('public-case').parentElement.hidden = !result;
   if (result) el('public-case').href = result;
   else el('public-case').removeAttribute('href');
+  if (key==='cycle') {
+    const original = line(links,'Condorcet.Vote rankings ↗','a');
+    original.href = 'https://condorcet.vote/en/condorcet-ranking';
+    links.append(' · ');
+    line(links,'Edit the 100 rankings ↗','a').href = library+'05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario=schulze';
+  }
   if (!source) return;
   const [id] = source.split('_');
   links.append('STAR Voting Library · '+id.toUpperCase()+' · ');
@@ -264,6 +278,8 @@ function display(key, data, countScores) {
     el(id+'-outcome').textContent = 'No ballots';
     el(id+'-why').textContent = '';
   }
+  el('schulze-check').textContent = '';
+  el('schulze-check').classList.remove('different');
   const starter = key==='icecream';
   el('icecream-scores').hidden = !starter;
   el('approval-card').hidden = el('plurality-card').hidden = !starter;

@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=16';
-import {connectComparison} from './compare-view.mjs?v=5';
-import {closedResults, examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=16';
-import {practiceCount} from './tiebreaks.mjs?v=2';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=18';
+import {connectComparison} from './compare-view.mjs?v=7';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs?v=17';
+import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -30,7 +30,7 @@ el('method').onchange = () => {
   if (option.value==='star') return;
   const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
   if ((option.value === 'plurality' && example?.plurality) ||
-      (option.value === 'robin' && scenario.value === 'chocolate') ||
+      (option.value === 'robin' && ['chocolate','pets'].includes(scenario.value)) ||
       (option.value === 'range' && ['lunch','dessert'].includes(scenario.value))) {
     target.searchParams.set('scenario',scenario.value);
   }
@@ -49,7 +49,7 @@ let pendingLink, lastLink = -Infinity;
 function shareLink(url) {
   clearTimeout(pendingLink);
   // A queued change of scenario must not overwrite newer comparison navigation.
-  url.hash = location.hash;
+  url.hash = location.hash === '#balance' && scenario.value !== 'surprise' ? '' : location.hash;
   if (url.href === location.href) return;
   const wait = 125 - (performance.now() - lastLink);
   if (wait > 0) {
@@ -169,6 +169,43 @@ function countScores(names, ballots, policy = {rule:'STAR'}) {
   return practiceCount(tally(record),ballots);
 }
 
+const pairedIceCream = {rows:[...examples.surprise.rows,...oppositeBallots]};
+for (const [i,name] of examples.surprise.names.entries()) {
+  const row = el('opposite-scores').insertRow();
+  const label = document.createElement('th');
+  label.scope = 'row';
+  label.textContent = name;
+  row.append(label);
+  const [a,b] = oppositeBallots.map(ballot => ballot[i]);
+  for (const value of [a,b,a+b]) row.insertCell().textContent = value;
+}
+
+function showBalance(report) {
+  const box = el('balance');
+  box.hidden = example !== examples.surprise;
+  if (box.hidden) {
+    box.open = false;
+    return;
+  }
+  const start = matchesStartingBallots(example,ballots);
+  const paired = matchesStartingBallots(pairedIceCream,ballots);
+  const button = el('add-opposites');
+  button.disabled = !start && !paired;
+  button.textContent = paired ? 'Remove both ballots' : 'Add both ballots';
+  button.onclick = () => edit(() => {
+    if (paired) ballots.splice(-2);
+    else ballots.push(...structuredClone(oppositeBallots));
+  });
+  const result = el('balance-result');
+  if (paired) {
+    const [chocolate,vanilla] = report.preferences;
+    result.textContent = 'Every flavor gains 5 stars. Each finalist gains one runoff vote. Vanilla wins '+
+      vanilla+'–'+chocolate+', still by one vote.';
+  } else {
+    result.textContent = start ? '' : 'This experiment uses the five starting ballots. Undo your changes or choose Reset to start over.';
+  }
+}
+
 function render() {
   const report = countScores(names,ballots,tiePolicy());
   const {counted, finalists} = report;
@@ -192,6 +229,7 @@ function render() {
   el('tip').textContent = (original ? '' : 'Original example · ') + example.tip;
   el('lesson').textContent = example.lesson;
   el('count').textContent = counted;
+  showBalance(report);
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
   el('add').disabled = el('add-random').disabled = full;
@@ -269,9 +307,20 @@ function showView(kind) {
 
 // Leave the text download identical to what the reader sees.
 function showReportText(node, text) {
-  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV)/g);
+  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV|\[Ranked Robin and Schulze\])/g);
   node.replaceChildren(...parts.map((part,i) => {
     if (i % 2 === 0) return part;
+    if (part === '[Ranked Robin and Schulze]') {
+      const link = document.createElement('a');
+      const pets = scenario.value === 'pets' && !el('references').hidden;
+      link.href = library+(pets ? 'method_comparisons/pet_poll_four_methods/index.html#why-schulze-chooses-cat'
+        : 'method_comparisons/robin_star/index.html');
+      link.textContent = part;
+      link.title = pets ? 'See how the 22 pet ballots compare in the STAR Voting Library' : 'Compare the rules in the STAR Voting Library';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      return link;
+    }
     if (part === 'RCV-IRV') {
       const link = document.querySelector('.method-cards .rcv-name').cloneNode(false);
       link.textContent = part;
@@ -335,7 +384,7 @@ function updateWalkthrough(title,report) {
     el(round+'-tie').hidden = !lines.length;
     showReportText(el(round+'-tie'),lines.join('\n'));
   }
-  const text = liveText(title,report,ballots);
+  const text = liveText(title,report,ballots,scenario.value === 'pets');
   showOutcome(el('live-text'),text,report);
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
   el('save-text').download = scenario.value+'_live.txt';
@@ -417,6 +466,10 @@ try {
   el('show-text').disabled = el('show-charts').disabled = false;
   el('lab').hidden = scenario.disabled = el('reset').disabled = false;
   el('previous').disabled = el('next').disabled = false;
+  if (location.hash === '#balance' && !el('balance').hidden) {
+    el('balance').open = true;
+    el('balance').scrollIntoView({block:'center'});
+  }
   // Old report links still open the same scenario, with its live result or full count.
   connectComparison(countScores, () => ({
     names, rows:ballots, policy:tiePolicy(), title:scenario.selectedOptions[0].text

@@ -61,7 +61,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | Fingerprint | A hash of the commitment, printed on the receipt. Also called a tracking code. |
 | Indicator | One encrypted bit per ordered pair of candidates on a ballot: 1 exactly when the ballot scores the first candidate higher. Also called a pairwise bit. |
 | Neither | A ballot's preference when it gives both finalists the same score. |
-| <a id="oidc"></a>OpenID Connect (OIDC) | A standard for letting another service, called an identity provider, confirm which account someone signed into. See [organizer sign-in](QUESTIONS.md#organizer-sign-in) and [how a domain can name its provider](https://condorcet.vote/en/blog/self-service-oidc-sign-with-webfinger). |
+| <a id="oidc"></a>OpenID Connect (OIDC) | A standard for letting another service, called an identity provider, confirm which account someone signed into. See [organizer sign-in](QUESTIONS.md#organizer-sign-in) and [how STAR Secure would find an approved provider](help/provider-setup.md#find-provider). |
 | Opening | A decryption, published with a proof that it is correct. |
 | Paper record | The voter-verifiable printout or hand-marked ballot of one attempt. |
 | Parallel testing | Running scripted ballots during voting on devices taken from service at random ([FR-07](FSD.md#fr-07)). |
@@ -80,7 +80,7 @@ This example illustrates a [future scope decision](QUESTIONS.md#q-11). The curre
 | <a id="synthetic-voters"></a>Synthetic voters (imaginary voters) | Each represents a person in an exercise. We can give them different preferences without using real voter records. |
 | Tally-hiding | A design that reveals only the winner, not the counts ([Q-21](QUESTIONS.md#q-21)). |
 | Trustee threshold (cryptographic quorum) | The number of distinct trustees, k of n, needed for an opening. |
-| Tie protocol | The frozen rule that settles ties in the scoring round and the runoff ([Q-03](QUESTIONS.md#q-03)). |
+| Tie protocol | The frozen rule that settles ties in the scoring round and the runoff ([Q-03](QUESTIONS.md#q-03)). [See a tie in each round](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied). |
 | Trustee | A holder of one share of the decryption key. Called a guardian in ElectionGuard. |
 | Verifier | Software that checks the election record and reports a verdict: VERIFIED, INCOMPLETE or REJECTED. |
 | Voter quorum | Minimum participation required by a specified election or contest rule. [Deferred policy](ROADMAP.md#participation). |

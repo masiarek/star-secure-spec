@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=27">
-<link rel="stylesheet" href="web/compare.css?v=2">
-<script type="module" src="web/lab.mjs?v=27"></script>
+<link rel="stylesheet" href="web/lab.css?v=29">
+<link rel="stylesheet" href="web/compare.css?v=3">
+<script type="module" src="web/lab.mjs?v=29"></script>
 </head>
 <body>
 <header>
@@ -40,14 +40,14 @@
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
-  <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Whoever lost the most matchups drops out, and the rest are compared again. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
+  <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Set aside the choices with the most losses if enough remain. If too few remain, those advance and the others compete for the last spot. Repeat until the spots are filled or everyone still tied has the same number of losses. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied" target="_blank" rel="noopener noreferrer">three beginner examples ↗</a>.</p>
   <details id="more-help">
     <summary>More</summary>
     <p>Practicing with a group? <a href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer">Start a STAR Voting Room</a> to share a fictional poll. Repeat ballots are allowed. <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html" target="_blank" rel="noopener noreferrer">Read the guide and check the count</a>.</p>
     <p>Use <strong>Compare voting methods</strong> below the full tabulation to try your scores under different rules. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
     <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
-    <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
+    <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate or Pets in STAR, Ranked Robin and Plurality, or Lunch and Dessert in STAR and Range.</p>
     <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. <strong>Advanced · Full tabulation</strong> includes your edits and shows how every pair of choices compares.</p>
     <p>Open <strong>Original example</strong> to check the starting ballots. Look for <strong>BetterVoting results</strong> and the <strong>Larry Hastings report</strong> from the Library. Bakery links to a worked solution. After an edit, use <strong>Reset</strong> to bring the original example back.</p>
     <p>Thank you to Larry Hastings for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. His round-by-round reports inspired the STAR Lab’s live text report.</p>
@@ -60,7 +60,9 @@
   </form>
   <div id="tie-steps"></div>
   <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds" target="_blank" rel="noopener noreferrer">Read the Library’s tie rules and examples ↗</a></p>
-  <a href="index.html#how-the-lab-breaks-ties" target="_blank" rel="noopener noreferrer">Technical notes on the Rust counter ↗</a>
+  <p>With three or more tied choices, the Lab compares losses again as the group shrinks. The Library’s reference counter counts wins once.
+    <a href="../QUESTIONS.html#repeat-head-to-head" target="_blank" rel="noopener noreferrer">See how that can change the winner ↗</a></p>
+  <a href="index.html#how-the-lab-breaks-ties" target="_blank" rel="noopener noreferrer">How this Lab breaks ties ↗</a>
 </dialog>
 <main class="wrap">
 <div id="star-lab">
@@ -115,6 +117,18 @@
         </div>
         <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
+        <details id="balance" hidden>
+          <summary>Can two opposite ballots cancel out?</summary>
+          <p>Vanilla starts ahead 3–2 in the runoff. What happens if two more people give opposite scores? Subtract each score on the first ballot from 5 to get the second.</p>
+          <table aria-label="The two extra ballots">
+            <thead><tr><th scope="col">Flavor</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Added</th></tr></thead>
+            <tbody id="opposite-scores"></tbody>
+          </table>
+          <button type="button" id="add-opposites">Add both ballots</button>
+          <p id="balance-result" role="status"></p>
+          <p>One exception to watch for is a tie decided by counting five-star ratings. Only Vanilla gets a new 5 here.
+            <a href="https://masiarek.github.io/star-voting-library/01_STAR/03_Criteria/equal_and_opposite/index.html#what-if-a-tiebreak-is-needed" target="_blank" rel="noopener noreferrer">Try the Library’s six-choice example ↗</a></p>
+        </details>
         <details id="tie-settings">
           <summary>Tiebreak settings</summary>
           <label for="tie-mode">Tie rule</label>
@@ -214,6 +228,7 @@
     <a href="#compare-eleven">2 · Add two voters</a>
     <a href="#compare-equal">3 · Equal favorites</a>
     <a href="#compare-scores">4 · Change the stars</a>
+    <a href="#compare-cycle">5 · A cycle</a>
   </nav>
   <div class="compare-intro">
     <h2 id="example-question"></h2>
@@ -239,11 +254,12 @@
     <article id="robin-card">
       <h2>Ranked Robin</h2>
       <h3 id="robin-outcome"></h3>
-      <p id="robin-why"></p>
+      <div><p id="robin-why"></p><p id="schulze-check" role="status"></p></div>
       <details>
         <summary>See the matchups</summary>
         <p>Compare every pair. Each voter backs the one ranked higher. Equal ranks sit out that pair. Whoever wins the most matchups takes the seat. A draw counts as half a win each.</p>
         <div id="robin-count"></div>
+        <a href="https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/index.html" target="_blank" rel="noopener">Copeland and Ranked Robin explained ↗</a>
       </details>
     </article>
     <article id="irv-card">
@@ -292,6 +308,7 @@
     <p id="example-insight"></p>
     <a id="next-example"></a>
   </aside>
+  <p><a href="https://masiarek.github.io/star-voting-library/method_comparisons/robin_star/compare.html" target="_blank" rel="noopener">Compare 15 voting criteria · Ranked Robin, Copeland and STAR ↗</a></p>
   <details class="comparison-input">
     <summary id="voter-title"></summary>
     <p id="reading-ranks"></p>
@@ -350,6 +367,7 @@
       <summary>Check the two rounds</summary>
       <p>Chocolate gets 4 stars toward becoming a finalist. Vanilla gets 5 stars and the ballot’s one runoff vote. Ballots 2 and 3 both do this. Chocolate earns 18 stars to Vanilla’s 15, but Vanilla wins the runoff 3–2.</p>
     </details>
+    <p>Ready for one more experiment? <a href="?scenario=surprise&amp;report=steps#balance" target="_blank" rel="noopener">Add two opposite ice cream ballots</a> and check who wins.</p>
   </section>
   <section>
     <h3><span>3–4</span> What do totals leave out?</h3>
