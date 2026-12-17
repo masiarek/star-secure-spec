@@ -1,4 +1,5 @@
-import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {otherCounts} from './compare-view.mjs';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
@@ -360,6 +361,12 @@ assert.deepEqual(eleven.rows,[[5,3,1],[5,3,1],...nine.rows]);
 assert.match(eleven.insight,/Carl last.*Carl the RCV-IRV winner.*Beth, their second choice, wins.*No-Show paradox/);
 assert.deepEqual(equal.rows,[[5,5,1],...eleven.rows.slice(1)]);
 const one = support(1), four = support(4);
+assert.match(four.insight,/21–15.*center squeeze/);
+const ordered = rows=>patterns(rows,{byFavorite:true});
+assert.deepEqual(ordered(nine.rows),[[2,5,3,1],[3,1,5,3],[1,3,1,5],[3,1,3,5]]);
+assert.deepEqual(ordered(eleven.rows),[[4,5,3,1],...ordered(nine.rows).slice(1)]);
+assert.deepEqual(ordered(equal.rows)[0],[1,5,5,1]);
+assert.deepEqual(ordered(four.rows),[[15,5,4,0],[6,1,5,0],[15,0,4,5]]);
 assert.deepEqual(one.rows.map(row=>ranking(one.names,row)),four.rows.map(row=>ranking(four.names,row)));
 assert.equal(ranking(equal.names,equal.rows[0]),'Andy = Beth › Carl');
 for (const [item,totals,runoff,winners,votes] of [
@@ -380,6 +387,18 @@ for (const [item,totals,runoff,winners,votes] of [
   assert.equal(robin.scores[1],2);
 }
 assert.deepEqual(rankedRobin(equal.names,equal.rows).matrix[1][0],[6,1,4]);
+// The estimates come from the original scores, including when a voter tries
+// either first choice only in the RCV-IRV card.
+for (const [{names,rows},plurality,score,approval] of [
+  [nine,'Carl 4 · Beth 3 · Andy 2','Beth = Carl 31 · Andy 19','Beth 8 · Carl 7 · Andy 3'],
+  [eleven,'Andy = Carl 4 · Beth 3','Beth 37 · Carl 33 · Andy 29','Beth 10 · Carl 7 · Andy 5'],
+  [equal,'Unknown · a voter has tied favorites','Beth 39 · Carl 33 · Andy 29','Beth 10 · Carl 7 · Andy 5'],
+  [one,'Alex = Cole 15 · Blair 6','Alex 81 · Cole 75 · Blair 60','Alex = Cole 15 · Blair 6'],
+  [four,'Alex = Cole 15 · Blair 6','Blair 150 · Alex 81 · Cole 75','Blair 36 · Alex = Cole 15']
+]) {
+  assert.deepEqual(otherCounts(count(names,rows),rows),{plurality,score,approval});
+}
+assert.equal(otherCounts(count(nine.names,[[0,0,0]]),[[0,0,0]]).plurality,'No votes');
 assert.match(instantRunoff(equal.names,equal.rows).note,/Ballot 1/);
 assert.equal(instantRunoff(equal.names,irvTrial('Andy')).winner,'Carl');
 assert.equal(instantRunoff(equal.names,irvTrial('Beth')).winner,'Beth');

@@ -62,14 +62,20 @@ function differences(report, ballots) {
   return lines;
 }
 
-export function patterns(ballots) {
+export function patterns(ballots, {byFavorite=false}={}) {
   const groups = new Map();
   for (const row of ballots) {
     const key = row.join(',');
     if (!groups.has(key)) groups.set(key, [0, ...row]);
     groups.get(key)[0]++;
   }
-  return [...groups.values()].sort((a,b) => b[0] - a[0]);
+  const rows = [...groups.values()];
+  if (byFavorite) {
+    // Keep the first-choice groups in column order. This affects display only.
+    const favorite = ([,...scores])=>scores.indexOf(Math.max(...scores));
+    return rows.sort((a,b)=>favorite(a)-favorite(b));
+  }
+  return rows.sort((a,b) => b[0] - a[0]);
 }
 
 // Share the denominators across the charts, live text and advanced report.

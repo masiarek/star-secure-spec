@@ -225,33 +225,43 @@
   <div class="method-cards">
     <article>
       <h2>STAR</h2>
-      <p class="method-rule">Add the stars. The top two go to a runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote.</p>
-      <div>
-        <h3 id="star-outcome" aria-live="polite"></h3>
+      <h3 id="star-outcome" aria-live="polite"></h3>
+      <p id="star-why"></p>
+      <details>
+        <summary>See the runoff</summary>
+        <p>Add each candidate’s stars. The top two go to a runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote.</p>
         <div id="star-count"></div>
-      </div>
+      </details>
     </article>
     <article>
       <h2>Ranked Robin</h2>
-      <p class="method-rule">Compare every pair. Each voter backs the one ranked higher. Equal ranks sit out that pair. Whoever wins the most matchups wins the seat. A draw counts as half a win each.</p>
-      <div>
-        <h3 id="robin-outcome"></h3>
+      <h3 id="robin-outcome"></h3>
+      <p id="robin-why"></p>
+      <details>
+        <summary>See the matchups</summary>
+        <p>Compare every pair. Each voter backs the one ranked higher. Equal ranks sit out that pair. Whoever wins the most matchups takes the seat. A draw counts as half a win each.</p>
         <div id="robin-count"></div>
-      </div>
+      </details>
     </article>
     <article>
       <h2><a class="rcv-name" href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer" aria-label="RCV-IRV explained in the STAR Voting Library (opens in a new tab)" title="Why say RCV-IRV?">RCV-IRV ↗</a> · Instant runoff</h2>
-      <p class="method-rule">Count first choices. If nobody has more than half the active votes, drop the candidate with the fewest. Move that candidate’s votes to each voter’s next remaining choice. Repeat.</p>
+      <h3 id="irv-outcome" aria-live="polite"></h3>
+      <p id="irv-why"></p>
       <div>
-        <h3 id="irv-outcome" aria-live="polite"></h3>
         <fieldset id="irv-choice" hidden>
-          <legend>Try a first choice for RCV-IRV only</legend>
+          <legend>First choice for RCV-IRV only</legend>
           <label><input type="radio" name="first" value="" checked> Leave tied</label>
           <label><input type="radio" name="first" value="Andy"> Andy</label>
           <label><input type="radio" name="first" value="Beth"> Beth</label>
         </fieldset>
-        <div id="irv-count"></div>
-        <p class="rcv-note">In the U.S., “ranked choice voting” (RCV) often means instant runoff voting (IRV). Ranked Robin also uses rankings, so we name the counting rule.</p>
+        <details>
+          <summary>See the rounds</summary>
+          <p>Count first choices. If nobody has more than half the active votes, drop the candidate with the fewest. Move each vote to the voter’s next remaining choice. Repeat.</p>
+          <div id="irv-count"></div>
+          <p id="runoff-note">With three candidates and a clear top two, this gives the same result as a two-round runoff if the same voters return and keep their preferences.</p>
+          <p>Here RCV-IRV pauses only when a vote depends on breaking a tie between scores. The Ranked Robin Lab requires distinct marked ranks before starting RCV-IRV.</p>
+          <p>In the U.S., “ranked choice voting” (RCV) often means instant runoff voting (IRV). Ranked Robin also uses rankings, so we name the counting rule.</p>
+        </details>
       </div>
     </article>
   </div>
@@ -259,8 +269,8 @@
     <p id="example-insight"></p>
     <a id="next-example"></a>
   </aside>
-  <section class="comparison-input">
-    <h2 id="voter-title"></h2>
+  <details class="comparison-input">
+    <summary id="voter-title"></summary>
     <p id="reading-ranks"></p>
     <div class="grid" tabindex="0">
       <table aria-labelledby="voter-title">
@@ -269,13 +279,35 @@
       </table>
     </div>
     <p id="irv-assumption"></p>
-  </section>
-  <section id="check-example" hidden>
-    <h2>Check the count</h2>
-    <p id="case-links"></p>
-    <p><a id="public-case" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a> <span id="race-order"></span> Public votes can change the live results.</p>
-  </section>
-  <p class="more-examples">Explore more in the <a href="https://masiarek.github.io/star-voting-library/method_comparisons/index.html" target="_blank" rel="noopener noreferrer">Library’s comparison index ↗</a>.</p>
+    <a id="ranked-only" target="_blank" rel="noopener noreferrer" hidden>Compare just Ranked Robin and RCV-IRV with these voters ↗</a>
+    <section id="check-example" hidden>
+      <h2>Check the count</h2>
+      <p id="case-links"></p>
+      <p><a id="public-case" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a> <span id="race-order"></span> Public votes can change the live results.</p>
+    </section>
+  </details>
+  <details id="other-counts">
+    <summary>Other counts · Plurality, Score and Approval</summary>
+    <dl>
+      <div>
+        <dt>Plurality</dt>
+        <dd>One vote for a single favorite. All zeros count as no vote.</dd>
+        <dd id="plurality-total"></dd>
+      </div>
+      <div>
+        <dt>Score</dt>
+        <dd>Add up each candidate’s stars and stop there.</dd>
+        <dd id="score-total"></dd>
+      </div>
+      <div>
+        <dt>Approval</dt>
+        <dd>Count each score of 3 or more as one approval.</dd>
+        <dd id="approval-total"></dd>
+      </div>
+    </dl>
+    <p>These estimates use the same scores. On an Approval ballot, each voter decides whom to approve. A different cutoff can change the result.</p>
+    <p>Explore more in the <a href="https://masiarek.github.io/star-voting-library/method_comparisons/index.html" target="_blank" rel="noopener noreferrer">Library’s comparison index ↗</a>.</p>
+  </details>
 </section>
 <dialog id="lessons" aria-labelledby="guide-title">
   <form method="dialog" class="line">
