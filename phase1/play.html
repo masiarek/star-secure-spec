@@ -13,7 +13,7 @@
   <div class="wrap line">
     <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
     <nav class="lab-links" aria-label="Voting labs">
-      <a id="lab-star" href="https://masiarek.github.io/star-secure-spec/phase1/play.html?v=labs-4" aria-current="page" target="_blank" rel="noopener noreferrer" aria-label="Single Winner STAR (opens in a new tab)"><span>Single Winner </span>STAR</a>
+      <span id="lab-star" aria-current="page"><span>Single Winner </span>STAR</span>
       <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
       <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
       <a id="lab-robin" href="https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Ranked Robin (opens in a new tab)">Ranked Robin</a>
@@ -31,22 +31,23 @@
     <h2 id="help-title">How to play</h2>
     <button>Close</button>
   </form>
-  <p><strong>Compare methods</strong> keeps the same voters. STAR uses their scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use the order those scores imply. Start with <a href="#compare-nine">nine voters</a> and add two more.</p>
-  <p><strong>Voting method</strong> switches to another lab with its own ballots. Single Winner STAR fills one seat. Bloc STAR starts with two seats and lets you change the number of winners.</p>
-  <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
+  <p>Each row is one voter. Change a score to see the result update.</p>
   <ol>
-    <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
+    <li><strong>Score each choice.</strong> Give 0 to 5 stars. You can give several choices the same score.</li>
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
-  <p><strong>What if there’s a tie?</strong> If more choices tie than there are finalist spots, compare each tied pair. Count how many of those matchups each choice wins. If the runoff ties, compare total stars instead.</p>
-  <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? By default, the first tied choice in the scenario’s recorded draw gets priority. Open <strong>Tiebreak settings</strong> below the ballots to try a different order. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
-  <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
-  <p>Two links appear when the ballots and tie settings match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
-  <p>Try checkboxes in <strong>Approval Voting</strong>, rankings in <strong>Ranked Robin</strong>, or one choice in <strong>Plurality</strong>. <strong>Range</strong> adds up scores and stops there. In Ranked Robin, you can also count the same rankings by RCV-IRV. The links at the top open a new tab so you can keep your edits here.</p>
-  <p>Switch methods in the menu to compare the same starting example. Try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
-  <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
-  <p><strong>Thank you, Larry Hastings,</strong> for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. Your round-by-round reports inspired the Lab’s live text report.</p>
+  <p><strong>What if there’s a tie?</strong> For a finalist spot, count head-to-head wins among tied choices. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
+  <p><strong>Compare methods</strong> keeps the same voters. Try <a href="#compare-nine">nine voters</a> and add two more.</p>
+  <details id="more-help">
+    <summary>More</summary>
+    <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
+    <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
+    <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
+    <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. Open <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
+    <p>When the ballots and tie settings match the original example, <strong>BetterVoting results</strong> opens the public election. <strong>Larry Hastings report</strong> opens the Library’s count or the worked solution for Bakery.</p>
+    <p>Thank you to Larry Hastings for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. His round-by-round reports inspired the STAR Lab’s live text report.</p>
+  </details>
 </dialog>
 <dialog id="tie-help" aria-labelledby="tie-title">
   <form method="dialog" class="line">

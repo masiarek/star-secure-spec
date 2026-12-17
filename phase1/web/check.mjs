@@ -153,23 +153,28 @@ assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
 const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
 // Navigation stays outside the starting-ballot references that disappear after an edit.
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
+const help = lab.slice(lab.indexOf('<dialog id="instructions"'),lab.indexOf('</dialog>'));
+const [basics,more] = help.split('<details id="more-help">');
+assert.equal(basics.match(/<li>/g).length,3);
+assert.match(basics,/What if there’s a tie/);
+assert.match(more,/<summary>More<\/summary>[\s\S]*Voting method[\s\S]*Text report[\s\S]*BetterVoting results[\s\S]*Larry Hastings/);
+assert.match(header,/<span id="lab-star" aria-current="page"><span>Single Winner <\/span>STAR<\/span>/);
 const labs = [...header.matchAll(/<a id="lab-(\w+)" href="([^"]+)"([^>]*)>/g)];
-assert.deepEqual(labs.map(m=>m[1]), ['star','bloc','approval','robin']);
+assert.deepEqual(labs.map(m=>m[1]), ['bloc','approval','robin']);
 assert.deepEqual(labs.map(m=>new URL(m[2]).pathname),[
-  '/star-secure-spec/phase1/play.html',
   '/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html',
   '/star-voting-library/04_Approval/02_Examples/voting_lab/play.html',
   '/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html'
 ]);
-for (const [,key,href,attrs] of labs) {
+for (const [,,href,attrs] of labs) {
   assert.equal(new URL(href).origin,'https://masiarek.github.io');
   assert.ok(new URL(href).searchParams.get('v'));
   assert.match(attrs,/target="_blank" rel="noopener noreferrer"/);
-  assert.equal(attrs.includes('aria-current="page"'),key==='star');
+  assert.doesNotMatch(attrs,/aria-current/);
 }
-assert.ok(lab.includes('id="other-lab" href="'+labs[1][2]+'" target="_blank"'));
+assert.ok(lab.includes('id="other-lab" href="'+labs[0][2]+'" target="_blank"'));
 assert.match(lab,/<footer [\s\S]*?href="https:\/\/www\.equalvote\.org\/donate"[^>]*>Donate to Equal Vote ↗<\/a>/);
-assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),[...labs.map(m=>m[1]),'range','plurality']);
+assert.deepEqual([...intro.matchAll(/<option value="(\w+)"/g)].map(m=>m[1]),['star',...labs.map(m=>m[1]),'range','plurality']);
 assert.doesNotMatch(header,/plurality|range|irv/i);
 const rangeLab = new URL(intro.match(/<option value="range" data-url="([^"]+)"/)[1]);
 assert.equal(rangeLab.origin+rangeLab.pathname,

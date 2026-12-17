@@ -12,7 +12,7 @@
 
 Choose **Compare methods** beside **Practice ballots** to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
-Use **Voting method** to switch lessons in the same tab. The top bar opens Single Winner STAR, Bloc STAR, Approval Voting and Ranked Robin in separate tabs. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
+Use **Voting method** to switch lessons in the same tab. The top bar marks Single Winner STAR as the current Lab. Its links to Bloc STAR, Approval Voting and Ranked Robin open in new tabs. Open **How to play** for the three steps and tie rules, then **More** for reports and links. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.

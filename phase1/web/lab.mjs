@@ -27,6 +27,7 @@ const initialReport = params.get('report');
 // Paired examples share a lesson key, never the learner’s ballots.
 el('method').onchange = () => {
   const option = el('method').selectedOptions[0];
+  if (option.value==='star') return;
   const target = new URL(option.dataset.url ?? el('lab-'+option.value).href);
   if ((option.value === 'plurality' && example?.plurality) ||
       (option.value === 'robin' && scenario.value === 'chocolate') ||

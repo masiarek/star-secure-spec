@@ -138,9 +138,9 @@ header a:hover{color:#ffcf70}
 
 header .wrap{gap:8px 10px;font-size:13px}
 header .lab-links{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;background:#09212a;border-radius:9px;padding:3px}
-.lab-links a{font-weight:600;line-height:20px;text-decoration:none;border-radius:6px;padding:5px 5px}
+.lab-links>*{font-weight:600;line-height:20px;text-decoration:none;border-radius:6px;padding:5px 5px}
 .lab-links a:hover{background:#24515c}
-.lab-links a[aria-current]{color:#104d45;background:#dcf1ed}
+.lab-links [aria-current]{color:#104d45;background:#dcf1ed}
 header .resources{display:flex;justify-content:center;gap:6px 11px;flex-wrap:wrap}
 header .create{font-weight:600;margin-right:auto}
 footer .donate{font-weight:600;text-underline-offset:4px}
@@ -156,17 +156,17 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 }
 @media(min-width:820px) and (max-width:900px){
  header .lab-links,header .resources{order:1;flex-basis:auto;font-size:13px}
- .lab-links a{padding-inline:6px}
+ .lab-links>*{padding-inline:6px}
 }
 @media(max-width:819px){
  header .wrap{gap:9px}
  header .lab-links{order:1;flex-basis:100%}
- .lab-links a{flex:auto;text-align:center;padding-inline:3px}
+ .lab-links>*{flex:auto;text-align:center;padding-inline:3px}
  header .resources{order:2;gap:5px 12px;font-size:13px}
 }
 @media(max-width:479px){
- .lab-links a{font-size:13px}
- .lab-links a span{display:none}
+ .lab-links>*{font-size:13px}
+ .lab-links>*>span{display:none}
 }
 #position{font-variant-numeric:tabular-nums}
 #other-lab{font-weight:650;text-underline-offset:4px;margin-left:auto;padding:5px 0}
@@ -178,7 +178,7 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 #lessons section{border-top:1px solid #dae3e3;margin-top:20px;padding-top:18px}
 #lessons h3{display:flex;align-items:baseline;gap:12px;margin:0;color:#123c44;font-size:18px}
 #lessons h3 span{flex:none;min-width:42px;color:#076b5e;text-align:center;font-size:15px;background:#e3f4ef;border-radius:10px;padding:2px 6px}
-#lessons summary{cursor:pointer;font-weight:650;color:#086859;padding:4px 0}
+#lessons summary,#more-help summary{cursor:pointer;font-weight:650;color:#086859;padding:4px 0}
 #lessons details[open]{background:#f6f8f6;border-radius:10px;padding:10px 15px}
 #lessons a{font-weight:650;text-underline-offset:3px}
 
