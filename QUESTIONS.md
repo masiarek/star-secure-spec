@@ -179,7 +179,7 @@ Option (c) makes it look as if the device chose the zeros.
 
 * **Rules reviewer.** How should an entirely blank contest, a written candidate abstention or a race abstention affect points, comparisons and [quorum](ROADMAP.md#abstention-quorum)? Which rule resolves two separated marks with no clear correction? See [one paper that changes the winner](data/star-ballot/index.md#review).
 * **Operations reviewer.** Who may resolve a paper, record a reason or authorize a replacement? How will the count reconcile papers without exposing a link between the old and replacement ballot? Keep [the current cast rule](FSD.md#fr-03-5) and [AT-21](TESTS.md#at-21) intact.
-* **Format and privacy reviewers.** Which import dictionaries may the organizer enable, how are revisions bound to a batch, and which details can be retained or released safely? The [draft dictionaries](data/star-ballot/index.md#profiles) and sorted practice exports supply no authority to disclose voter data.
+* **Format and privacy reviewers.** Which import dictionaries may the organizer enable, how are revisions bound to a batch, and which details can be retained or released safely? The [practice file checks](data/star-ballot/index.md#import-review) illustrate a conversion that preserves the winner and loses abstentions. The [draft dictionaries](data/star-ballot/index.md#profiles) and sorted practice exports supply no authority to disclose voter data.
 * **Future exchange.** Can a separate [ranked file](data/star-ballot/index.md#condorcet) preserve every intended comparison? Decide how to handle omissions, ties and unsupported marks before promising compatibility with [Ranked Robin](ROADMAP.md#future-methods).
 
 <a id="q-05"></a>

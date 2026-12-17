@@ -14,7 +14,7 @@ Both exercises use one mark per candidate, either 0 or 1. A complete proposed Pl
 <a id="styles"></a>
 ## One star or four for a backup?
 
-In STAR, each voter scores each candidate from 0 to 5. The two highest totals advance. In the automatic runoff, each ballot counts once for whichever finalist it scored higher. Equal scores give neither finalist a vote.
+In STAR, each voter scores each candidate from 0 to 5. The two highest totals advance. In the automatic runoff, each ballot counts once for whichever finalist it scored higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
 Imagine three ways to fill out the same ballot. Cover the last column and predict what happens if Ella and Blake advance.
 

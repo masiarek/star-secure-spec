@@ -93,6 +93,12 @@ class PaperExamples(unittest.TestCase):
         self.assertEqual((a, b, equal, equal + outside), (2, 3, 1, 3))
         self.assertEqual(key["runoff"], {"A": a, "B": b, "equal": equal})
         self.assertEqual(key["winner"], "B")
+        # A lossy conversion can pass a winner-only check. Two race abstentions
+        # turned into zeros add two equal comparisons without changing any sum.
+        flattened = rows + [[0] * len(ids) for _ in range(outside)]
+        self.assertEqual(dict(zip(ids, map(sum, zip(*flattened)))), totals)
+        self.assertEqual(compare([(x, y) for x, y, _ in flattened]), (2, 3, 3))
+        self.assertEqual((len(flattened), len(papers) - len(flattened)), (8, 0))
         comparable = [pair for pair, r in zip(pairs, scored)
                       if all(r["marks"][k] != "ABSTAIN" for k in "AB")]
         self.assertEqual(compare(comparable), (1, 1, 1))

@@ -172,7 +172,7 @@ Before any broader use, resolve [paper design](QUESTIONS.md#q-02), [audit indepe
 
 - Default Copies to 1. Reject zero, negative, fractional or missing explicit counts and totals over the declared exercise capacity before accepting any rows. Check each score is an integer from 0 through 5.
 - Show candidate IDs in the saved order. Save the method, seat count, tie rules, ordered IDs and compact rows locally. On reload, recompute the report and compare it with the original. Mark every view and export as synthetic.
-- Consider CSV or YAML import later. Require an explicit format version and candidate mapping. Preview the expanded count. Reject ambiguous columns or incompatible methods without partially loading a case.
+- The [single-winner Lab](data/star-ballot/index.md#import-review) now checks simple numeric CSV and YAML examples. For the proposed sandbox exchange, require an explicit format version and candidate mapping. Preview the expanded count. Reject ambiguous columns or incompatible methods without partially loading a case.
 - Keep sandbox records outside election evidence. Never convert a saved demo into cast ballots. If encryption is exercised, create a fresh commitment with independent randomness for each copy. Only the plaintext totals and outcomes should repeat.
 
 Compare BetterVoting’s [demo multiplier](https://github.com/Equal-Vote/bettervoting/issues/349), [YAML proposal](https://github.com/Equal-Vote/bettervoting/issues/778) and [sandbox](https://bettervoting.com/sandbox). These are design references. No file compatibility is assumed.

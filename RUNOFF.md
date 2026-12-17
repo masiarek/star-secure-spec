@@ -6,14 +6,16 @@
 
 **Start here.** The voter scores candidates once. The automatic runoff asks a new question of the same ballots. Which finalist did each voter score higher? A lead of one point and a lead of five points each give one preference.
 
+**What happens to a 5–5 ballot?** Both finalists get five stars. This ballot counts once in the equal support column. In the [three-ballot example](https://masiarek.github.io/star-voting-library/01_STAR/04_Real_Elections/abstain_bugs/bv11_6xhfp8_full_equal_support.html), three voters each give both finalists 5. Each finalist earns 15 stars. The runoff has zero preferences for either finalist and three ballots showing equal support. All three ballots count. A separate [tie rule](phase1/README.md#how-the-lab-breaks-ties) determines what happens next.
+
 ## Can the score totals tell us?
 
 Adapted from [STAR Toy, same totals, same winner?](https://github.com/masiarek/star-toy/blob/main/FSD.md#lesson-5). In the [Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html), load Lunch for X and Dessert for Y. A and B are Pizza and Tacos in X, Cake and Pie in Y. Soup and Flan each score zero in column C. Cover the last two columns and predict each winner.
 
 | Ballot | X scores A, B | Y scores A, B | X prefers | Y prefers |
 |---|---|---|---|---|
-| 1 | 5, 4 | 5, 5 | Pizza | Neither |
-| 2 | 5, 4 | 5, 5 | Pizza | Neither |
+| 1 | 5, 4 | 5, 5 | Pizza | Equal support |
+| 2 | 5, 4 | 5, 5 | Pizza | Equal support |
 | 3 | 0, 3 | 0, 1 | Tacos | Pie |
 | Totals | 10, 11 | 10, 11 | Pizza wins 2–1 | Pie wins 1–0 |
 
