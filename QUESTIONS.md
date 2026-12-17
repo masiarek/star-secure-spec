@@ -86,6 +86,43 @@ This draft returns UNRESOLVED_TIE, and the published protocol elects Vanilla.
 List every conditional opening it can trigger in the disclosure policy ([Q-08](#q-08)).
 Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settle.
 
+<a id="repeat-head-to-head"></a>
+### Does the head-to-head step repeat?
+
+**The gap.** Equal Vote's rule breaks a scoring-round tie by comparing the tied candidates head to head and "eliminating the candidate(s) who lost the most match-ups".
+The [Library's ladder](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds) adds "repeat as needed".
+The Library's LH engine and the [Phase 1 counter](phase1/README.md#election-settings) count matchups won once among the tied group, then go to five-star ratings.
+The readings can elect different winners.
+
+**Example.** Six synthetic ballots score A, B, C, D and E.
+
+| Ballot | A | B | C | D | E |
+|---|---|---|---|---|---|
+| 1 | 5 | 0 | 2 | 0 | 2 |
+| 2 | 0 | 3 | 1 | 0 | 3 |
+| 3 | 4 | 2 | 2 | 4 | 1 |
+| 4 | 0 | 1 | 5 | 3 | 5 |
+| 5 | 3 | 4 | 2 | 5 | 1 |
+| 6 | 3 | 3 | 1 | 1 | 1 |
+
+A has 15 stars.
+B, C, D and E tie for the second finalist spot with 13 each.
+Among them, B and C each win two matchups, D and E one each, and B beats C 3–2.
+Counted once, B and C stay tied, C has the only five-star rating of the two, and A beats C 4–2.
+Repeated, D and E go out, B beats C, and then B beats A 3–2.
+
+| Reading | Finalists | Winner |
+|---|---|---|
+| Count matchups won once (LH engine, Phase 1) | A and C | A |
+| Eliminate, then compare the rest again | A and B | B |
+
+A drawn matchup opens the same gap with three candidates tied for the last finalist spot.
+If X beats Y, Y beats Z and X draws with Z, X and Y each win one matchup, but only X lost none.
+Counting wins once sends X and Y to five-star ratings, while repeating or counting losses advances X.
+
+**Still to decide.** Which reading governs the contest: wins or losses, once or repeated.
+The test `head_to_head_is_counted_once_among_the_tied_group` in [phase1/tests/differential.rs](phase1/tests/differential.rs) pins the current reading, so a decision changes that test and the counter together.
+
 <a id="ballot-order-draw"></a>
 ### Can one draw decide both ballot order and a tie?
 
