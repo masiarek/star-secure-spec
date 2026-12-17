@@ -1,6 +1,6 @@
 # The second round under encryption
 
-[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)
+[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Seven runoff checks](testing/BPML.md#runoff-checks)
 
 [Discuss Q-21](QUESTIONS.md#q-21) · [Counting rule](FSD.md#fr-04) · [Proof obligations](HE.md#verifier-steps) · [Runoff tests](TESTS.md#ft-21)
 

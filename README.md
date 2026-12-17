@@ -4,7 +4,7 @@
 
 **[Walk through an administrator’s first election →](QUESTIONS.md#try-setup)** · Read a worked example without signing up.
 
-**[An election in five steps →](testing/BPML.md#election-steps)** · Follow a club’s vote from the first draft to independent review.
+**[How an election works →](testing/BPML.md)** · Follow a club’s vote from the first draft to independent review.
 
 [About STAR Secure and how to check the work](ABOUT.md) · [Find a topic, decision or test](PROJECT_MAP.md)
 
@@ -87,7 +87,7 @@ Pick a question you might face in your community. Each example uses invented bal
 
 **[Open STAR Voting Lab in your browser](https://masiarek.github.io/star-secure-spec/phase1/play.html)** · **[Run the Phase 1 Rust prototype](phase1/README.md)** — [Open the project map and readiness review](PROCESS.md) · [Trace a requirement to its tests](traceability/RTM.md) · [Learn the method in Requirements Lab](https://masiarek.github.io/requirements-guide/)
 
-[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Runoff process and test cases](testing/BPML.md)
+[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Seven runoff checks](testing/BPML.md#runoff-checks)
 
 [How does the encrypted runoff work?](RUNOFF.md) · [Join the Q-21 review](QUESTIONS.md#q-21)
 

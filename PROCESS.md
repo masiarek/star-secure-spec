@@ -8,7 +8,7 @@ Under the [two research profiles](FSD.md#scope), paper, polling-place and manage
 
 **[Phase gates](GATES.md)** · What a programmer would ask before each phase, and what must be frozen to answer it.
 
-[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Election in five steps](testing/BPML.md#election-steps) · [Runoff process and test cases](testing/BPML.md#suggested-bpml-entries)
+[Learn the automatic runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Election in five steps](testing/BPML.md#election-steps) · [Seven runoff checks](testing/BPML.md#runoff-checks)
 
 **Start with the difficult question.** [How can we count a second round under encryption?](RUNOFF.md) Compare two elections with identical totals, then review [Q-21](QUESTIONS.md#q-21) before selecting a design.
 

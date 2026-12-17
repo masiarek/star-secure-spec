@@ -16,12 +16,28 @@ Can a voter check that their ballot counted while keeping their choices private?
 <section>
 <span>Transparency</span>
 <h3>What can I verify?</h3>
+<p><a href="#polling-place">Compare five familiar polling place checks</a> with the practice count.</p>
 <p><a href="SCENARIOS.md">Try the five-ballot puzzle.</a> Can the arithmetic be right when the wrong ballots were counted?</p>
 <p><a href="phase1/README.md#try-a-count-and-a-challenge">Repeat a count and challenge a report</a> with the local verifier.</p>
 <p><a href="https://github.com/masiarek/star-secure-spec/tree/main/phase1">Inspect the source</a> and <a href="https://github.com/masiarek/star-secure-spec/pulls?q=is%3Apr+is%3Amerged">review changes</a>.</p>
 <a href="SECURITY-ASSURANCE.md">Read the nine open security questions →</a>
 </section>
 </div>
+
+<a id="polling-place"></a>
+## What can I check for myself?
+
+[Condorcet.Vote’s verification illustration](https://condorcet.vote/en#garanties) pairs familiar polling place safeguards with its online system. Here is how to ask the same questions about the STAR Secure exercise. All seven ballot attempts are invented and their scores are visible.
+
+| At a polling place | What can I check in STAR Secure today? |
+|---|---|
+| **Voting booth** · Who can see my choices? | Anyone can read the sample scores. [Keeping real votes secret](SECURITY-ASSURANCE.md#secret-ballot) is still a research question. |
+| **Ballot box** · Which ballots went in? | In the [ice cream record](data/RESULTS.md#base), five ballots say **Cast**. One was challenged for inspection and one abandoned. Those two stay out of the count. |
+| **Check-in list** · Could someone vote twice? | The labels identify ballot attempts. They cannot tell us whether five different eligible people voted. [Eligibility checks](FSD.md#sec-001) are proposed. |
+| **Public count** · Can I repeat the result? | Add the stars, then compare the two finalists on each cast ballot. Chocolate leads 18–15 in stars. Vanilla wins the runoff 3–2. [Try the count](phase1/play.html?scenario=surprise). |
+| **Seal on the box** · Did the record change? | [Swap the labels on K92 and B17](data/RESULTS.md#disposition_swap). There are still five cast ballots, but now Chocolate wins 3–2. An independent copy of the original labels exposes the change. |
+
+**Why a recount alone can miss a switch.** Both versions add up. The [practice verifier](phase1/README.md#try-a-count-and-a-challenge) can compare a report with separately supplied sample evidence. Establishing that a real record is genuine and complete would need [independent evidence](FSD.md#sec-018). A real election would also need a separate certification decision.
 
 ## What does the public record establish?
 
