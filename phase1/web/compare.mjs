@@ -1,6 +1,6 @@
 // Worked examples from the STAR Voting Library, BV2151, BV2150 and BV2225–26.
 // Keep these lessons separate from the practice editor and its Undo stack.
-import {headToHead} from './tiebreaks.mjs?v=1';
+import {headToHead} from './tiebreaks.mjs?v=2';
 
 const names = ['Andy','Beth','Carl'];
 const nine = [[5,3,1],[5,3,1],[1,5,3],[1,5,3],[1,5,3],[3,1,5],[1,3,5],[1,3,5],[1,3,5]];

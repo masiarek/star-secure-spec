@@ -33,3 +33,16 @@ for invalid in ("base\n", "base\r", "base\u2028", "base\u2029", "a" * 65, ""):
     record["setup"]["election"] = invalid
     if validator.is_valid(record):
         raise ValueError(f"Schema accepted invalid ID {invalid!r}")
+
+draw = json.loads((root / "examples/draw.json").read_text())
+validator.validate(draw)
+validator.validate({"observed": draw})
+for policy in ({"rule": "STAR"}, {"rule": "STOP"}):
+    draw["setup"]["tie_policy"] = policy
+    validator.validate(draw)
+for policy in (None, {}, {"rule": "DRAW"}, {"rule": "STOP", "lot_order": ["A", "B"]},
+               {"rule": "STAR", "lot_order": None}, {"rule": "STAR", "lot_order": []},
+               {"rule": "STAR", "lot_order": ["A", "A"]}):
+    draw["setup"]["tie_policy"] = policy
+    if validator.is_valid(draw):
+        raise ValueError(f"Schema accepted invalid tie policy {policy!r}")

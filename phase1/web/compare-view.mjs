@@ -1,5 +1,5 @@
-import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=1';
-import {patterns, stars, winnerLabel} from './tabulation.mjs?v=14';
+import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=2';
+import {patterns, stars, winnerLabel} from './tabulation.mjs?v=15';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -27,9 +27,11 @@ function totals(parent, names, values, max, unit) {
 
 function showStar(names, report) {
   const {scores,counted,finalists,preferences,tiebreaks} = report;
-  el('star-outcome').textContent = winnerLabel(report);
+  el('star-outcome').textContent = report.winner ? winnerLabel(report) : finalists ? 'Runoff tie' : 'Finalist tie';
   const panel = el('star-count');
   totals(panel,names,scores,5*counted,'stars');
+  if (!report.winner) line(panel,'The selected rule stops at a tie.');
+  if (!finalists) return;
   const [a,b,equal] = preferences;
   line(panel,'Runoff votes · '+finalists[0]+' '+a+', '+finalists[1]+' '+b+'.');
   line(panel,'Equal support · '+equal);
@@ -143,7 +145,7 @@ function showSources(key, source) {
 }
 
 function display(key, data, countScores) {
-  const {names,rows,title,lotOrder,source} = data;
+  const {names,rows,title,policy,source} = data;
   const count = rows.length;
   el('example-question').textContent = data.question ?? title;
   el('example-setup').textContent = data.setup ?? (count
@@ -160,7 +162,7 @@ function display(key, data, countScores) {
     el(id+'-outcome').textContent = 'No ballots';
   }
   if (count) {
-    showStar(names,countScores(names,rows,lotOrder));
+    showStar(names,countScores(names,rows,policy));
     showRobin(names,rows);
     showIrv(names,rows,key==='scores');
   }

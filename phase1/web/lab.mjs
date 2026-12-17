@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=14';
-import {connectComparison} from './compare-view.mjs?v=1';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=15';
+import {connectComparison} from './compare-view.mjs?v=2';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
-import {practiceCount} from './tiebreaks.mjs?v=1';
+import {practiceCount} from './tiebreaks.mjs?v=2';
 
 const el = id => document.getElementById(id);
 el('help').onclick = () => el('instructions').showModal();
@@ -12,7 +12,7 @@ el('guide').onclick = () => {
   updateLink('guide');
 };
 let names, example;
-let tally, ballots;
+let tally, ballots, tieMode, draw;
 const undoHistory = [];
 const scenario = el('scenario');
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -103,6 +103,20 @@ function reset(replay = false) {
   el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
   names = example.names;
   ballots = structuredClone(example.rows);
+  el('tie-settings').open = false;
+  restoreDraw();
+  el('draw-positions').replaceChildren(...names.map((_,i) => {
+    const label = document.createElement('label');
+    label.textContent = ['First','Second','Third','Fourth'][i];
+    const select = document.createElement('select');
+    for (const name of names) select.add(new Option(name,name));
+    select.onchange = () => edit(() => {
+      const j = draw.indexOf(select.value);
+      [draw[i],draw[j]] = [draw[j],draw[i]];
+    });
+    label.append(select);
+    return label;
+  }));
   el('headings').replaceChildren();
   for (const label of ['#', ...names, 'Prefers', '']) {
     const th = document.createElement('th');
@@ -116,7 +130,6 @@ function reset(replay = false) {
     el('compare-plurality').href = link;
     el('comparison').textContent = example.plurality;
   }
-  el('tip').textContent = example.tip;
   el('try').textContent = example.next
     ? 'Compare with '+examples[example.next].title.split(' · ')[0]
     : '＋ Add '+example.add.join(' · ');
@@ -124,7 +137,7 @@ function reset(replay = false) {
 }
 
 function edit(change) {
-  undoHistory.push(structuredClone(ballots));
+  undoHistory.push(structuredClone({ballots,tieMode,draw}));
   if (undoHistory.length > 100) undoHistory.shift();
   change();
   render();
@@ -136,25 +149,47 @@ function addBallot(scores) {
   grid.scrollTop = grid.scrollHeight;
 }
 
-function countScores(names, ballots, lotOrder) {
+function restoreDraw() {
+  tieMode = 'draw';
+  draw = [...example.lotOrder];
+}
+
+function tiePolicy() {
+  if (tieMode === 'stop') return {rule:'STOP'};
+  if (tieMode === 'column') return {rule:'STAR'};
+  return {rule:'STAR',lot_order:draw};
+}
+
+function countScores(names, ballots, policy = {rule:'STAR'}) {
   const record = {
-    setup: {election:'demo', candidates:names},
+    setup: {election:'demo', candidates:names, tie_policy:policy},
     attempts: ballots.map((scores,i) => ({id:'B'+i, state:'CAST', scores}))
   };
-  return practiceCount(tally(record),ballots,lotOrder);
+  return practiceCount(tally(record),ballots);
 }
 
 function render() {
-  const report = countScores(names,ballots,example.lotOrder);
+  const report = countScores(names,ballots,tiePolicy());
   const {counted, finalists} = report;
-  const original = matchesStartingBallots(example,ballots);
-  const title = original ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
+  const originalRule = tieMode === 'draw' && draw.every((name,i) => name === example.lotOrder[i]);
+  el('tie-mode').value = tieMode;
+  el('tie-rule-note').textContent = {
+    draw:'If the STAR tests still leave a tie, the first tied name in this list takes priority.',
+    column:'If the STAR tests still leave a tie, use the leftmost tied name. This practice fallback uses no draw.',
+    stop:'If too many choices tie for the last finalist spot or the runoff ties, leave the result open.'
+  }[tieMode];
+  el('draw-settings').hidden = tieMode !== 'draw';
+  el('draw-positions').querySelectorAll('select').forEach((select,i) => select.value = draw[i]);
+  el('restore-draw').disabled = originalRule;
+  const original = originalRule && matchesStartingBallots(example,ballots);
+  const title = original ? example.title : example.title.split(' · ')[0]+(originalRule ? ' · Edited ballots' : ' · Custom tie rule');
   scenario.selectedOptions[0].text = title;
   el('advanced').disabled = false;
   el('advanced').onclick = () => openAdvanced(title,report);
   el('paired').hidden = !original || !example.plurality;
-  el('references').hidden = !matchesStartingBallots(examples[scenario.value],ballots);
-  el('lesson').textContent = (original ? '' : 'Original example · ') + example.lesson;
+  el('references').hidden = !originalRule || !matchesStartingBallots(examples[scenario.value],ballots);
+  el('tip').textContent = (original ? '' : 'Original example · ') + example.tip;
+  el('lesson').textContent = example.lesson;
   el('count').textContent = counted;
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
@@ -249,7 +284,7 @@ function explainTie(report) {
   if (tiebreaks.scoring.length) {
     steps.push(...tiebreaks.scoring,finalists.join(' and ')+' advance to the runoff.');
   }
-  steps.push(...explainRunoff(report,ballots,example.lotOrder));
+  steps.push(...explainRunoff(report,ballots));
   el('tie-title').textContent = report.decidedBy ? 'Why did '+winner+' win?' : 'How did the finalists advance?';
   el('tie-steps').replaceChildren(...steps.map(line => {
     const p = document.createElement('p');
@@ -284,7 +319,7 @@ function updateWalkthrough(title,report) {
     ? 'Each choice can earn up to '+stars(counted*5)+(counted===1?' on one ballot.':' across '+counted+' ballots.')
     : 'Give each choice 0 to 5 stars per ballot.';
   const [x,y] = preferences ?? [];
-  const outcome = !counted ? 'No ballots' : winnerLabel(report)+
+  const outcome = !counted ? 'No ballots' : !finalists ? 'Finalist tie' : !winner ? 'Runoff tie '+x+'–'+y : winnerLabel(report)+
     (report.decidedBy ? '' : ' '+Math.max(x,y)+'–'+Math.min(x,y));
   showOutcome(el('walk-title'),outcome,report);
   el('tie-info').hidden = !tiebreaks;
@@ -306,16 +341,18 @@ function updateWalkthrough(title,report) {
   }));
   const totals = order.map(i=>scores[i]);
   bars('point-bars',order.map(i=>names[i]),totals,counted*5,totals.map(stars));
-  el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' : 'Add a ballot to start the count.';
+  el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' :
+    counted ? 'The stop rule leaves a finalist spot tied.' : 'Add a ballot to start the count.';
   el('vote-bars').replaceChildren();
   el('vote-bars').classList.toggle('threshold',!!stats?.expressed);
   el('shares').replaceChildren();
-  el('math-title').textContent = stats ? 'Runoff math' : 'Try a first ballot';
+  el('math-title').textContent = stats ? 'Runoff math' : counted ? 'Finalist tie' : 'Try a first ballot';
   el('math').querySelector('.grid').hidden = !stats;
   if (!stats) {
     el('vote-rule').textContent = 'No runoff. The count needs two finalists.';
     el('vote-note').textContent = '';
-    el('equation').textContent = 'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
+    el('equation').textContent = counted ? 'Choose STAR under Tiebreak settings to continue.' :
+      'Give your favorite 5 stars and your next choice 3 to see how one ballot counts.';
     el('majority').textContent = '';
     return;
   }
@@ -344,7 +381,7 @@ function updateWalkthrough(title,report) {
 }
 
 try {
-  const response = await fetch(new URL('./counter.wasm',import.meta.url));
+  const response = await fetch(new URL('./counter.wasm?v=2',import.meta.url));
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
   scenario.onchange = el('reset').onclick = () => reset();
@@ -354,7 +391,9 @@ try {
       reset();
     };
   }
-  el('undo').onclick = () => { ballots = undoHistory.pop(); render(); };
+  el('undo').onclick = () => { ({ballots,tieMode,draw} = undoHistory.pop()); render(); };
+  el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
+  el('restore-draw').onclick = () => edit(restoreDraw);
   el('add').onclick = () => {
     addBallot(names.map(() => 0));
     el('score-'+(ballots.length-1)+'-0').focus();
@@ -374,7 +413,7 @@ try {
   el('previous').disabled = el('next').disabled = false;
   // Old report links still open the same scenario, with its live result or full count.
   connectComparison(countScores, () => ({
-    names, rows:ballots, lotOrder:example.lotOrder, title:scenario.selectedOptions[0].text
+    names, rows:ballots, policy:tiePolicy(), title:scenario.selectedOptions[0].text
   }));
   if (!el('lessons').open && el('method-comparison').hidden) {
     if (initialReport === 'summary') updateLink('text');

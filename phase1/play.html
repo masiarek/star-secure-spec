@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=23">
+<link rel="stylesheet" href="web/lab.css?v=24">
 <link rel="stylesheet" href="web/compare.css?v=1">
-<script type="module" src="web/lab.mjs?v=22"></script>
+<script type="module" src="web/lab.mjs?v=23"></script>
 </head>
 <body>
 <header>
@@ -40,9 +40,9 @@
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p><strong>What if there’s a tie?</strong> If more choices tie than there are finalist spots, compare each tied pair. Count how many of those matchups each choice wins. If the runoff ties, compare total stars instead.</p>
-  <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
+  <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? By default, the first tied choice in the scenario’s recorded draw gets priority. Open <strong>Tiebreak settings</strong> below the ballots to try a different order. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
   <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
-  <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
+  <p>Two links appear when the ballots and tie settings match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
   <p>Try checkboxes in <strong>Approval Voting</strong>, rankings in <strong>Ranked Robin</strong>, or one choice in <strong>Plurality</strong>. <strong>Range</strong> adds up scores and stops there. In Ranked Robin, you can also count the same rankings by instant runoff. The links at the top open a new tab so you can keep your edits here.</p>
   <p>Switch methods in the menu to compare the same starting example. Try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
@@ -111,6 +111,21 @@
         </div>
         <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
+        <details id="tie-settings">
+          <summary>Tiebreak settings</summary>
+          <label for="tie-mode">Tie rule</label>
+          <select id="tie-mode">
+            <option value="draw">STAR · Use a recorded draw</option>
+            <option value="column">STAR · Use ballot column order</option>
+            <option value="stop">Stop at an unresolved tie</option>
+          </select>
+          <p id="tie-rule-note"></p>
+          <div id="draw-settings">
+            <div id="draw-positions" role="group" aria-label="Recorded draw, first to last"></div>
+            <p>Pick a name to swap two places. Ballot columns stay in the same order.</p>
+          </div>
+          <button id="restore-draw" class="secondary">Restore scenario settings</button>
+        </details>
         <p id="tie-info" hidden><button class="tie-link" id="explain-tie" aria-haspopup="dialog" aria-controls="tie-help">What broke the tie?</button> · <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">More examples ↗</a></p>
       </section>
       <section id="results" aria-labelledby="walk-title">

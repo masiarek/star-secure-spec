@@ -1,7 +1,7 @@
 //! In-memory playground for synthetic, plaintext STAR counts.
 mod tally;
 
-use star_plaintext::{record, validate, Attempt, Record, Setup, State};
+use star_plaintext::{record, validate, Attempt, Record, Setup, State, TiePolicy, TieStep};
 use std::{
     collections::HashSet,
     fs::OpenOptions,
@@ -18,6 +18,9 @@ const HELP: &str = "play [RECORD.json]
   list               Explain each ballot's contribution to the runoff
   result             Show both rounds
   new Vanilla Chocolate Mint   Start empty with 2–100 distinct IDs
+  ties star          Use STAR with column order as the final fallback (default)
+  ties star Mint Chocolate Vanilla   Supply the full draw, first to last
+  ties stop          Leave ties unresolved. Set the rule before adding rows.
   demo               Restore the built-in example
   undo               Reverse the last change (one level)
   save PATH          Write a new JSON record without overwriting a file
@@ -27,10 +30,20 @@ const HELP: &str = "play [RECORD.json]
 Use letters, digits, _ or - for IDs. Scores are integers from 0 to 5.";
 
 fn demo() -> Record {
-    validate(
-        serde_json::from_str(include_str!("../../examples/record.json")).expect("embedded JSON"),
-    )
-    .expect("validated example")
+    let mut r: Record =
+        serde_json::from_str(include_str!("../../examples/record.json")).expect("embedded JSON");
+    r.setup.tie_policy = Some(TiePolicy::default());
+    validate(r).expect("validated example")
+}
+
+fn step_name(step: TieStep) -> &'static str {
+    match step {
+        TieStep::HeadToHead => "head-to-head wins",
+        TieStep::TotalStars => "total stars",
+        TieStep::FiveStarRatings => "five-star ratings",
+        TieStep::LotOrder => "recorded lot order",
+        TieStep::ColumnOrder => "ballot column order",
+    }
 }
 
 fn show(r: &Record) {
@@ -39,12 +52,27 @@ fn show(r: &Record) {
         "\n{}   |   {} cast   {} challenged   {} abandoned",
         r.setup.election, report.counted, report.challenged, report.abandoned
     );
+    match &r.setup.tie_policy {
+        Some(TiePolicy::Star {
+            lot_order: Some(ids),
+        }) => println!("Ties   STAR  |  Recorded draw   {}", ids.join(" → ")),
+        Some(TiePolicy::Star { lot_order: None }) => {
+            println!("Ties   STAR  |  Final fallback   ballot column order")
+        }
+        _ => println!("Ties   Stop at an unresolved tie"),
+    }
     println!("1  Score totals");
     for (name, score) in r.setup.candidates.iter().zip(report.scores) {
         println!("   {name:<10} {score:>5}");
     }
+    if let Some(step) = report.scoring_tiebreak {
+        println!("   Finalist tiebreak   {}", step_name(step));
+    }
     if let (Some([a, b]), Some([x, y, equal])) = (report.finalists, report.preferences) {
         println!("2  Runoff    {a} {x}  |  {b} {y}  |  Equal {equal}");
+        if let Some(step) = report.runoff_tiebreak {
+            println!("   Runoff tiebreak   {}", step_name(step));
+        }
         match report.winner {
             Some(name) => println!("   Winner   {name}"),
             None => println!("   Unresolved tie in the runoff."),
@@ -104,6 +132,7 @@ fn changed(r: &Record, line: &str) -> Result<Record, String> {
                 setup: Setup {
                     election: "practice".into(),
                     candidates: names.iter().map(|s| s.to_string()).collect(),
+                    tie_policy: Some(TiePolicy::default()),
                 },
                 attempts: Vec::new(),
             })
@@ -113,6 +142,19 @@ fn changed(r: &Record, line: &str) -> Result<Record, String> {
     let mut next = r.clone();
     let n = r.setup.candidates.len();
     match fields.as_slice() {
+        ["ties", args @ ..] => {
+            if !r.attempts.is_empty() {
+                return Err("Set the tie rule before adding rows. Start with new.".into());
+            }
+            next.setup.tie_policy = Some(match args {
+                ["stop"] => TiePolicy::Stop {},
+                ["star"] => TiePolicy::default(),
+                ["star", ids @ ..] => TiePolicy::Star {
+                    lot_order: Some(ids.iter().map(|s| s.to_string()).collect()),
+                },
+                _ => return Err("Use ties star, ties star ID ID ... or ties stop.".into()),
+            });
+        }
         [op @ ("edit" | "state" | "remove"), id, rest @ ..] => {
             let i = next
                 .attempts
@@ -207,6 +249,7 @@ fn play(mut current: Record) -> io::Result<()> {
                             "Use 2 to 100 candidates. Try new Vanilla Chocolate Mint."
                         }
                         "DUPLICATE_ID" => "IDs must be unique.",
+                        "INVALID_LOT_ORDER" => "List each candidate ID once, first drawn first.",
                         "INVALID_ID" => "Use 1–64 letters A–Z, a–z, digits, _ or - per ID.",
                         "READ_ERROR" => "Could not read that record. Check the path.",
                         _ => &e,

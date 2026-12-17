@@ -7,11 +7,20 @@
   ],
   "$defs": {
     "id": {"type":"string","minLength":1,"maxLength":64,"not":{"pattern":"[^a-zA-Z0-9_-]"}},
+    "candidateList": {"type":"array","minItems":2,"maxItems":100,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+    "tiePolicy": {
+      "oneOf":[
+        {"type":"object","additionalProperties":false,"required":["rule"],"properties":{"rule":{"const":"STOP"}}},
+        {"type":"object","additionalProperties":false,"required":["rule"],
+         "properties":{"rule":{"const":"STAR"},"lot_order":{"$ref":"#/$defs/candidateList"}}}
+      ]
+    },
     "setup": {
       "type":"object","additionalProperties":false,"required":["election","candidates"],
       "properties":{
         "election":{"$ref":"#/$defs/id"},
-        "candidates":{"type":"array","minItems":2,"maxItems":100,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}
+        "candidates":{"$ref":"#/$defs/candidateList"},
+        "tie_policy":{"$ref":"#/$defs/tiePolicy"}
       }
     },
     "attempt": {
@@ -46,6 +55,8 @@
         "finalists":{"type":["array","null"],"minItems":2,"maxItems":2,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
         "preferences":{"type":["array","null"],"minItems":3,"maxItems":3,"items":{"$ref":"#/$defs/count"}},
         "status":{"enum":["DECIDED","NO_BALLOTS","UNRESOLVED_TIE"]},
+        "scoring_tiebreak":{"enum":["HEAD_TO_HEAD","FIVE_STAR_RATINGS","LOT_ORDER","COLUMN_ORDER"]},
+        "runoff_tiebreak":{"enum":["TOTAL_STARS","FIVE_STAR_RATINGS","LOT_ORDER","COLUMN_ORDER"]},
         "winner":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/id"}]}
       }
     },

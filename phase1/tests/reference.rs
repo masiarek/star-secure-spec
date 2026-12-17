@@ -295,3 +295,176 @@ fn strict_input_contract() {
         json!(["MISSING_EVIDENCE", "REPORT_MISMATCH"])
     );
 }
+
+#[test]
+fn recorded_draw_is_part_of_the_setup() {
+    let mut r: Value = serde_json::from_str(include_str!("../examples/draw.json")).unwrap();
+    let observed = r.clone();
+    let a = count(&r);
+    assert_eq!(a["scores"], json!([8, 8, 2]));
+    assert_eq!(a["preferences"], json!([1, 1, 0]));
+    assert_eq!(a["winner"], "Muffin");
+    assert_eq!(a["runoff_tiebreak"], "LOT_ORDER");
+    assert!(a.get("scoring_tiebreak").is_none());
+    check(&r, &a, &r, "VERIFIED");
+    let mut lie = a.clone();
+    lie["runoff_tiebreak"] = json!("COLUMN_ORDER");
+    assert_eq!(
+        check(&r, &lie, &r, "REJECTED")["reasons"],
+        json!(["REPORT_MISMATCH"])
+    );
+    r["setup"]["tie_policy"]["lot_order"] = json!(["Donut", "Bagel", "Muffin"]);
+    let b = count(&r);
+    assert_eq!(b["scores"], a["scores"]);
+    assert_eq!(b["finalists"], a["finalists"]);
+    assert_eq!(b["preferences"], a["preferences"]);
+    assert_eq!(b["winner"], "Bagel");
+    assert_eq!(
+        check(&r, &b, &observed, "REJECTED")["reasons"],
+        json!(["SETUP_MISMATCH"])
+    );
+    r["setup"]["tie_policy"] = json!({"rule":"STAR"});
+    let c = count(&r);
+    assert_eq!(c["winner"], "Bagel");
+    assert_eq!(c["runoff_tiebreak"], "COLUMN_ORDER");
+    check(&r, &c, &r, "VERIFIED");
+    assert_eq!(
+        check(&r, &b, &r, "REJECTED")["reasons"],
+        json!(["REPORT_MISMATCH"])
+    );
+}
+
+#[test]
+fn reject_invalid_setup_even_without_a_tie() {
+    let mut r = case("base");
+    for ids in [
+        json!([]),
+        json!(["B", "A"]),
+        json!(["B", "B", "A"]),
+        json!(["B", "A", "D"]),
+        json!(["A", "B", "C", "D"]),
+    ] {
+        r["setup"]["tie_policy"] = json!({"rule":"STAR","lot_order":ids});
+        assert_eq!(run(COUNT, &[&r], 2), "INVALID_LOT_ORDER");
+    }
+    for policy in [
+        Value::Null,
+        json!({"rule":"STAR","lot_order":null}),
+        json!({"rule":"STOP","lot_order":["A","B","C"]}),
+        json!({"rule":"UNKNOWN"}),
+        json!({"rule":"STAR","order":[]}),
+    ] {
+        r["setup"]["tie_policy"] = policy;
+        run(COUNT, &[&r], 2);
+    }
+}
+
+#[test]
+fn explicit_stop_and_star() {
+    let mut r = case("scored_runoff_tie");
+    r["setup"]["tie_policy"] = json!({"rule":"STOP"});
+    let stopped = count(&r);
+    assert_eq!(stopped["status"], "UNRESOLVED_TIE");
+    assert!(stopped["winner"].is_null());
+    check(&r, &stopped, &r, "VERIFIED");
+    r["setup"]["tie_policy"] = json!({"rule":"STAR","lot_order":["B","A","C"]});
+    let resolved = count(&r);
+    assert_eq!(resolved["winner"], "A");
+    assert_eq!(resolved["runoff_tiebreak"], "TOTAL_STARS");
+    check(&r, &resolved, &r, "VERIFIED");
+    r["attempts"] = json!([]);
+    let empty = count(&r);
+    assert_eq!(empty["status"], "NO_BALLOTS");
+    assert!(empty["winner"].is_null());
+    check(&r, &empty, &r, "VERIFIED");
+}
+
+#[test]
+fn only_tied_candidates_compete_for_remaining_places() {
+    for (rows, pair, scoring, runoff, winner) in [
+        // A has the first spot. B beats C 2–1 despite fewer fives.
+        (
+            json!([[5, 3, 1], [5, 3, 1], [5, 1, 5]]),
+            json!(["A", "B"]),
+            json!("HEAD_TO_HEAD"),
+            Value::Null,
+            "A",
+        ),
+        // B and C split 1–1, then B has the only five.
+        (
+            json!([[5, 5, 1], [5, 0, 4]]),
+            json!(["A", "B"]),
+            json!("FIVE_STAR_RATINGS"),
+            Value::Null,
+            "A",
+        ),
+        // Both finalists tied with 5 stars each. A had the only five.
+        (
+            json!([[5, 1, 0], [0, 4, 0]]),
+            json!(["A", "B"]),
+            Value::Null,
+            json!("FIVE_STAR_RATINGS"),
+            "A",
+        ),
+        // All four tie at 11. D has two fives but lost all three matchups.
+        (
+            json!([
+                [0, 0, 0, 5],
+                [0, 0, 0, 5],
+                [5, 4, 2, 1],
+                [2, 5, 4, 0],
+                [4, 2, 5, 0]
+            ]),
+            json!(["C", "B"]),
+            json!("LOT_ORDER"),
+            Value::Null,
+            "B",
+        ),
+        // A beats each rival 2–1. Only the other three need the draw.
+        (
+            json!([[4, 3, 3, 3], [4, 3, 3, 3], [0, 2, 2, 2]]),
+            json!(["A", "D"]),
+            json!("LOT_ORDER"),
+            Value::Null,
+            "A",
+        ),
+        // All matchups split. A keeps the spot earned with the only five.
+        (
+            json!([[5, 4, 4, 4], [1, 2, 2, 2]]),
+            json!(["A", "D"]),
+            json!("LOT_ORDER"),
+            json!("FIVE_STAR_RATINGS"),
+            "A",
+        ),
+        // Two places and then the runoff need the same saved priority.
+        (
+            json!([[0, 0, 0]]),
+            json!(["C", "B"]),
+            json!("LOT_ORDER"),
+            json!("LOT_ORDER"),
+            "C",
+        ),
+    ] {
+        let names = &["A", "B", "C", "D"][..rows[0].as_array().unwrap().len()];
+        let order: Vec<_> = names.iter().rev().collect();
+        let mut attempts: Vec<_> = rows
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+            .map(|(i, row)| json!({"id":i.to_string(),"scores":row,"state":"CAST"}))
+            .collect();
+        for state in ["CHALLENGED", "ABANDONED"] {
+            let mut scores = vec![0; names.len()];
+            scores[1] = 5;
+            attempts.push(json!({"id":state,"scores":scores,"state":state}));
+        }
+        let r = json!({"setup":{"election":"practice","candidates":names,"tie_policy":{"rule":"STAR","lot_order":order}},"attempts":attempts});
+        let report = count(&r);
+        assert_eq!(report["finalists"], pair);
+        assert_eq!(report["scoring_tiebreak"], scoring);
+        assert_eq!(report["runoff_tiebreak"], runoff);
+        assert_eq!(report["winner"], winner);
+        check(&r, &report, &r, "VERIFIED");
+    }
+}

@@ -57,7 +57,7 @@ The practice reports follow the [STAR Voting Library’s guide](https://masiarek
 
 - **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Each head-to-head win counts once. A tied matchup gives neither choice a win. Keep any spots already earned.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.
-- **Still tied in either round?** Count ballots awarding exactly 5 stars to each remaining choice. If that also ties, use the original recorded draw, called the lot order. The Lab keeps the same order after edits and Undo. In Breakfast, Toast and Eggs split their matchup 1–1 with one equal rating. Neither received a 5. Toast comes first in the draw and Waffles beats Toast 3–0.
+- **Still tied in either round?** Count ballots awarding exactly 5 stars to each remaining choice. If that also ties, use the original recorded draw, called the lot order. Editing scores leaves that order unchanged. In Breakfast, Toast and Eggs split their matchup 1–1 with one equal rating. Neither received a 5. Toast comes first in the draw and Waffles beats Toast 3–0.
 
 [Try a two-ballot Lunch tie](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&example=tie). The ballots give Pizza, Tacos and Soup 5, 4, 0 and 4, 5, 3. Pizza and Tacos each get 9 stars, one runoff vote and one five-star rating. Pizza wins by lot. Lower Pizza’s second rating to 3. The votes still tie 1–1, and Tacos wins on total stars, 9–8.
 
@@ -65,7 +65,11 @@ The practice reports follow the [STAR Voting Library’s guide](https://masiarek
 
 [Replay the Bakery draw](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Bagel and Muffin tie 1–1 with 8 stars and one five-star rating each. The draw lists Donut, Bagel, Muffin in that order. Donut has 2 stars and misses the runoff. The report highlights the order among the tied choices alone. Choose **Bagel wins by lot** to see the complete draw and each step. Lower Bagel’s second score to 2 and Muffin wins on total stars, 8–7.
 
-**Where the rules differ.** The Lab uses the [Library’s count](https://github.com/masiarek/star-voting-library/blob/fdab10fc27c9def04d622d36af7821732a3c9d35/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L1543) and the saved priority list from each [original example’s export](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). Under the [draft stop rule](../QUESTIONS.md#q-03), the Phase 1 Rust counter still returns `UNRESOLVED_TIE` for a tie across the finalist cutoff or in the runoff. The verifier checks the same rule. The practice result leaves that record intact. A real election’s tie policy remains an open decision.
+**Try a different draw.** Open **Tiebreak settings** below the [Bakery ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Under **Second**, choose Muffin. The Lab swaps Muffin and Bagel in the draw. Muffin now wins with the same two ballots, the same 8–8 star totals and the same 1–1 runoff. **Undo** reverses the swap. **Restore scenario settings** keeps any scores you edited.
+
+**Where the order comes from.** Each lesson starts with the [example’s saved draw](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). With no draw, the [Python Library’s practice fallback](https://github.com/masiarek/star-voting-library/blob/3f361de18fe4112aafca9dee282575c9eb4afca6/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L134-L159) uses the leftmost tied choice on the ballot. The Lab labels that option **Use ballot column order**. It performs no random draw. **Stop at an unresolved tie** lets you try the [draft stop rule](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html).
+
+The [Rust counter](https://github.com/masiarek/star-secure-spec/blob/main/phase1/src/bin/tally/mod.rs) reads the [election settings](#election-settings) and reports which step decided each tie. The [verifier](https://github.com/masiarek/star-secure-spec/blob/main/phase1/src/bin/verify.rs) recomputes both rounds separately. Neither program can show that a supplied order came from a fair draw. A real election’s tie rule remains open for review.
 
 ### Reading the reports
 
@@ -75,9 +79,9 @@ The Lab opens with the **Text report** beside the practice ballots. On a small s
 
 **Add ballot** starts a row with zeros. **Add random ballot** independently picks a whole number from 0 to 5 for each choice. All six scores are equally likely. A ballot can give several choices the same score, even all zeros. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
 
-Copy the page address to share the current scenario and view. Opening the link starts with the original ballots. Use **Download .txt** to keep a count that includes your edits.
+Copy the page address to share the current scenario and view. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits.
 
-The **BetterVoting results** and **Larry Hastings report** links appear together only when every ballot matches the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring both links back.
+The **BetterVoting results** and **Larry Hastings report** links appear together only when the ballots and tie settings match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring both links back.
 
 | Choose | What you can inspect |
 |---|---|
@@ -95,7 +99,7 @@ The **BetterVoting results** and **Larry Hastings report** links appear together
 
 In the **preference matrix**, find the Vanilla row and Chocolate column. The entry **3–0–2** means three ballots scored Vanilla higher, zero scored both equally and two scored Chocolate higher. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. [See the full Dessert calculation](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=advanced).
 
-**What runs where?** The Rust counter supplies the draft count. If it stops at a tie, the browser shows the additional teaching steps from the synthetic scores, including a runoff if needed. The browser also calculates the method comparisons. These include Approval (3–5 stars) and Plurality (choose the unique highest score, with all-zero rows abstaining). Tied favorites leave the single choice unknown. The matrix marks the two practice finalists. Its other cells show how the same ballots compare each pair.
+**What runs where?** Rust counts both rounds, including tiebreaks, in your browser. The page uses the scores to explain the steps Rust reports. The browser also calculates the method comparisons. These include Approval (3–5 stars) and Plurality (choose the unique highest score, with all-zero rows abstaining). Tied favorites leave the single choice unknown. The matrix marks the two practice finalists. Its other cells show how the same ballots compare each pair.
 
 Thank you to Larry Hastings for creating [starvote](https://github.com/larryhastings/starvote). Its round-by-round output inspired the Lab’s live text report. The **Larry Hastings report** link opens the [Library’s adaptation](https://github.com/masiarek/star-voting-library/blob/fdab10fc27c9def04d622d36af7821732a3c9d35/STARVote_LH_tabulation_engine/FORK_NOTES.md), which adds its own tables and formatting.
 
@@ -119,7 +123,7 @@ undo
 demo
 ```
 
-The CLI uses A for Vanilla, B for Chocolate and C for Mint in the built-in example. Each added ballot prefers B to A. The first brings B level with A at 3–3. The second puts B ahead 4–3. Undo returns to the tie. The list explains which finalist each cast ballot favors and labels excluded attempts.
+The CLI uses A for Vanilla, B for Chocolate and C for Mint in the built-in example. Each added ballot prefers B to A. The first ties the runoff 3–3. B wins on total stars, 23–15. The second puts B ahead 4–3. Undo returns to the 3–3 runoff decided on stars. The list explains which finalist each cast ballot favors and labels excluded attempts.
 
 Try your own contest. Each row needs one score per candidate, in the order shown. New ballots receive IDs such as P1.
 
@@ -137,6 +141,29 @@ quit
 ```
 
 Use **help** to see all commands. **undo** reverses the last successful change, including a load or reset. Quitting discards unsaved edits. Save creates a new file and refuses to overwrite an existing path. To resume, use `load practice.json` or start with `cargo run --locked --bin play -- practice.json`. A saved record works with the batch counter below. It contains no independent evidence.
+
+## Election settings
+
+New practice elections use the [STAR tie rules](#how-the-lab-breaks-ties). Set a draw before entering scores. Read the names from first drawn to last. The Lab and command line keep ballot columns in their original order.
+
+```text
+new Bagel Muffin Donut
+ties star Donut Muffin Bagel
+5 3 1
+3 5 1
+```
+
+Muffin wins by lot. Donut comes first in the draw but misses the runoff with 2 stars. Muffin precedes Bagel among the two tied finalists. [Download this practice record](examples/draw.json) and run `target/debug/count examples/draw.json` to see the same result.
+
+| Before entering a ballot | Value of `setup.tie_policy` in the saved record | Effect |
+|---|---|---|
+| `ties star` (new election default) | `{"rule":"STAR"}` | Apply STAR. If all other tests tie, use ballot column order. |
+| `ties star Donut Muffin Bagel` | `{"rule":"STAR","lot_order":["Donut","Muffin","Bagel"]}` | Use the supplied draw as the last step in either round. |
+| `ties stop` | `{"rule":"STOP"}` | Stop at a tie across the finalist cutoff or in the runoff. |
+
+The list must include every candidate ID exactly once, even if only two tie. An empty, partial or repeated list or an unknown name fails validation. The command line checks these settings before accepting a change. The browser lets you compare alternate settings on a copy of the same practice scores.
+
+Records saved before this option existed omit `tie_policy`. They retain the [original stop rule](../FSD.md#fr-04-6), including the ten published examples. Opening an existing record never adds a draw or changes its rule.
 
 ## Try a count and a challenge
 
@@ -166,10 +193,10 @@ The first review lacks evidence and returns INCOMPLETE. The second detects the a
 
 Use the [JSON Schema](schema.json) for the shape of each file. This experimental version is selected by the program revision. Keep the files and programs from the same revision together. Each file is limited to 4 MiB. Use regular files and integer literals for all numeric fields. JSON Schema considers 1.0 an integer. Both the format checker and Rust enforce the stricter spelling 1 before evaluating the scores. Scores outside the signed 64-bit input representation fail parsing. Representable integers outside 0–5 give SCORE_RANGE. Duplicate keys and unknown fields fail input validation.
 
-- **Record.** Supply one immutable setup with an election ID and ordered candidate IDs. Every attempt has a unique ID, state and one explicit score per candidate in setup order. IDs use 1–64 ASCII letters, digits, underscores or hyphens. Counts, ID uniqueness and score lengths are checked in Rust. An empty array of attempts is allowed.
-- **Report.** The setup travels with the count. Totals follow setup order. Exactly two tied leaders advance in setup order. Finalists and preferences are null when there is no runoff. The winner is null for either tie or an empty cast set.
+- **Record.** Supply one immutable setup with an election ID, ordered candidate IDs and the [tie policy](#election-settings) for new records. Every attempt has a unique ID, state and one explicit score per candidate in setup order. IDs use 1–64 ASCII letters, digits, underscores or hyphens. Counts, ID uniqueness and score lengths are checked in Rust. An empty array of attempts is allowed.
+- **Report.** The setup travels with the count. Totals follow setup order. Exactly two tied leaders advance in setup order. Finalists and preferences are null when there is no runoff. The winner is null when the stop rule leaves a tie open or no ballots were cast. A resolved tie adds `scoring_tiebreak` or `runoff_tiebreak`, or both. Each field names the decisive step. `HEAD_TO_HEAD` counts matchups won and `TOTAL_STARS` compares star totals. Either round may reach `FIVE_STAR_RATINGS`, `LOT_ORDER` or `COLUMN_ORDER`.
 - **Evidence.** The teaching fixture wraps a second record in `observed`. It models an outside observer with the same setup and all attempt IDs, dispositions and scores. Compare by ID regardless of row order. Never use this plaintext exercise as an operational witness protocol. The example repeats the synthetic inputs to illustrate agreement. Neither program establishes where the observations came from.
-- **Review.** Compare the entire report with a fresh count. The verifier checks the supplied record against the observations separately. A different setup, a witnessed attempt absent from the record or a conflicting row gives SETUP_MISMATCH, OMITTED_ATTEMPT or CONTRADICTORY_ATTEMPT. Include REPORT_MISMATCH for any count report difference and MISSING_EVIDENCE for an absent evidence argument or unwitnessed row. List all applicable reason codes alphabetically, once each. Contradictions take precedence. Paper is NOT_APPLICABLE. VERIFIED means agreement on these synthetic inputs only.
+- **Review.** Compare the entire report with a fresh count. The verifier checks the supplied record against the observations separately. A different setup (including a different draw), a witnessed attempt absent from the record or a conflicting row gives SETUP_MISMATCH, OMITTED_ATTEMPT or CONTRADICTORY_ATTEMPT. Include REPORT_MISMATCH for any count report difference and MISSING_EVIDENCE for an absent evidence argument or unwitnessed row. List all applicable reason codes alphabetically, once each. Contradictions take precedence. Paper is NOT_APPLICABLE. VERIFIED means agreement on these synthetic inputs only.
 - **Exit codes.** Zero means a successful count or VERIFIED. One means INCOMPLETE or REJECTED. Two means a usage, file or input error with no result. Omit the optional argument to model missing evidence. An explicitly supplied unreadable file is an input error. Invalid IDs, duplicate IDs, out-of-range scores, wrong lengths and size limits fail before counting. Structurally readable but false report values are checked by recomputation.
 
 ## Reproduce the checks
@@ -192,5 +219,7 @@ The [Gate 1 scope](../GATES.md#gate-1) covers only these plaintext portions. Eac
 | `src/bin/count.rs`, `src/bin/play.rs` and `src/bin/tally/mod.rs` | FR-04.2 through FR-04.11, arithmetic of SEC-003 | published_counts, boundaries, explicit_zero_and_invalid_inputs and the play integration suite · FT-09, FT-11, FT-12, FT-21 and FT-30 |
 | `src/bin/verify.rs` recount | FR-04.2 through FR-04.11, FR-05.1, SEC-003 and SEC-016 report checks | published_counts, changed_reports and walkthrough_and_wire_shape · AT-03, AT-03a, AT-03b, AT-03c and FT-21 |
 | `src/bin/verify.rs` evidence comparison | FR-05.2 through FR-05.4 and SEC-018 simulation | independent_dispositions_and_precedence and strict_input_contract · FT-14 and AT-18 |
+
+The additional practice cases `explicit_stop_and_star`, `recorded_draw_is_part_of_the_setup`, `reject_invalid_setup_even_without_a_tie` and `only_tied_candidates_compete_for_remaining_places` explore [Q-03](../QUESTIONS.md#q-03). The decision on FT-12 remains open.
 
 The two programs share the input types, parser and validation. A second reviewer should check for mistakes common to both. Real acceptance evidence, cryptographic verification and paper comparisons remain outside these tests.

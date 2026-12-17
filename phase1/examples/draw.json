@@ -1,0 +1,14 @@
+{
+  "setup": {
+    "election": "practice-draw",
+    "candidates": ["Bagel", "Muffin", "Donut"],
+    "tie_policy": {
+      "rule": "STAR",
+      "lot_order": ["Donut", "Muffin", "Bagel"]
+    }
+  },
+  "attempts": [
+    {"id": "P1", "state": "CAST", "scores": [5, 3, 1]},
+    {"id": "P2", "state": "CAST", "scores": [3, 5, 1]}
+  ]
+}
