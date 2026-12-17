@@ -35,6 +35,8 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 | Approval | Check Vanilla and Chocolate if 3 or more stars mean approval | Chocolate wins 4–3. With a cutoff of 5 stars, Vanilla would win 3–2. |
 | Plurality | Choose their single favorite, Vanilla | Vanilla wins 3–2. |
 
+Check the [original five ballots and all three counts](https://masiarek.github.io/star-voting-library/method_comparisons/ice_cream/index.html) against [BetterVoting BV2307](https://bettervoting.com/qfd68v/results). The three races appear in the same order as the table. Public votes can change the live results.
+
 **[Why say RCV-IRV?](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html)** In the U.S., “ranked choice voting” (RCV) often refers to instant runoff voting (IRV). The same label can cover different counts. [Portland, Oregon](https://www.portland.gov/vote/ranked-choice-voting-rcv/single-winner-vs-multi-winner-rcv) calls both its single-winner mayoral election and its multi-winner council elections RCV.
 
 In this Lab, Ranked Robin and RCV-IRV both use voters’ order of preference. Ranked Robin compares every pair. RCV-IRV eliminates the candidate with the fewest first choices in each round until someone has a majority of active votes. STAR voters give scores. The last example shows what happens when **scores change and the order stays the same**.

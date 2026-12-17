@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
 import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=16';
-import {connectComparison} from './compare-view.mjs?v=3';
+import {connectComparison} from './compare-view.mjs?v=4';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
 import {practiceCount} from './tiebreaks.mjs?v=2';
 

@@ -1,5 +1,5 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
-import {otherCounts} from './compare-view.mjs';
+import {icecream, otherCounts} from './compare-view.mjs';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
@@ -222,9 +222,12 @@ assert.deepEqual(sequence,Object.keys(examples));
 assert.equal(sequence[0],'snacks');
 assert.equal(sequence.at(-1),'empty');
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
-// The public demonstrations in the guide must match the menu, including empty Bakery.
+// The three-method comparison has its own election. The remaining public
+// demonstrations must match the STAR menu, including empty Bakery.
 const readme = readFileSync(new URL('../README.md',import.meta.url),'utf8');
-const publicResults = [...readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\.com\/([a-z0-9]+)\/results\)/g)];
+const [threeMethods,...publicResults] = readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\.com\/([a-z0-9]+)\/results\)/g);
+assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
+assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
   Object.values(examples).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
 assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length);
@@ -421,12 +424,12 @@ assert.equal(instantRunoff(nine.names,[[5,3,3],[0,5,1],[0,5,0]]).winner,'Beth');
 assert.deepEqual(rankedRobin(nine.names,[[5,5,0]]).scores,[1.5,1.5,0]);
 assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
 const iceText = checkPractice('surprise').text;
-const iceCase = examples.surprise;
-const starterCounts = comparisons(demo('surprise'),iceCase.rows);
-assert.deepEqual(iceCase.rows.slice(1,3),[[5,4,1],[5,4,1]]);
+assert.deepEqual(icecream.rows,examples.surprise.rows);
+const starterCounts = comparisons(demo('surprise'),icecream.rows);
+assert.deepEqual(icecream.rows.slice(1,3),[[5,4,1],[5,4,1]]);
 assert.deepEqual(starterCounts.totals,[['Vanilla',15,3,3],['Chocolate',18,4,2],['Mint',6,0,0]]);
 assert.deepEqual(starterCounts.alternatives,{Score:'Chocolate',Approval:'Chocolate',Plurality:'Vanilla'});
-assert.deepEqual(iceCase.names.map((_,i)=>iceCase.rows.filter(row=>row[i]===5).length),[3,2,0]);
+assert.deepEqual(icecream.names.map((_,i)=>icecream.rows.filter(row=>row[i]===5).length),[3,2,0]);
 assert.match(iceText,/\[Runoff reversal\]\nChocolate earned 18 stars and Vanilla earned 15 stars.*Vanilla won the runoff 3 to 2/);
 assert.match(iceText,/\[Different winners · estimates\]\nSTAR · Vanilla wins.*\nApproval .*Chocolate wins with 4 approvals to 3 for Vanilla/);
 assert.doesNotMatch(iceText,/Plurality|Ranked Robin|RCV-IRV|instant runoff/i);
