@@ -24,9 +24,9 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 
 [See who checks each step](#election-checks) · [Check the automatic runoff](#runoff-checks) · [Read the user stories](../requirements/STORIES.md)
 
-**Where did the five steps come from?** [Condorcet.Vote’s guide for organizers](https://condorcet.vote/en/how-it-works#creer) follows a vote from setup through invitations to publication. We borrowed that sequence. Here the club uses STAR scores and an automatic runoff to choose one winner.
-
 **What can I verify today?** [Compare the voting booth, ballot box and public count](../ABOUT.md#polling-place) with the checks in STAR Secure. [Phase 1](../GATES.md#gate-1) lets you recount invented ballots and check a report against sample records. Invitations, opening and closing are design exercises. A live vote would start fresh, with all practice votes left out.
+
+Thank you to the [Condorcet.Vote team](https://condorcet.vote/en/how-it-works#creer) for the five steps in their organizer guide. Here the club uses STAR scores and an automatic runoff to choose one winner.
 
 <a id="first-visit"></a>
 ## The organizer’s first visit
@@ -47,7 +47,7 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 <a id="passkey"></a>
 ### What happens when an officer uses a passkey?
 
-Imagine an officer returning to Oak Club. [Pocket ID](https://pocket-id.org/docs/introduction) is one example of an [OpenID Connect provider](../GLOSSARY.md#oidc), a service that can confirm which account signed in. A **passkey** lets a device prove control of that account when the officer unlocks it. This design exercise assumes a future STAR Secure server and a provider the club has already approved.
+Imagine an Oak Club officer using the club’s usual sign-in. A **passkey** lets the officer prove control of an account by unlocking a device. The club’s [identity provider](../GLOSSARY.md#oidc) is the service that confirms which account signed in. This exercise assumes a future STAR Secure server and [a provider already approved for the club](../help/provider-setup.md).
 
 | Step | Who communicates | What crosses the boundary |
 |---|---|---|
@@ -59,7 +59,9 @@ Imagine an officer returning to Oak Club. [Pocket ID](https://pocket-id.org/docs
 
 **Try two failures.** The browser reaches the provider but the STAR Secure server cannot. The exchange cannot finish, so the officer stays signed out. Now let the exchange succeed after the club has revoked the officer’s role. The account is recognized, but the club’s controls stay unavailable.
 
-**Still open.** Who can restore access after a lost passkey? How is a changed provider approved? See [Q-36](../QUESTIONS.md#organizer-sign-in), [the provider setup example](https://condorcet.vote/en/oidc-sign-in), [the standard code flow](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowSteps) and [current guidance on binding the code to the request](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1). This walkthrough selects no provider, deploys no service and issues no voting credentials.
+**Still open.** Who can restore access after a lost passkey? How would the club approve a replacement provider? See [the STAR Secure provider setup guide](../help/provider-setup.md#setup) and [the open questions for organizers](../QUESTIONS.md#organizer-sign-in). This exercise issues no voting credentials.
+
+**Further reading.** [Pocket ID](https://pocket-id.org/docs/introduction) illustrates passkey sign-in. For the technical details, see [the OpenID Connect code flow](https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowSteps) and [how to bind the code to the request](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1).
 
 <a id="election-checks"></a>
 ## What to check at each step

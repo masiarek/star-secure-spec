@@ -5,13 +5,13 @@ Under the [two research profiles](FSD.md#scope), paper, polling-place and manage
 Each question names an assumption in this draft, says why it may be wrong, and proposes an answer.
 A proposal is a recommendation for review, not a decision.
 When a question is decided, move the answer into the requirement it affects and record the decision here under the question.
-Keep Q IDs stable.
+Keep Q IDs stable. [See the design examples and acknowledgments](#design-sources).
 
 | Area | Questions |
 |---|---|
 | Records and audit | [Q-01](#q-01) Which record wins · [Q-02](#q-02) Who marks the paper · [Q-09](#q-09) Which audit |
 | Encrypted runoff | [Q-21](#q-21) Can the second round be verified without opening individual scores? |
-| Future scope | [Q-34](#q-34) Bloc STAR and multiple seats · [Q-36](#q-36) Organizations and administrators |
+| Future scope | [Q-34](#q-34) Bloc STAR and multiple seats · [Q-36](#q-36) Organizations and administrators · [Provider setup](help/provider-setup.md) |
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
 | Voter flow | [Q-38](#q-38) Ballot access · [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
@@ -262,7 +262,7 @@ Independent reviewers need the evidence authorized for their role. Keep unresolv
 <a id="disclosure-review"></a>
 #### What should “Publish results” do?
 
-[BetterVoting issue 500](https://github.com/Equal-Vote/bettervoting/issues/500) suggests one control and time for review after voting ends. Keep the simple action. Explain its effect before asking for confirmation.
+Offer one **Publish results** action after review. Show exactly what will become public before asking for confirmation.
 
 - **During voting**, disable publication. Apply the same limits to direct requests, downloads and reports. Hiding a button leaves other routes to the data.
 - **During review**, show “Voting closed · Review in progress.” Reviewers check the frozen record and independent evidence under [FR-05](FSD.md#fr-05). Administrators have no standing permission to read individual scores, even in a CSV with names removed.
@@ -272,7 +272,7 @@ Independent reviewers need the evidence authorized for their role. Keep unresolv
 
 #### Can an audit preserve ballot secrecy?
 
-[BetterVoting issue 499](https://github.com/Equal-Vote/bettervoting/issues/499) raises the possibility of contacting voters about specific ballots. Keep eligibility and participation checks separate from checking the encrypted count. An auditor may investigate a discrepancy without obtaining a list linking names to scores. Asking a voter to confirm their choices would defeat the secrecy goal.
+Keep eligibility and participation checks separate from checking the encrypted count. An auditor may investigate a discrepancy without obtaining a list linking names to scores. Asking a voter to confirm their choices would defeat the secrecy goal.
 
 [EZ Vote’s options](https://www.ezvoteonline.com/M/Security-Options/) illustrate why these questions belong on separate lines. An organizer might see who participated and when while individual choices stay hidden. Delaying a ballot download until closing still exposes individual ballots. Showing only a winner leaves a different question open. What evidence lets an observer independently check that winner?
 
@@ -457,7 +457,7 @@ Without a target, Q-01, Q-03, Q-08, Q-11 and Q-13 cannot be settled.
 <a id="terms-of-use"></a>
 ### Which terms apply when voting is already open?
 
-[Condorcet.Vote’s terms](https://condorcet.vote/en/terms-of-use) (7 December 2026) keep later amendments from changing an election already open for voting. Try that idea in a future hosted service.
+**Proposed for review.** Keep the terms in effect when voting opened available for that election. Let voters see which version applies even if the service later updates its terms.
 
 **Exercise.** Oak Hill opens under terms A. The service publishes B with a shorter dispute window. Can a voter still find the dated copy of A and the original [dispute procedure](FSD.md#fr-09)? A new election should show B. Neither update should silently alter the [frozen election rules](FSD.md#fr-01).
 
@@ -660,7 +660,7 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 <a id="hybrid-voting"></a>
 ### Can someone vote online or in person in the same contest?
 
-[BetterVoting issue 515](https://github.com/Equal-Vote/bettervoting/issues/515) proposes both channels. [Issue 723](https://github.com/Equal-Vote/bettervoting/issues/723) discusses importing ballots. Importing a file alone cannot establish which ballots belong in the count. The [current draft](FSD.md#scope) requires one profile per election. This is a future research exercise.
+The [current draft](FSD.md#scope) requires one profile per election. Combining the two channels is a future research exercise. Importing a file alone cannot establish which ballots belong in the count.
 
 **One voting right across both channels.** A member submits online, loses the confirmation and comes to the polling place. Can independent evidence distinguish an accepted ballot from a failed attempt? A confirmed cast consumes the entitlement. If the outcome is uncertain, preserve the claim for review without counting a second ballot or silently dropping the first. Repeat with simultaneous attempts, a disconnected polling place and a repeated import. Keep the eligibility decision separate from the voter’s choices.
 
@@ -681,7 +681,7 @@ The online group alone would send Chocolate and Mint to a runoff. Add the scores
 
 **User story.** As an HOA board member, I want a successor to administer our next election without sharing a former officer’s login or losing the evidence from our last election.
 
-**Origin.** [BetterVoting issue 493](https://github.com/Equal-Vote/bettervoting/issues/493) proposes a default organization per user and later support for several organizations. It is a design comparison. Secure STAR has no dependency on its schema or release plan.
+[Try the organizer’s first visit](testing/BPML.md#first-visit) · [Use the association’s sign-in](#organizer-sign-in) · [STAR Secure provider setup guide](help/provider-setup.md)
 
 **Proposed minimum.** Give each election one accountable organization and a stable election ID. Record who may take which action, for which election and for how long. Preserve that history separately from ballots. Changing officers must leave the frozen election context, public evidence and verification results intact. Apply [independent approval](FSD.md#sec-007) to changes of authority. Leave the recovery authority and evidence required for a handover open for review.
 
@@ -704,19 +704,19 @@ The online group alone would send Chocolate and Mint to a runoff. Add the scores
 3. **Check your answer.** Election 4 is Live and Open. Election 5 is a closed Test. In this example, sharing the newest election by mistake would send members to the rehearsal. Check the organization, mode and status before sending invitations.
 4. **Plan a fresh draft.** [See what you can reuse](ROADMAP.md#rehearsal) after a rehearsal. No invitation is sent during this walkthrough.
 
-**Future demo proposal.** [BetterVoting issue 496](https://github.com/Equal-Vote/bettervoting/issues/496) and [issue 872](https://github.com/Equal-Vote/bettervoting/issues/872) ask how to earn trust before registration. Offer each visitor a fresh local example with an editable title, closing time and ballot preview. Explain up front that resetting or reloading discards edits. Avoid shared demo accounts. Check that a second visitor starts with the original example and that neither visitor can send messages or change a saved election.
+**Future demo proposal.** Offer each visitor a fresh local example with an editable title, closing time and ballot preview. Explain up front that resetting or reloading discards edits. Avoid shared demo accounts. Check that a second visitor starts with the original example and that neither visitor can send messages or change a saved election.
 
 <a id="administrator-registration"></a>
 ### How does a new administrator get started?
 
-[Walk through a first visit](testing/BPML.md#first-visit) with two fictional club officers. The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
+[Walk through a first visit](testing/BPML.md#first-visit) with two fictional club officers. For a future hosted service, offer three choices on the first page.
 
 - [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
 - **Sign in** to return to [elections you manage](#managed-elections).
 
 <a id="direct-signup"></a>
-**Which sign-up link can I share?** [BetterVoting issue 525](https://github.com/Equal-Vote/bettervoting/issues/525) suggests a permanent address for registration. In a future service, use the same public path, such as `/signup`, for the home page button, help articles and printed QR codes. This example path has no registration service behind it today.
+**Which sign-up link can I share?** In a future service, use the same public path, such as `/signup`, for the home page button, help articles and printed QR codes. This example path has no registration service behind it today.
 
 > **Create an administrator account**
 >
@@ -733,22 +733,22 @@ Give the organization a permanent internal ID that survives a change of officers
 <a id="organizer-sign-in"></a>
 ### Can an organizer use the association’s sign-in?
 
-[Condorcet.Vote](https://condorcet.vote/sso/oidc) uses the domain after the @ sign to find an organization’s sign-in service. [OpenID Connect (OIDC)](GLOSSARY.md#oidc) lets that service confirm which account signed in. The domain only suggests where to sign in. Check the officer’s [current role](#active-account) for this election before each privileged action.
+**Proposed for a future service.** An Oak Club officer could use the club’s existing sign-in if the club has approved the service that checks the account. That service is called an **identity provider**. With [OpenID Connect (OIDC)](GLOSSARY.md#oidc), it could confirm which account signed in. STAR Secure would check the officer’s [current role](#active-account) for this election before each restricted action.
 
-**How does the site find a provider?** [Condorcet.Vote’s provider setup guide](https://condorcet.vote/en/oidc-sign-in) covers organizer accounts. It provides a useful comparison for the [first sign-in exercise](testing/BPML.md#first-visit). In [Condorcet.Vote’s self-service OpenID Connect example](https://condorcet.vote/en/blog/self-service-oidc-sign-with-webfinger), the organization uses [WebFinger](https://openid.net/specs/openid-connect-discovery-1_0.html#IssuerDiscovery) to publish the address of its sign-in service. Try a domain that changes its answer after setup. Which reviewer should confirm the replacement, and what information would a lookup disclose?
+**How would STAR Secure find a provider?** For `lee@oak.example`, the part after the @ sign suggests where to look. STAR Secure would check for an approved connection to Oak Club. The [STAR Secure provider setup guide](help/provider-setup.md) walks through a match, an unknown domain and a proposed change of provider. It also explains [what an online lookup could disclose](help/provider-setup.md#webfinger).
 
-**Proposed walkthrough.** Route only to a preapproved provider. If none is configured, offer help or an already approved alternative without revealing whether an account exists. If the provider’s [response fails validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), deny access. Never lower the sign-in requirements to complete a request.
+Try the [first sign-in exercise](testing/BPML.md#first-visit). If no provider is approved, offer help or an already approved alternative without revealing whether an account exists. If the signed response fails validation, keep the officer signed out. Never lower the sign-in requirements to complete a request.
 
 See [the passkey walkthrough](testing/BPML.md#passkey) for what the browser carries, what the two services exchange directly and how an officer can sign in successfully yet lack permission.
 
-**Try changing officers.** A new treasurer inherits the mailbox. The [provider and its account identifier](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) distinguish accounts even when an address is reused. Never transfer permissions based on matching email alone. Remove the former treasurer’s role and retry from an existing session. Then have the same officer sign in two ways to request and approve closure. [AT-07](TESTS.md#at-07) still needs two people.
+**Try changing officers.** A new treasurer inherits the mailbox. [Check the handover](help/provider-setup.md#handover) before assigning a role. Never transfer permissions based on matching email alone. Remove the former treasurer’s role and retry from an existing session. Then have the same person sign in two ways to request and approve closure. [AT-07](TESTS.md#at-07) still needs two people.
 
-**Open.** Who approves providers, connects accounts, verifies distinct people and handles recovery? Keep organizer sign-in separate from [voter access](#q-38). Keep account identifiers and sign-in tokens out of ballots, receipts and public records [to protect ballot secrecy](FSD.md#sec-001).
+**Open.** Who approves providers and replacements, connects accounts, verifies distinct people and handles recovery? Should a club be able to [publish its provider address](help/provider-setup.md#webfinger)? Keep organizer sign-in separate from [voter access](#q-38). Keep account identifiers and sign-in tokens out of ballots, receipts and public records [to protect ballot secrecy](FSD.md#sec-001).
 
 <a id="voter-contact"></a>
 ### Who answers voters’ questions?
 
-[BetterVoting issue 498](https://github.com/Equal-Vote/bettervoting/issues/498) asks where to set the **Primary contact for voters**. A voter who never received an invitation needs a way to find that contact too.
+Show a **Primary contact for voters** where even a voter who never received an invitation can find it.
 
 **Proposal.** Let the organization suggest a monitored mailbox and a public name such as “Oak Hill Election Committee.” Copy both into each new draft. Allow an authorized organizer to choose a different contact for that election, for example an independent committee handling a board election. Show the chosen contact in the notice preview and confirm someone can receive and answer a test message before scheduling notices. Never publish a private account address by default.
 
@@ -783,7 +783,7 @@ Answering questions grants no administrative rights. Route lost keys through [in
 <a id="support-options"></a>
 ### What support could an organizer request?
 
-[BetterVoting issue 529](https://github.com/Equal-Vote/bettervoting/issues/529) raises the question of larger or unusual elections. These service options are proposals. No paid plan or support commitment exists in this draft.
+For a large or unusual election, ask what help is available before setting a date. These service options are proposals. No paid plan or support commitment exists in this draft.
 
 | Option | What the organizer could expect | What to confirm before scheduling |
 |---|---|---|
@@ -854,7 +854,7 @@ These links are for research. Recheck terms with the chosen partner before publi
 <a id="managed-elections"></a>
 ### Which elections should appear under “Elections I manage”?
 
-[BetterVoting issue 482](https://github.com/Equal-Vote/bettervoting/issues/482) asks how temporary polls should appear after sign-in. For Secure STAR, keep anonymous poll recovery outside the baseline. The useful lesson is that creating an election, being invited to vote and currently managing it are three different relationships.
+Show elections the signed-in person currently has permission to manage. Creating an election, receiving a voter invitation and having an active management role are three different things. Anonymous poll recovery stays outside the proposed scope.
 
 **Proposed check.** Two HOA officers share a computer and network. Alex can manage the North election and has an invitation to vote in South. Blair manages South only.
 
@@ -888,7 +888,7 @@ Keep eligibility, ballot secrecy, candidate order, instruction confirmation, vot
 <a id="edit-profile"></a>
 ### How do I correct my name if the account page stalls?
 
-[BetterVoting issue 617](https://github.com/Equal-Vote/bettervoting/issues/617) documented an unexpected redirect to Keycloak and a profile page that kept loading. The issue was closed in February 2025. The proposed exercise below applies to any service that manages sign-in.
+First check whether STAR Secure or the club’s [sign-in provider](help/provider-setup.md) manages the name. Explain where the organizer will go before sending them to another site.
 
 **Administrator settings → My profile.** Show the first name, last name and chosen display name separately. Explain where each appears and who manages it. Offer **Edit** for locally managed fields. For a field managed elsewhere, identify the provider and destination domain before opening its page. Keep the dashboard available in the original tab and offer a correction contact for locked fields.
 
@@ -901,7 +901,7 @@ The choice of provider and which fields it manages remain open.
 <a id="active-account"></a>
 ### Which administrator is signed in?
 
-[BetterVoting issue 526](https://github.com/Equal-Vote/bettervoting/issues/526) asks how to recognize the active account. Before sending notices or publishing results, the administrator also needs to know which organization and election the action affects.
+Before sending notices or publishing results, the administrator needs to know which account is active and which organization and election the action affects.
 
 > **Alex Lee** · Oak Hill · Election administrator · **Sign out**
 
@@ -940,7 +940,7 @@ Apply current election permissions before building organization choices, search 
 <a id="title-sort"></a>
 #### Why did “With Voter IDs” appear before “aa20240301”?
 
-[BetterVoting issue 502](https://github.com/Equal-Vote/bettervoting/issues/502) illustrates what happens when uppercase letters sort ahead of lowercase letters. Keep newest first as the proposed default. When an administrator selects **Election title**, ignore capitalization while sorting and preserve the spelling on screen.
+Keep newest first as the proposed default. When an administrator selects **Election title**, ignore capitalization while sorting and preserve the spelling on screen.
 
 | Direction | Expected order for four example titles |
 |---|---|
@@ -963,7 +963,7 @@ Apply current election permissions before building organization choices, search 
 <a id="response-limit"></a>
 #### What does a limit of 42 measure?
 
-[BetterVoting issue 501](https://github.com/Equal-Vote/bettervoting/issues/501) proposes a “Voter Limit” for a shared link that accepts repeat submissions. Try this as a classroom exercise with invented responses. The current [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) runs locally and collects nothing.
+Count accepted responses. The same person could submit several. Try this as a classroom exercise with invented responses. The current [practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) runs locally and collects nothing.
 
 **Proposed wording for a shared demonstration**
 
@@ -989,8 +989,6 @@ Offer this choice only for a repeatable open-link exercise without a voter list.
 <a id="q-37"></a>
 ## Q-37 · When does voting start?
 
-**Origin.** [BetterVoting issue 324](https://github.com/Equal-Vote/bettervoting/issues/324) reported inconsistent date suggestions in Chrome and Safari. The issue closed when reviewers could no longer reproduce it in the new editor. Treat this as a regression scenario.
-
 **Proposed interaction.** Start a new scheduled election with empty dates. Selecting a time zone leaves both dates empty. After entry, show the local date, zone, UTC offset and corresponding UTC instant for both boundaries. Require review after a zone change. Reopening a saved draft on another device must preserve the chosen election schedule. A suggested date, the browser clock and a page refresh confer no permission to open voting.
 
 **Exercise.** In America/New_York, 8 March 2026 at 02:30 does not exist. On 1 November 2026 at 01:30 the administrator must distinguish UTC−04:00 (05:30 UTC) from UTC−05:00 (06:30 UTC). The two choices are an hour apart. See [FT-31](TESTS.md#ft-31).
@@ -1000,7 +998,7 @@ Offer this choice only for a repeatable open-link exercise without a voter list.
 <a id="scheduled-status"></a>
 ### Does finalizing an election start voting?
 
-**No.** Finalizing freezes the setup. **Scheduled** tells voters when voting is due to start. **Open** means voting has actually begun. [BetterVoting issue 497](https://github.com/Equal-Vote/bettervoting/issues/497) raised this distinction even where the confirmation text already reflected a future start.
+**No.** Finalizing freezes the setup. **Scheduled** tells voters when voting is due to start. **Open** means voting has actually begun.
 
 **Proposed dashboard walkthrough.** Follow one rehearsal on 1 November 2026 in New York using the two-hour window from [FT-31](TESTS.md#ft-31). The clock moves back during voting. Keep **Test** visible throughout.
 
@@ -1024,7 +1022,7 @@ These labels are a proposal for the [dashboard](#dashboard-filters). Keep [fundi
 <a id="copy-invitations"></a>
 ### I copied the election. Why did nobody receive an invitation?
 
-[BetterVoting issue 630](https://github.com/Equal-Vote/bettervoting/issues/630) asks to copy voter emails. In [issue 631](https://github.com/Equal-Vote/bettervoting/issues/631), the organizer reported five missing invitations even though the election was finalized. The second issue was closed through [pull request 633](https://github.com/Equal-Vote/bettervoting/pull/633). Treat these as two separate checks.
+Copying a draft and sending invitations are separate actions. Check whether the new election has an approved voter list, then check whether anyone scheduled and sent its notices.
 
 **Proposed copy confirmation**
 
@@ -1101,7 +1099,7 @@ Who may approve reuse and which delivery summaries may be shared remain open. Ke
 <a id="blank-roster-lines"></a>
 ### Why did four pasted addresses produce five voter rows?
 
-[BetterVoting issue 625](https://github.com/Equal-Vote/bettervoting/issues/625) showed an extra row with an empty email field. A trailing line break was suspected. Try this proposed check with an empty practice roster.
+An extra line break may look like an extra contact. Try this proposed check with an empty practice roster.
 
 1. Paste `voter01@example.invalid` through `voter04@example.invalid`, one per line. Repeat with a final Enter, then with blank lines and spaces between entries. Try both Unix and Windows line endings.
 2. Expect **4 contacts to review** each time. Trim surrounding whitespace and skip empty lines before assigning any IDs. Blank input alone should show zero contacts and disable **Add**. Previewing sends nothing and leaves the roster unchanged.
@@ -1129,8 +1127,6 @@ Who may approve reuse and which delivery summaries may be shared remain open. Ke
 
 **Open review.** Who independently checks enrollment and credential reissue? What evidence detects an administrator redirecting an invitation to themselves? How can reviewers reconcile eligible participation without reconstructing who cast which ballot? See [AT-20](TESTS.md#at-20) and [AT-21](TESTS.md#at-21).
 
-**Historical context.** The [BetterVoting discussion on ballot security](https://github.com/Equal-Vote/bettervoting/issues/93#issuecomment-1972481957) records a design change and further work under consideration. It provides no validation of Secure STAR or assurance about another product’s current behavior.
-
 ## Ideas worth trying
 
 - **A reference counter and verifier in [STAR Toy](https://masiarek.github.io/star-toy/)** that runs every case in [the data](data/README.md) and every mutated report, so a reviewer can watch each check pass or fail.
@@ -1139,3 +1135,24 @@ Who may approve reuse and which delivery summaries may be shared remain open. Ke
 - **Mutation testing for verifiers.** Change one field of the honest record at a time; a verifier must reject every change. This generalizes AT-03c.
 - **A transparency log for SEC-008**: an append-only Merkle log, as in Certificate Transparency, whose checkpoints independent witnesses cosign.
 - **A "what this proves" card** on every receipt-check and verifier screen, saying in one line what was checked and what was not ([NFR-05](FSD.md#nfr)).
+
+<a id="design-sources"></a>
+## Acknowledgments and design examples
+
+Thank you to the [Condorcet.Vote](https://condorcet.vote/en) team for ideas about [organizer sign-in](#organizer-sign-in). The [STAR Secure provider setup guide](help/provider-setup.md#acknowledgments) credits the specific examples. Their [terms dated 7 December 2026](https://condorcet.vote/en/terms-of-use) also prompted the [exercise on changes during voting](#terms-of-use).
+
+Thank you to the BetterVoting contributors who documented the following cases. The links record earlier proposals and reports. The answers above describe STAR Secure’s own design questions.
+
+| STAR Secure topic | What prompted the exercise |
+|---|---|
+| [Release and audit](#disclosure-review) | [Time for review before publication](https://github.com/Equal-Vote/bettervoting/issues/500) and [contacting voters about ballots](https://github.com/Equal-Vote/bettervoting/issues/499) |
+| [Hybrid voting](#hybrid-voting) | [Two ways to vote](https://github.com/Equal-Vote/bettervoting/issues/515) and [ballot imports](https://github.com/Equal-Vote/bettervoting/issues/723) |
+| [Organizations](#q-36) | [One or several organizations per account](https://github.com/Equal-Vote/bettervoting/issues/493) |
+| [First visit](#administrator-registration) | [Try before registering](https://github.com/Equal-Vote/bettervoting/issues/496), [a demo election](https://github.com/Equal-Vote/bettervoting/issues/872) and [a shareable registration link](https://github.com/Equal-Vote/bettervoting/issues/525) |
+| [Getting help](#voter-contact) | [A contact for voters](https://github.com/Equal-Vote/bettervoting/issues/498) and [support for unusual elections](https://github.com/Equal-Vote/bettervoting/issues/529) |
+| [Administrator dashboard](#managed-elections) | [Temporary polls](https://github.com/Equal-Vote/bettervoting/issues/482), [recognizing the active account](https://github.com/Equal-Vote/bettervoting/issues/526) and [sorting titles](https://github.com/Equal-Vote/bettervoting/issues/502) |
+| [Editing a profile](#edit-profile) | [An unexpected redirect to Keycloak and a stalled page](https://github.com/Equal-Vote/bettervoting/issues/617), closed in February 2025 |
+| [Counting responses](#response-limit) | [Repeat submissions under a shared link](https://github.com/Equal-Vote/bettervoting/issues/501) |
+| [Scheduling](#q-37) | [Different date suggestions in Chrome and Safari](https://github.com/Equal-Vote/bettervoting/issues/324), closed after reviewers could no longer reproduce the issue, and [scheduled versus open](https://github.com/Equal-Vote/bettervoting/issues/497) |
+| [Copying an election](#copy-invitations) | [Copying voter addresses](https://github.com/Equal-Vote/bettervoting/issues/630) and [five missing invitations](https://github.com/Equal-Vote/bettervoting/issues/631), addressed in [pull request 633](https://github.com/Equal-Vote/bettervoting/pull/633) |
+| [Voter access](#q-38) | [An extra blank row](https://github.com/Equal-Vote/bettervoting/issues/625) and [a discussion of ballot security](https://github.com/Equal-Vote/bettervoting/issues/93#issuecomment-1972481957) |

@@ -15,7 +15,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
 | Administrator registration, sign up, organization ID, URL slug | Open | [First visit](testing/BPML.md#first-visit) · [Q-36 · Getting started](QUESTIONS.md#administrator-registration) · [Direct sign-up link](QUESTIONS.md#direct-signup) |
-| Organizer sign-in, single sign-on, OpenID Connect, OIDC, WebFinger, identity provider, email domain, Pocket ID, passkey | Open | [Sign-in walkthrough](testing/BPML.md#passkey) · [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
+| Organizer sign-in, single sign-on, OpenID Connect, OIDC, WebFinger, identity provider, email domain, Pocket ID, passkey | Open | [STAR Secure provider setup guide](help/provider-setup.md) · [Sign-in walkthrough](testing/BPML.md#passkey) · [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
 | Terms of use, changes during voting, account deletion | Open | [Q-19 · Service terms](QUESTIONS.md#terms-of-use) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Election options, presets, condominium, ownership shares, several seats, sensitive vote | Example | [Compare five drafts](architecture/DESIGN.md#options) |
