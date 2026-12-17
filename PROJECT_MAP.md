@@ -59,7 +59,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Budget approval, Yes / No / Abstain, majority | Deferred | [Did the budget pass?](ROADMAP.md#budget-vote) |
 | Abstain, abstention, no opinion, NOTA, multiple races | Deferred | [Three-contest report](ROADMAP.md#abstention) |
 | Quorum, turnout, threshold, participation | Deferred | [Ten-member example](ROADMAP.md#abstention-quorum) |
-| Voting styles, backup choices, equal weight, opposite ballots | Lesson | [Compare scores](METHODS.md#styles) · [Balance two ballots](METHODS.md#opposites) |
+| Voting styles, backup choices, equal weight, opposite ballots | Lesson | [Compare scores](METHODS.md#styles) · [Balance two ballots](METHODS.md#opposites) · [Ice cream experiment](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise&report=steps#balance) |
 | Protest vote, range of scores, BV1680, span, differentiation, variance | Example | [Compare measures](testing/BPML.md#span) · [One-star ballots](testing/BPML.md#bv1680) |
 | Duplicate candidate names, ballot labels, same name | Example | [Distinguish candidates](RELATED.md#candidate-labels) |
 | Candidate order, draw lots, keep order as entered, shuffle off by default in practice | Example | [Keep scores with IDs](RELATED.md#candidate-order) |

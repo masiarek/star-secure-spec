@@ -223,7 +223,7 @@ footer .room{margin-left:auto}
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
 #workspace .score{width:50px;height:32px}
-#sums summary,#tie-settings summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
+#sums summary,#balance summary,#tie-settings summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
 #sums p{font-variant-numeric:tabular-nums}
 #math .grid{margin-top:16px}
 #math table{font-size:15px;font-variant-numeric:tabular-nums}
@@ -286,11 +286,16 @@ footer .room{margin-left:auto}
 #paired a{display:block;font-weight:650;color:#085c52;text-underline-offset:3px}
 .text #paired{color:#e5e8ed;background:#303d49;border-color:#81d5c7}
 .text #paired a{color:#a7e8dc}
-#tie-settings{margin-top:8px;font-size:14px;color:#405761}
-#tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
+#balance,#tie-settings{margin-top:8px;font-size:14px;color:#405761}
+#balance[open],#tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
 #tie-settings label{display:block;font-weight:650;margin:10px 0 4px}
 #tie-settings select{width:100%;max-width:100%;padding:7px;font-size:14px}
-#tie-settings p{font-size:14px;line-height:1.45;margin:8px 0}
+#balance table{margin:6px 0 12px}
+#balance tr>:first-child{text-align:left}
+#workspace #balance th{position:static;background:transparent}
+#balance tr>:last-child{color:#086859;font-weight:700}
+#balance-result{color:#173c47;font-weight:600}
+#balance p,#tie-settings p{font-size:14px;line-height:1.45;margin:8px 0}
 #draw-positions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:6px}
 #draw-positions label{margin:0}
 #draw-positions select{margin-top:3px}

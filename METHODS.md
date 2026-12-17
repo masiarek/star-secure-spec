@@ -31,6 +31,8 @@ Changing Ella’s score from 1 to 4 gives her **three more points** toward reach
 <a id="opposites"></a>
 ## Can two ballots cancel out?
 
+[Try two opposite ballots in the ice cream Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise&report=steps#balance). Predict whether Vanilla’s 3–2 lead will grow, shrink or stay the same. Choose **Add both ballots**, then **Undo** to compare.
+
 Try making the opposite of any STAR ballot. For each candidate, subtract the first voter’s score from 5. Can you predict the second voter’s scores before reading down the column?
 
 | Candidate | Voter 1 | Voter 2 | Points added |

@@ -90,6 +90,12 @@ The lab opens with **Snacks**. The first eight examples start with at most five 
 
 **Comparing the charts.** Open **Original example** below the full tabulation. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Bakery starts empty. The Library shows one possible solution.
 
+### Can two opposite ballots cancel out?
+
+[Try it with ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise&report=steps#balance). Vanilla starts ahead 3–2. Choose **Add both ballots**. The first scores Vanilla, Chocolate and Mint 5, 2 and 1. The second gives them 0, 3 and 4. Every flavor gains 5 stars. The totals go from 15, 18 and 6 to 20, 23 and 11. Each finalist gains one runoff vote. Vanilla still wins by one, now 4–3. One **Undo** removes both new ballots.
+
+**When could the winner change?** Start instead with just two ballots, (5, 4, 0) and (4, 5, 0). The finalists tie on votes, total stars and five-star ratings. The ice cream draw favors Chocolate. Add the same opposite pair. The votes still tie 2–2 and the totals are 14 each, but Vanilla now has two 5s to Chocolate’s one. Vanilla wins before the draw. [Explore the six-choice version](https://masiarek.github.io/star-voting-library/01_STAR/03_Criteria/equal_and_opposite/index.html#what-if-a-tiebreak-is-needed).
+
 ### How the Lab breaks ties
 
 The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.

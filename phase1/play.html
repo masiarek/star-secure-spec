@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=28">
+<link rel="stylesheet" href="web/lab.css?v=29">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=28"></script>
+<script type="module" src="web/lab.mjs?v=29"></script>
 </head>
 <body>
 <header>
@@ -115,6 +115,18 @@
         </div>
         <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
+        <details id="balance" hidden>
+          <summary>Can two opposite ballots cancel out?</summary>
+          <p>Vanilla starts ahead 3–2 in the runoff. What happens if two more people give opposite scores? Subtract each score on the first ballot from 5 to get the second.</p>
+          <table aria-label="The two extra ballots">
+            <thead><tr><th scope="col">Flavor</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Added</th></tr></thead>
+            <tbody id="opposite-scores"></tbody>
+          </table>
+          <button type="button" id="add-opposites">Add both ballots</button>
+          <p id="balance-result" role="status"></p>
+          <p>One exception to watch for is a tie decided by counting five-star ratings. Only Vanilla gets a new 5 here.
+            <a href="https://masiarek.github.io/star-voting-library/01_STAR/03_Criteria/equal_and_opposite/index.html#what-if-a-tiebreak-is-needed" target="_blank" rel="noopener noreferrer">Try the Library’s six-choice example ↗</a></p>
+        </details>
         <details id="tie-settings">
           <summary>Tiebreak settings</summary>
           <label for="tie-mode">Tie rule</label>
@@ -353,6 +365,7 @@
       <summary>Check the two rounds</summary>
       <p>Chocolate gets 4 stars toward becoming a finalist. Vanilla gets 5 stars and the ballot’s one runoff vote. Ballots 2 and 3 both do this. Chocolate earns 18 stars to Vanilla’s 15, but Vanilla wins the runoff 3–2.</p>
     </details>
+    <p>Ready for one more experiment? <a href="?scenario=surprise&amp;report=steps#balance" target="_blank" rel="noopener">Add two opposite ice cream ballots</a> and check who wins.</p>
   </section>
   <section>
     <h3><span>3–4</span> What do totals leave out?</h3>

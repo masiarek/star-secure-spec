@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -433,6 +433,29 @@ assert.doesNotMatch(finalTie.note,/last place/);
 assert.equal(instantRunoff(nine.names,[[5,3,3],[0,5,1],[0,5,0]]).winner,'Beth');
 assert.deepEqual(rankedRobin(nine.names,[[5,5,0]]).scores,[1.5,1.5,0]);
 assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
+// Opposite scores preserve each gap and each head-to-head margin.
+assert.deepEqual(oppositeBallots,[[5,2,1],[0,3,4]]);
+const paired = [...examples.surprise.rows,...oppositeBallots];
+const balance = checkPractice('surprise',paired).result;
+assert.deepEqual(balance.scores,[20,23,11]);
+assert.deepEqual(balance.preferences,[3,4,0]); // Chocolate first on stars
+assert.equal(balance.winner,'Vanilla');
+function margins(rows) {
+  const {matrix} = rankedRobin(examples.surprise.names,rows);
+  return matrix.map(row => row.map(pair => pair && pair[0]-pair[2]));
+}
+assert.deepEqual(margins(paired),margins(examples.surprise.rows));
+
+// The new 5 for Vanilla can settle an otherwise tied runoff before the draw.
+const tiedFlavors = [[5,4,0],[4,5,0]];
+const beforePair = checkPractice('surprise',tiedFlavors).result;
+const afterPair = checkPractice('surprise',[...tiedFlavors,...oppositeBallots]).result;
+assert.equal(beforePair.decidedBy,'lot order');
+assert.equal(beforePair.winner,'Chocolate');
+assert.deepEqual(afterPair.preferences,[2,2,0]);
+assert.equal(afterPair.decidedBy,'five-star ratings');
+assert.equal(afterPair.winner,'Vanilla');
+
 const iceText = checkPractice('surprise').text;
 assert.deepEqual(icecream.rows,examples.surprise.rows);
 const starterCounts = comparisons(demo('surprise'),icecream.rows);
