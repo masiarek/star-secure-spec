@@ -1,3 +1,13 @@
+// Closed on BetterVoting and checked against the original Library ballots.
+// Keep open polls out of the Lab even when their current scores happen to match.
+const closed = new Set([
+  'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
+  'cbkjwv','rrt23b','9cff2d','d96kcr','qfd68v'
+]);
+export function closedResults(id) {
+  return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
+}
+
 // The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
 // Each lotOrder is the corresponding race’s Results entry (perm) from the Library's frozen BetterVoting
 // export for that ID, translated to names. Reuse it for edits and Undo.
@@ -105,7 +115,7 @@ export const examples = {
     betterVotingId: '9cff2d',
     lotOrder: ['Milk','Vanilla','Dark'],
     libraryPath: 'method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',
-    publicNote: 'BetterVoting · Race 2. Public votes can change the charts.',
+    publicNote: 'See race 2 for STAR on BetterVoting.',
     objective: 'Find out what the first choices leave out.',
     names: ['Milk','Dark','Vanilla'],
     rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
@@ -119,7 +129,7 @@ export const examples = {
     betterVotingId: 'ykjjhy',
     lotOrder: ['Fish','Dog','Cat'],
     libraryPath: 'method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star',
-    publicNote: 'BetterVoting · Race 4. Public votes can change the charts.',
+    publicNote: 'The Library report uses the 22 original ballots.',
     objective: 'Trace how voters whose favorite misses the runoff can still decide the winner.',
     names: ['Dog','Cat','Fish'],
     rows: [
@@ -137,7 +147,7 @@ export const examples = {
     betterVotingId: 'd96kcr',
     lotOrder: ['Donut', 'Bagel', 'Muffin'],
     libraryCase: 'bakery_worked_example',
-    publicNote: 'Bakery starts empty. Charts appear after the first public vote.',
+    publicNote: 'Bakery starts empty. The Library report shows one possible solution with three ballots.',
     objective: 'Build your own example where the choice with the most stars loses.',
     names: ['Bagel','Muffin','Donut'],
     rows: [],

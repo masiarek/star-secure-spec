@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -155,6 +155,8 @@ const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p 
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
 const help = lab.slice(lab.indexOf('<dialog id="instructions"'),lab.indexOf('</dialog>'));
 const [basics,more] = help.split('<details id="more-help">');
+assert.doesNotMatch(basics, /#compare-/);
+assert.match(more, /href="#compare-icecream"[\s\S]*href="#compare-nine"/);
 assert.equal(basics.match(/<li>/g).length,3);
 assert.match(basics,/What if there’s a tie/);
 assert.match(more,/<summary>More<\/summary>[\s\S]*Voting method[\s\S]*Text report[\s\S]*BetterVoting results[\s\S]*Larry Hastings/);
@@ -192,7 +194,9 @@ for (const id of ['previous','next','show-text','show-charts']) {
 assert.match(main,/id="results"[\s\S]*?id="walk-title"[\s\S]*?id="show-text"[\s\S]*?id="show-charts"[\s\S]*?id="transcript"[\s\S]*?id="charts"/);
 assert.match(main,/id="sums"><summary>Show how the stars add up/);
 const reportLinks = lab.match(/<nav class="reports"[^>]*>([\s\S]*?)<\/nav>/)[1];
-assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['advanced','bettervoting','hastings']);
+assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['advanced','bettervoting','hastings','compare-methods']);
+assert.match(reportLinks, /<details id="references" hidden>\s*<summary>Original example<\/summary>[\s\S]*id="bettervoting"[\s\S]*id="hastings"[\s\S]*<\/details>\s*<a id="compare-methods"/);
+assert.doesNotMatch(lab.slice(0,lab.indexOf(reportLinks)),/id="compare-methods"/);
 // An edit can leave the winner unchanged but invalidate both reference links.
 const snacks = examples.snacks;
 const practice = snacks.rows.map(row => [...row]);
@@ -222,15 +226,16 @@ assert.deepEqual(sequence,Object.keys(examples));
 assert.equal(sequence[0],'snacks');
 assert.equal(sequence.at(-1),'empty');
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
-// The three-method comparison has its own election. The remaining public
-// demonstrations must match the STAR menu, including empty Bakery.
+// The only links to BetterVoting lead to closed, matching examples.
+assert.equal(closedResults('qfd68v'),'https://bettervoting.com/qfd68v/results');
+for (const id of ['ykjjhy','dxg8pb','82gg36',undefined]) assert.equal(closedResults(id),null);
 const readme = readFileSync(new URL('../README.md',import.meta.url),'utf8');
 const [threeMethods,...publicResults] = readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\.com\/([a-z0-9]+)\/results\)/g);
 assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
 assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
-  Object.values(examples).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
-assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length);
+  Object.values(examples).filter(item => closedResults(item.betterVotingId)).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
+assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-1);
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],

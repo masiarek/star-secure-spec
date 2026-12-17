@@ -15,7 +15,7 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #2588c0;outline-offset:2px}
 #count,i{display:inline-block;text-align:center;min-width:28px;background:#e2f3ef;color:#086859;border-radius:20px;font:700 16px/28px system-ui;vertical-align:2px}
 #undo{padding:6px 11px}
-#editor>.line:first-child{margin-bottom:10px}
+#editor>.line:first-child{gap:8px;margin-bottom:10px}
 .grid{overflow-x:auto}
 .actions label{font-size:14px;font-weight:600}
 .actions select{display:block;width:100%;height:40px;padding:7px 9px}
@@ -86,14 +86,14 @@ footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:non
 #details .grid{max-height:35vh}
 #details th{position:sticky;top:0;background:#eef6f4;padding:6px}
 
-.reports{margin-top:14px;font-size:14px}
+.reports{display:flex;flex-wrap:wrap;align-items:start;gap:10px 16px;margin-top:14px;font-size:14px}
 #advanced{width:100%;padding:10px 8px;font-size:14px;background:#e3efec;border-color:#a6c8c1;color:#174b46}
 #advanced:hover{background:#d1e8e2}
-#references:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#references a{border:1px solid #bad2cf;background:white;border-radius:9px;padding:7px 6px;text-decoration:none;font-weight:600;text-align:center;align-content:center}
-#references a:hover{background:#e9f5f2}
-#references a small{display:block;font-size:12px;color:#50616b;font-weight:500}
-#public-note{grid-column:1 / -1;font-size:13px}
+#references{flex:1 0 150px}
+#references summary{cursor:pointer;color:#086859;font-weight:600}
+#references a:not([hidden]),#public-note{display:block;margin-top:7px}
+.reports a{text-underline-offset:3px}
+#public-note{font-size:13px}
 #details tbody th{position:static;background:none;font:inherit;color:inherit}
 #report.advanced{width:min(880px,96vw);padding:0;border:1px solid #c3d3d1}
 #report.advanced[open]{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
@@ -271,7 +271,6 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 @media(max-width:400px){
  .scenario-nav .long{display:none}
  .scenario-nav button{padding:6px 8px}
- #references:not([hidden]){grid-template-columns:1fr}
 }
 @media(max-width:370px){
  #show-text span{display:none}
@@ -281,13 +280,6 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 #paired a{display:block;font-weight:650;color:#085c52;text-underline-offset:3px}
 .text #paired{color:#e5e8ed;background:#303d49;border-color:#81d5c7}
 .text #paired a{color:#a7e8dc}
-#compare-methods{margin-left:auto;font-size:14px;text-decoration:none;padding:7px 10px;border-radius:8px;color:#086357;background:#e3f3ef;font-weight:680}
-#compare-methods:hover{background:#c9e9e2}
-#editor>.line:first-child{gap:8px}
-@media(max-width:502px),(min-width:961px) and (max-width:1140px){
- #compare-methods{order:1;flex-basis:100%;text-align:center}
-}
-
 #tie-settings{margin-top:8px;font-size:14px;color:#405761}
 #tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
 #tie-settings label{display:block;font-weight:650;margin:10px 0 4px}

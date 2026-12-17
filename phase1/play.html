@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=25">
+<link rel="stylesheet" href="web/lab.css?v=26">
 <link rel="stylesheet" href="web/compare.css?v=2">
-<script type="module" src="web/lab.mjs?v=26"></script>
+<script type="module" src="web/lab.mjs?v=27"></script>
 </head>
 <body>
 <header>
@@ -14,9 +14,9 @@
     <button id="help" aria-haspopup="dialog" aria-controls="instructions">How to play</button>
     <nav class="lab-links" aria-label="Voting labs">
       <span id="lab-star" aria-current="page"><span>Single Winner </span>STAR</span>
-      <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
-      <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
-      <a id="lab-robin" href="https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Ranked Robin (opens in a new tab)">Ranked Robin</a>
+      <a id="lab-bloc" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Bloc STAR (opens in a new tab)">Bloc STAR</a>
+      <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
+      <a id="lab-robin" href="https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Ranked Robin (opens in a new tab)">Ranked Robin</a>
     </nav>
     <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create on BetterVoting.com (opens in a new tab)"><span class="create-action">Create on </span>BetterVoting.com <span aria-hidden="true">↗</span></a>
     <nav class="resources" aria-label="Learn more about STAR Voting">
@@ -38,14 +38,14 @@
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Whoever lost the most matchups drops out, and the rest are compared again. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
-  <p><strong>Compare methods</strong> keeps the same voters. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
   <details id="more-help">
     <summary>More</summary>
+    <p>Use <strong>Compare voting methods</strong> below the full tabulation to try your scores under different rules. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
     <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
     <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
-    <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. Open <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
-    <p>When the ballots and tie settings match the original example, <strong>BetterVoting results</strong> opens the public election. <strong>Larry Hastings report</strong> opens the Library’s count or the worked solution for Bakery.</p>
+    <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. <strong>Advanced · Full tabulation</strong> includes your edits and shows how every pair of choices compares.</p>
+    <p>Open <strong>Original example</strong> to check the starting ballots. Look for <strong>BetterVoting results</strong> and the <strong>Larry Hastings report</strong> from the Library. Bakery links to a worked solution. After an edit, use <strong>Reset</strong> to bring the original example back.</p>
     <p>Thank you to Larry Hastings for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. His round-by-round reports inspired the STAR Lab’s live text report.</p>
   </details>
 </dialog>
@@ -69,8 +69,8 @@
         <option value="bloc">Bloc STAR Voting</option>
         <option value="approval">Approval Voting</option>
         <option value="robin">Ranked Robin</option>
-        <option value="range" data-url="https://masiarek.github.io/star-voting-library/06_Other/Range/voting_lab/play.html?v=labs-4">Range (Score Voting)</option>
-        <option value="plurality" data-url="https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html?v=labs-4">Plurality (Choose One)</option>
+        <option value="range" data-url="https://masiarek.github.io/star-voting-library/06_Other/Range/voting_lab/play.html?v=labs-5">Range (Score Voting)</option>
+        <option value="plurality" data-url="https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html?v=labs-5">Plurality (Choose One)</option>
       </select>
     </label>
     <label class="scenario">Scenario <span id="position" aria-live="polite" aria-atomic="true"></span><select id="scenario" disabled></select></label>
@@ -90,7 +90,6 @@
         <div id="editor">
           <div class="line">
             <h2>Practice ballots <span id="count"></span></h2>
-            <a id="compare-methods" href="#compare">Compare methods <span aria-hidden="true">→</span></a>
             <button id="undo">↶ Undo</button>
           </div>
           <div class="grid"><table>
@@ -179,17 +178,13 @@
         <aside><strong id="tip"></strong><p id="lesson"></p><button id="try"></button></aside>
         <nav class="reports" aria-label="Result reports">
           <button id="advanced" aria-haspopup="dialog" aria-controls="report" disabled>Advanced · Full tabulation</button>
-          <div id="references" hidden>
-            <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">
-              BetterVoting results <span aria-hidden="true">↗</span>
-              <small id="public-label"></small>
-            </a>
-            <a id="hastings" target="_blank" rel="noopener noreferrer">
-              Larry Hastings report <span aria-hidden="true">↗</span>
-              <small id="hastings-source"></small>
-            </a>
+          <details id="references" hidden>
+            <summary>Original example</summary>
+            <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">BetterVoting results ↗</a>
+            <a id="hastings" target="_blank" rel="noopener noreferrer">Larry Hastings report ↗</a>
             <small id="public-note"></small>
-          </div>
+          </details>
+          <a id="compare-methods" href="#compare">Compare voting methods</a>
         </nav>
       </div>
     </div>
@@ -198,7 +193,7 @@
 <footer class="study">
   <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
   <span id="objective"></span>
-  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
+  <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
   <a class="donate" href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
 </footer>
 </div>
@@ -306,7 +301,7 @@
     <section id="check-example" hidden>
       <h2>Check the count</h2>
       <p id="case-links"></p>
-      <p><a id="public-case" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a> <span id="race-order"></span> Public votes can change the live results.</p>
+      <p><a id="public-case" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a> <span id="race-order"></span></p>
     </section>
   </details>
   <details id="other-counts">
@@ -340,7 +335,7 @@
   <p>The first eight examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the <strong>Text report</strong> or switch to <strong>Charts</strong>.</p>
-  <p>Compare the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a> with each scenario’s public BetterVoting results. New public votes can change the charts. Your practice edits stay in the Lab.</p>
+  <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
 
   <section>
     <h3><span>1–2</span> How can the choice with the most stars lose?</h3>

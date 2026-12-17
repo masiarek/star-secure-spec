@@ -1,6 +1,6 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=3';
 import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=16';
-import {examples} from './scenarios.mjs?v=15';
+import {closedResults, examples} from './scenarios.mjs?v=16';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -219,11 +219,12 @@ function showSources(key, source) {
   if (!rankedOnly.hidden) rankedOnly.href = library+'05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario='+key+'&compare=irv';
   else rankedOnly.removeAttribute('href');
   el('check-example').hidden = !source;
-  if (!source) {
-    el('public-case').removeAttribute('href');
-    return;
-  }
-  const [id,bv] = source.split('_');
+  const result = closedResults(source?.split('_')[1]);
+  el('public-case').parentElement.hidden = !result;
+  if (result) el('public-case').href = result;
+  else el('public-case').removeAttribute('href');
+  if (!source) return;
+  const [id] = source.split('_');
   links.append('STAR Voting Library · '+id.toUpperCase()+' · ');
   function link(label, path) {
     const a = line(links,label+' ↗','a');
@@ -236,16 +237,13 @@ function showSources(key, source) {
     el('race-order').textContent = 'show STAR first, Approval second and Plurality third.';
   } else if (key==='scores') {
     link('Compare both sets of scores','method_comparisons/preference_vs_support/index.html');
-    el('race-order').textContent = 'show STAR first, RCV-IRV second and Ranked Robin third.';
   } else {
     for (const [file,label] of [['star','STAR'],['ranked_robin','Ranked Robin'],['irv','RCV-IRV']]) {
       link(label,'method_comparisons/felsenthal_paradoxes/cases/cases_pages/'+source+'_'+file+'.html');
       links.append(' · ');
     }
     link('The No-Show paradox','07_Concepts/voting_paradoxes/no_show.html');
-    el('race-order').textContent = 'show RCV-IRV first, Ranked Robin second and STAR third.';
   }
-  el('public-case').href = 'https://bettervoting.com/'+bv+'/results';
 }
 
 function display(key, data, countScores) {
