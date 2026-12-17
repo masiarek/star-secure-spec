@@ -175,7 +175,7 @@ Option (c) makes it look as if the device chose the zeros.
 <a id="paper-decisions"></a>
 ### What can a paper entry file decide?
 
-**Open under Q-04.** The [eight-paper exercise](data/star-ballot/index.md#eight) separates recording marks from interpreting them. A blank is observable. The person’s motive is unknown. New [Voting Room exercises](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html) demonstrate confirming blanks as zero. That does not settle FR-02.2 or change [FT-30](TESTS.md#ft-30).
+**Open under Q-04.** The [eight-paper exercise](data/star-ballot/index.md#eight) separates recording marks from interpreting them. A blank is observable. The person’s motive is unknown. The [Voting Room](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html) demonstrates confirming blanks as zero. An [optional exercise](data/star-ballot/index.md#room) compares two ways to handle candidate abstentions and records whole-race abstentions separately. That does not settle FR-02.2 or change [FT-30](TESTS.md#ft-30).
 
 * **Rules reviewer.** How should an entirely blank contest, a written candidate abstention or a race abstention affect points, comparisons and [quorum](ROADMAP.md#abstention-quorum)? Which rule resolves two separated marks with no clear correction? See [one paper that changes the winner](data/star-ballot/index.md#review).
 * **Operations reviewer.** Who may resolve a paper, record a reason or authorize a replacement? How will the count reconcile papers without exposing a link between the old and replacement ballot? Keep [the current cast rule](FSD.md#fr-03-5) and [AT-21](TESTS.md#at-21) intact.
