@@ -26,3 +26,5 @@ Adam authorizes proactive work within the requested scope. Choose sensible defau
 Commit small verified documentation changes frequently and publish drafts for Adam’s review without waiting for separate confirmation. Share verified GitHub Pages HTML links and use Safari when opening them locally.
 
 Assume readers may be new to STAR Voting. Explain important terms in plain language on first use and link them to a relevant beginner guide, glossary entry or worked example. Keep the page understandable without following links.
+
+Use **RCV-IRV** for instant runoff voting in Lab labels, reports and comparisons. Reserve **RCV** for ranked choice voting more broadly. Link the method name to the [Library’s terminology guide](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) on first use. Describe STAR ballots in stars and scores.

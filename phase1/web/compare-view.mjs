@@ -1,5 +1,5 @@
-import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=2';
-import {patterns, stars, winnerLabel} from './tabulation.mjs?v=15';
+import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=3';
+import {patterns, stars, winnerLabel} from './tabulation.mjs?v=16';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -96,7 +96,7 @@ function showIrv(names, rows, complete=false) {
 
 function showVoters({names,rows}, key) {
   el('voter-title').textContent = 'How to read '+(rows.length===1?'this ballot':'the '+rows.length+' ballots');
-  el('reading-ranks').textContent = 'The numbers are stars. Read the choices from highest to lowest to get the ranking. “=” means equally preferred. Each row groups identical ballots.';
+  el('reading-ranks').textContent = 'STAR uses the number of stars. The last column shows the order those scores imply for the ranked methods. “=” means equally preferred. Each row groups identical ballots.';
   const headings = el('voter-columns');
   headings.replaceChildren();
   for (const label of ['Voters',...names,'Favorite to least favorite']) line(headings,label,'th').scope = 'col';
@@ -110,8 +110,8 @@ function showVoters({names,rows}, key) {
     for (const value of [count,...scores,ranking(names,scores)]) row.insertCell().textContent = value;
   }
   el('irv-assumption').textContent = key
-    ? 'These are practice ballots. A ranking tells us the order, but it cannot tell us how many stars a voter would give.'
-    : 'For this comparison, a zero ranks last in Ranked Robin and leaves that choice off the IRV ballot. If IRV needs an order between equally rated choices, the count pauses. Voters might choose differently on a ranked ballot.';
+    ? 'These examples use the same order for both ranked methods. A preference order alone cannot tell us how many stars a voter would give.'
+    : 'For this comparison, a zero ranks last in Ranked Robin and leaves that choice off the RCV-IRV ballot. If RCV-IRV needs an order between equally rated choices, the count pauses. Voters might choose differently on a ranked ballot.';
 }
 
 function showSources(key, source) {
@@ -132,14 +132,14 @@ function showSources(key, source) {
   }
   if (key==='scores') {
     link('Compare both sets of scores','method_comparisons/preference_vs_support/index.html');
-    el('race-order').textContent = 'show STAR first, IRV second and Ranked Robin third.';
+    el('race-order').textContent = 'show STAR first, RCV-IRV second and Ranked Robin third.';
   } else {
-    for (const [file,label] of [['star','STAR'],['ranked_robin','Ranked Robin'],['irv','IRV']]) {
+    for (const [file,label] of [['star','STAR'],['ranked_robin','Ranked Robin'],['irv','RCV-IRV']]) {
       link(label,'method_comparisons/felsenthal_paradoxes/cases/cases_pages/'+source+'_'+file+'.html');
       links.append(' · ');
     }
     link('Edit the rankings','05_Ranked_Robin/02_Examples/voting_lab/play.html?scenario='+key+'&compare=irv');
-    el('race-order').textContent = 'show IRV first, Ranked Robin second and STAR third.';
+    el('race-order').textContent = 'show RCV-IRV first, Ranked Robin second and STAR third.';
   }
   el('public-case').href = 'https://bettervoting.com/'+bv+'/results';
 }
@@ -149,7 +149,7 @@ function display(key, data, countScores) {
   const count = rows.length;
   el('example-question').textContent = data.question ?? title;
   el('example-setup').textContent = data.setup ?? (count
-    ? 'All three counts use '+(count===1?'your practice ballot':'your '+count+' practice ballots')+'. STAR adds stars. Ranked Robin and IRV use the order of your choices.'
+    ? 'All three counts use '+(count===1?'your practice ballot':'your '+count+' practice ballots')+'. STAR adds stars. Ranked Robin and RCV-IRV use the order of your choices.'
     : 'Add a ballot in the STAR Voting Lab or try the nine-voter example.');
   el('example-insight').textContent = data.insight ?? 'Try the same three methods with nine voters, then add two more. Will the winners change?';
   el('next-example').textContent = data.action ?? 'Start with nine voters →';

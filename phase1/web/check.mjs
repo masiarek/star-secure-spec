@@ -391,12 +391,14 @@ assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
 const iceText = checkPractice('surprise').text;
 assert.match(iceText,/\[Runoff reversal\]\nChocolate earned 18 stars and Vanilla earned 15 stars.*Vanilla won the runoff 3 to 2/);
 assert.match(iceText,/\[Different winners · estimates\]\nSTAR · Vanilla wins.*\nApproval .*Chocolate wins with 4 approvals to 3 for Vanilla/);
-assert.doesNotMatch(iceText,/Plurality|Ranked Robin|Instant runoff/);
+assert.doesNotMatch(iceText,/Plurality|Ranked Robin|RCV-IRV|instant runoff/i);
 for (const key of ['snacks','fruit','empty']) assert.doesNotMatch(checkPractice(key).text,/Runoff reversal|Different winners/);
 assert.doesNotMatch(checkPractice('surprise',[...examples.surprise.rows,extra]).text,/Runoff reversal|Different winners/);
-assert.match(checkPractice('pets').text,/Instant runoff · Fish wins/);
+assert.match(checkPractice('pets').text,/RCV-IRV \(instant runoff\) · Fish wins/);
 assert.match(checkPractice('chocolate').text,/Plurality · Vanilla/);
 assert.match(lab,/id="compare-methods" href="#compare"/);
+assert.match(lab,/<a href="#compare-scores">4 · Change the stars<\/a>/);
+assert.match(lab,/<a class="rcv-name" href="https:\/\/masiarek\.github\.io\/star-voting-library\/06_Other\/RCV_IRV\/concepts\/RCV-IRV-confusing-name\.html" target="_blank" rel="noopener noreferrer"[^>]*>RCV-IRV ↗<\/a>/);
 
 const bakeryRows = tieExamples.empty.rows;
 const bakeryNames = examples.empty.names;

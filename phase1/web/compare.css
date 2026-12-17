@@ -11,6 +11,8 @@
 .method-cards article,.comparison-input{background:white;padding:18px 20px;border-radius:14px;border:1px solid #d6e1df}
 .method-cards article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;font-size:15px}
 .method-cards h2{font-size:21px}
+.method-cards .rcv-name{white-space:nowrap}
+.method-cards .rcv-note{font-size:14px;border-top:1px solid #dee7e5;margin:14px 0 0;padding-top:10px}
 .method-cards h3{margin:0 0 12px;background:#133c44;color:white;font-size:19px;padding:9px 13px;border-radius:8px;letter-spacing:-.02em}
 .method-cards p{margin:4px 0}
 .method-cards .method-rule{margin:6px 0 15px}

@@ -1,4 +1,4 @@
-import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=2';
+import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=3';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -58,7 +58,7 @@ function differences(report, ballots) {
   const robin = rankedRobin(names,ballots).winner;
   if (robin && robin!==winner) lines.push('Ranked Robin · '+robin+' wins when we compare every pair.');
   const irv = instantRunoff(names,ballots).winner;
-  if (irv && irv!==winner) lines.push('Instant runoff · '+irv+' wins using the order of positive scores.');
+  if (irv && irv!==winner) lines.push('RCV-IRV (instant runoff) · '+irv+' wins using the order of positive scores.');
   return lines;
 }
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=24">
-<link rel="stylesheet" href="web/compare.css?v=1">
-<script type="module" src="web/lab.mjs?v=23"></script>
+<link rel="stylesheet" href="web/lab.css?v=25">
+<link rel="stylesheet" href="web/compare.css?v=2">
+<script type="module" src="web/lab.mjs?v=24"></script>
 </head>
 <body>
 <header>
@@ -31,7 +31,7 @@
     <h2 id="help-title">How to play</h2>
     <button>Close</button>
   </form>
-  <p><strong>Compare methods</strong> keeps the same voters. See how STAR, Ranked Robin and instant runoff count your practice ballots, or start with <a href="#compare-nine">nine voters</a> and add two more.</p>
+  <p><strong>Compare methods</strong> keeps the same voters. STAR uses their scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use the order those scores imply. Start with <a href="#compare-nine">nine voters</a> and add two more.</p>
   <p><strong>Voting method</strong> switches to another lab with its own ballots. Single Winner STAR fills one seat. Bloc STAR starts with two seats and lets you change the number of winners.</p>
   <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
   <ol>
@@ -43,7 +43,7 @@
   <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? By default, the first tied choice in the scenario’s recorded draw gets priority. Open <strong>Tiebreak settings</strong> below the ballots to try a different order. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
   <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
   <p>Two links appear when the ballots and tie settings match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
-  <p>Try checkboxes in <strong>Approval Voting</strong>, rankings in <strong>Ranked Robin</strong>, or one choice in <strong>Plurality</strong>. <strong>Range</strong> adds up scores and stops there. In Ranked Robin, you can also count the same rankings by instant runoff. The links at the top open a new tab so you can keep your edits here.</p>
+  <p>Try checkboxes in <strong>Approval Voting</strong>, rankings in <strong>Ranked Robin</strong>, or one choice in <strong>Plurality</strong>. <strong>Range</strong> adds up scores and stops there. In Ranked Robin, you can also count the same rankings by RCV-IRV. The links at the top open a new tab so you can keep your edits here.</p>
   <p>Switch methods in the menu to compare the same starting example. Try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
   <p><strong>Undo</strong> reverses your last change. <strong>Reset</strong> restores the example. Switching scenarios or reloading clears your edits. Shared links open the starting ballots.</p>
   <p><strong>Thank you, Larry Hastings,</strong> for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. Your round-by-round reports inspired the Lab’s live text report.</p>
@@ -211,13 +211,13 @@
     <a href="#compare-nine">1 · Nine voters</a>
     <a href="#compare-eleven">2 · Add two voters</a>
     <a href="#compare-equal">3 · Equal favorites</a>
-    <a href="#compare-scores">4 · Same rankings</a>
+    <a href="#compare-scores">4 · Change the stars</a>
   </nav>
   <div class="compare-intro">
     <h2 id="example-question"></h2>
     <p id="example-setup"></p>
     <fieldset id="blair-choice" hidden>
-      <legend>When Blair is second, give Blair</legend>
+      <legend>Blair’s score on 30 ballots</legend>
       <label><input type="radio" name="blair" value="1" checked> 1 star</label>
       <label><input type="radio" name="blair" value="4"> 4 stars</label>
     </fieldset>
@@ -240,17 +240,18 @@
       </div>
     </article>
     <article>
-      <h2>Instant runoff (IRV)</h2>
-      <p class="method-rule">Count first choices. If nobody has more than half the active votes, drop the last-place candidate. Move each vote to its next choice. A vote stays active while it has a choice left. Repeat.</p>
+      <h2><a class="rcv-name" href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer" aria-label="RCV-IRV explained in the STAR Voting Library (opens in a new tab)" title="Why say RCV-IRV?">RCV-IRV ↗</a> · Instant runoff</h2>
+      <p class="method-rule">Count first choices. If nobody has more than half the active votes, drop the candidate with the fewest. Move that candidate’s votes to each voter’s next remaining choice. Repeat.</p>
       <div>
         <h3 id="irv-outcome" aria-live="polite"></h3>
         <fieldset id="irv-choice" hidden>
-          <legend>Try a first choice for IRV only</legend>
+          <legend>Try a first choice for RCV-IRV only</legend>
           <label><input type="radio" name="first" value="" checked> Leave tied</label>
           <label><input type="radio" name="first" value="Andy"> Andy</label>
           <label><input type="radio" name="first" value="Beth"> Beth</label>
         </fieldset>
         <div id="irv-count"></div>
+        <p class="rcv-note">In the U.S., “ranked choice voting” (RCV) often means instant runoff voting (IRV). Ranked Robin also uses rankings, so we name the counting rule.</p>
       </div>
     </article>
   </div>
