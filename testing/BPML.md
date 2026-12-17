@@ -35,7 +35,7 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 
 | First visit | Expected next step | What to check |
 |---|---|---|
-| [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) | Explore the count without an account. | Returning to setup should start with no practice votes. |
+| [Try a practice ballot](../practice.html) | Explore the count in your browser without an account. You can also [visit BetterVoting](https://bettervoting.com/) to see a separate election service. | Returning to setup should start with no practice votes. |
 | [Create an organizer account](../QUESTIONS.md#administrator-registration) | Register a personal account and ask to act for Oak Club. | Two people enter the same club name. Neither controls the club just because they registered first. |
 | [Sign in](../QUESTIONS.md#organizer-sign-in) | Return through an approved sign-in route. Check the account’s current permissions. | A former officer can still sign in. Their old session also exists. Neither route lets them manage the club after their role is revoked. |
 | [I have a voter invitation](../QUESTIONS.md#q-38) | Follow the election’s voter instructions. | Keep voting access separate from organizer registration and keep account details out of ballots. |
