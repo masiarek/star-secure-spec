@@ -387,7 +387,7 @@ function updateWalkthrough(title,report) {
 }
 
 try {
-  const response = await fetch(new URL('./counter.wasm?v=2',import.meta.url));
+  const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
   scenario.onchange = el('reset').onclick = () => reset();

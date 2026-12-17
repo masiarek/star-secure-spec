@@ -91,7 +91,7 @@ Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settl
 
 **The gap.** Equal Vote's rule breaks a scoring-round tie by comparing the tied candidates head to head and "eliminating the candidate(s) who lost the most match-ups".
 The [Library's ladder](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds) adds "repeat as needed".
-The Library's LH engine and the [Phase 1 counter](phase1/README.md#election-settings) count matchups won once among the tied group, then go to five-star ratings.
+The Library's LH engine counts matchups won once among the tied group, then goes to five-star ratings.
 The readings can elect different winners.
 
 **Example.** Six synthetic ballots score A, B, C, D and E.
@@ -113,15 +113,23 @@ Repeated, D and E go out, B beats C, and then B beats A 3–2.
 
 | Reading | Finalists | Winner |
 |---|---|---|
-| Count matchups won once (LH engine, Phase 1) | A and C | A |
-| Eliminate, then compare the rest again | A and B | B |
+| Count matchups won once (LH engine) | A and C | A |
+| Eliminate, then compare the rest again (Phase 1) | A and B | B |
 
 A drawn matchup opens the same gap with three candidates tied for the last finalist spot.
 If X beats Y, Y beats Z and X draws with Z, X and Y each win one matchup, but only X lost none.
 Counting wins once sends X and Y to five-star ratings, while repeating or counting losses advances X.
 
-**Still to decide.** Which reading governs the contest: wins or losses, once or repeated.
-The test `head_to_head_is_counted_once_among_the_tied_group` in [phase1/tests/differential.rs](phase1/tests/differential.rs) pins the current reading, so a decision changes that test and the counter together.
+**Decision for Phase 1 (owner, 2026-12-16).** Repeat head-to-head and count losses.
+Among the candidates still tied, those who lost the most matchups drop out, as long as enough remain for the open places.
+Otherwise the others advance and the most-beaten are compared again.
+A drawn matchup is not a loss.
+When everyone still tied has lost equally often, five-star ratings and then the recorded draw follow.
+The [Phase 1 counter](phase1/README.md#how-the-lab-breaks-ties) and verifier apply this rule, and the tests `head_to_head_repeats_among_the_candidates_still_tied` and `a_drawn_matchup_is_not_a_loss` in [phase1/tests/differential.rs](phase1/tests/differential.rs) pin it.
+
+**Still open.** Whether the governing protocol for a real contest adopts this reading (see the proposal above).
+Whether the ladder should restart at head-to-head after five-star ratings narrow the group.
+The Library's LH engine and BetterVoting still differ, so a case that turns on this step is specific to Phase 1.
 
 <a id="ballot-order-draw"></a>
 ### Can one draw decide both ballot order and a tie?

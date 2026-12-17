@@ -86,7 +86,7 @@ These are backlog cases. Keep them outside the single-winner [traceability matri
 
 **Reviewer check.** The supplied transcript counts preferences. Matchups won is a separate explanatory column. Freeze which measure controls advancement under [Q-03](QUESTIONS.md#q-03). This symmetric case cannot distinguish the rules. Use the control below. Reorder candidates and ballots and expect the same unresolved outcome. Reject any report that silently fills seats by display order. A correctly verified count can still leave the outcome unresolved.
 
-**Control where the rule matters.** Try (0, 1, 2), (0, 1, 3), (1, 2, 0) and (4, 1, 0). Each candidate scores 5. B beats A 3–1 and both comparisons involving C split 2–2. Counting ballot preferences gives A 3, B 5, C 4 and advances B and C. Counting outright matchup wins gives A 0, B 1, C 0 and leaves the second finalist unresolved at this step.
+**Control where the rule matters.** Try (0, 1, 2), (0, 1, 3), (1, 2, 0) and (4, 1, 0). Each candidate scores 5. B beats A 3–1 and both comparisons involving C split 2–2. Counting ballot preferences gives A 3, B 5, C 4 and advances B and C. Counting outright matchup wins gives A 0, B 1, C 0 and leaves the second finalist unresolved at this step. Counting losses, as the [Phase 1 ladder](QUESTIONS.md#repeat-head-to-head) does, drops A, the only candidate with a loss, and advances B and C.
 
 **Publication boundary.** The breakdown above uses invented ballots. For encrypted reports show only evidence authorized under [Q-08](QUESTIONS.md#q-08). Keep the public outcome, the verification verdict and the detailed count log separate. Identify the frozen rule version and the procedure for referring an unresolved tie to the responsible authority.
 

@@ -6,7 +6,7 @@
 <title>Single Winner STAR · STAR Voting Lab</title>
 <link rel="stylesheet" href="web/lab.css?v=25">
 <link rel="stylesheet" href="web/compare.css?v=2">
-<script type="module" src="web/lab.mjs?v=24"></script>
+<script type="module" src="web/lab.mjs?v=25"></script>
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
-  <p><strong>What if there’s a tie?</strong> For a finalist spot, count head-to-head wins among tied choices. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
+  <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Whoever lost the most matchups drops out, and the rest are compared again. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
   <p><strong>Compare methods</strong> keeps the same voters. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
   <details id="more-help">
     <summary>More</summary>

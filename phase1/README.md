@@ -78,7 +78,7 @@ The lab opens with **Snacks**. The first eight examples start with at most five 
 
 The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.
 
-- **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Each head-to-head win counts once. A tied matchup gives neither choice a win. Keep any spots already earned.
+- **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Whoever lost the most matchups drops out, as long as enough choices remain for the open places. Compare the rest again until nobody else drops out. A drawn matchup is not a loss. If dropping the most-beaten would leave too few, the others advance and the most-beaten compete for the last place. Keep any spots already earned. This [repeated head-to-head](../QUESTIONS.md#repeat-head-to-head) can differ from the Library engine, which counts matchups won once.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.
 - **Still tied in either round?** Count ballots awarding exactly 5 stars to each remaining choice. If that also ties, use the original recorded draw, called the lot order. Editing scores leaves that order unchanged. In Breakfast, Toast and Eggs split their matchup 1–1 with one equal rating. Neither received a 5. Toast comes first in the draw and Waffles beats Toast 3–0.
 
@@ -230,7 +230,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-The [integration tests](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/reference.rs) execute both binaries on the existing synthetic catalogue and boundary cases. The schema check also requires Python and the test-only jsonschema package. After running the count and successful verification above, save the verifier output to `target/review.json`. Then use `uv run --no-project --with jsonschema==4.25.1 check_schema.py` or follow the [CI workflow](https://github.com/masiarek/star-secure-spec/blob/main/.github/workflows/spec.yml).
+The [integration tests](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/reference.rs) execute both binaries on the existing synthetic catalogue and boundary cases. The [cross-check](https://github.com/masiarek/star-secure-spec/blob/main/phase1/tests/differential.rs) compares the counter with a separately written model of the tie ladder on 5000 synthetic elections built to tie often. The verifier must accept every fifth report. The schema check also requires Python and the test-only jsonschema package. After running the count and successful verification above, save the verifier output to `target/review.json`. Then use `uv run --no-project --with jsonschema==4.25.1 check_schema.py` or follow the [CI workflow](https://github.com/masiarek/star-secure-spec/blob/main/.github/workflows/spec.yml).
 
 ## Trace from a module to a requirement
 
@@ -243,6 +243,6 @@ The [Gate 1 scope](../GATES.md#gate-1) covers only these plaintext portions. Eac
 | `src/bin/verify.rs` recount | FR-04.2 through FR-04.11, FR-05.1, SEC-003 and SEC-016 report checks | published_counts, changed_reports and walkthrough_and_wire_shape · AT-03, AT-03a, AT-03b, AT-03c and FT-21 |
 | `src/bin/verify.rs` evidence comparison | FR-05.2 through FR-05.4 and SEC-018 simulation | independent_dispositions_and_precedence and strict_input_contract · FT-14 and AT-18 |
 
-The additional practice cases `explicit_stop_and_star`, `recorded_draw_is_part_of_the_setup`, `reject_invalid_setup_even_without_a_tie` and `only_tied_candidates_compete_for_remaining_places` explore [Q-03](../QUESTIONS.md#q-03). The decision on FT-12 remains open.
+The additional practice cases `explicit_stop_and_star`, `recorded_draw_is_part_of_the_setup`, `reject_invalid_setup_even_without_a_tie`, `only_tied_candidates_compete_for_remaining_places`, `head_to_head_repeats_among_the_candidates_still_tied` and `a_drawn_matchup_is_not_a_loss` explore [Q-03](../QUESTIONS.md#q-03). The decision on FT-12 remains open.
 
 The two programs share the input types, parser and validation. A second reviewer should check for mistakes common to both. Real acceptance evidence, cryptographic verification and paper comparisons remain outside these tests.

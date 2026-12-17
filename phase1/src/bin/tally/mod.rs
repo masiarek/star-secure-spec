@@ -16,7 +16,8 @@ fn preferences(cast: &[&Attempt], i: usize, j: usize) -> [u32; 3] {
 }
 
 // Refine only the group straddling the last available place. A candidate
-// already through on the preceding test must keep that place.
+// already through on the preceding test must keep that place. Candidates who
+// advance move to the front of `group`, best first.
 fn break_tie(
     setup: &Setup,
     cast: &[&Attempt],
@@ -29,25 +30,50 @@ fn break_tie(
         return None;
     };
     let mut points = vec![0; totals.len()];
-    if first_step == TieStep::HeadToHead {
-        for (k, &i) in group.iter().enumerate() {
-            for &j in &group[k + 1..] {
-                let [x, y, _] = preferences(cast, i, j);
-                if x != y {
-                    points[if x > y { i } else { j }] += 1;
-                }
-            }
-        }
-    } else {
-        points.copy_from_slice(totals);
-    }
     let mut tied = group;
     let mut needed = places;
-    for step in [first_step, TieStep::FiveStarRatings] {
-        if step == TieStep::FiveStarRatings {
+    let rungs: &[TieStep] = if first_step == TieStep::HeadToHead {
+        // Repeated head-to-head (QUESTIONS.md#repeat-head-to-head). Among the
+        // candidates still tied, those who lost the most matchups drop out, as
+        // long as enough remain for the open places. Otherwise everyone else
+        // advances and the worst group is compared again. A drawn matchup is
+        // not a loss. Stop when everyone has lost equally often.
+        loop {
             for &i in tied.iter() {
-                points[i] = cast.iter().filter(|a| a.scores[i] == 5).count() as u32;
+                points[i] = tied
+                    .iter()
+                    .filter(|&&j| {
+                        let [x, y, _] = preferences(cast, j, i);
+                        x > y
+                    })
+                    .count() as u32;
             }
+            tied.sort_by_key(|&i| (points[i], i));
+            let worst = points[tied[tied.len() - 1]];
+            let better = tied.partition_point(|&i| points[i] < worst);
+            if better == 0 {
+                break;
+            }
+            if better >= needed {
+                tied = &mut tied[..better];
+                if better == needed {
+                    return Some(TieStep::HeadToHead);
+                }
+            } else {
+                tied = &mut tied[better..];
+                needed -= better;
+            }
+        }
+        &[TieStep::FiveStarRatings]
+    } else {
+        &[TieStep::TotalStars, TieStep::FiveStarRatings]
+    };
+    for &step in rungs {
+        for &i in tied.iter() {
+            points[i] = match step {
+                TieStep::TotalStars => totals[i],
+                _ => cast.iter().filter(|a| a.scores[i] == 5).count() as u32,
+            };
         }
         tied.sort_by_key(|&i| Reverse(points[i]));
         let cutoff = points[tied[needed - 1]];

@@ -38,7 +38,7 @@ fn demo() -> Record {
 
 fn step_name(step: TieStep) -> &'static str {
     match step {
-        TieStep::HeadToHead => "head-to-head wins",
+        TieStep::HeadToHead => "repeated head-to-head",
         TieStep::TotalStars => "total stars",
         TieStep::FiveStarRatings => "five-star ratings",
         TieStep::LotOrder => "recorded lot order",
