@@ -2,7 +2,7 @@
 //! The buffer belongs to Rust and remains valid until the next call.
 #[path = "../src/bin/tally/mod.rs"]
 mod tally;
-use star_plaintext::{validate, Record};
+use star_plaintext::{parse_json, validate, Record};
 use std::cell::RefCell;
 
 thread_local! {
@@ -20,9 +20,7 @@ pub extern "C" fn prepare(len: usize) -> *mut u8 {
 #[no_mangle]
 pub extern "C" fn calculate() -> usize {
     BUFFER.with_borrow_mut(|buf| {
-        let result = serde_json::from_slice::<Record>(buf)
-            .map_err(|err| err.to_string())
-            .and_then(validate);
+        let result = parse_json::<Record>(buf).and_then(validate);
         *buf = match result {
             Ok(record) => serde_json::to_vec(&tally::count(&record)).unwrap(),
             Err(error) => serde_json::to_vec(&serde_json::json!({"error": error})).unwrap(),

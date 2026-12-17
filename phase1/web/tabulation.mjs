@@ -1,4 +1,4 @@
-import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=1';
+import {matchups, rankedRobin, instantRunoff} from './compare.mjs?v=2';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -99,10 +99,11 @@ export function stars(total) {
 
 export function winnerLabel({winner, decidedBy}) {
   if (decidedBy === 'lot order') return winner+' wins by lot';
+  if (decidedBy === 'ballot column order') return winner+' wins by ballot column order';
   return winner+' wins'+(decidedBy ? ' on '+decidedBy : '');
 }
 
-export function explainRunoff({decidedBy, winner, finalists, preferences, setup, scores}, ballots, lotOrder) {
+export function explainRunoff({decidedBy, winner, finalists, preferences, setup, scores}, ballots) {
   if (!decidedBy) return [];
   const [x,y,equal] = preferences;
   const [a,b] = finalists.map(name => setup.candidates.indexOf(name));
@@ -119,27 +120,30 @@ export function explainRunoff({decidedBy, winner, finalists, preferences, setup,
     const fives = i => ballots.filter(row => row[i] === 5).length;
     lines.push('The star totals tied too. Count only ratings of 5 stars. '+first+' received '+fives(a)+' and '+second+' received '+fives(b)+'.');
     if (decidedBy === 'lot order') {
-      lines.push('Even the five-star counts tied. Winning by lot means a random draw settled the tie. The Lab reuses the recorded draw so the same ballots always give the same result.');
+      const lotOrder = setup.tie_policy.lot_order;
+      lines.push('Even the five-star counts tied. Winning by lot means the first tied name in the recorded draw wins. The Lab uses the order in Tiebreak settings.');
       lines.push('Full draw order · '+lotOrder.join(' → '));
       for (const name of lotOrder.slice(0,lotOrder.indexOf(winner))) {
         lines.push('Skip '+name+' ('+stars(scores[setup.candidates.indexOf(name)])+'). Only the two tied finalists are eligible.');
       }
       lines.push(winner+' comes first among the tied finalists and wins.');
+    } else if (decidedBy === 'ballot column order') {
+      lines.push('The five-star counts tied. With no draw supplied, the practice rule picks the first tied finalist in ballot order. '+winner+' appears first.');
     } else lines.push(winner+' wins because it received more five-star ratings.');
   }
   return lines;
 }
 
-function prototypeNote(report) {
-  return 'Rust prototype · '+report.prototype.status+' at the '+
-    (report.prototype.finalists ? 'runoff.' : 'finalist cutoff.');
+function tieSettings({setup:{tie_policy:policy}}) {
+  if (policy.rule === 'STOP') return 'Tie rule · Stop at an unresolved tie.';
+  return 'STAR tiebreaks · '+(policy.lot_order ? 'Draw priority · '+policy.lot_order.join(' → ') : 'Final fallback · Ballot column order');
 }
 
 export function liveText(title, report, ballots) {
   const {setup:{candidates:names}, counted, scores, finalists, winner, tiebreaks} = report;
   const ballotUnit = counted === 1 ? 'ballot' : 'ballots';
   const lines = ['[Single Winner STAR Voting]', title+' · Practice'];
-  if (tiebreaks) lines.push('Practice count with STAR Voting Library tiebreaks.');
+  if (report.setup.tie_policy && (tiebreaks || report.setup.tie_policy.rule === 'STOP')) lines.push(tieSettings(report));
   if (winner) {
     const why = reversal(report);
     if (why) lines.push('', '[Runoff reversal]', why);
@@ -200,7 +204,7 @@ export function tabulation(title, report, ballots) {
   const ballotCount = counted + (counted === 1 ? ' ballot' : ' ballots');
   const headline = [title, 'Synthetic practice only · '+ballotCount+' · '+names.length+' candidates',
     'Single Winner STAR Voting · '+outcome+' · '+(report.tiebreaks ? 'Library tiebreaks' : status)];
-  if (report.tiebreaks) headline.push(prototypeNote(report));
+  if (report.setup.tie_policy) headline.push(tieSettings(report));
   const order = scoreOrder(scores);
   const why = reversal(report);
   if (why) headline.push('Runoff reversal — '+why);

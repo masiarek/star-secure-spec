@@ -8,9 +8,9 @@ import {counter} from './engine.mjs';
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
 assert.deepEqual(run(record), JSON.parse(readFileSync('target/result.json')));
-function count(names,rows) {
+function count(names,rows,policy) {
   return run({
-    setup:{election:'demo', candidates:names},
+    setup:{election:'demo', candidates:names, tie_policy:policy},
     attempts:rows.map((scores,i) => ({id:String(i),state:'CAST',scores}))
   });
 }
@@ -28,7 +28,7 @@ for (const [key, scenario] of Object.entries({
   assert.deepEqual(['A','B','C'].map(id => labels[id]), examples[scenario].names, key);
 }
 
-// Raw Rust outcomes remain unchanged by the separate Lab demonstration.
+// Existing records without a policy retain the original stop rule.
 const outcomes = {
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
@@ -253,16 +253,16 @@ assert.deepEqual(changed.scores,bakery.scores);
 assert.deepEqual([bakery.winner,bakery.preferences],['Bagel',[1,2,0]]);
 assert.deepEqual([changed.winner,changed.preferences],['Muffin',[1,0,2]]);
 
-// Exercise the Library rules with the actual Rust counter as input. Keep
-// the original result available to distinguish the two counts in reports.
+// Every Lab count including each tiebreak comes from the compiled Rust counter.
 function checkPractice(key, ballots = examples[key].rows) {
   const {title,names,lotOrder} = examples[key];
-  const raw = count(names,ballots);
+  const raw = count(names,ballots,{rule:'STAR',lot_order:lotOrder});
   const snapshot = structuredClone(raw);
-  const result = practiceCount(raw,ballots,lotOrder);
+  const result = practiceCount(raw,ballots);
   assert.deepEqual(raw,snapshot);
-  if (raw.status === 'UNRESOLVED_TIE') assert.equal(result.prototype,raw);
-  else assert.equal(result,raw);
+  assert.equal(result.status,ballots.length ? 'DECIDED' : 'NO_BALLOTS');
+  assert.equal(result.winner,raw.winner);
+  assert.deepEqual(result.finalists,raw.finalists);
   const text = liveText(title,result,ballots);
   const full = tabulatedText(tabulation(title,result,ballots));
   assert.ok(text.startsWith('[Single Winner STAR Voting]'));
@@ -290,7 +290,7 @@ assert.deepEqual(replay.result.scores,[54,37,37]);
 assert.deepEqual(replay.result.finalists,['Popcorn','Chips']);
 assert.deepEqual(replay.result.preferences,[11,5,0]);
 assert.equal(replay.result.winner,'Popcorn');
-assert.equal(replay.result.prototype.finalists,null);
+assert.equal(replay.result.scoring_tiebreak,'FIVE_STAR_RATINGS');
 assert.match(replay.text,/Pretzels 6, Chips 6, equal 4/);
 assert.match(replay.text,/Five-star ratings · Pretzels 1, Chips 3/);
 assert.doesNotMatch(replay.text,/lot order/);
@@ -322,14 +322,14 @@ assert.equal(checkPractice('empty').result.winner,null);
 const five = checkPractice('empty',[[5,1,0],[0,4,0]]);
 assert.deepEqual(explainRunoff(checkPractice('snacks').result,examples.snacks.rows),[]);
 assert.match(explainRunoff(gelato.result,examples.gelato.rows).join(' '),/2–2.*Coffee received 15 stars and Pistachio received 12 stars.*Coffee wins/);
-assert.match(explainRunoff(perfect.result,tieExamples.lunch.rows,examples.lunch.lotOrder).join(' '),/five-star counts tied.*Pizza comes first/);
+assert.match(explainRunoff(perfect.result,tieExamples.lunch.rows).join(' '),/five-star counts tied.*Pizza comes first/);
 assert.match(explainRunoff(five.result,[[5,1,0],[0,4,0]]).join(' '),/Bagel received 1 and Muffin received 0.*Bagel wins/);
 const draw = checkPractice('empty',tieExamples.empty.rows);
 assert.deepEqual(draw.result.scores,[8,8,2]);
 assert.deepEqual(draw.result.preferences,[1,1,0]);
 assert.match(draw.text,/Recorded lot order · Bagel → Muffin\.[\s\S]*Bagel wins by lot/);
 assert.match(draw.text,/\n     Bagel  1 of 2 \(50%\)\n    Muffin  1 of 2 \(50%\)/);
-assert.match(explainRunoff(draw.result,tieExamples.empty.rows,examples.empty.lotOrder).join(' '),/Donut → Bagel → Muffin.*Skip Donut \(2 stars\).*Bagel comes first/);
+assert.match(explainRunoff(draw.result,tieExamples.empty.rows).join(' '),/Donut → Bagel → Muffin.*Skip Donut \(2 stars\).*Bagel comes first/);
 const donutTie = [[0,0,5],[0,3,1]];
 assert.match(explainRunoff(checkPractice('empty',donutTie).result,donutTie).join(' '),/1–1.*Donut received 6 stars and Muffin received 3 stars.*Donut wins/);
 assert.equal(five.result.winner,'Bagel');
@@ -397,3 +397,19 @@ assert.doesNotMatch(checkPractice('surprise',[...examples.surprise.rows,extra]).
 assert.match(checkPractice('pets').text,/Instant runoff · Fish wins/);
 assert.match(checkPractice('chocolate').text,/Plurality · Vanilla/);
 assert.match(lab,/id="compare-methods" href="#compare"/);
+
+const bakeryRows = tieExamples.empty.rows;
+const bakeryNames = examples.empty.names;
+const custom = count(bakeryNames,bakeryRows,{rule:'STAR',lot_order:['Donut','Muffin','Bagel']});
+assert.equal(custom.winner,'Muffin');
+assert.equal(custom.runoff_tiebreak,'LOT_ORDER');
+assert.deepEqual(custom.scores,draw.result.scores);
+const fallback = practiceCount(count(bakeryNames,bakeryRows,{rule:'STAR'}),bakeryRows);
+assert.equal(fallback.runoff_tiebreak,'COLUMN_ORDER');
+assert.equal(fallback.winner,'Bagel');
+assert.match(liveText('Bakery',fallback,bakeryRows),/Bagel wins by ballot column order/);
+assert.doesNotMatch(liveText('Bakery',fallback,bakeryRows),/by lot|Recorded lot/);
+assert.equal(count(bakeryNames,bakeryRows,{rule:'STOP'}).status,'UNRESOLVED_TIE');
+for (const policy of [null,{rule:'STAR',lot_order:null},{rule:'STAR',lot_order:['Bagel','Donut','Donut']},{rule:'STOP',lot_order:bakeryNames}]) {
+  assert.throws(()=>count(bakeryNames,bakeryRows,policy));
+}

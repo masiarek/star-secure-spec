@@ -1,5 +1,3 @@
-// The Lab can replay the STAR Voting Library's rules on synthetic scores.
-// Keep this result separate from the Rust report and its draft stop rule.
 export function headToHead(ballots, a, b) {
   let x = 0, y = 0;
   for (const row of ballots) {
@@ -9,49 +7,43 @@ export function headToHead(ballots, a, b) {
   return [x, y, ballots.length-x-y];
 }
 
-export function practiceCount(raw, ballots, lotOrder) {
-  if (raw.status !== 'UNRESOLVED_TIE') return raw;
-  const {setup, counted, scores} = raw;
+// Rust determines both the result and the last step used in each round.
+// Reconstruct just the numbers the reader needs to follow those steps.
+const reasons = {
+  HEAD_TO_HEAD:'head-to-head wins', TOTAL_STARS:'total stars',
+  FIVE_STAR_RATINGS:'five-star ratings', LOT_ORDER:'lot order', COLUMN_ORDER:'ballot column order'
+};
+
+export function practiceCount(raw, ballots) {
+  const {setup, scores, finalists, preferences, scoring_tiebreak:scoreStep, runoff_tiebreak:voteStep} = raw;
+  if (!scoreStep && !voteStep) return raw;
   const names = setup.candidates;
   const scoring = [], runoff = [];
   const list = ids => new Intl.ListFormat('en').format(ids.map(i => names[i]));
   const values = (ids, totals) => ids.map(i => names[i]+' '+totals[i]).join(', ');
   const fives = names.map((_,i) => ballots.filter(row => row[i] === 5).length);
 
-  // Keep every guaranteed place. Only a group straddling the last open
-  // place goes on to the next test, even when two places started open.
-  function select(ids, places, totals, firstBy, lines) {
-    const ranked = [...ids].sort((i,j) => totals[j]-totals[i]);
-    const cutoff = totals[ranked[places-1]];
-    const chosen = ranked.filter(i => totals[i] > cutoff);
-    let tied = ranked.filter(i => totals[i] === cutoff);
-    const left = places-chosen.length;
-    if (tied.length === left) return {ids:[...chosen,...tied], by:firstBy};
-    if (chosen.length) lines.push(list(chosen)+' advances on '+firstBy+'.');
-
-    lines.push('Five-star ratings · '+values(tied,fives)+'.');
-    tied.sort((i,j) => fives[j]-fives[i]);
-    const limit = fives[tied[left-1]];
-    const advanced = tied.filter(i => fives[i] > limit);
-    chosen.push(...advanced);
-    tied = tied.filter(i => fives[i] === limit);
-    if (chosen.length+tied.length === places) return {ids:[...chosen,...tied], by:'five-star ratings'};
-
-    // Use the original example's published draw, never a fresh random pick.
-    const priority = lotOrder.map(name => names.indexOf(name)).filter(i => tied.includes(i));
-    if (priority.length !== tied.length || new Set(priority).size !== tied.length) throw new Error('Incomplete practice lot order');
-    if (advanced.length) lines.push(list(advanced)+' advances on five-star ratings.');
-    lines.push('Still tied. Recorded lot order · '+priority.map(i => names[i]).join(' → ')+'.');
-    return {ids:[...chosen,...priority.slice(0,places-chosen.length)], by:'lot order'};
+  function atCutoff(ids, places, totals, by, lines) {
+    const cutoff = ids.map(i=>totals[i]).sort((a,b)=>b-a)[places-1];
+    const chosen = ids.filter(i=>totals[i]>cutoff);
+    if (chosen.length) lines.push(list(chosen)+' advances on '+by+'.');
+    return {ids:ids.filter(i=>totals[i]===cutoff),places:places-chosen.length};
   }
 
-  let {finalists, preferences} = raw;
-  if (!finalists) {
+  function explainFurther(ids, places, step, lines) {
+    lines.push('Five-star ratings · '+values(ids,fives)+'.');
+    if (step === 'FIVE_STAR_RATINGS') return;
+    const remaining = atCutoff(ids,places,fives,'five-star ratings',lines);
+    const order = setup.tie_policy.lot_order ?? names;
+    const tied = order.filter(name=>remaining.ids.includes(names.indexOf(name)));
+    const label = step === 'LOT_ORDER' ? 'Recorded lot order' : 'Ballot column order';
+    lines.push('Still tied. '+label+' · '+tied.join(' → ')+'.');
+  }
+
+  if (scoreStep) {
     const cutoff = [...scores].sort((a,b) => b-a)[1];
-    const all = names.map((_,i) => i);
-    const secured = all.filter(i => scores[i] > cutoff);
-    const tied = all.filter(i => scores[i] === cutoff);
-    const places = 2-secured.length;
+    const tied = names.map((_,i) => i).filter(i => scores[i] === cutoff);
+    const places = scores.some(x=>x>cutoff) ? 1 : 2;
     scoring.push(list(tied)+' tie at '+cutoff+(cutoff === 1 ? ' star' : ' stars')+
       ' for '+(places === 1 ? 'one spot.' : 'two spots.'));
     const wins = names.map(() => 0);
@@ -63,26 +55,20 @@ export function practiceCount(raw, ballots, lotOrder) {
       }
     }
     if (tied.length > 2) scoring.push('Matchups won · '+values(tied,wins)+'.');
-    const {ids,by} = select(tied,places,wins,'head-to-head wins',scoring);
-    if (places === 1) {
-      if (by === 'lot order') scoring.push('The draw gives '+list(ids)+' the second spot.');
-      else scoring.push(list(ids)+' advances with more '+by+'.');
+    if (scoreStep !== 'HEAD_TO_HEAD') {
+      const remaining = atCutoff(tied,places,wins,reasons.HEAD_TO_HEAD,scoring);
+      explainFurther(remaining.ids,remaining.places,scoreStep,scoring);
     }
-    const pair = [...secured,...ids];
-    finalists = pair.map(i => names[i]);
-    preferences = headToHead(ballots,...pair);
+    if (places === 1) {
+      if (scoreStep === 'LOT_ORDER') scoring.push('The draw gives '+finalists[1]+' the second spot.');
+      else scoring.push(finalists[1]+' advances on '+reasons[scoreStep]+'.');
+    }
   }
-
-  const [x,y] = preferences;
-  let winner, decidedBy;
-  if (x !== y) winner = finalists[x > y ? 0 : 1];
-  else {
+  if (voteStep) {
     const pair = finalists.map(name => names.indexOf(name));
+    const [x,y] = preferences;
     runoff.push('Runoff tied '+x+'–'+y+'.', 'Total stars · '+values(pair,scores)+'.');
-    const {ids,by} = select(pair,1,scores,'total stars',runoff);
-    winner = names[ids[0]];
-    decidedBy = by;
+    if (voteStep !== 'TOTAL_STARS') explainFurther(pair,1,voteStep,runoff);
   }
-  return {setup, counted, scores, finalists, preferences, winner, decidedBy,
-    tiebreaks:{scoring,runoff}, prototype:raw};
+  return {...raw,decidedBy:reasons[voteStep],tiebreaks:{scoring,runoff}};
 }

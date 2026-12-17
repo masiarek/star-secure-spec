@@ -200,8 +200,8 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 .tie-link{display:inline;margin:0;padding:0;border:0;border-radius:2px;background:none;color:#086859;font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px}
 .draw{color:#a32132}
 .text .draw{color:#ff9898}
-.text .tie-link{color:#a7e8dc}
-.tie-link:hover{background:#096c61;color:white}
+.text #results .tie-link{color:#a7e8dc}
+.tie-link:hover,.text #results .tie-link:hover{background:#096c61;color:white}
 #tie-info{font-size:14px;margin:10px 0 0}
 #charts .bar{gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
 #point-bars .bar{grid-template-columns:91px 1fr 5em}
@@ -217,7 +217,7 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
 #workspace .score{width:50px;height:32px}
-#sums summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
+#sums summary,#tie-settings summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
 #sums p{font-variant-numeric:tabular-nums}
 #math .grid{margin-top:16px}
 #math table{font-size:15px;font-variant-numeric:tabular-nums}
@@ -287,3 +287,13 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 @media(max-width:502px),(min-width:961px) and (max-width:1140px){
  #compare-methods{order:1;flex-basis:100%;text-align:center}
 }
+
+#tie-settings{margin-top:8px;font-size:14px;color:#405761}
+#tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
+#tie-settings label{display:block;font-weight:650;margin:10px 0 4px}
+#tie-settings select{width:100%;max-width:100%;padding:7px;font-size:14px}
+#tie-settings p{font-size:14px;line-height:1.45;margin:8px 0}
+#draw-positions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:6px}
+#draw-positions label{margin:0}
+#draw-positions select{margin-top:3px}
+#restore-draw{font-size:14px;padding:7px 10px}
