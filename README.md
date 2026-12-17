@@ -4,6 +4,8 @@
 
 **[Walk through an administrator’s first election →](QUESTIONS.md#try-setup)** · Read a worked example without signing up.
 
+**[An election in five steps →](testing/BPML.md#election-steps)** · Follow a club’s vote from the first draft to independent review.
+
 [Find a topic, decision or test](PROJECT_MAP.md)
 
 [What problem are we solving?](requirements/PROBLEM.md)

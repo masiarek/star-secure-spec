@@ -1,8 +1,41 @@
-# Automatic runoff · Business Process Master List
+<a id="automatic-runoff--business-process-master-list"></a>
+# STAR Secure · Business Process Master List
+
+<a id="election-steps"></a>
+## An election in five steps
+
+Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**, short for Score Then Automatic Runoff, members give each choice 0 to 5 stars. The two highest totals advance. Each ballot backs the finalist it scored higher. Equal scores give neither finalist a vote.
+
+1. **Describe the election.** Name the club, write the question and list Vanilla, Chocolate and Mint. Preview the ballot. Check that a voter can tell each choice apart.
+2. **Confirm the rules.** Choose a rehearsal or a live election. Set the schedule, time zone, tie procedure and checks. Test with invented ballots. Freeze the approved setup and publish it **before** voting opens.
+3. **Prepare voter access.** Check who may vote and who can help if an invitation goes missing. Keep the voter list private. Sending a second invitation must never give someone a second vote.
+4. **Open voting.** Members score and review their choices. Once the system fixes a ballot, its voter can cast it or challenge it to check the recording and start again. Keep scores and runoff totals hidden while voting is open.
+5. **Close, count and publish.** Account for every attempt, freeze the closing record and count both rounds from the same cast ballots. Publish the permitted results and evidence for independent checks. Report the verification verdict separately. An authorized person still decides certification.
+
+**Try the handoff.** In the [five-ballot example](../data/RESULTS.md#base), Chocolate leads Vanilla 18 stars to 15. Vanilla wins the runoff 3–2. There were seven attempts. One was challenged and one was abandoned. Can you show **which five** counted? See [the swapped ballot exercise](../TESTS.md#at-18).
+
+**Research scope.** This overview adapts [Condorcet.Vote’s organizer walkthrough](https://condorcet.vote/en) to a single-winner STAR election. [Phase 1](../GATES.md#gate-1) exercises counting and verification with invented records. Invitations, opening and closing are design exercises. A rehearsal cannot turn into a live election with its test votes intact.
+
+<a id="election-checks"></a>
+## What to check at each step
+
+The Business Process Master List (BPML) connects each task to an expected observation. The links lead to draft requirements, open questions and proposed tests.
+
+| Step and owner | What to inspect | When to stop or seek review | Trace |
+|---|---|---|---|
+| 1 · Organizer | The question, ordered choices and [ballot preview](../QUESTIONS.md#try-setup) match the intended contest. | Resolve [ambiguous labels](../RELATED.md#candidate-labels). Changing the order after freeze and before voting requires a new election ID. | [FR-01](../FSD.md#fr-01) · [FT-02](../TESTS.md#ft-02) |
+| 2 · Election officers | The published setup includes the confirmed times, tie and disclosure rules. Rehearsal data stays separate. | Stop for incomplete settings or an ambiguous clock time. This draft requires explicit scores. [Blank handling](../QUESTIONS.md#q-04) remains open. | [FT-01](../TESTS.md#ft-01) · [FT-31](../TESTS.md#ft-31) · [FT-32](../TESTS.md#ft-32) |
+| 3 · Roster manager | The approved list determines who can vote. Check [invitation recovery](../QUESTIONS.md#missing-invitation) for remote voting. In supervised voting check admission and paper accounting. | A shared inbox cannot merge two voting rights. No officer acting alone can issue a vote to themselves on someone else’s behalf. | [SEC-001](../FSD.md#sec-001) · [AT-20](../TESTS.md#at-20) · [AT-22](../TESTS.md#at-22) |
+| 4 · Voter and polling staff | Review and correct scores before commitment. Record a cast only with acceptance evidence from outside the voting device. | A challenge allows a fresh attempt. A confirmed cast ends voting for that voter. A lost response stays pending until reconciled. | [FR-02](../FSD.md#fr-02) · [AT-21](../TESTS.md#at-21) · [FT-28](../TESTS.md#ft-28) |
+| 5 · Officers, witnesses and verifiers | Require independent approval to close. Witnesses sign the same closing record. Follow [SR-01 through SR-07](#suggested-bpml-entries) below and reconcile paper where required. | Block closure if an attempt has no final status or conflicting statuses. Missing evidence means INCOMPLETE. Contradictions mean REJECTED and take precedence. Both block certification. VERIFIED never certifies automatically. | [AT-07](../TESTS.md#at-07) · [FT-07](../TESTS.md#ft-07) · [FT-10](../TESTS.md#ft-10) · [FR-05](../FSD.md#fr-05) |
+
+**Still to decide.** Who can authorize a change of officers, which clock determines an on-time submission, and how should a voter recover access? See [Q-36](../QUESTIONS.md#q-36), [Q-37](../QUESTIONS.md#q-37) and [Q-38](../QUESTIONS.md#q-38).
+
+## Inside step 5 · The automatic runoff
 
 [Learn the count](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html) · [Encrypted example](../RUNOFF.md) · [Open design question Q-21](../QUESTIONS.md#q-21)
 
-These proposed rows supplement the [BetterVoting BPML](https://docs.google.com/spreadsheets/d/1liOfuP3iE4Y5saNRTwB-j5JF42yO7sp9-1owNN4CCtg/edit?gid=0#gid=0). The existing sheet identifies **BV90** for scoring and runoff divergence, **BV705** for the preference matrix and a separate tie procedure. These are related references. The new SR IDs are local proposals for STAR Secure.
+These proposed rows supplement the [BetterVoting BPML](https://docs.google.com/spreadsheets/d/1liOfuP3iE4Y5saNRTwB-j5JF42yO7sp9-1owNN4CCtg/edit?gid=0#gid=0). The existing sheet identifies **BV90** for scoring and runoff divergence, **BV705** for the preference matrix and a separate tie procedure. These are related references. The SR IDs below are local proposals for STAR Secure.
 
 ## Count one example before reading about encryption
 
