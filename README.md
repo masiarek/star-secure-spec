@@ -6,7 +6,7 @@
 
 **[An election in five steps →](testing/BPML.md#election-steps)** · Follow a club’s vote from the first draft to independent review.
 
-[Find a topic, decision or test](PROJECT_MAP.md)
+[About STAR Secure and how to check the work](ABOUT.md) · [Find a topic, decision or test](PROJECT_MAP.md)
 
 [What problem are we solving?](requirements/PROBLEM.md)
 
@@ -16,7 +16,7 @@
 The [scope](FSD.md#scope) prioritizes remote electronic voting. A separate supervised profile adds voter-verifiable paper.
 
 This collection includes requirements, scenarios, [synthetic inputs](GLOSSARY.md#synthetic-inputs) (example data created for testing) and documentation checks.
-No voting software, approved cryptographic suite or election certification is provided.
+A [practice counter and verifier](phase1/README.md) work with invented ballots. No election service, approved cryptographic suite or election certification is provided.
 
 <a id="audiences"></a>
 ## Who is this for?

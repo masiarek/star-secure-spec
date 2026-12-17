@@ -11,10 +11,11 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 
 | Topic and related terms | Standing | Read next |
 |---|---|---|
+| About, transparency, project status, open source, verification, keys | Research | [About STAR Secure](ABOUT.md) |
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
 | Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) · [Direct sign-up link](QUESTIONS.md#direct-signup) |
-| Organizer sign-in, single sign-on, OIDC, identity provider, email domain | Open | [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
+| Organizer sign-in, single sign-on, OpenID Connect, OIDC, WebFinger, identity provider, email domain | Open | [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
 | Terms of use, changes during voting, account deletion | Open | [Q-19 · Service terms](QUESTIONS.md#terms-of-use) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Administrator settings, personal preferences, new draft defaults, notifications | Proposed | [Q-36 · Administrator settings](QUESTIONS.md#admin-preferences) |
