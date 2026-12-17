@@ -45,6 +45,21 @@ The dash spelling follows the STAR Voting Library’s blank marker. This CSV has
 
 Avoid `-0`, `+0`, `0.0` and signed decimal zeros. A spreadsheet can collapse these into the same value. Use one decimal digit per score. Preserve the distinction before parsing numbers. If a source system already flattened the values, report the original marks as unknown.
 
+<a id="condorcet"></a>
+### Can I open this file in a Ranked Robin counter?
+
+Use a separate file for rankings. [Condorcet Election Format (CEF)](https://github.com/CondorcetVote/CondorcetElectionFormat/tree/dfa997e37b7c0c7f23bbaa9ca8aa1675faff7791) uses `.cvotes`. Its reserved characters (`>`, `=`, `;`, `,`, `#`, `/`, `*`, `^`) have jobs in that syntax. They cannot appear inside ordinary CEF values. Comments allow those characters. A null byte is forbidden even in a comment.
+
+| Read this in its own format | Meaning |
+|---|---|
+| Paper 3 in [paper-1](paper.csv) ends in `2,^,1` | The middle space was blank. [words-1](words.csv) spells the same marks `2,BLANK,1`. |
+| A CEF ranking `A > C > B ^2` with weights enabled | One ranking with weight two. |
+| A CEF ranking `A > C > B * 2` | Two identical rankings. |
+
+**Keep the original STAR file.** Check the format, version, setup and profile before interpreting marks. Use words for spreadsheet exchange. Reject `^2` in any STAR mark column and a bare `^` outside `paper-1`. Renaming a file or stripping punctuation can change the count. A ranking alone cannot recover the scores, blanks or abstentions.
+
+**Future Ranked Robin check.** [Ranked Robin](https://masiarek.github.io/star-voting-library/05_Ranked_Robin/index.html) compares each pair of choices. Try the same ranked ballots in both formats. The Library’s `4:Ada>Ben>Cara>Dan` becomes `Ada > Ben > Cara > Dan * 4` in CEF. Compare candidate IDs, the ballot count and each pair’s wins, losses and equal rankings. Repeat with an equal rank (`A = B > C`) and an omitted candidate. Agree first on whether omissions tie for last and how to resolve a tie between leaders. Use stable IDs for labels containing reserved punctuation and retain the label mapping. No converter or common tiebreak has been adopted. See [Q-04](../../QUESTIONS.md#paper-decisions).
+
 <a id="eight"></a>
 ## Eight papers, six scored ballots
 

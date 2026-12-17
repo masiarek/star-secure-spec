@@ -23,6 +23,15 @@ def compare(pairs):
 
 
 class PaperExamples(unittest.TestCase):
+    def test_csv_profiles_keep_ranking_syntax_out_of_marks(self):
+        vocab = fixture("profiles.json")
+        for name, profile in vocab["profiles"].items():
+            marks = profile["mark"]
+            with self.subTest(profile=name):
+                self.assertEqual(marks.get("^"), "BLANK" if name == "paper-1" else None)
+                for token in (">", "=", ";", ",", "#", "/", "*", "^2", "* 2", "A > C > B"):
+                    self.assertNotIn(token, marks)
+
     def test_csv_spellings_match_original_marks(self):
         source = fixture("eight.json")
         setup = source["setup"]

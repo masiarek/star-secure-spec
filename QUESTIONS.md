@@ -15,7 +15,7 @@ Keep Q IDs stable.
 | Counting rules | [Q-03](#q-03) Ties · [Q-04](#q-04) Explicit zeros · [Q-12](#q-12) Withdrawals |
 | Voter flow | [Q-38](#q-38) Ballot access · [Q-05](#q-05) Credentials · [Q-06](#q-06) Challenge publication · [Q-07](#q-07) Abandoned attempts · [Q-16](#q-16) Voter checks |
 | Privacy | [Q-08](#q-08) Disclosure policy · [Q-10](#q-10) Trustees · [Q-14](#q-14) Long-term secrecy |
-| Scope and law | [Q-11](#q-11) Write-ins and many contests · [Q-13](#q-13) Provisional and emergency ballots · [Q-19](#q-19) Jurisdiction |
+| Scope and law | [Q-11](#q-11) Write-ins and many contests · [Q-13](#q-13) Provisional and emergency ballots · [Q-19](#q-19) Jurisdiction and [terms of use](#terms-of-use) |
 | Engineering | [Q-15](#q-15) Verifier independence · [Q-17](#q-17) Number of candidates · [Q-18](#q-18) Name · [Q-20](#q-20) Cryptographic suite |
 
 <a id="q-01"></a>
@@ -180,6 +180,7 @@ Option (c) makes it look as if the device chose the zeros.
 * **Rules reviewer.** How should an entirely blank contest, a written candidate abstention or a race abstention affect points, comparisons and [quorum](ROADMAP.md#abstention-quorum)? Which rule resolves two separated marks with no clear correction? See [one paper that changes the winner](data/star-ballot/index.md#review).
 * **Operations reviewer.** Who may resolve a paper, record a reason or authorize a replacement? How will the count reconcile papers without exposing a link between the old and replacement ballot? Keep [the current cast rule](FSD.md#fr-03-5) and [AT-21](TESTS.md#at-21) intact.
 * **Format and privacy reviewers.** Which import dictionaries may the organizer enable, how are revisions bound to a batch, and which details can be retained or released safely? The [draft dictionaries](data/star-ballot/index.md#profiles) and sorted practice exports supply no authority to disclose voter data.
+* **Future exchange.** Can a separate [ranked file](data/star-ballot/index.md#condorcet) preserve every intended comparison? Decide how to handle omissions, ties and unsupported marks before promising compatibility with [Ranked Robin](ROADMAP.md#future-methods).
 
 <a id="q-05"></a>
 ## Q-05 · Do supervised voters need cryptographic credentials?
@@ -453,6 +454,17 @@ Without a target, Q-01, Q-03, Q-08, Q-11 and Q-13 cannot be settled.
 
 **Affects.** All.
 
+<a id="terms-of-use"></a>
+### Which terms apply when voting is already open?
+
+[Condorcet.Vote’s terms](https://condorcet.vote/en/terms-of-use) (7 December 2026) keep later amendments from changing an election already open for voting. Try that idea in a future hosted service.
+
+**Exercise.** Oak Hill opens under terms A. The service publishes B with a shorter dispute window. Can a voter still find the dated copy of A and the original [dispute procedure](FSD.md#fr-09)? A new election should show B. Neither update should silently alter the [frozen election rules](FSD.md#fr-01).
+
+**Who does what?** Have the organizer identify who checks the roster and [answers voters](#voter-contact). Ask the service operator how it reports an [outage and pending ballots](FSD.md#fr-08-1). Remove the organizer’s account. Check that access ends and the next officer can still find required evidence under the [retention policy](#q-14). Account removal alone should never erase a pending dispute or authorize indefinite publication.
+
+**Open for legal review.** Which version covers scheduled elections? Who gives notice, handles personal data and bears responsibility for failures? Jurisdiction, acceptance, remedies and retention periods remain undecided. This exercise creates no service terms.
+
 <a id="q-20"></a>
 ## Q-20 · Build on a published suite or design a new one?
 
@@ -464,6 +476,8 @@ The scoring round fits that directly.
 The runoff's pairwise bits and their consistency proof have to be checked against its specification and may need an extension.
 
 **Proposal.** Start from ElectionGuard 2.x, list exactly what STAR needs beyond it, and have cryptographers review those extensions.
+
+**Library choice comes later.** [curve25519-dalek](https://docs.rs/curve25519-dalek/latest/curve25519_dalek/) supplies arithmetic used by [CryptoVote](RELATED.md#cryptovote). Consider it only if a reviewed protocol specifies compatible operations, encodings and checks. A Rust dependency alone cannot establish the [relationship between encrypted stars and the runoff](#q-21).
 
 **Affects.** HE, SEC-005, SEC-013.
 
@@ -636,6 +650,13 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 
 **Affects.** FR-01, FR-03, FR-05, FR-06, FR-08, SEC-001, SEC-018. Recovery, independent intent verification and software independence remain unresolved.
 
+<a id="remote-authorization"></a>
+### Does recognizing the same voting key stop a second vote?
+
+[CryptoVote](RELATED.md#cryptovote) illustrates how a service could recognize repeat use of one key in one election. What if recovery issues a different key to the same voter? A voting right must survive replacement without becoming two rights. See [single-use casting](FSD.md#sec-009) and [lost invitations](#missing-invitation).
+
+**Review exercise.** Challenge an attempt, then cast a fresh one. Only the cast counts. Try simultaneous uses of the same authorization, then try it in a different election ([AT-09](TESTS.md#at-09)). Repeat across a replacement. Can we show at most one accepted cast without linking the revealed challenge to the secret ballot? A common public tag on both attempts could expose that link. Who independently checks enrollment, replacement and the shared list of eligible keys? No credential design is selected.
+
 <a id="hybrid-voting"></a>
 ### Can someone vote online or in person in the same contest?
 
@@ -708,6 +729,17 @@ Show this introduction with the registration form so visitors arriving directly 
 **Review exercise.** Two people register using the same association name. Neither gains control of the association by typing its name. How should the first representative prove authority? Who can approve the next administrator? Keep those questions open. Voters following an [invitation](#q-38) should never need administrator registration.
 
 Give the organization a permanent internal ID that survives a change of officers. If branded links are added later, a short name (URL slug) must be unique wherever it appears. For example, two administrators could each choose `oak` under a per-user rule, but only one organization can occupy the shared path `/org/oak`.
+
+<a id="organizer-sign-in"></a>
+### Can an organizer use the association’s sign-in?
+
+[Condorcet.Vote](https://condorcet.vote/sso/oidc) uses the domain after the @ sign to find an organization’s sign-in service. [OpenID Connect (OIDC)](GLOSSARY.md#oidc) lets that service confirm which account signed in. The domain only suggests where to sign in. Check the officer’s [current role](#active-account) for this election before each privileged action.
+
+**Proposed walkthrough.** Route only to a preapproved provider. If none is configured, offer help or an already approved alternative without revealing whether an account exists. If the provider’s [response fails validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), deny access. Never lower the sign-in requirements to complete a request.
+
+**Try changing officers.** A new treasurer inherits the mailbox. The [provider and its account identifier](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) distinguish accounts even when an address is reused. Never transfer permissions based on matching email alone. Remove the former treasurer’s role and retry from an existing session. Then have the same officer sign in two ways to request and approve closure. [AT-07](TESTS.md#at-07) still needs two people.
+
+**Open.** Who approves providers, connects accounts, verifies distinct people and handles recovery? Keep organizer sign-in separate from [voter access](#q-38). Keep account identifiers and sign-in tokens out of ballots, receipts and public records [to protect ballot secrecy](FSD.md#sec-001).
 
 <a id="voter-contact"></a>
 ### Who answers voters’ questions?

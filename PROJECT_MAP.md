@@ -14,6 +14,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
 | Administrator registration, sign up, organization ID, URL slug | Open | [Q-36 · Getting started](QUESTIONS.md#administrator-registration) · [Direct sign-up link](QUESTIONS.md#direct-signup) |
+| Organizer sign-in, single sign-on, OIDC, identity provider, email domain | Open | [Q-36 · Officer access and approval](QUESTIONS.md#organizer-sign-in) |
+| Terms of use, changes during voting, account deletion | Open | [Q-19 · Service terms](QUESTIONS.md#terms-of-use) |
 | Election title, case-insensitive sorting, language, Unicode | Open | [Q-36 · Sorting titles](QUESTIONS.md#title-sort) |
 | Administrator settings, personal preferences, new draft defaults, notifications | Proposed | [Q-36 · Administrator settings](QUESTIONS.md#admin-preferences) |
 | My profile, first name, last name, display name, Keycloak redirect, loading failure | Proposed | [Q-36 · Correct a name](QUESTIONS.md#edit-profile) |
@@ -27,7 +29,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Anonymity, audit access, CSV, publication batches, Publish results | Open | [Q-08 · Disclosure review](QUESTIONS.md#disclosure-review) |
 | Results viewing, administrator access, live totals, secret ballot, show of hands | Open | [Q-08 · Who sees results and when](QUESTIONS.md#results-viewing) |
 | Primary contact for voters, help email, Reply-To, SMS notices | Open | [Q-36 · Who answers voters’ questions?](QUESTIONS.md#voter-contact) |
-| Sign in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
+| Voter sign-in, invitation, access key, password, authentication | Open | [Q-38 · Ballot access](QUESTIONS.md#q-38) · [Missing invitation and key recovery](QUESTIONS.md#missing-invitation) |
 | Paste voter list, blank email, trailing newline, missing contact | Proposed | [Q-38 · Four addresses and five rows](QUESTIONS.md#blank-roster-lines) |
 | Voter ID, ballot ID, eligibility, family email, co-owners | Draft | [Shared contacts](QUESTIONS.md#shared-contacts) · [AT-22](TESTS.md#at-22) |
 | Voter limit, maximum responses, classroom demo, automatic closure | Open | [Q-36 · What does 42 measure?](QUESTIONS.md#response-limit) |
@@ -41,6 +43,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | RCV, IRV, RCV-IRV, ranked choice voting, instant runoff | Terminology | [Why the name matters](phase1/README.md#one-group-of-voters-three-counts) · [Library terminology guide](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) |
 | Synthetic inputs, synthetic voters, synthetic ballots, synthetic election, sample ballots, test data, fixtures | Definition | [Glossary](GLOSSARY.md#synthetic-inputs) · [Data dictionary](data/README.md) |
 | STAR Ballot Format, paper entry, multiple marks, spoiled paper, CSV words or symbols | Proposed | [Eight papers and three CSV views](data/star-ballot/index.md) · [Open decisions](QUESTIONS.md#paper-decisions) |
+| Condorcet Election Format, CEF, .cvotes, reserved characters, Ranked Robin | Deferred | [What a ranking preserves](data/star-ballot/index.md#condorcet) |
 | Group practice, STAR Voting Room, saved results | Example | [Run a group exercise and check the outcome](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html) · [What transfers from Condorcet.Vote](RELATED.md#condorcet-vote) |
 | Upload election parameters, import practice ballots later, JSON template, batch replay | Deferred | [Two-stage practice import](ROADMAP.md#practice-import) |
 | Demo, sandbox, CSV import, YAML, multiplier, weighted voting | Deferred | [Copies and weights](ROADMAP.md#copies-vs-weight) |
@@ -64,6 +67,8 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Approval, Plurality, Ranked Robin, proportional STAR | Deferred | [Compare methods](METHODS.md) · [Roadmap](ROADMAP.md#future-methods) |
 | Paper, audit, RLA, scanner, iPhone | Open | [Audit design](QUESTIONS.md#q-09) · [Deferred phone exercise](ROADMAP.md#phone-count) |
 | Remote voting, personal device, outage | Open | [Q-35 · Missing evidence](QUESTIONS.md#q-35) |
+| CryptoVote, ring signatures, voting key, repeated use | Open | [Q-35 · One voting right](QUESTIONS.md#remote-authorization) · [CryptoVote comparison](RELATED.md#cryptovote) |
+| Open source, Condorcet PHP, ElephStamp, timestamps, curve25519-dalek, Caddy | Example | [What each component can show](RELATED.md#open-source) |
 | ElectionGuard, Microsoft, Rust, library | Reference | [Design comparison](ELECTIONGUARD.md) |
 | BetterVoting, sister projects, historical issues | Reference | [Related systems](RELATED.md) |
 | Testing, BPML, UAT, RTM, test methods | Reference | [Process list](testing/BPML.md) · [Methods](TESTS.md#methods) · [Acceptance](testing/ACCEPTANCE.md) |
