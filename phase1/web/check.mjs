@@ -300,6 +300,15 @@ for (const [key,{names,lotOrder}] of Object.entries(examples)) {
   assert.deepEqual([...lotOrder].sort(),[...names].sort(),key);
   checkPractice(key);
 }
+// Keep the Library's "How many stars should I give?" example in sync with this Lab.
+for (const [rating,stars,preferences] of [[4,10,[4,0,0]],[1,7,[4,0,0]],[5,11,[3,0,1]]]) {
+  const rows = structuredClone(examples.snacks.rows);
+  rows[0][1] = rating;
+  const {result} = checkPractice('snacks',rows);
+  assert.deepEqual(result.scores,[14,stars,3]);
+  assert.deepEqual(result.preferences,preferences);
+  assert.equal(result.winner,'Popcorn');
+}
 const extraVanilla = checkPractice('chocolate',[...examples.chocolate.rows,examples.chocolate.add]);
 assert.equal(extraVanilla.result.winner,'Vanilla');
 assert.deepEqual(extraVanilla.result.preferences,[4,4,0]);
