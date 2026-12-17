@@ -5,6 +5,7 @@ import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
+import {parsePractice} from './practice-file.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -204,6 +205,30 @@ assert.match(reportLinks, /<details id="references" hidden>\s*<summary>Original 
 assert.doesNotMatch(lab.slice(0,lab.indexOf(reportLinks)),/id="compare-methods"/);
 // An edit can leave the winner unchanged but invalidate both reference links.
 const snacks = examples.snacks;
+// The file reader and the actual counter must agree before loading an example.
+const snackFile = parsePractice(`voting_method: Single Winner STAR Voting
+num_winners: 1
+ballots: |-
+  Popcorn,Pretzels,Chips
+  5,4,1
+  4,3,0
+  3,2,2
+  2,1,0
+`, 'snacks.yaml', 'lab');
+assert.deepEqual(snackFile.choices,snacks.names);
+assert.deepEqual(snackFile.rows,snacks.rows);
+assert.equal(count(snackFile.choices,snackFile.rows,{rule:'STOP'}).winner,'Popcorn');
+assert.throws(()=>parsePractice('A,B\n5,\n','bad.csv','lab'),/empty cell/);
+const equalExample = 'voting_method: STAR\nnum_winners: 1\nballots: |-\n  Ann,Bob\n  5,5\n  5,5\n  5,5\n';
+assert.throws(()=>parsePractice(equalExample+'  ~,~\n','skip.yaml','lab'),/explicit scores/);
+const equalFile = parsePractice(equalExample,'equal.yaml','lab');
+const stopped = count(equalFile.choices,equalFile.rows,{rule:'STOP'});
+assert.deepEqual(stopped.scores,[15,15]);
+assert.deepEqual(stopped.preferences,[0,0,3]);
+assert.equal(stopped.winner,null);
+const withDraw = parsePractice(equalExample+'lot_numbers: [Bob, Ann]\n','draw.yaml','lab');
+assert.equal(count(withDraw.choices,withDraw.rows,{rule:'STAR',lot_order:withDraw.draw}).winner,'Bob');
+
 const practice = snacks.rows.map(row => [...row]);
 assert.ok(matchesStartingBallots(snacks,practice));
 practice[0][2] = 0;

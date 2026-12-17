@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=29">
+<link rel="stylesheet" href="web/lab.css?v=30">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=29"></script>
+<script type="module" src="web/lab.mjs?v=30"></script>
 </head>
 <body>
 <header>
@@ -38,8 +38,9 @@
   <ol>
     <li><strong>Score each choice.</strong> Give 0 to 5 stars. You can give several choices the same score.</li>
     <li><strong>Find the finalists.</strong> Add each choice’s stars across all ballots. The two highest totals advance.</li>
-    <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
+    <li><strong>Compare the finalists.</strong> Your runoff vote goes to the finalist you scored higher. Matching scores show equal support. The finalist with more votes wins.</li>
   </ol>
+  <p><strong>What if I give both finalists 5?</strong> Each gets 5 stars. Your ballot counts as equal support in the runoff. <a href="https://masiarek.github.io/star-voting-library/01_STAR/04_Real_Elections/abstain_bugs/bv11_6xhfp8_full_equal_support.html" target="_blank" rel="noopener noreferrer">See three 5–5 ballots ↗</a></p>
   <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Set aside the choices with the most losses if enough remain. If too few remain, those advance and the others compete for the last spot. Repeat until the spots are filled or everyone still tied has the same number of losses. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied" target="_blank" rel="noopener noreferrer">three beginner examples ↗</a>.</p>
   <details id="more-help">
     <summary>More</summary>
@@ -145,6 +146,19 @@
           </div>
           <button id="restore-draw" class="secondary">Restore scenario settings</button>
         </details>
+        <details id="practice-file">
+          <summary>Check a practice file</summary>
+          <p>Use fictional ballots only. Choose a single-winner STAR YAML file or a CSV with names in the first row and scores from 0 to 5 below. Your file stays in this tab.</p>
+          <p><a id="sample-file" download="snacks.yaml">Download Snacks YAML</a> · <a href="https://masiarek.github.io/star-voting-library/YAML_library/index.html#practice-files" target="_blank" rel="noopener noreferrer">File guide ↗</a></p>
+          <label for="practice-picker">2–5 choices · Up to 100 ballots · 32 KB</label>
+          <input id="practice-picker" type="file" accept=".yaml,.yml,.csv">
+          <p id="file-check" role="status" aria-live="polite"></p>
+          <div id="file-actions" hidden>
+            <p>Loading replaces the current ballots and clears Undo. Reset restores the imported rows until you reload the page.</p>
+            <button type="button" id="load-file">Load practice ballots</button>
+            <button type="button" id="cancel-file">Cancel</button>
+          </div>
+        </details>
         <p id="tie-info" hidden><button class="tie-link" id="explain-tie" aria-haspopup="dialog" aria-controls="tie-help">What broke the tie?</button> · <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">More examples ↗</a></p>
       </section>
       <section id="results" aria-labelledby="walk-title">
@@ -248,7 +262,7 @@
       <p id="star-why"></p>
       <details>
         <summary>See the runoff</summary>
-        <p>Add each candidate’s stars. The top two go to a runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote.</p>
+        <p>Add each candidate’s stars. The top two go to a runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. Both scores still count toward the star totals.</p>
         <div id="star-count"></div>
       </details>
     </article>
@@ -356,7 +370,7 @@
     <button>Close</button>
   </form>
   <p>The first eight examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
-  <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</p>
+  <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the <strong>Text report</strong> or switch to <strong>Charts</strong>.</p>
   <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
 

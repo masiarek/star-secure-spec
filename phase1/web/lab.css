@@ -49,6 +49,7 @@ i{margin-right:5px}
 .choice-1{color:#534cba}
 .choice-2{color:#ac5611}
 .choice-3{color:#a03269}
+.choice-4{color:#384f85}
 .choice--1{color:#596975}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
@@ -223,7 +224,7 @@ footer .room{margin-left:auto}
 #workspace .grid{max-height:36vh}
 #workspace thead th{position:sticky;top:0;z-index:1;background:white}
 #workspace .score{width:50px;height:32px}
-#sums summary,#balance summary,#tie-settings summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
+#practice-file summary,#sums summary,#balance summary,#tie-settings summary{color:#086859;font-weight:650;cursor:pointer;font-size:14px}
 #sums p{font-variant-numeric:tabular-nums}
 #math .grid{margin-top:16px}
 #math table{font-size:15px;font-variant-numeric:tabular-nums}
@@ -286,8 +287,15 @@ footer .room{margin-left:auto}
 #paired a{display:block;font-weight:650;color:#085c52;text-underline-offset:3px}
 .text #paired{color:#e5e8ed;background:#303d49;border-color:#81d5c7}
 .text #paired a{color:#a7e8dc}
-#balance,#tie-settings{margin-top:8px;font-size:14px;color:#405761}
-#balance[open],#tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
+#practice-file,#balance,#tie-settings{margin-top:8px;font-size:14px;color:#405761}
+#practice-file[open],#balance[open],#tie-settings[open]{padding:12px;background:#eff6f4;border-radius:10px}
+#practice-file input{max-width:100%;margin:6px 0;font:inherit}
+#practice-file input::file-selector-button,#load-file{cursor:pointer;background:#096c61;color:white;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-weight:650}
+#practice-file p{margin:10px 0;overflow-wrap:anywhere}
+#file-check:empty{display:none}
+#file-check[data-error]{color:#932925}
+#practice-file button{font-size:14px}
+#charts .bar,#walk-title,#score-note,#draw-positions label{overflow-wrap:anywhere}
 #tie-settings label{display:block;font-weight:650;margin:10px 0 4px}
 #tie-settings select{width:100%;max-width:100%;padding:7px;font-size:14px}
 #balance table{margin:6px 0 12px}
