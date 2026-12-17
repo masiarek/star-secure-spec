@@ -112,7 +112,7 @@ picker.onchange = async () => {
   if (!file) return clearFile();
   status.textContent = 'Checking all rows…';
   try {
-    const {readPractice} = await import('./practice-file.mjs?v=1');
+    const {readPractice} = await import('./practice-file.mjs?v=2');
     const {choices,rows,draw:order} = await readPractice(file,'lab');
     if (picker.files[0] !== file) return;
     // Check the same WASM boundary as edits, before changing the live editor.

@@ -221,7 +221,10 @@ assert.equal(count(snackFile.choices,snackFile.rows,{rule:'STOP'}).winner,'Popco
 assert.throws(()=>parsePractice('A,B\n5,\n','bad.csv','lab'),/empty cell/);
 const equalExample = 'voting_method: STAR\nnum_winners: 1\nballots: |-\n  Ann,Bob\n  5,5\n  5,5\n  5,5\n';
 assert.throws(()=>parsePractice(equalExample+'  ~,~\n','skip.yaml','lab'),/explicit scores/);
-const equalFile = parsePractice(equalExample,'equal.yaml','lab');
+// An issue URL and a saved answer can document a lesson but cannot settle a tie.
+const lessonNotes = 'bv_github_issue: https://example.invalid/\nexpected_winners: [Ann]\n';
+const equalFile = parsePractice(lessonNotes+equalExample,'equal.yaml','lab');
+assert.deepEqual(equalFile,parsePractice(equalExample,'equal.yaml','lab'));
 const stopped = count(equalFile.choices,equalFile.rows,{rule:'STOP'});
 assert.deepEqual(stopped.scores,[15,15]);
 assert.deepEqual(stopped.preferences,[0,0,3]);
