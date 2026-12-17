@@ -8,7 +8,9 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
-**New to voting methods?** [Start with nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine). Each card shows who wins and why. Open one to follow the count. STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. [RCV-IRV](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) (instant runoff voting) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
+**New to voting methods?** [Start with five ice cream ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-icecream). Each card shows who wins and why. Open one to follow the count.
+
+Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine). STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. [RCV-IRV](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) (instant runoff voting) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
 
 Choose **Compare methods** beside **Practice ballots** to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
@@ -24,6 +26,14 @@ Use **Voting method** to switch lessons in the same tab. The top bar marks Singl
 The Library hosts the other five labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
 
 ### One group of voters, three counts
+
+**Ice cream.** Two of the five voters give Vanilla 5 stars, Chocolate 4 and Mint 1. Both can support Chocolate and still prefer Vanilla. This is how their choices count alongside the other three ballots.
+
+| Method | What those two voters do | Result with all five voters |
+|---|---|---|
+| STAR | Give both flavors stars and back Vanilla in the runoff | Chocolate leads with 18 stars to Vanilla’s 15 and Mint’s 6. Vanilla wins the runoff 3–2. |
+| Approval | Check Vanilla and Chocolate if 3 or more stars mean approval | Chocolate wins 4–3. With a cutoff of 5 stars, Vanilla would win 3–2. |
+| Plurality | Choose their single favorite, Vanilla | Vanilla wins 3–2. |
 
 **[Why say RCV-IRV?](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html)** In the U.S., “ranked choice voting” (RCV) often refers to instant runoff voting (IRV). The same label can cover different counts. [Portland, Oregon](https://www.portland.gov/vote/ranked-choice-voting-rcv/single-winner-vs-multi-winner-rcv) calls both its single-winner mayoral election and its multi-winner council elections RCV.
 

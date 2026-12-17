@@ -7,7 +7,10 @@
 .compare-tabs [aria-current],.compare-tabs [aria-current]:hover{background:#096c61;color:white}
 .compare-intro h2{font-size:22px}
 .compare-intro p{margin-bottom:16px}
+#icecream-scores:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 26px;list-style:none;padding:0;margin:0 0 16px;color:#173c47;font-weight:600;font-size:15px}
+#icecream-scores span{display:block;color:#925300;font-size:19px;letter-spacing:2px}
 .method-cards,#other-counts dl{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.method-cards article[hidden]{display:none}
 .method-cards article{background:white;padding:16px 20px;border-radius:14px;border:1px solid #d6e1df;font-size:15px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
 .method-cards h2{font-size:17px}
 .method-cards .rcv-name{white-space:nowrap}
@@ -58,7 +61,8 @@
  #method-comparison{padding-top:12px}
  .compare-heading{gap:6px}
  .compare-tabs{margin:10px 0 14px;display:grid;grid-template-columns:1fr 1fr}
- .compare-tabs a:first-child{grid-column:1/-1}
+ #icecream-scores:not([hidden]){display:grid;gap:4px}
+ #icecream-scores li{display:flex;align-items:center;justify-content:space-between;gap:8px}
  .compare-tabs a{padding:9px 2px;font-size:14px;align-content:center}
  .compare-intro h2{font-size:19px}
  #method-comparison>details[open]{padding:10px}

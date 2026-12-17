@@ -1,4 +1,4 @@
-import {explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {otherCounts} from './compare-view.mjs';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
@@ -421,6 +421,12 @@ assert.equal(instantRunoff(nine.names,[[5,3,3],[0,5,1],[0,5,0]]).winner,'Beth');
 assert.deepEqual(rankedRobin(nine.names,[[5,5,0]]).scores,[1.5,1.5,0]);
 assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
 const iceText = checkPractice('surprise').text;
+const iceCase = examples.surprise;
+const starterCounts = comparisons(demo('surprise'),iceCase.rows);
+assert.deepEqual(iceCase.rows.slice(1,3),[[5,4,1],[5,4,1]]);
+assert.deepEqual(starterCounts.totals,[['Vanilla',15,3,3],['Chocolate',18,4,2],['Mint',6,0,0]]);
+assert.deepEqual(starterCounts.alternatives,{Score:'Chocolate',Approval:'Chocolate',Plurality:'Vanilla'});
+assert.deepEqual(iceCase.names.map((_,i)=>iceCase.rows.filter(row=>row[i]===5).length),[3,2,0]);
 assert.match(iceText,/\[Runoff reversal\]\nChocolate earned 18 stars and Vanilla earned 15 stars.*Vanilla won the runoff 3 to 2/);
 assert.match(iceText,/\[Different winners · estimates\]\nSTAR · Vanilla wins.*\nApproval .*Chocolate wins with 4 approvals to 3 for Vanilla/);
 assert.doesNotMatch(iceText,/Plurality|Ranked Robin|RCV-IRV|instant runoff/i);
@@ -429,6 +435,7 @@ assert.doesNotMatch(checkPractice('surprise',[...examples.surprise.rows,extra]).
 assert.match(checkPractice('pets').text,/RCV-IRV \(instant runoff\) · Fish wins/);
 assert.match(checkPractice('chocolate').text,/Plurality · Vanilla/);
 assert.match(lab,/id="compare-methods" href="#compare"/);
+assert.match(lab,/<a href="#compare-icecream">Ice cream<\/a>/);
 assert.match(lab,/<a href="#compare-scores">4 · Change the stars<\/a>/);
 assert.match(lab,/<a class="rcv-name" href="https:\/\/masiarek\.github\.io\/star-voting-library\/06_Other\/RCV_IRV\/concepts\/RCV-IRV-confusing-name\.html" target="_blank" rel="noopener noreferrer"[^>]*>RCV-IRV ↗<\/a>/);
 

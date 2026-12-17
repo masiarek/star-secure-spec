@@ -1,9 +1,17 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=3';
 import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=16';
+import {examples} from './scenarios.mjs?v=15';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
 const list = values => new Intl.ListFormat('en').format(values);
+const icecream = {
+  ...examples.surprise,
+  question:'Can you like two flavors and still have a favorite?',
+  setup:'Five people vote. Two of them give these scores. For this example, 3 or more stars count as approval.',
+  insight:'The same two people help Chocolate win Approval and help Vanilla win STAR and Plurality. They like both flavors and prefer Vanilla.',
+  next:'nine', action:'Try nine voters →'
+};
 
 function line(parent, text, tag='p') {
   const node = document.createElement(tag);
@@ -21,7 +29,7 @@ function totals(parent, names, values, max, unit) {
     track.setAttribute('aria-hidden','true');
     line(track,'','div').style.width = 100*values[i]/max+'%';
     row.prepend(name);
-    row.append(unit==='stars' ? stars(values[i]) : values[i]+(values[i]===1?' win':' wins'));
+    row.append(values[i]+' '+unit+(values[i]===1?'':'s'));
   });
 }
 
@@ -40,7 +48,7 @@ function showStar(names, report) {
   el('star-outcome').textContent = report.winner ? winnerLabel(report) : finalists ? 'Runoff tie' : 'Finalist tie';
   el('star-why').textContent = starReason(names,report);
   const panel = el('star-count');
-  totals(panel,names,scores,5*counted,'stars');
+  totals(panel,names,scores,5*counted,'star');
   if (!report.winner) line(panel,'The selected rule stops at a tie.');
   if (!finalists) return;
   const [a,b,equal] = preferences;
@@ -68,7 +76,7 @@ function showRobin(names, rows) {
     why.textContent = winner+' leads with '+scores[top]+' matchup wins, counting a draw as half a win.';
   }
   const panel = el('robin-count');
-  totals(panel,names,scores,names.length-1,'wins');
+  totals(panel,names,scores,names.length-1,'win');
   for (let i=0; i<names.length; i++) {
     for (let j=i+1; j<names.length; j++) {
       const [a,equal,b] = matrix[i][j];
@@ -131,19 +139,28 @@ function showIrv(names, rows, complete=false) {
 
 function showVoters({names,rows}, key) {
   el('voter-title').textContent = 'How to read '+(rows.length===1?'this ballot':'the '+rows.length+' ballots');
-  el('reading-ranks').textContent = 'STAR uses the number of stars. The last column shows the order those scores imply for the ranked methods. “=” means equally preferred. Each row groups identical ballots.';
+  const starter = key==='icecream';
+  el('reading-ranks').textContent = starter
+    ? 'The first column says how many voters gave those stars. The last two columns show how we translated those scores into checks and single choices.'
+    : 'STAR uses the number of stars. The last column shows the order those scores imply for the ranked methods. “=” means equally preferred. Each row groups identical ballots.';
   const headings = el('voter-columns');
   headings.replaceChildren();
-  for (const label of ['Voters',...names,'Favorite to least favorite']) line(headings,label,'th').scope = 'col';
+  const columns = starter ? ['Approves','Picks one'] : ['Favorite to least favorite'];
+  for (const label of ['Voters',...names,...columns]) line(headings,label,'th').scope = 'col';
   const body = el('voter-groups');
   body.replaceChildren();
   const groups = patterns(rows,{byFavorite:Boolean(key)});
   for (const [count,...scores] of groups) {
     const row = body.insertRow();
-    for (const value of [count,...scores,ranking(names,scores)]) row.insertCell().textContent = value;
+    const choices = starter
+      ? [list(names.filter((_,i)=>scores[i]>=3)),names[scores.indexOf(Math.max(...scores))]]
+      : [ranking(names,scores)];
+    for (const value of [count,...scores,...choices]) row.insertCell().textContent = value;
   }
   const note = el('irv-assumption');
-  if (key==='scores') {
+  if (starter) {
+    note.textContent = 'A voter could choose a different approval cutoff. If everyone approved only 5-star flavors, Vanilla would win 3–2.';
+  } else if (key==='scores') {
     note.textContent = 'The Library’s BV2225 and BV2226 give the same order for all 36 voters, including each last choice. Only Blair’s stars change.';
   } else if (key) {
     const source = key==='nine' ? 'BV2151' : 'BV2150';
@@ -151,6 +168,24 @@ function showVoters({names,rows}, key) {
       (key==='equal'?' In this variation one voter gives both Andy and Beth 5 stars.':'');
   } else {
     note.textContent = 'A zero ranks last in Ranked Robin and leaves that choice off the RCV-IRV ballot. Voters might choose differently on a ranked ballot.';
+  }
+}
+
+function showIceCream(report) {
+  const {names,rows} = icecream;
+  const sample = el('icecream-scores');
+  sample.replaceChildren();
+  rows[1].forEach((value,i)=>{
+    const item = line(sample,names[i]+' · '+stars(value),'li');
+    line(item,'★'.repeat(value)+'☆'.repeat(5-value),'span').setAttribute('aria-hidden','true');
+  });
+  const {totals:counts,alternatives} = comparisons(report,rows);
+  for (const [method,column,unit] of [['Approval',2,'check'],['Plurality',3,'vote']]) {
+    const id = method.toLowerCase();
+    el(id+'-outcome').textContent = alternatives[method]+' wins';
+    const panel = el(id+'-count');
+    panel.replaceChildren();
+    totals(panel,names,counts.map(row=>row[column]),rows.length,unit);
   }
 }
 
@@ -225,15 +260,22 @@ function display(key, data, countScores) {
     el(id+'-outcome').textContent = 'No ballots';
     el(id+'-why').textContent = '';
   }
-  el('other-counts').hidden = !count;
+  const starter = key==='icecream';
+  el('icecream-scores').hidden = !starter;
+  el('approval-card').hidden = el('plurality-card').hidden = !starter;
+  el('robin-card').hidden = el('irv-card').hidden = starter;
+  el('other-counts').hidden = !count || starter;
   el('runoff-note').hidden = names.length!==3;
   if (count) {
     const report = countScores(names,rows,policy);
     showStar(names,report);
-    showRobin(names,rows);
-    showIrv(names,rows,key==='scores');
-    for (const [id,total] of Object.entries(otherCounts(report,rows))) {
-      el(id+'-total').textContent = total;
+    if (starter) showIceCream(report);
+    else {
+      showRobin(names,rows);
+      showIrv(names,rows,key==='scores');
+      for (const [id,total] of Object.entries(otherCounts(report,rows))) {
+        el(id+'-total').textContent = total;
+      }
     }
   }
   document.querySelector('.comparison-input').hidden = !count;
@@ -268,7 +310,8 @@ export function connectComparison(countScores, getCurrent) {
     selected.setAttribute('aria-current','page');
     const key = selected.hash.split('-')[1];
     el('blair-choice').querySelector('input').checked = true;
-    display(key,key==='scores' ? support(1) : lessons[key] ?? getCurrent(),countScores);
+    const example = key==='icecream' ? icecream : key==='scores' ? support(1) : lessons[key];
+    display(key,example ?? getCurrent(),countScores);
     document.title = 'Compare voting methods · '+selected.textContent;
     if (entering) el('compare-title').focus({preventScroll:true});
     else selected.focus({preventScroll:true});

@@ -38,7 +38,7 @@
     <li><strong>Compare the finalists.</strong> Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote. The finalist with more votes wins.</li>
   </ol>
   <p><strong>What if there’s a tie?</strong> For a finalist spot, count head-to-head wins among tied choices. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
-  <p><strong>Compare methods</strong> keeps the same voters. Try <a href="#compare-nine">nine voters</a> and add two more.</p>
+  <p><strong>Compare methods</strong> keeps the same voters. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
   <details id="more-help">
     <summary>More</summary>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
@@ -209,6 +209,7 @@
   </div>
   <nav aria-label="Compare your ballots or try a worked example" class="compare-tabs">
     <a href="#compare">Your ballots</a>
+    <a href="#compare-icecream">Ice cream</a>
     <a href="#compare-nine">1 · Nine voters</a>
     <a href="#compare-eleven">2 · Add two voters</a>
     <a href="#compare-equal">3 · Equal favorites</a>
@@ -217,6 +218,7 @@
   <div class="compare-intro">
     <h2 id="example-question"></h2>
     <p id="example-setup"></p>
+    <ul id="icecream-scores" aria-label="Scores on each of two identical ballots" hidden></ul>
     <fieldset id="blair-choice" hidden>
       <legend>Blair’s score on 30 ballots</legend>
       <label><input type="radio" name="blair" value="1" checked> 1 star</label>
@@ -224,7 +226,7 @@
     </fieldset>
   </div>
   <div class="method-cards">
-    <article>
+    <article id="star-card">
       <h2>STAR</h2>
       <h3 id="star-outcome" aria-live="polite"></h3>
       <p id="star-why"></p>
@@ -234,7 +236,7 @@
         <div id="star-count"></div>
       </details>
     </article>
-    <article>
+    <article id="robin-card">
       <h2>Ranked Robin</h2>
       <h3 id="robin-outcome"></h3>
       <p id="robin-why"></p>
@@ -244,7 +246,7 @@
         <div id="robin-count"></div>
       </details>
     </article>
-    <article>
+    <article id="irv-card">
       <h2><a class="rcv-name" href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer" aria-label="RCV-IRV explained in the STAR Voting Library (opens in a new tab)" title="Why say RCV-IRV?">RCV-IRV ↗</a> · Instant runoff</h2>
       <h3 id="irv-outcome" aria-live="polite"></h3>
       <p id="irv-why"></p>
@@ -264,6 +266,26 @@
           <p>In the U.S., “ranked choice voting” (RCV) often means instant runoff voting (IRV). Ranked Robin also uses rankings, so we name the counting rule.</p>
         </details>
       </div>
+    </article>
+    <article id="approval-card" hidden>
+      <h2>Approval</h2>
+      <h3 id="approval-outcome"></h3>
+      <p>These two voters approve Vanilla and Chocolate. Chocolate gets 4 approvals and Vanilla gets 3.</p>
+      <details>
+        <summary>See the approvals</summary>
+        <p>Voters can check as many flavors as they like. Here we assume each voter checks every flavor they gave at least 3 stars. Actual voters choose their own cutoff.</p>
+        <div id="approval-count"></div>
+      </details>
+    </article>
+    <article id="plurality-card" hidden>
+      <h2>Plurality</h2>
+      <h3 id="plurality-outcome"></h3>
+      <p>These two voters pick Vanilla. One more voter does too, giving Vanilla 3 of the 5 votes.</p>
+      <details>
+        <summary>See the first choices</summary>
+        <p>Each voter picks just one flavor. Here we assume they pick the flavor they scored highest. The one with the most votes wins.</p>
+        <div id="plurality-count"></div>
+      </details>
     </article>
   </div>
   <aside class="line" id="takeaway">
