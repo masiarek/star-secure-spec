@@ -13,12 +13,23 @@
         "method":{"const":"STAR"},"seats":{"const":1},"source":{"enum":["PAPER","ROOM"]},
         "candidates":{"type":"object","minProperties":2,"maxProperties":5,"propertyNames":{"pattern":"^[A-E]$"},"additionalProperties":{"type":"string","minLength":1,"maxLength":64}},
         "profiles":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["words-1","paper-1","dash-1"]}},
-        "rules":{"enum":["illustrative-zero-1","explicit-1","blank-zero-1","review-1"]},
+        "rules":{"enum":["illustrative-zero-1","explicit-1","blank-zero-1","practice-abstain-1","review-1"]},
+        "abstentions":{
+          "type":"object","additionalProperties":false,"required":["race","candidate"],
+          "properties":{"race":{"type":"boolean"},"candidate":{"enum":["off","zero","skip"]}},
+          "not":{"properties":{"race":{"const":false},"candidate":{"const":"off"}}}
+        },
         "draw":{"type":"array","minItems":2,"maxItems":5,"uniqueItems":true,"items":{"pattern":"^[A-E]$","type":"string"}}
       },
-      "if":{"properties":{"source":{"const":"ROOM"}}},
-      "then":{"properties":{"rules":{"enum":["explicit-1","blank-zero-1"]}}},
-      "else":{"properties":{"rules":{"enum":["illustrative-zero-1","review-1"]}}}
+      "allOf":[{
+        "if":{"properties":{"source":{"const":"ROOM"}}},
+        "then":{"properties":{"rules":{"enum":["explicit-1","blank-zero-1","practice-abstain-1"]}}},
+        "else":{"properties":{"rules":{"enum":["illustrative-zero-1","review-1"]}}}
+      },{
+        "if":{"properties":{"rules":{"const":"practice-abstain-1"}}},
+        "then":{"required":["abstentions"]},
+        "else":{"not":{"required":["abstentions"]}}
+      }]
     },
     "batch":{"$ref":"#/$defs/id"},
     "ballots":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/row"}}
@@ -26,12 +37,28 @@
   "allOf":[{
     "if":{"properties":{"setup":{"properties":{"source":{"const":"ROOM"}}}}},
     "then":{"properties":{"ballots":{"maxItems":50,"items":{
-      "required":["marks"],"properties":{"status":{"const":"SUBMITTED"},"marks":{"additionalProperties":{"oneOf":[{"$ref":"#/$defs/score"},{"const":"BLANK"}]}}}
+      "properties":{
+        "status":{"const":"SUBMITTED"},
+        "marks":{"not":{"additionalProperties":{"not":{"$ref":"#/$defs/score"}}}}
+      }
     }}}}
   },{
     "if":{"properties":{"setup":{"properties":{"rules":{"const":"explicit-1"}}}}},
-    "then":{"properties":{"ballots":{"items":{"properties":{
+    "then":{"properties":{"ballots":{"items":{"required":["marks"],"properties":{
       "marks":{"additionalProperties":{"$ref":"#/$defs/score"}}
+    }}}}}
+  },{
+    "if":{"properties":{"setup":{"properties":{"rules":{"const":"blank-zero-1"}}}}},
+    "then":{"properties":{"ballots":{"items":{"required":["marks"],"properties":{
+      "marks":{"additionalProperties":{"oneOf":[{"$ref":"#/$defs/score"},{"const":"BLANK"}]}}
+    }}}}}
+  },{
+    "if":{"properties":{"setup":{"required":["abstentions"],"properties":{"abstentions":{"properties":{"race":{"const":false}}}}}}},
+    "then":{"properties":{"ballots":{"items":{"required":["marks"]}}}}
+  },{
+    "if":{"properties":{"setup":{"required":["abstentions"],"properties":{"abstentions":{"properties":{"candidate":{"const":"off"}}}}}}},
+    "then":{"properties":{"ballots":{"items":{"properties":{
+      "marks":{"additionalProperties":{"not":{"const":"ABSTAIN"}}}
     }}}}}
   }],
   "$defs":{

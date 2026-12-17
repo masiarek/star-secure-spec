@@ -89,6 +89,32 @@ class PaperExamples(unittest.TestCase):
         self.assertEqual(compare(comparable), (1, 1, 1))
         self.assertEqual(len(pairs) - len(comparable), 3)
 
+    def test_room_comparisons_and_equal_zero_ballot(self):
+        papers = fixture("eight.json")["ballots"]
+        marks = [r["marks"] for r in papers if "marks" in r]
+        stars = {k: sum(r[k] for r in marks if type(r[k]) is int) for k in "ABC"}
+        self.assertEqual(stars, {"A": 7, "B": 8, "C": 5})
+        finalists = sorted(stars, key=stars.get, reverse=True)[:2]
+        self.assertEqual(finalists, ["B", "A"])
+        for rule, expected in [("zero", (3, 2, 1, 0)), ("skip", (1, 1, 1, 3))]:
+            pairs = []
+            for row in marks:
+                pair = [row[k] for k in finalists]
+                if rule == "skip" and "ABSTAIN" in pair:
+                    continue
+                pairs.append(tuple(s if type(s) is int else 0 for s in pair))
+            x, y, equal = compare(pairs)
+            skipped = len(marks) - len(pairs)
+            self.assertEqual((x, y, equal, skipped), expected)
+            self.assertEqual(x + y + equal + skipped + 2, len(papers))
+            self.assertGreater((x, stars["B"]), (y, stars["A"]))
+        zero_row = [0, 0, 0, "BLANK", "BLANK"]
+        self.assertEqual((zero_row.count(0), zero_row.count("BLANK")), (3, 2))
+        scores = [0 if x == "BLANK" else x for x in zero_row]
+        for i, first in enumerate(scores):
+            for second in scores[i+1:]:
+                self.assertEqual(compare([(first, second)]), (0, 0, 1))
+
     def test_four_paper_denominators(self):
         papers = [(0, 0), None, (0, "BLANK"), (1, "BLANK")]
         pairs = [

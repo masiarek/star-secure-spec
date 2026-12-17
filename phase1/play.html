@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=26">
+<link rel="stylesheet" href="web/lab.css?v=27">
 <link rel="stylesheet" href="web/compare.css?v=2">
 <script type="module" src="web/lab.mjs?v=27"></script>
 </head>
@@ -18,7 +18,10 @@
       <a id="lab-approval" href="https://masiarek.github.io/star-voting-library/04_Approval/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Approval Voting (opens in a new tab)">Approval<span> Voting</span></a>
       <a id="lab-robin" href="https://masiarek.github.io/star-voting-library/05_Ranked_Robin/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Ranked Robin (opens in a new tab)">Ranked Robin</a>
     </nav>
-    <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="Create on BetterVoting.com (opens in a new tab)"><span class="create-action">Create on </span>BetterVoting.com <span aria-hidden="true">↗</span></a>
+    <nav class="destinations" aria-label="Group voting">
+      <a class="create" href="https://bettervoting.com/" target="_blank" rel="noopener noreferrer" aria-label="BetterVoting.com (opens in a new tab)">BetterVoting.com <span aria-hidden="true">↗</span></a>
+      <a class="room" href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="STAR Voting Room (opens in a new tab)">STAR <span>Voting </span>Room <span aria-hidden="true">↗</span></a>
+    </nav>
     <nav class="resources" aria-label="Learn more about STAR Voting">
       <a href="https://www.equalvote.org/" target="_blank" rel="noopener">Equal Vote Coalition</a>
       <a href="https://www.starvoting.org/" target="_blank" rel="noopener">STAR Voting</a>
@@ -40,7 +43,7 @@
   <p><strong>What if there’s a tie?</strong> For a finalist spot, compare the tied choices head to head. Whoever lost the most matchups drops out, and the rest are compared again. For a tied runoff, compare total stars. If still tied, compare five-star ratings, then use the recorded draw. Try <strong>Tiebreak settings</strong> or see the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">worked examples ↗</a>.</p>
   <details id="more-help">
     <summary>More</summary>
-    <p>Practicing with a group? <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html" target="_blank" rel="noopener noreferrer">Start a STAR Voting Room</a> to share a fictional poll and check the count together. Repeat ballots are allowed.</p>
+    <p>Practicing with a group? <a href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer">Start a STAR Voting Room</a> to share a fictional poll. Repeat ballots are allowed. <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html" target="_blank" rel="noopener noreferrer">Read the guide and check the count</a>.</p>
     <p>Use <strong>Compare voting methods</strong> below the full tabulation to try your scores under different rules. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
     <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
@@ -194,6 +197,7 @@
 <footer class="study">
   <button id="guide" aria-haspopup="dialog" aria-controls="lessons">Why these scenarios?</button>
   <span id="objective"></span>
+  <a class="room" href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="Start a room (opens in a new tab)">Start a room ↗</a>
   <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-5" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
   <a class="donate" href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
 </footer>
