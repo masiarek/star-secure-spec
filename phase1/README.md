@@ -8,6 +8,10 @@
 
 **[Open STAR Voting Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html)** in a modern browser. No terminal or installation is needed. The page runs the Rust counter locally through WebAssembly. Changes disappear on reload.
 
+**New to voting methods?** [Start with nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html?v=compare-1#compare-nine). Read one rule above each result. STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. Instant runoff (IRV) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
+
+Choose **Compare methods** beside **Practice ballots** to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
+
 Use **Voting method** to switch lessons in the same tab. The top bar opens Single Winner STAR, Bloc STAR, Approval Voting and Ranked Robin in separate tabs. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
@@ -18,6 +22,19 @@ Use **Voting method** to switch lessons in the same tab. The top bar opens Singl
 - **[Plurality (Choose One)](https://masiarek.github.io/star-voting-library/06_Other/Plurality/voting_lab/play.html)** gives each voter one choice. Whoever gets the most votes wins, even without a majority. Try [Chocolate in STAR](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=chocolate) and follow the link next to the result. The two labs provide separate ballots for the same seven fictional voters. Their first choices alone cannot tell us their other ratings.
 
 The Library hosts the other five labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
+
+### One group of voters, three counts
+
+| Try this | Check by hand |
+|---|---|
+| [Nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine) · BV2151 | Andy, Beth and Carl earn 19, 31 and 31 stars. Beth beats Andy 6–3 and Carl 5–4. In IRV the first choices split 2, 3, 4. Both Andy voters put Beth next. All three methods elect Beth. |
+| [Add two voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-eleven) · BV2150 | Two more ballots of 5, 3, 1 bring the totals to 29, 37 and 33. Beth beats Andy 6–5 and Carl 7–4. IRV starts at 4, 3, 4 and drops Beth. All three Beth votes transfer to Carl, who wins 7–4. |
+| [Equal favorites](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-equal) · Lab variation | Give Beth 5 instead of 3 on one Andy ballot. Beth has 39 stars and still beats Carl 7–4. Beth beats Andy 6–4 with one equal rating. Choosing Andy first for IRV repeats the previous count. Choosing Beth first gives 3, 4, 4 and Andy's three votes move to Beth, who wins 7–4. |
+| [Same rankings](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-scores) · BV2225 and BV2226 | Alex earns 81 stars and Cole 75. Thirty voters change their second choice from 1 to 4 stars, taking Blair from 60 to 150. STAR switches from Alex to Blair. Ranked Robin still elects Blair and IRV still elects Alex. Each winning matchup ends 21–15. |
+
+Check the original practice ballots in the [Library’s council examples](https://github.com/masiarek/star-voting-library/tree/3f361de18fe4112aafca9dee282575c9eb4afca6/method_comparisons/felsenthal_paradoxes/cases) and [second-choice examples](https://github.com/masiarek/star-voting-library/tree/3f361de18fe4112aafca9dee282575c9eb4afca6/method_comparisons/preference_vs_support/cases). Each supplies scores and complete rankings. An order alone cannot tell us how many stars a voter would award. The equal-favorites lesson changes one score locally. It has no matching public election.
+
+For an edited STAR ballot, the comparison reads scores from high to low. Ranked Robin keeps equal scores tied. A drawn matchup gives half a win to each side. For a tie in wins, compare the sum of votes for minus votes against among the tied leaders, then against everyone. Any remaining tie stays open. This practice IRV comparison treats zero as unranked and pauses if it needs a voter's order between equal positive scores or a rule to eliminate a tied candidate. These are teaching assumptions. They do not settle an election rule.
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
@@ -36,7 +53,7 @@ The lab opens with **Snacks**. The first eight examples start with at most five 
 
 ### How the Lab breaks ties
 
-The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Each view shows only the steps needed for the current ballots. When a tiebreak decides a runoff, choose the underlined phrase in the result to see why. For example, [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) explains **on total stars** with the current vote and star counts.
+The practice reports follow the [STAR Voting Library’s guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.
 
 - **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Each head-to-head win counts once. A tied matchup gives neither choice a win. Keep any spots already earned.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.
@@ -51,6 +68,8 @@ The practice reports follow the [STAR Voting Library’s guide](https://masiarek
 **Where the rules differ.** The Lab uses the [Library’s count](https://github.com/masiarek/star-voting-library/blob/fdab10fc27c9def04d622d36af7821732a3c9d35/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L1543) and the saved priority list from each [original example’s export](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html). Under the [draft stop rule](../QUESTIONS.md#q-03), the Phase 1 Rust counter still returns `UNRESOLVED_TIE` for a tie across the finalist cutoff or in the runoff. The verifier checks the same rule. The practice result leaves that record intact. A real election’s tie policy remains an open decision.
 
 ### Reading the reports
+
+In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The text report and download explain it only when a lower scorer wins. They also flag different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
 
 The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score to update the result at the top of the report. The text and its download name the method once at the top. Switch to **Charts** in the results panel to compare stars and runoff votes. Your edits and **Undo** history carry over. Open **How to play** for the rules. **Create an election on BetterVoting.com** opens the external site in a new tab. No Lab scores travel with the link.
 

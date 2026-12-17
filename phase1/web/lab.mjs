@@ -1,5 +1,6 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=13';
+import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=14';
+import {connectComparison} from './compare-view.mjs?v=1';
 import {examples, matchesStartingBallots, randomBallot, tieExamples} from './scenarios.mjs?v=15';
 import {practiceCount} from './tiebreaks.mjs?v=1';
 
@@ -46,6 +47,8 @@ if (params.get('guide') === 'scenarios') el('guide').click();
 let pendingLink, lastLink = -Infinity;
 function shareLink(url) {
   clearTimeout(pendingLink);
+  // A queued change of scenario must not overwrite newer comparison navigation.
+  url.hash = location.hash;
   if (url.href === location.href) return;
   const wait = 125 - (performance.now() - lastLink);
   if (wait > 0) {
@@ -133,12 +136,16 @@ function addBallot(scores) {
   grid.scrollTop = grid.scrollHeight;
 }
 
-function render() {
+function countScores(names, ballots, lotOrder) {
   const record = {
     setup: {election:'demo', candidates:names},
     attempts: ballots.map((scores,i) => ({id:'B'+i, state:'CAST', scores}))
   };
-  const report = practiceCount(tally(record),ballots,example.lotOrder);
+  return practiceCount(tally(record),ballots,lotOrder);
+}
+
+function render() {
+  const report = countScores(names,ballots,example.lotOrder);
   const {counted, finalists} = report;
   const original = matchesStartingBallots(example,ballots);
   const title = original ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
@@ -236,6 +243,23 @@ function showDraw(node, text) {
   }));
 }
 
+function explainTie(report) {
+  const {winner,finalists,tiebreaks} = report;
+  const steps = [];
+  if (tiebreaks.scoring.length) {
+    steps.push(...tiebreaks.scoring,finalists.join(' and ')+' advance to the runoff.');
+  }
+  steps.push(...explainRunoff(report,ballots,example.lotOrder));
+  el('tie-title').textContent = report.decidedBy ? 'Why did '+winner+' win?' : 'How did the finalists advance?';
+  el('tie-steps').replaceChildren(...steps.map(line => {
+    const p = document.createElement('p');
+    p.textContent = line;
+    return p;
+  }));
+  el('tie-help').showModal();
+  el('tie-help').scrollTop = 0;
+}
+
 function showOutcome(node, text, report) {
   if (!report.decidedBy) return showDraw(node,text);
   const label = winnerLabel(report);
@@ -247,15 +271,7 @@ function showOutcome(node, text, report) {
   link.setAttribute('aria-label',label+' · Explain this tiebreak');
   link.setAttribute('aria-haspopup','dialog');
   link.setAttribute('aria-controls','tie-help');
-  link.onclick = () => {
-    el('tie-title').textContent = 'Why did '+report.winner+' win?';
-    el('tie-steps').replaceChildren(...explainRunoff(report,ballots,example.lotOrder).map(line => {
-      const p = document.createElement('p');
-      p.textContent = line;
-      return p;
-    }));
-    el('tie-help').showModal();
-  };
+  link.onclick = () => explainTie(report);
   showDraw(node,text.slice(0,at));
   node.append(link,text.slice(at+label.length));
 }
@@ -272,6 +288,7 @@ function updateWalkthrough(title,report) {
     (report.decidedBy ? '' : ' '+Math.max(x,y)+'–'+Math.min(x,y));
   showOutcome(el('walk-title'),outcome,report);
   el('tie-info').hidden = !tiebreaks;
+  el('explain-tie').onclick = () => explainTie(report);
   for (const round of ['scoring','runoff']) {
     const lines = tiebreaks?.[round] ?? [];
     el(round+'-tie').hidden = !lines.length;
@@ -356,7 +373,10 @@ try {
   el('lab').hidden = scenario.disabled = el('reset').disabled = false;
   el('previous').disabled = el('next').disabled = false;
   // Old report links still open the same scenario, with its live result or full count.
-  if (!el('lessons').open) {
+  connectComparison(countScores, () => ({
+    names, rows:ballots, lotOrder:example.lotOrder, title:scenario.selectedOptions[0].text
+  }));
+  if (!el('lessons').open && el('method-comparison').hidden) {
     if (initialReport === 'summary') updateLink('text');
     if (initialReport === 'advanced' || initialReport === 'data') el('advanced').click();
   }

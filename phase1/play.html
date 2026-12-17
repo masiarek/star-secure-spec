@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=22">
-<script type="module" src="web/lab.mjs?v=21"></script>
+<link rel="stylesheet" href="web/lab.css?v=23">
+<link rel="stylesheet" href="web/compare.css?v=1">
+<script type="module" src="web/lab.mjs?v=22"></script>
 </head>
 <body>
 <header>
@@ -30,7 +31,8 @@
     <h2 id="help-title">How to play</h2>
     <button>Close</button>
   </form>
-  <p><strong>Single Winner STAR Voting</strong> fills one seat. Choose <strong>Bloc STAR Voting</strong> under <strong>Voting method</strong> for the Library’s multi-winner lessons. You’ll start with two seats and can change the number of winners. Switching methods opens the other set of practice ballots.</p>
+  <p><strong>Compare methods</strong> keeps the same voters. See how STAR, Ranked Robin and instant runoff count your practice ballots, or start with <a href="#compare-nine">nine voters</a> and add two more.</p>
+  <p><strong>Voting method</strong> switches to another lab with its own ballots. Single Winner STAR fills one seat. Bloc STAR starts with two seats and lets you change the number of winners.</p>
   <p>Use <strong>Previous</strong> and <strong>Next</strong> beside the scenario menu to move through the lessons. Next after Bakery takes you back to Snacks. Each row is one practice ballot. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks 0 to 5 stars for each choice. You can edit every score.</p>
   <ol>
     <li><strong>Score each choice.</strong> Give 5 stars to your favorites and 0 to your least favorites. You can give several choices the same score.</li>
@@ -39,7 +41,7 @@
   </ol>
   <p><strong>What if there’s a tie?</strong> If more choices tie than there are finalist spots, compare each tied pair. Count how many of those matchups each choice wins. If the runoff ties, compare total stars instead.</p>
   <p>If a tie remains in either round, count how many ballots gave each tied choice exactly 5 stars. Still tied? The first tied choice in the scenario’s recorded draw gets priority. That same order applies after every edit. See the <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library’s worked examples ↗</a>.</p>
-  <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> to compare methods. All three use your current scores.</p>
+  <p>Use the switch in the results panel to see the <strong>Text report</strong> or <strong>Charts</strong>. Choose <strong>Advanced · Full tabulation</strong> for more detail, including Score, Approval and Plurality estimates.</p>
   <p>Two links appear when the ballots match the starting example. <strong>BetterVoting results</strong> opens a public election. <strong>Larry Hastings report</strong> opens the Library’s count, or the guide’s worked solution for Bakery.</p>
   <p>Try checkboxes in <strong>Approval Voting</strong>, rankings in <strong>Ranked Robin</strong>, or one choice in <strong>Plurality</strong>. <strong>Range</strong> adds up scores and stops there. In Ranked Robin, you can also count the same rankings by instant runoff. The links at the top open a new tab so you can keep your edits here.</p>
   <p>Switch methods in the menu to compare the same starting example. Try Chocolate in STAR, Ranked Robin and Plurality, Pets in STAR and Plurality, or Lunch and Dessert in STAR and Range.</p>
@@ -52,9 +54,11 @@
     <button>Close</button>
   </form>
   <div id="tie-steps"></div>
-  <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds" target="_blank" rel="noopener noreferrer">Read the Library’s tie rules and examples ↗</a>
+  <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds" target="_blank" rel="noopener noreferrer">Read the Library’s tie rules and examples ↗</a></p>
+  <a href="index.html#how-the-lab-breaks-ties" target="_blank" rel="noopener noreferrer">Technical notes on the Rust counter ↗</a>
 </dialog>
 <main class="wrap">
+<div id="star-lab">
 <div class="line intro">
   <h1>STAR Voting Lab</h1>
   <div class="line actions">
@@ -76,14 +80,18 @@
     <button id="next" aria-label="Next scenario" disabled>Next <span aria-hidden="true">→</span></button>
   </nav>
 </div>
-<p id="loading" role="status">Loading the Rust counter…</p>
+<p id="loading" role="status">Loading practice ballots…</p>
 <noscript>Enable JavaScript to run the demo.</noscript>
 <div id="lab" hidden>
   <section id="walkthrough" aria-label="Practice results">
     <div class="rounds" id="workspace">
       <section id="practice">
         <div id="editor">
-          <div class="line"><h2>Practice ballots <span id="count"></span></h2><button id="undo">↶ Undo</button></div>
+          <div class="line">
+            <h2>Practice ballots <span id="count"></span></h2>
+            <a id="compare-methods" href="#compare">Compare methods <span aria-hidden="true">→</span></a>
+            <button id="undo">↶ Undo</button>
+          </div>
           <div class="grid"><table>
             <thead><tr id="headings"></tr></thead>
             <tbody id="rows"></tbody>
@@ -103,7 +111,7 @@
         </div>
         <p>Give each choice 0 to 5 stars. <strong>Prefers</strong> shows which finalist the ballot rated higher.</p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
-        <p id="tie-info" hidden>The Lab continues with <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Library tiebreaks ↗</a>. The Rust prototype stops at the tie.</p>
+        <p id="tie-info" hidden><button class="tie-link" id="explain-tie" aria-haspopup="dialog" aria-controls="tie-help">What broke the tie?</button> · <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">More examples ↗</a></p>
       </section>
       <section id="results" aria-labelledby="walk-title">
         <div class="line result-heading">
@@ -177,6 +185,82 @@
   <a id="other-lab" href="https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html?v=labs-4" target="_blank" rel="noopener noreferrer" aria-label="Try Bloc STAR (opens in a new tab)">Try Bloc STAR ↗</a>
   <a class="donate" href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
 </footer>
+</div>
+<section id="method-comparison" aria-labelledby="compare-title" hidden>
+  <div class="line compare-heading">
+    <h1 id="compare-title" tabindex="-1">Compare voting methods</h1>
+    <a id="back-to-lab" href="#">← Back to STAR Voting Lab</a>
+  </div>
+  <nav aria-label="Compare your ballots or try a worked example" class="compare-tabs">
+    <a href="#compare">Your ballots</a>
+    <a href="#compare-nine">1 · Nine voters</a>
+    <a href="#compare-eleven">2 · Add two voters</a>
+    <a href="#compare-equal">3 · Equal favorites</a>
+    <a href="#compare-scores">4 · Same rankings</a>
+  </nav>
+  <div class="compare-intro">
+    <h2 id="example-question"></h2>
+    <p id="example-setup"></p>
+    <fieldset id="blair-choice" hidden>
+      <legend>When Blair is second, give Blair</legend>
+      <label><input type="radio" name="blair" value="1" checked> 1 star</label>
+      <label><input type="radio" name="blair" value="4"> 4 stars</label>
+    </fieldset>
+  </div>
+  <div class="method-cards">
+    <article>
+      <h2>STAR</h2>
+      <p class="method-rule">Add the stars. The top two go to a runoff. Each ballot gives one vote to the finalist it scored higher. Equal scores give neither a vote.</p>
+      <div>
+        <h3 id="star-outcome" aria-live="polite"></h3>
+        <div id="star-count"></div>
+      </div>
+    </article>
+    <article>
+      <h2>Ranked Robin</h2>
+      <p class="method-rule">Compare every pair. Each voter backs the one ranked higher. Equal ranks sit out that pair. Whoever wins the most matchups wins the seat. A draw counts as half a win each.</p>
+      <div>
+        <h3 id="robin-outcome"></h3>
+        <div id="robin-count"></div>
+      </div>
+    </article>
+    <article>
+      <h2>Instant runoff (IRV)</h2>
+      <p class="method-rule">Count first choices. If nobody has more than half the active votes, drop the last-place candidate. Move each vote to its next choice. A vote stays active while it has a choice left. Repeat.</p>
+      <div>
+        <h3 id="irv-outcome" aria-live="polite"></h3>
+        <fieldset id="irv-choice" hidden>
+          <legend>Try a first choice for IRV only</legend>
+          <label><input type="radio" name="first" value="" checked> Leave tied</label>
+          <label><input type="radio" name="first" value="Andy"> Andy</label>
+          <label><input type="radio" name="first" value="Beth"> Beth</label>
+        </fieldset>
+        <div id="irv-count"></div>
+      </div>
+    </article>
+  </div>
+  <aside class="line" id="takeaway">
+    <p id="example-insight"></p>
+    <a id="next-example"></a>
+  </aside>
+  <section class="comparison-input">
+    <h2 id="voter-title"></h2>
+    <p id="reading-ranks"></p>
+    <div class="grid" tabindex="0">
+      <table aria-labelledby="voter-title">
+        <thead><tr id="voter-columns"></tr></thead>
+        <tbody id="voter-groups"></tbody>
+      </table>
+    </div>
+    <p id="irv-assumption"></p>
+  </section>
+  <section id="check-example" hidden>
+    <h2>Check the count</h2>
+    <p id="case-links"></p>
+    <p><a id="public-case" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a> <span id="race-order"></span> Public votes can change the live results.</p>
+  </section>
+  <p class="more-examples">Explore more in the <a href="https://masiarek.github.io/star-voting-library/method_comparisons/index.html" target="_blank" rel="noopener noreferrer">Library’s comparison index ↗</a>.</p>
+</section>
 <dialog id="lessons" aria-labelledby="guide-title">
   <form method="dialog" class="line">
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>

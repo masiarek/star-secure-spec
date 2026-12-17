@@ -281,3 +281,9 @@ footer .donate{font-weight:600;text-underline-offset:4px}
 #paired a{display:block;font-weight:650;color:#085c52;text-underline-offset:3px}
 .text #paired{color:#e5e8ed;background:#303d49;border-color:#81d5c7}
 .text #paired a{color:#a7e8dc}
+#compare-methods{margin-left:auto;font-size:14px;text-decoration:none;padding:7px 10px;border-radius:8px;color:#086357;background:#e3f3ef;font-weight:680}
+#compare-methods:hover{background:#c9e9e2}
+#editor>.line:first-child{gap:8px}
+@media(max-width:502px),(min-width:961px) and (max-width:1140px){
+ #compare-methods{order:1;flex-basis:100%;text-align:center}
+}
