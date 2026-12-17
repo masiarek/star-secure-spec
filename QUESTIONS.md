@@ -78,6 +78,10 @@ A random draw needs a procedure anyone can check ([SEC-019](FSD.md#sec-019)).
 **Example.** In case `scored_runoff_tie`, Vanilla scores 8 and Chocolate 4, and the runoff is 1 to 1.
 This draft returns UNRESOLVED_TIE, and the published protocol elects Vanilla.
 
+**Phase 1 exercise.** New practice elections record a [tie policy in setup](phase1/README.md#election-settings). The STAR option follows the [Library example](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html). A supplied priority list can reproduce a draw without reordering the ballot. With no list, the practice fallback uses ballot columns. STOP and older records keep the draft result above. The verifier can detect a different list in the observer file. It cannot establish how or when the list was chosen.
+
+**Still to decide.** Which protocol governs the contest, when must priority be fixed, and what evidence lets the public check the draw? The practice default leaves [FT-12](TESTS.md#ft-12) and [SEC-019](FSD.md#sec-019) open.
+
 **Proposal.** Adopt one complete protocol, either the published one or the jurisdiction's law, and freeze it in the election context ([FR-01.1](FSD.md#fr-01)).
 List every conditional opening it can trigger in the disclosure policy ([Q-08](#q-08)).
 Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settle.

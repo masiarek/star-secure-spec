@@ -54,7 +54,7 @@ These answers apply to the experiment only. The linked questions remain open for
 | Question | Working answer and observable check |
 |---|---|
 | What is essential? | The plaintext portions listed above are Must for this prototype. No encrypted or operational requirement is approved. Priority labels for unrelated phases can wait. |
-| Which ties? | Use the [draft stop rule](FSD.md#fr-04-6) for [Q-03](QUESTIONS.md#q-03). Exactly two tied leaders advance. An ambiguous cutoff stops before the runoff. Equal runoff preferences produce UNRESOLVED_TIE even in scored_runoff_tie. |
+| Which ties? | The ten published cases retain the [draft stop rule](FSD.md#fr-04-6). Exactly two tied leaders advance. An ambiguous cutoff or equal runoff preferences produce UNRESOLVED_TIE. New synthetic practice elections explicitly select [STAR tiebreaks](phase1/README.md#election-settings) by default. Check a separate recorded draw, the practice column fallback and explicit STOP. [Q-03](QUESTIONS.md#q-03) remains open. |
 | Blanks and abandoned records? | [Q-04](QUESTIONS.md#q-04) uses explicit integers 0–5 only. Reject missing scores. Report CHALLENGED and ABANDONED separately and exclude both. Defer [Q-07](QUESTIONS.md#q-07) replacement to Phase 4. |
 | How large? | For [Q-17](QUESTIONS.md#q-17) exercise 2–100 candidates and 0–10,000 attempts within 4 MiB per file. One candidate fails. Zero cast ballots gives NO_BALLOTS. These bounds make regression tests repeatable. They establish no service capacity. |
 | What files and failures? | [Version 1 contract](phase1/README.md) and [schema](phase1/schema.json). REJECTED outranks INCOMPLETE. Malformed inputs exit separately before a verdict. |
