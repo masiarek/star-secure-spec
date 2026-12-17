@@ -18,7 +18,7 @@ export const lessons = {
     names, rows:eleven, source:'bv2150_dxg8pb',
     question:'What changes with two more voters?',
     setup:'The original nine voters keep their ballots. Two more give Andy 5 stars, Beth 3 and Carl 1. That puts Andy ahead of Beth on first choices.',
-    insight:'Beth beats each rival one on one, yet has the fewest first choices. RCV-IRV eliminates Beth first. All three Beth voters put Carl next.',
+    insight:'The two new voters put Carl last, yet their ballots make Carl the RCV-IRV winner. Without them, Beth, their second choice, wins. This is the No-Show paradox.',
     next:'equal', action:'Try equal favorites →'
   },
   equal: {
@@ -124,7 +124,8 @@ export function instantRunoff(names, rows, complete=false) {
     const last = active.filter(i=>votes[i]===min);
     if (last.length>1) {
       const tied = new Intl.ListFormat('en').format(last.map(i=>names[i]));
-      return {rounds,note:tied+' tie for last place. A tiebreak rule is needed to continue.'};
+      const label = active.length===2 ? 'Final tie' : 'Tie for last place';
+      return {rounds,note:label+' · '+tied+' each have '+min+(min===1?' vote.':' votes.')+' A tiebreak rule is needed to continue.'};
     }
     round.out = last[0];
     active = active.filter(i=>i!==round.out);

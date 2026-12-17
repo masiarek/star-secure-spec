@@ -357,6 +357,7 @@ assert.equal(multi.result.winner,'Berry');
 const {lessons, support, rankedRobin, instantRunoff, irvTrial, ranking} = await import('./compare.mjs');
 const {nine,eleven,equal} = lessons;
 assert.deepEqual(eleven.rows,[[5,3,1],[5,3,1],...nine.rows]);
+assert.match(eleven.insight,/Carl last.*Carl the RCV-IRV winner.*Beth, their second choice, wins.*No-Show paradox/);
 assert.deepEqual(equal.rows,[[5,5,1],...eleven.rows.slice(1)]);
 const one = support(1), four = support(4);
 assert.deepEqual(one.rows.map(row=>ranking(one.names,row)),four.rows.map(row=>ranking(four.names,row)));
@@ -384,7 +385,14 @@ assert.equal(instantRunoff(equal.names,irvTrial('Andy')).winner,'Carl');
 assert.equal(instantRunoff(equal.names,irvTrial('Beth')).winner,'Beth');
 assert.deepEqual(equal.rows[0],[5,5,1]);
 assert.match(instantRunoff(nine.names,[[0,0,0]]).note,/No ballot/);
-assert.match(instantRunoff(nine.names,[[5,0,0],[0,5,0],[0,0,5]]).note,/tie for last/);
+assert.match(instantRunoff(nine.names,[[5,0,0],[0,5,0],[0,0,5]]).note,/^Tie for last place/);
+const finalTie = instantRunoff(nine.names,[[5,0,0],[5,0,0],[0,5,0],[0,5,0],[0,0,5]]);
+assert.deepEqual(finalTie.rounds.map(r=>[r.active,r.votes,r.count]),[
+  [[0,1,2],[2,2,1],5], [[0,1],[2,2,0],4]
+]);
+assert.equal(finalTie.winner,undefined);
+assert.match(finalTie.note,/^Final tie · Andy and Beth each have 2 votes/);
+assert.doesNotMatch(finalTie.note,/last place/);
 assert.equal(instantRunoff(nine.names,[[5,3,3],[0,5,1],[0,5,0]]).winner,'Beth');
 assert.deepEqual(rankedRobin(nine.names,[[5,5,0]]).scores,[1.5,1.5,0]);
 assert.equal(rankedRobin(nine.names,[[5,5,0]]).winner,null);
