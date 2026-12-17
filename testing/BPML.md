@@ -6,6 +6,8 @@
 
 Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**, short for Score Then Automatic Runoff, members give each choice 0 to 5 stars. The two highest totals advance. Each ballot backs the finalist it scored higher. Equal scores give neither finalist a vote.
 
+**Before step 1**, [try the organizer’s first visit](#first-visit). Anyone can preview a practice ballot. Only a person with permission for the club should set up its election.
+
 1. **Describe the election.** Name the club, write the question and list Vanilla, Chocolate and Mint. Preview the ballot. Check that a voter can tell each choice apart.
 2. **Confirm the rules.** Choose a rehearsal or a live election. Set the schedule, time zone, tie procedure and checks. Test with invented ballots. Freeze the approved setup and publish it **before** voting opens.
 3. **Prepare voter access.** Check who may vote and who can help if an invitation goes missing. Keep the voter list private. Sending a second invitation must never give someone a second vote.
@@ -15,6 +17,22 @@ Imagine a club choosing one ice cream flavor. In **[STAR Voting](../RUNOFF.md)**
 **Try the handoff.** In the [five-ballot example](../data/RESULTS.md#base), Chocolate leads Vanilla 18 stars to 15. Vanilla wins the runoff 3–2. There were seven attempts. One was challenged and one was abandoned. Can you show **which five** counted? See [the swapped ballot exercise](../TESTS.md#at-18).
 
 **Research scope.** This overview adapts [Condorcet.Vote’s organizer walkthrough](https://condorcet.vote/en) to a single-winner STAR election. [Phase 1](../GATES.md#gate-1) exercises counting and verification with invented records. Invitations, opening and closing are design exercises. A rehearsal cannot turn into a live election with its test votes intact.
+
+<a id="first-visit"></a>
+## The organizer’s first visit
+
+**Design exercise.** Imagine Oak Club is planning a vote. No forms here collect personal details. Pick a starting point.
+
+| First visit | Expected next step | What to check |
+|---|---|---|
+| [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) | Explore the count without an account. | Returning to setup should start with no practice votes. |
+| [Create an organizer account](../QUESTIONS.md#administrator-registration) | Register a personal account and ask to act for Oak Club. | Two people enter the same club name. Neither controls the club just because they registered first. |
+| [Sign in](../QUESTIONS.md#organizer-sign-in) | Return through an approved sign-in route. Check the account’s current permissions. | A former officer can still sign in. Their old session also exists. Neither route lets them manage the club after their role is revoked. |
+| [I have a voter invitation](../QUESTIONS.md#q-38) | Follow the election’s voter instructions. | Keep voting access separate from organizer registration and keep account details out of ballots. |
+
+**Who may proceed?** Authentication confirms which account signed in. Authorization determines which actions its owner may take. After a grant is approved, show only [elections this person manages](../QUESTIONS.md#managed-elections). Have one officer sign in twice. Can they supply both approvals to close the election? [AT-07](../TESTS.md#at-07) requires two distinct authorized people.
+
+**Open decision for [Q-36](../QUESTIONS.md#q-36).** What evidence establishes the first officer’s authority and who checks it? Until that is settled, keep the request pending in this exercise. Voter access and organizer accounts belong to [Phase 4](../GATES.md#gate-4) and [Phase 5](../GATES.md#gate-5), respectively.
 
 <a id="election-checks"></a>
 ## What to check at each step

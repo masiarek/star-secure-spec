@@ -10,7 +10,7 @@ Can a voter check that their ballot counted while keeping their choices private?
 <h3>What can I try?</h3>
 <p><a href="https://masiarek.github.io/star-secure-spec/phase1/play.html">Score a practice ballot</a> and watch the runoff change. Use fictional choices only.</p>
 <p><a href="testing/BPML.md#election-steps">Follow a club election in five steps</a> from the first draft to the publication decision.</p>
-<p><a href="QUESTIONS.md#organizer-sign-in">Explore organizer sign-in</a> and see why an account alone cannot authorize closing a vote.</p>
+<p><a href="testing/BPML.md#first-visit">Explore sign-up and sign-in</a> and see why an account alone cannot authorize closing a vote.</p>
 <a href="requirements/PROBLEM.md">Read the project goals →</a>
 </section>
 <section>

@@ -709,7 +709,7 @@ The online group alone would send Chocolate and Mint to a runoff. Add the scores
 <a id="administrator-registration"></a>
 ### How does a new administrator get started?
 
-The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
+[Walk through a first visit](testing/BPML.md#first-visit) with two fictional club officers. The BetterVoting example puts **Register** inside **Sign in**. For a future hosted service, offer three choices on the first page.
 
 - [Try a practice ballot](https://masiarek.github.io/star-secure-spec/practice.html) to learn with synthetic ballots (invented voting preferences). No account is needed.
 - **Create an administrator account** to begin setup. Offer an email option for people who prefer to proceed without a Google account.
@@ -735,7 +735,7 @@ Give the organization a permanent internal ID that survives a change of officers
 
 [Condorcet.Vote](https://condorcet.vote/sso/oidc) uses the domain after the @ sign to find an organization’s sign-in service. [OpenID Connect (OIDC)](GLOSSARY.md#oidc) lets that service confirm which account signed in. The domain only suggests where to sign in. Check the officer’s [current role](#active-account) for this election before each privileged action.
 
-**How does the site find a provider?** In [Condorcet.Vote’s self-service OpenID Connect example](https://condorcet.vote/en/blog/self-service-oidc-sign-with-webfinger), the organization uses [WebFinger](https://openid.net/specs/openid-connect-discovery-1_0.html#IssuerDiscovery) to publish the address of its sign-in service. Try a domain that changes its answer after setup. Which reviewer should confirm the replacement, and what information would a lookup disclose?
+**How does the site find a provider?** [Condorcet.Vote’s provider setup guide](https://condorcet.vote/en/oidc-sign-in) covers organizer accounts. It provides a useful comparison for the [first sign-in exercise](testing/BPML.md#first-visit). In [Condorcet.Vote’s self-service OpenID Connect example](https://condorcet.vote/en/blog/self-service-oidc-sign-with-webfinger), the organization uses [WebFinger](https://openid.net/specs/openid-connect-discovery-1_0.html#IssuerDiscovery) to publish the address of its sign-in service. Try a domain that changes its answer after setup. Which reviewer should confirm the replacement, and what information would a lookup disclose?
 
 **Proposed walkthrough.** Route only to a preapproved provider. If none is configured, offer help or an already approved alternative without revealing whether an account exists. If the provider’s [response fails validation](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation), deny access. Never lower the sign-in requirements to complete a request.
 
