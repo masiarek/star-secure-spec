@@ -40,13 +40,13 @@ Try making the opposite of any STAR ballot. For each candidate, subtract the fir
 | Abby | 2 | 3 | 5 |
 | Ben | 1 | 4 | 5 |
 | Carmen | 0 | 5 | 5 |
-| DeAndre | 1 | 4 | 5 |
+| David | 1 | 4 | 5 |
 | Eric | 5 | 0 | 5 |
 | Freya | 4 | 1 | 5 |
 
 **Scoring round.** Every candidate gains five points. A lead of two stays two. A tie stays tied.
 
-**Automatic runoff.** Try Eric against Freya. Voter 1 prefers Eric by 5 to 4. Voter 2 prefers Freya by 1 to 0. Each finalist gains one vote. Now try Ben against DeAndre. Both voters score them equally, so the count for “no preference” rises by two.
+**Automatic runoff.** Try Eric against Freya. Voter 1 prefers Eric by 5 to 4. Voter 2 prefers Freya by 1 to 0. Each finalist gains one vote. Now try Ben against David. Both voters score them equally, so the count for “no preference” rises by two.
 
 That covers all 15 possible pairs. Subtracting both scores from 5 reverses every strict preference and preserves every tie. The two ballots leave every runoff margin unchanged.
 
