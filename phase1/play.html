@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=30">
+<link rel="stylesheet" href="web/lab.css?v=31">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=31"></script>
+<script type="module" src="web/lab.mjs?v=32"></script>
 </head>
 <body>
 <header>
@@ -116,7 +116,8 @@
             </button>
           </div>
         </div>
-        <p>Give each choice 0 to 5 stars. You can reuse a score. <strong>Prefers</strong> shows which finalist the ballot rated higher.<br>
+        <p id="follow" role="status" hidden></p>
+        <p>Give each choice 0 to 5 stars. You can reuse a score. <strong>Prefers</strong> shows which finalist the ballot rated higher. Choose a voter’s name to follow that ballot through the count.<br>
           <a id="voting-styles" href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/index.html#how-many-stars-should-i-give" target="_blank" rel="noopener noreferrer" aria-label="How many stars should I give? (STAR Voting Library, opens in a new tab)">How many stars should I give? <span aria-hidden="true">↗</span></a></p>
         <details id="sums"><summary>Show how the stars add up</summary><div id="equations"></div></details>
         <details id="balance" hidden>
@@ -182,7 +183,7 @@
         <div id="charts" hidden>
           <section>
             <h3><i>1</i> Scoring round</h3>
-            <p>The two choices with the most stars advance. <span id="scale"></span></p>
+            <p>The two choices with the most stars advance. Each piece of a bar is one voter’s stars. <span id="scale"></span></p>
             <div id="point-bars"></div>
             <p id="scoring-tie" class="tiebreak" hidden></p>
             <p id="score-note"></p>
@@ -369,14 +370,23 @@
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>
     <button>Close</button>
   </form>
-  <p>The first eight examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
+  <p>The first nine examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the <strong>Text report</strong> or switch to <strong>Charts</strong>.</p>
   <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
 
   <section>
-    <h3><span>1–2</span> How can the choice with the most stars lose?</h3>
-    <p>Start with <a href="?scenario=snacks" target="_blank" rel="noopener">Snacks</a>. Everyone prefers Popcorn, so you can follow both steps without a close finish. Then try <a href="?scenario=surprise" target="_blank" rel="noopener">Ice cream</a> to see why STAR needs a second step.</p>
+    <h3><span>1</span> How does STAR Voting work?</h3>
+    <p>Begin with <a href="?scenario=first" target="_blank" rel="noopener">Start here</a>. Five friends share one ice cream. Add each column of stars. Which two flavors go to the runoff?</p>
+    <p>Dan’s favorite is Mint. Will Dan’s ballot help decide the winner?</p>
+    <details>
+      <summary>Follow the whole count</summary>
+      <p>Chocolate has 17 stars, Vanilla 15 and Mint 8. Chocolate and Vanilla go to the runoff. Abby, Ben and Dan gave Chocolate more stars than Vanilla. Cara and Ella gave Vanilla more. Chocolate wins 3–2. Dan gave Chocolate 4 and Vanilla 1, so Dan’s vote goes to Chocolate. Remove Dan’s ballot and the runoff ties 2–2.</p>
+    </details>
+  </section>
+  <section>
+    <h3><span>2–3</span> How can the choice with the most stars lose?</h3>
+    <p>Next try <a href="?scenario=snacks" target="_blank" rel="noopener">Snacks</a>. Everyone prefers Popcorn, so you can follow both steps without a close finish. Then try <a href="?scenario=surprise" target="_blank" rel="noopener">Ice cream</a> to see why STAR needs a second step.</p>
     <p>A ballot gives Vanilla 5 and Chocolate 4. How does it help Chocolate, and who gets its runoff vote?</p>
     <details>
       <summary>Check the two rounds</summary>
@@ -385,7 +395,7 @@
     <p>Ready for one more experiment? <a href="?scenario=surprise&amp;report=steps#balance" target="_blank" rel="noopener">Add two opposite ice cream ballots</a> and check who wins.</p>
   </section>
   <section>
-    <h3><span>3–4</span> What do totals leave out?</h3>
+    <h3><span>4–5</span> What do totals leave out?</h3>
     <p>Compare <a href="?scenario=lunch" target="_blank" rel="noopener">Lunch</a> with <a href="?scenario=dessert" target="_blank" rel="noopener">Dessert</a> one column at a time. Pizza and Cake each get 10 stars. Tacos and Pie each get 11. Soup and Flan each get 0. The same totals come from different ratings.</p>
     <p>In Lunch the first two ballots score the finalists 5 and 4. In Dessert they score them 5 and 5. Does the same column win both times?</p>
     <details>
@@ -394,7 +404,7 @@
     </details>
   </section>
   <section>
-    <h3><span>5–7</span> How does each tie get resolved?</h3>
+    <h3><span>6–8</span> How does each tie get resolved?</h3>
     <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. <a href="?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second. <a href="?scenario=gelato" target="_blank" rel="noopener">Gelato</a> has a tied runoff.</p>
     <p>Which tie needs no extra step? Where does a draw matter? When do total stars decide?</p>
     <details>
@@ -407,7 +417,7 @@
     </details>
   </section>
   <section>
-    <h3><span>8</span> Can one ballot change both rounds?</h3>
+    <h3><span>9</span> Can one ballot change both rounds?</h3>
     <p><a href="?scenario=sorbet" target="_blank" rel="noopener">Sorbet</a> adds a fourth choice. Now you have to check which pair to compare before counting votes.</p>
     <p>Imagine adding one ballot with 5 for Peach and 0 for everyone else. Who leaves the runoff? Which earlier ballots now count for Peach?</p>
     <details>
@@ -416,7 +426,7 @@
     </details>
   </section>
   <section>
-    <h3><span>9–10</span> What can a single choice tell us?</h3>
+    <h3><span>10–11</span> What can a single choice tell us?</h3>
     <p>In Plurality, each person chooses one favorite and the choice with the most votes wins. Try <a href="?scenario=chocolate" target="_blank" rel="noopener">Chocolate</a> and <a href="?scenario=pets" target="_blank" rel="noopener">Pets</a> in both labs. Each pair supplies two sets of ballots from the same fictional voters. You cannot recover their star ratings from their first choices.</p>
     <details>
       <summary>Compare the winners</summary>
@@ -425,7 +435,7 @@
     </details>
   </section>
   <section>
-    <h3><span>11</span> Can you build a surprise?</h3>
+    <h3><span>12</span> Can you build a surprise?</h3>
     <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most stars but make Bagel win the runoff 2–1?</p>
     <p><a href="?scenario=empty&amp;example=tie" target="_blank" rel="noopener">Replay a two-ballot draw</a>. Bagel and Muffin tie at every step. Choose the underlined result to find out why the draw skips Donut.</p>
     <details>

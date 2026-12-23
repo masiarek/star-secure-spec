@@ -2,7 +2,7 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','d96kcr','qfd68v'
+  'cbkjwv','rrt23b','9cff2d','d96kcr','qfd68v','37w3yf'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -12,6 +12,18 @@ export function closedResults(id) {
 // Each lotOrder is the corresponding race’s Results entry (perm) from the Library's frozen BetterVoting
 // export for that ID, translated to names. Reuse it for edits and Undo.
 export const examples = {
+  first: {
+    title: 'Start here · Five friends',
+    betterVotingId: '37w3yf',
+    lotOrder: ['Mint', 'Vanilla', 'Chocolate'],
+    libraryCase: 'bv2370_37w3yf_lab_first_count',
+    objective: 'Follow one complete STAR count from the ballots to the winner.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,2,0],[5,2,1],[1,5,2],[4,1,5],[2,5,0]],
+    tip: 'Mint is out. Does Dan’s ballot still count?',
+    lesson: 'Dan’s favorite, Mint, misses the runoff. Choose Dan’s name to follow the ballot. Who gets Dan’s vote? Then add a voter who gives Chocolate and Vanilla 5 stars each. Which numbers change?',
+    add: [5,5,0]
+  },
   snacks: {
     title: 'Snacks · Everyone agrees',
     betterVotingId: 'xwr4m3',

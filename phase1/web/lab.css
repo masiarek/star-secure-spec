@@ -51,6 +51,12 @@ i{margin-right:5px}
 .choice-3{color:#a03269}
 .choice-4{color:#384f85}
 .choice--1{color:#596975}
+/* Checked at 4.5:1 or better on white, and under the white numbers in the bars. */
+.flavor-chocolate{color:#7a4527}
+.flavor-vanilla{color:#8c6400}
+.flavor-mint{color:#0b7a57}
+.flavor-milk{color:#a4511f}
+.flavor-dark{color:#432719}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
@@ -211,11 +217,27 @@ footer .room{margin-left:auto}
 .tie-link:hover,.text #results .tie-link:hover{background:#096c61;color:white}
 #tie-info{font-size:14px;margin:10px 0 0}
 #charts .bar{gap:9px;margin:10px 0;font-size:16px;font-variant-numeric:tabular-nums}
-#point-bars .bar{grid-template-columns:91px 1fr 5em}
-#charts .bar div{height:20px;border-radius:5px}
-#vote-bars .bar{grid-template-columns:91px 1fr 138px}
-#vote-bars.threshold .bar>div{position:relative}
-#vote-bars.threshold .bar>div::after{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;border-left:2px dashed #12333d;filter:drop-shadow(1px 0 white)}
+#point-bars .bar{grid-template-columns:108px 1fr 5em}
+#vote-bars .bar{grid-template-columns:108px 1fr 138px}
+/* One piece per ballot. The grey track shows the most this group could give. */
+#charts .stack .track{position:relative;display:flex;height:30px;margin:0;background:none;border-radius:5px}
+#charts .stack .track>div{height:30px;border-radius:4px}
+.stack .reach{position:absolute;inset:0 auto 0 0;background:#e9eeed;border-radius:5px;transition:width .45s ease-in-out}
+/* Mark the middle above and below the bar, so the line never hides a name. */
+.stack.half .reach::after{content:"";position:absolute;z-index:2;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:linear-gradient(#12333d 0 8px,#0000 0 calc(100% - 8px),#12333d 0)}
+.stack .piece{position:relative;flex:none;overflow:hidden;text-align:center;white-space:nowrap;background:currentColor;box-shadow:inset -2px 0 #fff;transition:width .45s ease-in-out,opacity .25s}
+.stack .piece b{font:700 14px/30px system-ui;color:#fff}
+#point-bars .stack:not(.out)+.out{border-top:2px dashed #b4c6c3;padding-top:14px;margin-top:14px}
+.following .piece{opacity:.25}
+.following .piece.chosen{opacity:1}
+.voter{border:0;background:none;color:#132f39;padding:4px 5px;font-size:15px;white-space:nowrap;border-radius:7px}
+.voter small{display:inline-block;min-width:1.1em;color:#667882;font-weight:500}
+.voter[aria-pressed=true]{background:#ffdc78}
+#rows .followed td{background:#fff8e1}
+#rows td:first-child,#headings th:first-child{text-align:left}
+#headings th:first-child{padding-left:7px}
+#follow{background:#fff5de;border-left:3px solid #f0ab2e;padding:9px 12px;border-radius:5px;color:#4d3a17;font-weight:600}
+@media(prefers-reduced-motion:reduce){.stack *{transition:none!important}}
 #score-note{color:#23484a;font-weight:600}
 @media(min-width:961px){
  #workspace{grid-template-rows:max-content 1fr}
