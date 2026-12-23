@@ -45,11 +45,11 @@
   <details id="more-help">
     <summary>More</summary>
     <p>Practicing with a group? <a href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer">Start a STAR Voting Room</a> to share a fictional poll. Repeat ballots are allowed. <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/room.html" target="_blank" rel="noopener noreferrer">Read the guide and check the count</a>.</p>
-    <p>Use <strong>Compare voting methods</strong> below the full tabulation to try your scores under different rules. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
+    <p>Use <strong>Compare voting methods</strong> below the ballots to try your scores under different rules and see how every pair of choices compares. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add ballot</strong> starts with zeros. <strong>Add random ballot</strong> picks scores for you. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
     <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
     <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate or Pets in STAR, Ranked Robin and Plurality, or Lunch and Dessert in STAR and Range.</p>
-    <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. <strong>Advanced · Full tabulation</strong> includes your edits and shows how every pair of choices compares.</p>
+    <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. Both follow your edits.</p>
     <p>Open <strong>Original example</strong> to check the starting ballots. Look for <strong>BetterVoting results</strong> and the <strong>Larry Hastings report</strong> from the Library. Puzzle links to a worked solution. After an edit, use <strong>Reset</strong> to bring the original example back.</p>
     <p>Thank you to Larry Hastings for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. His round-by-round reports inspired the STAR Lab’s live text report.</p>
   </details>
@@ -211,7 +211,6 @@
       <div id="explore">
         <aside><strong id="tip"></strong><p id="lesson"></p><a id="more" target="_blank" rel="noopener noreferrer" hidden></a><button id="try"></button></aside>
         <nav class="reports" aria-label="Result reports">
-          <button id="advanced" aria-haspopup="dialog" aria-controls="report" disabled>Advanced · Full tabulation</button>
           <details id="references" hidden>
             <summary>Original example</summary>
             <a id="bettervoting" target="_blank" rel="noopener noreferrer" aria-describedby="public-note">BetterVoting results ↗</a>
@@ -474,13 +473,6 @@
       <p><strong>Try one more change.</strong> Redistribute Vanilla’s 11 stars as 5, 5 and 1. Predict the new winner, then check the result against Dessert. How did the winner change while all three totals stayed the same?</p>
     </details>
   </section>
-</dialog>
-<dialog id="report" class="advanced" aria-labelledby="report-title">
-  <form method="dialog" class="line">
-    <h2 id="report-title"></h2>
-    <button>Close</button>
-  </form>
-  <div id="details"></div>
 </dialog>
 </main>
 </body>

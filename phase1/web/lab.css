@@ -90,58 +90,13 @@ dialog ol{padding-left:22px}
 dialog li,dialog p{margin:12px 0}
 dialog li::marker{color:#096c61;font-weight:700}
 footer button{padding:5px 0;color:#086859;font-size:14px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
-#report h2{flex:1;min-width:170px}
-#details h3{margin:18px 0 5px;color:#123c44}
-#details .grid{max-height:35vh}
-#details th{position:sticky;top:0;background:#eef6f4;padding:6px}
 
 .reports{display:flex;flex-wrap:wrap;align-items:start;gap:10px 16px;margin-top:14px;font-size:14px}
-#advanced{width:100%;padding:10px 8px;font-size:14px;background:#e3efec;border-color:#a6c8c1;color:#174b46}
-#advanced:hover{background:#d1e8e2}
 #references{flex:1 0 150px}
 #references summary{cursor:pointer;color:#086859;font-weight:600}
 #references a:not([hidden]),#public-note{display:block;margin-top:7px}
 .reports a{text-underline-offset:3px}
 #public-note{font-size:13px}
-#details tbody th{position:static;background:none;font:inherit;color:inherit}
-#report.advanced{width:min(880px,96vw);padding:0;border:1px solid #c3d3d1}
-#report.advanced[open]{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
-.advanced form{background:#123c44;padding:14px 24px}
-.advanced h2{color:white}
-.advanced #details{overflow:auto;overscroll-behavior:contain;padding:0 24px 24px;scroll-padding:68px}
-.tools{position:sticky;top:0;background:white;z-index:2;padding:10px 0;border-bottom:1px solid #dce6e3}
-.tools select{width:185px;padding:7px;font-size:14px}
-.tools a{color:#086859;font-weight:650;text-underline-offset:4px}
-.advanced section{font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:20px 0}
-.advanced section p{margin:6px 0}
-.advanced #details h3{font-size:15px;line-height:1.45;color:#075e55;letter-spacing:.015em}
-.advanced h3::before{content:"["}
-.advanced h3::after{content:"]"}
-.advanced section:first-of-type{border-block:3px double #819e9c;padding:10px 0}
-.advanced #details section:first-of-type h3{margin:0;text-transform:uppercase}
-.advanced #details .grid{margin:10px 0}
-.advanced table{text-align:right;white-space:nowrap}
-.advanced tr>:first-child{text-align:left}
-.advanced #details td,.advanced #details th{padding:5px 9px}
-.advanced .methods{white-space:normal;text-align:left}
-.advanced .methods th{white-space:nowrap}
-@media(max-width:540px){
- .advanced form{padding:10px 12px}
- .advanced #details{padding:0 12px 18px}
- .advanced section,.advanced #details th{font-size:13px}
- .advanced #details td,.advanced #details th{padding:6px 4px}
- .advanced table{white-space:normal}
- .advanced #details .grid{font-size:12px}
- .advanced #details .grid th{font-size:12px}
- .advanced #details .grid tr>:first-child{position:sticky;left:0}
- .advanced #details .grid tbody th{background:white}
- .advanced #details .grid thead th:first-child{z-index:1}
- .advanced td{white-space:nowrap}
- .advanced .methods td{white-space:normal}
- .tools{font-size:14px;gap:5px}
- .tools select{width:54%}
-}
-
 header a{color:#e4f6f3;text-underline-offset:4px;text-decoration-color:#82abaa}
 header a:hover{color:#ffcf70}
 

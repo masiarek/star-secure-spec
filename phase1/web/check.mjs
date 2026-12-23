@@ -103,7 +103,7 @@ const fullReport = demo('blank',full);
 assert.equal(runoffStats(fullReport).majority,51);
 assert.match(liveText('Full',fullReport,full),/Chocolate\s+—\s+500\s+—\s+1st/);
 
-// Read the same tables the browser displays, then check the plain-text export.
+// Read each count through the full tabulation, then check its plain text.
 function advanced(key, extra = []) {
   const {title,rows} = lesson(key);
   const sections = tabulation(title,demo(key,extra),[...rows,...extra]);
@@ -205,7 +205,7 @@ for (const id of ['previous','next','show-text','show-charts']) {
 assert.match(main,/id="results"[\s\S]*?id="walk-title"[\s\S]*?id="show-text"[\s\S]*?id="show-charts"[\s\S]*?id="transcript"[\s\S]*?id="charts"/);
 assert.match(main,/id="sums"><summary>Show how the stars add up/);
 const reportLinks = lab.match(/<nav class="reports"[^>]*>([\s\S]*?)<\/nav>/)[1];
-assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['advanced','bettervoting','hastings','compare-methods']);
+assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['bettervoting','hastings','compare-methods']);
 assert.match(reportLinks, /<details id="references" hidden>\s*<summary>Original example<\/summary>[\s\S]*id="bettervoting"[\s\S]*id="hastings"[\s\S]*<\/details>\s*<a id="compare-methods"/);
 assert.doesNotMatch(lab.slice(0,lab.indexOf(reportLinks)),/id="compare-methods"/);
 // An edit can leave the winner unchanged but invalidate both reference links.

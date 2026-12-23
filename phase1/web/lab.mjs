@@ -1,5 +1,5 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=19';
+import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=19';
 import {connectComparison} from './compare-view.mjs?v=9';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=1';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, tieExamples} from './scenarios.mjs?v=19';
@@ -43,7 +43,7 @@ el('method').onchange = () => {
   el('method').value = 'star';
   location.assign(target);
 };
-// Keep the original shared advanced-report link on its ice cream example.
+// The full report is gone. Its original shared link still opens the ice cream example.
 const requested = params.get('scenario') ?? (initialReport === 'advanced' ? 'surprise' : null);
 if (Object.hasOwn(examples,requested)) scenario.value = requested;
 if (params.get('guide') === 'scenarios') el('guide').click();
@@ -79,7 +79,7 @@ function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
   }
   shareLink(url);
 }
-el('report').onclose = el('lessons').onclose = () => updateLink();
+el('lessons').onclose = () => updateLink();
 
 function color(label) {
   return choiceColor(names,label);
@@ -313,8 +313,6 @@ function render() {
   const original = originalRule && ballots.length >= example.rows.length && matchesStartingBallots(planned,ballots);
   const title = original ? example.title : example.title.split(' · ')[0]+(originalRule ? ' · Edited ballots' : ' · Custom tie rule');
   scenario.selectedOptions[0].text = title;
-  el('advanced').disabled = false;
-  el('advanced').onclick = () => openAdvanced(title,report);
   el('paired').hidden = !original || !example.plurality;
   el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(publishedBallots(examples[scenario.value]),ballots);
   el('tip').textContent = (original || example.arrivals ? '' : 'Original example · ') + example.tip;
@@ -587,79 +585,18 @@ try {
     el('balance').open = true;
     el('balance').scrollIntoView({block:'center'});
   }
-  // Old report links still open the same scenario, with its live result or full count.
+  // Old report links still open the same scenario, with its live result or the method comparison.
   connectComparison(countScores, () => ({
     names, rows:ballots, policy:tiePolicy(), title:scenario.selectedOptions[0].text
   }));
   if (!el('lessons').open && el('method-comparison').hidden) {
     if (initialReport === 'summary') updateLink('text');
-    if (initialReport === 'advanced' || initialReport === 'data') el('advanced').click();
+    if (initialReport === 'advanced' || initialReport === 'data') {
+      updateLink();
+      location.hash = 'compare';
+    }
   }
 } catch (err) {
   console.error(err);
   el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
-}
-
-// Build the full tabulation on demand from the current Rust result and scores.
-function openAdvanced(title,report) {
-  updateLink('advanced');
-  const dialog = el('report');
-  const details = el('details');
-  details.replaceChildren();
-  el('report-title').textContent = el('advanced').textContent;
-  function add(tag, text, parent = details) {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    parent.append(node);
-    return node;
-  }
-  function table(headers, rows, parent) {
-    const grid = add('div', '', parent);
-    grid.className = 'grid';
-    const table = add('table','',grid);
-    table.setAttribute('aria-labelledby', parent.firstChild.id);
-    if (headers[0] === 'Method') table.className = 'methods';
-    grid.tabIndex = 0;
-    const header = table.createTHead().insertRow();
-    for (const title of headers) add('th', title, header).scope = 'col';
-    const body = table.createTBody();
-    for (const row of rows) {
-      const tr = body.insertRow();
-      add('th', row[0], tr).scope = 'row';
-      for (const value of row.slice(1)) tr.insertCell().textContent = value;
-    }
-  }
-  const sections = tabulation(title, report, ballots);
-  const tools = add('div','');
-  tools.className = 'line tools';
-  const jump = add('select','',tools);
-  jump.setAttribute('aria-label','Jump to report section');
-  jump.add(new Option('Jump to section…',''));
-  const download = add('a','Download .txt',tools);
-  download.download = scenario.value+'_tabulated.txt';
-  download.href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(tabulatedText(sections));
-  sections.forEach(({heading,blocks},i) => {
-    const section = add('section','');
-    const h = add('h3',heading,section);
-    h.id = 'section-'+i;
-    h.tabIndex = -1;
-    jump.add(new Option(heading,h.id));
-    for (const block of blocks) {
-      if (Array.isArray(block)) table(block[0],block.slice(1),section);
-      else add('p',block,section);
-    }
-  });
-  jump.onchange = () => {
-    if (!jump.value) return;
-    const heading = el(jump.value);
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
-    jump.value = '';
-  };
-  const library = add('a','See tabulated examples in the STAR Voting Library');
-  library.href = 'https://github.com/masiarek/star-voting-library/tree/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated';
-  library.target = '_blank';
-  library.rel = 'noopener';
-  dialog.showModal();
-  dialog.scrollTop = details.scrollTop = 0;
 }

@@ -201,7 +201,7 @@ function showIceCream(report) {
   }
 }
 
-// Use the Advanced report's estimates, including an unknown Plurality count
+// Show the other methods' estimates, including an unknown Plurality count
 // when a ballot has two favorites. Keep tied names together in ballot order.
 export function otherCounts(report, rows) {
   const {totals} = comparisons(report,rows);
