@@ -319,6 +319,11 @@ function render() {
   el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(publishedBallots(examples[scenario.value]),ballots);
   el('tip').textContent = (original || example.arrivals ? '' : 'Original example · ') + example.tip;
   el('lesson').textContent = example.lesson;
+  const [moreText,morePath] = example.more ?? [];
+  el('more').hidden = !morePath;
+  el('more').textContent = moreText ?? '';
+  if (morePath) el('more').href = library+morePath;
+  else el('more').removeAttribute('href');
   el('count').textContent = counted;
   showBalance(report);
   el('undo').disabled = !undoHistory.length;

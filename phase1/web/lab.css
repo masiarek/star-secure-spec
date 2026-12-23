@@ -43,6 +43,7 @@ td button{border:0;font-size:22px;background:transparent;padding:3px 7px;color:#
 #add-random{display:inline-flex;align-items:center;gap:7px;color:#086859;border-color:#91bdb6}
 #add-random:enabled:hover{background:#e3f3ef;border-color:#096c61}
 aside{background:#fff5de;padding:16px 19px;border-radius:12px;color:#634c27;font-size:15px}
+#more:not([hidden]){display:block;margin:0 0 12px}
 aside button{border-color:#deb979;color:#614212;background:#fffcf6}
 i{margin-right:5px}
 .choice-0{color:#08776b}

@@ -169,7 +169,7 @@ Thank you to Larry Hastings for creating [starvote](https://github.com/larryhast
 
 The [STAR Voting Library’s tabulated cases](https://github.com/masiarek/star-voting-library/tree/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated) inspired the layout, especially [the example with three different winners](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/01_STAR/02_Examples/cases/cases_tabulated/three_winners_cw_score_runoff_tabulated.txt). The [Python comparison](https://github.com/masiarek/star-voting-library/blob/b613fe3b8b9ac40ca82a7290f918a962031ad1e9/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L2922) also explores ranked methods and uses candidate priority for some ties.
 
-The lab offers thirteen scenarios with three or four choices and up to 100 synthetic cast rows. The Ice cream example omits the two uncounted attempts from the CLI exercise. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
+The lab offers fourteen scenarios with three or four choices and up to 100 synthetic cast rows. The Ice cream example omits the two uncounted attempts from the CLI exercise. Each new row counts immediately, even with all zeroes. Use the CLI for full records and independent verification.
 
 To rebuild the published asset from this directory, run `rustup target add --toolchain stable wasm32-unknown-unknown` and `sh web/build.sh`. Commit the refreshed `web/counter.wasm` with any counter changes. After producing `target/result.json` below, run `node web/check.mjs`. To preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local lab](http://127.0.0.1:8000/play.html).
 

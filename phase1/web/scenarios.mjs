@@ -162,6 +162,7 @@ export const examples = {
     rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
     plurality: 'Vanilla wins Plurality 3–2–2. Four voters rate both chocolates above Vanilla.',
     tip: 'Why does Milk Chocolate win?',
+    more: ['Bigger example · 100 voters, three chocolates ↗','method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html'],
     lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
     add: [0,0,5]
   },
