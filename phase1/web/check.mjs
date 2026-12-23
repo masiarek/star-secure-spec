@@ -32,6 +32,7 @@ for (const [key, scenario] of Object.entries({
 
 // Existing records without a policy retain the original stop rule.
 const outcomes = {
+  first: ['Chocolate','Chocolate'],
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
   dessert: ['Pie','Pizza'],
@@ -39,6 +40,7 @@ const outcomes = {
   breakfast: ['UNRESOLVED_TIE','Waffles'],
   fruit: ['Apple','Apple'],
   sorbet: ['Berry','UNRESOLVED_TIE'],
+  quiz: ['Strawberry','UNRESOLVED_TIE'],
   snacks: ['Popcorn','Popcorn'],
   chocolate: ['Milk','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
@@ -62,8 +64,8 @@ assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
 // Chart percentages use only expressed preferences. Equal scores still
 // contribute to the total ballot count and to both candidates' star totals.
 for (const [key, expected] of Object.entries({
-  snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
-  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], empty:null
+  first:[5,0,3], snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
+  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], quiz:[5,1,3], empty:null
 })) {
   const report = demo(key);
   const stats = runoffStats(report);
@@ -256,7 +258,7 @@ assert.deepEqual(added.preferences,[1,4,0]);
 assert.equal(added.winner,'Popcorn');
 const sequence = [...lab.matchAll(/href="\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
-assert.equal(sequence[0],'snacks');
+assert.equal(sequence[0],'first');
 assert.equal(sequence.at(-1),'empty');
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
 // The only links to BetterVoting lead to closed, matching examples.
@@ -288,6 +290,52 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
   } else if (rows.length) assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
   else assert.equal(libraryCase,'bakery_worked_example');
 }
+// The Lab's first lesson and the training videos quote these numbers.
+assert.deepEqual(demo('first').scores,[17,15,8]);
+assert.deepEqual(demo('first').finalists,['Chocolate','Vanilla']);
+assert.deepEqual(demo('first').preferences,[3,2,0]);
+const withoutDan = checkPractice('first',examples.first.rows.filter((_,i)=>i!==3)).result;
+assert.deepEqual(withoutDan.scores,[13,14,3]);
+assert.deepEqual(withoutDan.preferences,[2,2,0]);
+assert.deepEqual(demo('quiz').scores,[22,9,14,20]);
+assert.deepEqual(demo('quiz').finalists,['Chocolate','Strawberry']);
+assert.deepEqual(demo('quiz').preferences,[2,3,1]);
+const oneMore = checkPractice('quiz',[...examples.quiz.rows,examples.quiz.add]).result;
+assert.deepEqual([oneMore.winner,...oneMore.scores,...oneMore.preferences],['Chocolate',27,9,14,20,3,3,1]);
+const sameForBoth = demo('first',[examples.first.add]);
+assert.deepEqual(sameForBoth.scores,[22,20,8]);
+assert.deepEqual(sameForBoth.preferences,[3,2,1]);
+
+// Every bar must add up to the count beside it, one piece per ballot.
+const {chartLines,followBallot,voterNames} = await import('./charts.mjs');
+assert.equal(new Set(voterNames).size,26);
+assert.ok(voterNames.every((name,i)=>name[0] === String.fromCharCode(65+i)));
+const people = rows => rows.map((_,i)=>({id:i,name:voterNames[i] ?? ''}));
+for (const key of Object.keys(examples)) {
+  const {rows,names} = examples[key];
+  const report = demo(key);
+  const {starLines,voteLines} = chartLines(report,rows,people(rows),rows.length+1);
+  assert.deepEqual(starLines.map(l=>l.name).sort(),[...names].sort());
+  for (const {name,parts,caption,size} of starLines) {
+    const total = report.scores[names.indexOf(name)];
+    assert.equal(parts.length,rows.length);
+    assert.equal(Math.round(parts.reduce((sum,p)=>sum+p.size,0)*5*(rows.length+1)),total);
+    if (rows.length <= 12) assert.equal(parts.reduce((sum,p)=>sum+Number(p.text),0),total);
+    assert.equal(caption,stars(total));
+    assert.ok(parts.reduce((sum,p)=>sum+p.size,0) <= size+1e-9);
+  }
+  assert.equal(starLines.filter(l=>!l.out).length,report.finalists ? 2 : names.length);
+  assert.deepEqual(voteLines.map(l=>l.parts.length),(report.preferences ?? []).filter((n,i)=>i<2 || n));
+}
+const crowd = Array.from({length:60},(_,i)=>i%3 ? [5,1,0] : [2,2,0]);
+const crowdLines = chartLines(demo('empty',crowd),crowd,people(crowd));
+assert.ok(crowdLines.voteLines.every(l=>l.parts.length === 1));
+assert.equal(crowdLines.voteLines[2].caption,'20 ballots');
+assert.equal(followBallot(demo('first'),[4,1,5],'Dan'),
+  'Dan gave Chocolate 4, Vanilla 1 and Mint 5. In the runoff, Chocolate has more stars than Vanilla here, so Chocolate gets this vote.');
+assert.match(followBallot(sameForBoth,[5,5,0],'Finn'),/shows equal support\. Neither finalist gets a runoff vote/);
+assert.match(followBallot(demo('empty',[[1,0,0],[0,1,0],[0,0,1]]),[1,0,0],'Abby'),/no runoff yet/);
+
 assert.deepEqual(demo('snacks').preferences,[4,0,0]);
 assert.deepEqual(demo('fruit').preferences,[2,1,0]);
 const sorbet = demo('sorbet',[examples.sorbet.add]);

@@ -1,7 +1,8 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, scoreOrder, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=19';
-import {connectComparison} from './compare-view.mjs?v=7';
-import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs?v=17';
+import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=19';
+import {connectComparison} from './compare-view.mjs?v=8';
+import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=1';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs?v=18';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -14,7 +15,9 @@ el('guide').onclick = () => {
 };
 let names, example, localExample;
 const scenarioData = key => key === 'file' ? localExample : examples[key];
-let tally, ballots, tieMode, draw;
+// Each ballot keeps its voter through edits, removal and Undo.
+let tally, ballots, voters, seen, tieMode, draw;
+let followed = null, drawn = null;
 const undoHistory = [];
 const scenario = el('scenario');
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -79,7 +82,7 @@ function updateLink(kind = el('transcript').hidden ? 'steps' : 'text') {
 el('report').onclose = el('lessons').onclose = () => updateLink();
 
 function color(label) {
-  return 'choice-'+names.indexOf(label);
+  return choiceColor(names,label);
 }
 
 function neighbor(step) {
@@ -171,6 +174,10 @@ function reset(replay = false) {
   el('next').title = 'Next · '+scenario.options[neighbor(1)].label;
   names = example.names;
   ballots = structuredClone(example.rows);
+  voters = [];
+  seen = 0;
+  followed = drawn = null;
+  nameVoters();
   el('tie-settings').open = false;
   restoreDraw();
   el('draw-positions').replaceChildren(...names.map((_,i) => {
@@ -186,7 +193,7 @@ function reset(replay = false) {
     return label;
   }));
   el('headings').replaceChildren();
-  for (const label of ['#', ...names, 'Prefers', '']) {
+  for (const label of [example === localExample ? '#' : 'Voter', ...names, 'Prefers', '']) {
     const th = document.createElement('th');
     th.textContent = label;
     if (!label) th.setAttribute('aria-label','Remove');
@@ -205,10 +212,20 @@ function reset(replay = false) {
 }
 
 function edit(change) {
-  undoHistory.push(structuredClone({ballots,tieMode,draw}));
+  undoHistory.push(structuredClone({ballots,voters,seen,tieMode,draw}));
   if (undoHistory.length > 100) undoHistory.shift();
   change();
+  nameVoters();
   render();
+}
+
+// New ballots join at the end. A name is never handed to a second person.
+function nameVoters() {
+  voters.length = Math.min(voters.length,ballots.length);
+  while (voters.length < ballots.length) {
+    voters.push({id:seen, name:example === localExample ? '' : voterNames[seen] ?? ''});
+    seen++;
+  }
 }
 
 function addBallot(scores) {
@@ -305,7 +322,19 @@ function render() {
   el('rows').replaceChildren();
   ballots.forEach((row,i) => {
     const tr = el('rows').insertRow();
-    tr.insertCell().textContent = i+1;
+    const {id,name:person} = voters[i];
+    const voter = document.createElement('button');
+    voter.id = 'voter-'+id;
+    voter.className = 'voter';
+    const number = document.createElement('small');
+    number.textContent = i+1;
+    voter.append(number,person ? ' '+person : '');
+    voter.title = 'Follow this ballot';
+    voter.setAttribute('aria-label','Follow ballot '+(i+1)+(person ? ', '+person : ''));
+    voter.setAttribute('aria-pressed',String(followed === id));
+    voter.onclick = () => { followed = followed === id ? null : id; render(); };
+    tr.insertCell().append(voter);
+    tr.classList.toggle('followed',followed === id);
     row.forEach((value,j) => {
       const select = document.createElement('select');
       select.id = 'score-'+i+'-'+j;
@@ -333,28 +362,32 @@ function render() {
     const remove = document.createElement('button');
     remove.textContent = '×';
     remove.id = 'remove-'+i;
-    remove.setAttribute('aria-label','Remove ballot '+(i+1));
-    remove.onclick = () => edit(() => ballots.splice(i,1));
+    remove.title = 'Remove '+(person ? person+'’s ballot' : 'ballot '+(i+1));
+    remove.setAttribute('aria-label',remove.title);
+    remove.onclick = () => edit(() => { ballots.splice(i,1); voters.splice(i,1); });
     tr.insertCell().append(remove);
   });
   if (focus) el(focus)?.focus({preventScroll:true});
+  const chosen = voters.findIndex(v => v.id === followed);
+  const note = el('follow');
+  note.hidden = chosen < 0;
+  if (chosen >= 0) note.textContent = followBallot(report,ballots[chosen],voters[chosen].name || 'Ballot '+(chosen+1));
 
   updateWalkthrough(title,report);
 }
 
-function bars(id, labels, values, max, captions = values) {
-  el(id).replaceChildren();
-  labels.forEach((name,i) => {
-    const line = document.createElement('div');
-    line.className = 'bar '+color(name);
-    const track = document.createElement('div');
-    const fill = document.createElement('div');
-    fill.style.width = (max ? values[i]/max*100 : 0)+'%';
-    track.append(fill);
-    track.setAttribute('aria-hidden','true');
-    line.append(name,track,String(captions[i]));
-    el(id).append(line);
-  });
+// Leave room for one more voter, so adding a ballot extends the bars in place.
+function showBars(report) {
+  const {starLines,voteLines} = chartLines(report,ballots,voters,example.rows.length+1);
+  const animate = drawn === example;
+  drawBars(el('point-bars'),starLines,animate);
+  drawBars(el('vote-bars'),voteLines,animate);
+  drawn = example;
+  const on = voters.some(v => v.id === followed);
+  for (const id of ['point-bars','vote-bars']) {
+    el(id).classList.toggle('following',on);
+    for (const piece of el(id).querySelectorAll('.piece')) piece.classList.toggle('chosen',on && piece.dataset.id === String(followed));
+  }
 }
 
 // Both views use the same editor and Undo history.
@@ -435,7 +468,6 @@ function showOutcome(node, text, report) {
 
 function updateWalkthrough(title,report) {
   const {counted,scores,finalists,preferences,tiebreaks,winner} = report;
-  const order = scoreOrder(scores);
   const stats = runoffStats(report);
   el('scale').textContent = counted
     ? 'Each choice can earn up to '+stars(counted*5)+(counted===1?' on one ballot.':' across '+counted+' ballots.')
@@ -461,12 +493,9 @@ function updateWalkthrough(title,report) {
     line.textContent = name+' · '+ballots.map(row=>row[i]).join(' + ')+' = '+stars(scores[i]);
     return line;
   }));
-  const totals = order.map(i=>scores[i]);
-  bars('point-bars',order.map(i=>names[i]),totals,counted*5,totals.map(stars));
+  showBars(report);
   el('score-note').textContent = finalists ? finalists.join(' and ')+' advance.' :
     counted ? 'The stop rule leaves a finalist spot tied.' : 'Add a ballot to start the count.';
-  el('vote-bars').replaceChildren();
-  el('vote-bars').classList.toggle('threshold',!!stats?.expressed);
   el('shares').replaceChildren();
   el('math-title').textContent = stats ? 'Runoff math' : counted ? 'Finalist tie' : 'Try a first ballot';
   el('math').querySelector('.grid').hidden = !stats;
@@ -479,11 +508,9 @@ function updateWalkthrough(title,report) {
     return;
   }
   const {expressed,equal,majority,rows} = stats;
-  el('vote-rule').textContent = 'Each ballot backs the finalist it rated higher. Equal scores count toward both totals and show equal support in the runoff.';
-  bars('vote-bars',finalists,preferences,expressed,
-    rows.slice(0,2).map(([,n,,pct])=>plural(n,'vote')+(expressed?' · '+pct.replace('.0%','%'):'')));
+  el('vote-rule').textContent = 'Each ballot is one vote for the finalist it gave more stars. The same score for both finalists shows equal support.';
   el('vote-note').textContent = expressed
-    ? 'The dashed line marks 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.';
+    ? 'The marks in the middle show 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.';
   el('equation').textContent = plural(counted,'ballot')+' − '+equal+' with equal scores = '+plural(expressed,'preference');
   el('majority').textContent = expressed
     ? 'Majority · '+plural(majority,'vote')+(report.decidedBy ? ' · Neither finalist reached it' : '')
@@ -512,7 +539,7 @@ try {
       reset();
     };
   }
-  el('undo').onclick = () => { ({ballots,tieMode,draw} = undoHistory.pop()); render(); };
+  el('undo').onclick = () => { ({ballots,voters,seen,tieMode,draw} = undoHistory.pop()); render(); };
   el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
   el('restore-draw').onclick = () => edit(restoreDraw);
   el('add').onclick = () => {
