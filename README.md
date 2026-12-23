@@ -148,3 +148,7 @@ Check the tie policy first. Compare the same ballots under each rule and explain
 
 These are references.
 No endorsement, compatibility or compliance is claimed.
+
+## Licence
+
+Free to use, change and republish under the [MIT licence](https://github.com/masiarek/star-secure-spec/blob/main/LICENSE). Code from other projects keeps its own notices, listed in [third-party notices](https://github.com/masiarek/star-secure-spec/blob/main/THIRD_PARTY_NOTICES.md).
