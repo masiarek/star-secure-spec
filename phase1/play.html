@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=31">
+<link rel="stylesheet" href="web/lab.css?v=32">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=32"></script>
+<script type="module" src="web/lab.mjs?v=33"></script>
 </head>
 <body>
 <header>
@@ -370,7 +370,7 @@
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>
     <button>Close</button>
   </form>
-  <p>The first nine examples start with five ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
+  <p>The first ten examples start with six ballots or fewer so you can check the count by hand. First follow a count, then compare two counts, then build one of your own.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the <strong>Text report</strong> or switch to <strong>Charts</strong>.</p>
   <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
@@ -426,7 +426,15 @@
     </details>
   </section>
   <section>
-    <h3><span>10–11</span> What can a single choice tell us?</h3>
+    <h3><span>10</span> Can you count one yourself?</h3>
+    <p><a href="?scenario=quiz" target="_blank" rel="noopener">Your turn</a> has six friends and four ice cream flavors. Write down the two finalists, the runoff votes and the winner before you look at the result.</p>
+    <details>
+      <summary>Check your count</summary>
+      <p>Chocolate has 22 stars, Strawberry 20, Mint 14 and Vanilla 9. Chocolate and Strawberry advance. Abby and Ben prefer Chocolate. Cara, Dan and Ella prefer Strawberry. Finn gives both 5 stars and shows equal support. Strawberry wins 3–2.</p>
+    </details>
+  </section>
+  <section>
+    <h3><span>11–12</span> What can a single choice tell us?</h3>
     <p>In Plurality, each person chooses one favorite and the choice with the most votes wins. Try <a href="?scenario=chocolate" target="_blank" rel="noopener">Chocolate</a> and <a href="?scenario=pets" target="_blank" rel="noopener">Pets</a> in both labs. Each pair supplies two sets of ballots from the same fictional voters. You cannot recover their star ratings from their first choices.</p>
     <details>
       <summary>Compare the winners</summary>
@@ -435,7 +443,7 @@
     </details>
   </section>
   <section>
-    <h3><span>12</span> Can you build a surprise?</h3>
+    <h3><span>13</span> Can you build a surprise?</h3>
     <p><a href="?scenario=empty" target="_blank" rel="noopener">Bakery</a> starts empty so you can test your own explanation. Use <strong>Add ballot</strong> three times. Can you give Muffin the most stars but make Bagel win the runoff 2–1?</p>
     <p><a href="?scenario=empty&amp;example=tie" target="_blank" rel="noopener">Replay a two-ballot draw</a>. Bagel and Muffin tie at every step. Choose the underlined result to find out why the draw skips Donut.</p>
     <details>

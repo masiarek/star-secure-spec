@@ -56,6 +56,7 @@ i{margin-right:5px}
 .flavor-vanilla{color:#8c6400}
 .flavor-mint{color:#0b7a57}
 .flavor-milk{color:#a4511f}
+.flavor-strawberry{color:#b3205a}
 .flavor-dark{color:#432719}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
@@ -284,8 +285,8 @@ footer .room{margin-left:auto}
  .rounds{gap:9px}
  .rounds>section{padding:12px}
  .rounds p{font-size:14px}
- #charts .bar{font-size:14px;grid-template-columns:74px 1fr 5em;gap:5px}
- #vote-bars .bar{grid-template-columns:74px 1fr 118px}
+ #charts .bar{font-size:14px;grid-template-columns:82px 1fr 5em;gap:5px}
+ #vote-bars .bar{grid-template-columns:82px 1fr 112px}
  #math th,#math td{padding:8px 3px;font-size:13px}
  #workspace .score{width:43px}
  #editor h2{font-size:17px}

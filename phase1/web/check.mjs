@@ -40,6 +40,7 @@ const outcomes = {
   breakfast: ['UNRESOLVED_TIE','Waffles'],
   fruit: ['Apple','Apple'],
   sorbet: ['Berry','UNRESOLVED_TIE'],
+  quiz: ['Strawberry','UNRESOLVED_TIE'],
   snacks: ['Popcorn','Popcorn'],
   chocolate: ['Milk','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
@@ -64,7 +65,7 @@ assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
 // contribute to the total ballot count and to both candidates' star totals.
 for (const [key, expected] of Object.entries({
   first:[5,0,3], snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
-  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], empty:null
+  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], quiz:[5,1,3], empty:null
 })) {
   const report = demo(key);
   const stats = runoffStats(report);
@@ -296,6 +297,11 @@ assert.deepEqual(demo('first').preferences,[3,2,0]);
 const withoutDan = checkPractice('first',examples.first.rows.filter((_,i)=>i!==3)).result;
 assert.deepEqual(withoutDan.scores,[13,14,3]);
 assert.deepEqual(withoutDan.preferences,[2,2,0]);
+assert.deepEqual(demo('quiz').scores,[22,9,14,20]);
+assert.deepEqual(demo('quiz').finalists,['Chocolate','Strawberry']);
+assert.deepEqual(demo('quiz').preferences,[2,3,1]);
+const oneMore = checkPractice('quiz',[...examples.quiz.rows,examples.quiz.add]).result;
+assert.deepEqual([oneMore.winner,...oneMore.scores,...oneMore.preferences],['Chocolate',27,9,14,20,3,3,1]);
 const sameForBoth = demo('first',[examples.first.add]);
 assert.deepEqual(sameForBoth.scores,[22,20,8]);
 assert.deepEqual(sameForBoth.preferences,[3,2,1]);

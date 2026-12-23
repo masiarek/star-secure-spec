@@ -9,7 +9,7 @@ export const voterNames = ['Abby','Ben','Cara','Dan','Ella','Finn','Gwen','Hugo'
   'Nick','Olga','Paul','Quinn','Ruth','Sam','Tess','Uma','Vic','Wes','Xena','Yuri','Zoe'];
 
 // A flavor keeps its color in every scenario. Other choices use their column.
-const flavors = {Chocolate:'chocolate',Vanilla:'vanilla',Mint:'mint',Milk:'milk',Dark:'dark'};
+const flavors = {Chocolate:'chocolate',Vanilla:'vanilla',Mint:'mint',Strawberry:'strawberry',Milk:'milk',Dark:'dark'};
 export const choiceColor = (names,name) => Object.hasOwn(flavors,name) ? 'flavor-'+flavors[name] : 'choice-'+names.indexOf(name);
 
 const smallCount = 24; // Above this, single pieces are too narrow to follow.
