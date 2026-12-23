@@ -2,7 +2,7 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','d96kcr','qfd68v','37w3yf','9wrtc2'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -11,15 +11,32 @@ export function closedResults(id) {
 // The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
 // Each lotOrder is the corresponding race’s Results entry (perm) from the Library's frozen BetterVoting
 // export for that ID, translated to names. Reuse it for edits and Undo.
+// Start here adds these five ballots one at a time. Five friends opens with all of them.
+const friends = [[5,2,0],[5,2,1],[1,5,2],[4,1,5],[2,5,0]];
+
 export const examples = {
+  one: {
+    title: 'Start here · Ballot by ballot',
+    betterVotingId: '37w3yf',
+    lotOrder: ['Mint', 'Vanilla', 'Chocolate'],
+    libraryCase: 'bv2370_37w3yf_lab_first_count',
+    publicNote: 'Both reports use all five ballots.',
+    objective: 'See what one ballot does, then watch the count grow.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: friends.slice(0,1),
+    arrivals: friends.slice(1),
+    next: 'first',
+    tip: 'One ballot does two jobs',
+    lesson: 'Abby’s stars go into the total for each flavor. Abby’s one runoff vote goes to the finalist with the higher score. Add four friends, one at a time, and guess the leader before each one. Then change Abby’s scores to your own. Can you change the winner?'
+  },
   first: {
-    title: 'Start here · Five friends',
+    title: 'Five friends · Full count',
     betterVotingId: '37w3yf',
     lotOrder: ['Mint', 'Vanilla', 'Chocolate'],
     libraryCase: 'bv2370_37w3yf_lab_first_count',
     objective: 'Follow one complete STAR count from the ballots to the winner.',
     names: ['Chocolate','Vanilla','Mint'],
-    rows: [[5,2,0],[5,2,1],[1,5,2],[4,1,5],[2,5,0]],
+    rows: friends,
     tip: 'Mint is out. Does Dan’s ballot still count?',
     lesson: 'Dan’s favorite, Mint, misses the runoff. Choose Dan’s name to follow the ballot. Who gets Dan’s vote? Then add a voter who gives Chocolate and Vanilla 5 stars each. Which numbers change?',
     add: [5,5,0]
@@ -166,18 +183,18 @@ export const examples = {
     lesson: 'The first nine voters like Dog best. Each gives Cat 3 stars and Fish 1, so all nine prefer Cat in the runoff. Add a voter who only gives stars to Dog. Does the runoff change?',
     add: [5,0,0]
   },
+  // Shared links use this key. The puzzle once started with no ballots, so BetterVoting has no matching count.
   empty: {
-    title: 'Bakery · Start empty',
-    betterVotingId: 'd96kcr',
-    lotOrder: ['Donut', 'Bagel', 'Muffin'],
+    title: 'Puzzle · Add one ballot',
+    lotOrder: ['Mint', 'Chocolate', 'Vanilla'],
     libraryCase: 'bakery_worked_example',
-    publicNote: 'Bakery starts empty. The Library report shows one possible solution with three ballots.',
-    objective: 'Build your own example where the choice with the most stars loses.',
-    names: ['Bagel','Muffin','Donut'],
-    rows: [],
-    tip: 'Can Bagel win with fewer stars?',
-    lesson: 'Use Add ballot three times. Give Muffin the most stars, but make two ballots favor Bagel. For a hint, open Why these scenarios?',
-    add: [4,5,1]
+    publicNote: 'The Library report adds a third ballot that solves the puzzle.',
+    objective: 'Build an example where the choice with the most stars loses.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,3,0],[5,3,0]],
+    tip: 'Can Chocolate win with fewer stars?',
+    lesson: 'Abby and Ben both like Chocolate best. Add Cara’s ballot so that Vanilla has the most stars and Chocolate still wins. The button below gets close. Which score has to change?',
+    add: [2,5,0]
   }
 };
 
@@ -189,11 +206,11 @@ export const oppositeBallots = [firstBallot,firstBallot.map(score => 5-score)];
 export const tieExamples = {
   empty: {
     ...examples.empty,
-    title: 'Bakery · A draw',
-    objective: 'See why the draw skips Donut even though it comes first.',
+    title: 'Puzzle · A draw',
+    objective: 'See why the draw skips Mint even though it comes first.',
     rows: [[5,3,1],[3,5,1]],
-    tip: 'Why does Bagel win by lot?',
-    lesson: 'Open the result to check the recorded draw. Then lower Bagel’s second score to 2. The runoff stays tied. What breaks the tie now? Reset clears the bakery.'
+    tip: 'Why does Chocolate win by lot?',
+    lesson: 'Open the result to check the recorded draw. Then lower Chocolate’s second score to 2. The runoff stays tied. What breaks the tie now? Reset returns to the two starting ballots.'
   },
   snacks: {
     ...examples.snacks,
@@ -224,6 +241,16 @@ export const tieExamples = {
 export function matchesStartingBallots({rows}, ballots) {
   return ballots.length === rows.length && ballots.every((row,i) =>
     row.length === rows[i].length && row.every((score,j) => score === rows[i][j]));
+}
+
+// The ballots a public report covers. Start here reaches them once every friend has joined.
+export function publishedBallots({rows,arrivals = []}) {
+  return {rows:[...rows,...arrivals]};
+}
+
+// The next friend to join, matched to the voter names already handed out.
+export function nextArrival({rows,arrivals = []}, seen) {
+  return arrivals[seen-rows.length] ?? null;
 }
 
 // Each practice score is an independent draw. Equal scores and zeros are valid.

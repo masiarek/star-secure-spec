@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
 import {explainRunoff, liveText, runoffStats, stars, tabulation, tabulatedText, winnerLabel} from './tabulation.mjs?v=19';
-import {connectComparison} from './compare-view.mjs?v=8';
+import {connectComparison} from './compare-view.mjs?v=9';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=1';
-import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs?v=18';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, tieExamples} from './scenarios.mjs?v=19';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -205,9 +205,6 @@ function reset(replay = false) {
     el('compare-plurality').href = link;
     el('comparison').textContent = example.plurality;
   }
-  el('try').textContent = example.next
-    ? 'Compare with '+examples[example.next].title.split(' · ')[0]
-    : '＋ Add '+example.add.join(' · ');
   render();
 }
 
@@ -232,6 +229,14 @@ function addBallot(scores) {
   edit(() => ballots.push(scores));
   const grid = el('rows').closest('.grid');
   grid.scrollTop = grid.scrollHeight;
+}
+
+// Start here brings in one named friend at a time, then leads on to Five friends.
+function tryLabel() {
+  const friend = nextArrival(example,seen);
+  if (friend) return '＋ Add '+voterNames[seen]+' · '+friend.join(' · ');
+  if (example.next) return (example.arrivals ? 'Next · ' : 'Compare with ')+examples[example.next].title.split(' · ')[0];
+  return '＋ Add '+example.add.join(' · ');
 }
 
 function restoreDraw() {
@@ -303,21 +308,24 @@ function render() {
   el('draw-settings').hidden = tieMode !== 'draw';
   el('draw-positions').querySelectorAll('select').forEach((select,i) => select.value = draw[i]);
   el('restore-draw').disabled = originalRule;
-  const original = originalRule && matchesStartingBallots(example,ballots);
+  // Friends joining in order are part of the lesson, not an edit.
+  const planned = example.arrivals ? {rows:publishedBallots(example).rows.slice(0,ballots.length)} : example;
+  const original = originalRule && ballots.length >= example.rows.length && matchesStartingBallots(planned,ballots);
   const title = original ? example.title : example.title.split(' · ')[0]+(originalRule ? ' · Edited ballots' : ' · Custom tie rule');
   scenario.selectedOptions[0].text = title;
   el('advanced').disabled = false;
   el('advanced').onclick = () => openAdvanced(title,report);
   el('paired').hidden = !original || !example.plurality;
-  el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(examples[scenario.value],ballots);
-  el('tip').textContent = (original ? '' : 'Original example · ') + example.tip;
+  el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(publishedBallots(examples[scenario.value]),ballots);
+  el('tip').textContent = (original || example.arrivals ? '' : 'Original example · ') + example.tip;
   el('lesson').textContent = example.lesson;
   el('count').textContent = counted;
   showBalance(report);
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
   el('add').disabled = el('add-random').disabled = full;
-  el('try').disabled = !example.next && full;
+  el('try').textContent = tryLabel();
+  el('try').disabled = full && (!example.next || !!nextArrival(example,seen));
   const focus = document.activeElement.id;
   el('rows').replaceChildren();
   ballots.forEach((row,i) => {
@@ -377,8 +385,9 @@ function render() {
 }
 
 // Leave room for one more voter, so adding a ballot extends the bars in place.
+// Start here leaves room for every friend, so its bars grow into Five friends.
 function showBars(report) {
-  const {starLines,voteLines} = chartLines(report,ballots,voters,example.rows.length+1);
+  const {starLines,voteLines} = chartLines(report,ballots,voters,publishedBallots(example).rows.length+1);
   const animate = drawn === example;
   drawBars(el('point-bars'),starLines,animate);
   drawBars(el('vote-bars'),voteLines,animate);
@@ -483,6 +492,9 @@ function updateWalkthrough(title,report) {
     el(round+'-tie').hidden = !lines.length;
     showReportText(el(round+'-tie'),lines.join('\n'));
   }
+  // Percentages and the halfway marks say nothing about a single ballot.
+  walkthrough.classList.toggle('guided',!!example.arrivals);
+  walkthrough.classList.toggle('solo',!!example.arrivals && counted === 1);
   const text = liveText(title,report,ballots,scenario.value === 'pets');
   showOutcome(el('live-text'),text,report);
   el('save-text').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(text);
@@ -548,12 +560,15 @@ try {
   };
   el('add-random').onclick = () => addBallot(randomBallot(names));
   el('try').onclick = () => {
-    if (example.next) {
+    const friend = nextArrival(example,seen);
+    if (friend) addBallot([...friend]);
+    else if (example.next) {
       scenario.value = example.next;
       reset();
     } else addBallot([...example.add]);
   };
-  showView(initialReport === 'steps' ? 'steps' : 'text');
+  // A first visit starts with the picture. Older scenario links keep the text report.
+  showView(initialReport === 'steps' || (!initialReport && scenario.value === 'one') ? 'steps' : 'text');
   reset(params.get('example') === 'tie');
   el('loading').hidden = true;
   el('show-text').disabled = el('show-charts').disabled = false;

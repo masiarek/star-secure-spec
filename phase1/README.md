@@ -91,20 +91,21 @@ The rankings come from [Condorcet.Vote’s cycle](https://condorcet.vote/en/cond
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
-The lab opens with **Start here**, one complete count with five friends and three flavors. The first ten examples start with at most six invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Bakery and Start here. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
+The lab opens with **Start here**, a single ballot shown in **Charts**. Add four friends one at a time and the bars grow into **Five friends**, the complete count that comes next. Both use the same public election. The first eleven examples start with at most six invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Puzzle and Start here. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
 
 | Order | Public BetterVoting results | Why this comes here |
 |---|---|---|
-| 1 | [Start here](https://bettervoting.com/37w3yf/results) | Follow every step once. Chocolate has 17 stars, Vanilla 15 and Mint 8. Chocolate wins the runoff 3–2. Dan’s favorite is out, and Dan’s ballot still decides it. |
-| 2–3 | [Snacks](https://bettervoting.com/xwr4m3/results), [Ice cream](https://bettervoting.com/77qq74/results) | Follow one easy count where everyone agrees. Then explain why Chocolate earns 18 stars to Vanilla’s 15 while Vanilla wins the runoff 3–2. |
-| 4–5 | [Lunch](https://bettervoting.com/qdpg77/results), [Dessert](https://bettervoting.com/w4jf67/results) | Pizza and Cake each earn 10 stars, Tacos and Pie 11, Soup and Flan 0. The first two ballots favor Pizza 5–4 in Lunch and give both finalists 5 in Dessert. Pizza wins 2–1 and Pie wins 1–0. |
-| 6–8 | [Fruit](https://bettervoting.com/3wffgk/results), [Breakfast](https://bettervoting.com/g2vym7/results), [Gelato](https://bettervoting.com/cbkjwv/results) | Move a tie from first place to the last finalist spot and then into the runoff. Find the tie that needs no extra step, the one that needs a draw and the one decided by total stars. |
-| 9 | [Sorbet](https://bettervoting.com/rrt23b/results) | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
-| 10 | [Your turn](https://bettervoting.com/9wrtc2/results) | Count one alone. Chocolate has 22 stars and Strawberry 20. Strawberry wins the runoff 3–2, and one ballot shows equal support. |
-| 11–12 | [Chocolate](https://bettervoting.com/9cff2d/results), Pets (saved count below) | Compare first choices with separate STAR ballots. In Chocolate, Vanilla wins Plurality 3–2–2 while Milk wins the STAR runoff 4–2. In Pets, Dog leads 9–7–6 in Plurality while Cat beats Fish 15–7 in STAR. |
-| 13 | [Bakery](https://bettervoting.com/d96kcr/results) | Build a three-ballot example where the choice with the most stars loses. Redistribute one candidate’s stars to change the winner without changing the totals. |
+| 1 | Start here (the same five ballots as Five friends) | See one ballot do two jobs. Its stars count for every flavor and its one vote goes to the finalist it scored higher. The runoff goes 1–0, 2–0, 2–1, 3–1 and 3–2 as friends join. Without Abby the others split 2–2, so a guest who takes Abby’s place can decide between Chocolate and Vanilla. |
+| 2 | [Five friends](https://bettervoting.com/37w3yf/results) | Follow every step once. Chocolate has 17 stars, Vanilla 15 and Mint 8. Chocolate wins the runoff 3–2. Dan’s favorite is out, and Dan’s ballot still decides it. |
+| 3–4 | [Snacks](https://bettervoting.com/xwr4m3/results), [Ice cream](https://bettervoting.com/77qq74/results) | Follow one easy count where everyone agrees. Then explain why Chocolate earns 18 stars to Vanilla’s 15 while Vanilla wins the runoff 3–2. |
+| 5–6 | [Lunch](https://bettervoting.com/qdpg77/results), [Dessert](https://bettervoting.com/w4jf67/results) | Pizza and Cake each earn 10 stars, Tacos and Pie 11, Soup and Flan 0. The first two ballots favor Pizza 5–4 in Lunch and give both finalists 5 in Dessert. Pizza wins 2–1 and Pie wins 1–0. |
+| 7–9 | [Fruit](https://bettervoting.com/3wffgk/results), [Breakfast](https://bettervoting.com/g2vym7/results), [Gelato](https://bettervoting.com/cbkjwv/results) | Move a tie from first place to the last finalist spot and then into the runoff. Find the tie that needs no extra step, the one that needs a draw and the one decided by total stars. |
+| 10 | [Sorbet](https://bettervoting.com/rrt23b/results) | Apply both steps to four choices. Predict which ballots change their runoff vote when Peach replaces Lime. |
+| 11 | [Your turn](https://bettervoting.com/9wrtc2/results) | Count one alone. Chocolate has 22 stars and Strawberry 20. Strawberry wins the runoff 3–2, and one ballot shows equal support. |
+| 12–13 | [Chocolate](https://bettervoting.com/9cff2d/results), Pets (saved count below) | Compare first choices with separate STAR ballots. In Chocolate, Vanilla wins Plurality 3–2–2 while Milk wins the STAR runoff 4–2. In Pets, Dog leads 9–7–6 in Plurality while Cat beats Fish 15–7 in STAR. |
+| 14 | Puzzle (practice ballots only) | Two ballots favor Chocolate. Add a third that gives Vanilla the most stars while Chocolate still wins 2–1. Redistribute one candidate’s stars to change the winner without changing the totals. |
 
-**Comparing the charts.** Open **Original example** below the full tabulation. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Bakery starts empty. The Library shows one possible solution.
+**Comparing the charts.** Open **Original example** below the full tabulation. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Puzzle starts with two ballots. The Library shows one possible solution.
 
 ### Can two opposite ballots cancel out?
 
@@ -124,9 +125,9 @@ Start with [one tie in each round](https://masiarek.github.io/star-voting-librar
 
 [Replay the 16-ballot Snacks example](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&example=tie). Popcorn has 54 stars. Pretzels and Chips each have 37. Six ballots prefer each and four score them equally. Ballot 7 gives both choices 5 stars. Ballots 9 and 15 also give Chips 5. Chips takes the second spot with three five-star ratings to one, then Popcorn wins 11–5. Reset returns to the original lesson in either replay.
 
-[Replay the Bakery draw](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Bagel and Muffin tie 1–1 with 8 stars and one five-star rating each. The draw lists Donut, Bagel, Muffin in that order. Donut has 2 stars and misses the runoff. The report highlights the order among the tied choices alone. Choose **Bagel wins by lot** to see the complete draw and each step. Lower Bagel’s second score to 2 and Muffin wins on total stars, 8–7.
+[Replay the Puzzle draw](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Chocolate and Vanilla tie 1–1 with 8 stars and one five-star rating each. The draw lists Mint, Chocolate, Vanilla in that order. Mint has 2 stars and misses the runoff. The report highlights the order among the tied choices alone. Choose **Chocolate wins by lot** to see the complete draw and each step. Lower Chocolate’s second score to 2 and Vanilla wins on total stars, 8–7.
 
-**Try a different draw.** Open **Tiebreak settings** below the [Bakery ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Under **Second**, choose Muffin. The Lab swaps Muffin and Bagel in the draw. Muffin now wins with the same two ballots, the same 8–8 star totals and the same 1–1 runoff. **Undo** reverses the swap. **Restore scenario settings** keeps any scores you edited.
+**Try a different draw.** Open **Tiebreak settings** below the [Puzzle ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Under **Second**, choose Vanilla. The Lab swaps Vanilla and Chocolate in the draw. Vanilla now wins with the same two ballots, the same 8–8 star totals and the same 1–1 runoff. **Undo** reverses the swap. **Restore scenario settings** keeps any scores you edited.
 
 **Where the order comes from.** Each lesson starts with the [example’s saved draw](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). With no draw, the [Python Library’s practice fallback](https://github.com/masiarek/star-voting-library/blob/3f361de18fe4112aafca9dee282575c9eb4afca6/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L134-L159) uses the leftmost tied choice on the ballot. The Lab labels that option **Use ballot column order**. It performs no random draw. **Stop at an unresolved tie** lets you try the [draft stop rule](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html).
 
@@ -152,7 +153,7 @@ Copy the page address to share the current scenario and view. Opening the link s
 | **[Charts](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the star totals and runoff votes. Check each ballot’s preference and the number of votes needed for a majority. |
 | **[Advanced · Full tabulation](https://masiarek.github.io/star-secure-spec/phase1/play.html?report=advanced)** | Use **Jump to section** to compare voting methods, inspect every head-to-head matchup or check the scores on your current ballots. **Download .txt** saves the full report with your edits. |
 | **BetterVoting results ↗** | Check the starting ballots in a closed election. BetterVoting applies its own tie rules. |
-| **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Bakery links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
+| **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Puzzle links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
 **Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. The advanced tables and their text download label these totals **Stars**. In the runoff, each ballot gives one vote to the finalist it rated higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
@@ -210,18 +211,18 @@ Use **help** to see all commands. **undo** reverses the last successful change, 
 New practice elections use the [STAR tie rules](#how-the-lab-breaks-ties). Set a draw before entering scores. Read the names from first drawn to last. The Lab and command line keep ballot columns in their original order.
 
 ```text
-new Bagel Muffin Donut
-ties star Donut Muffin Bagel
+new Chocolate Vanilla Mint
+ties star Mint Vanilla Chocolate
 5 3 1
 3 5 1
 ```
 
-Muffin wins by lot. Donut comes first in the draw but misses the runoff with 2 stars. Muffin precedes Bagel among the two tied finalists. [Download this practice record](examples/draw.json) and run `target/debug/count examples/draw.json` to see the same result.
+Vanilla wins by lot. Mint comes first in the draw but misses the runoff with 2 stars. Vanilla precedes Chocolate among the two tied finalists. [Download this practice record](examples/draw.json) and run `target/debug/count examples/draw.json` to see the same result.
 
 | Before entering a ballot | Value of `setup.tie_policy` in the saved record | Effect |
 |---|---|---|
 | `ties star` (new election default) | `{"rule":"STAR"}` | Apply STAR. If all other tests tie, use ballot column order. |
-| `ties star Donut Muffin Bagel` | `{"rule":"STAR","lot_order":["Donut","Muffin","Bagel"]}` | Use the supplied draw as the last step in either round. |
+| `ties star Mint Vanilla Chocolate` | `{"rule":"STAR","lot_order":["Mint","Vanilla","Chocolate"]}` | Use the supplied draw as the last step in either round. |
 | `ties stop` | `{"rule":"STOP"}` | Stop at a tie across the finalist cutoff or in the runoff. |
 
 The list must include every candidate ID exactly once, even if only two tie. An empty, partial or repeated list or an unknown name fails validation. The command line checks these settings before accepting a change. The browser lets you compare alternate settings on a copy of the same practice scores.
