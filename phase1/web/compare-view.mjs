@@ -1,7 +1,7 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=4';
 import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=18';
 import {choiceColor} from './charts.mjs?v=1';
-import {closedResults, examples} from './scenarios.mjs?v=18';
+import {closedResults, examples} from './scenarios.mjs?v=19';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -201,7 +201,7 @@ function showIceCream(report) {
   }
 }
 
-// Use the Advanced report's estimates, including an unknown Plurality count
+// Show the other methods' estimates, including an unknown Plurality count
 // when a ballot has two favorites. Keep tied names together in ballot order.
 export function otherCounts(report, rows) {
   const {totals} = comparisons(report,rows);

@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, oppositeBallots, randomBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -16,8 +16,10 @@ function count(names,rows,policy) {
     attempts:rows.map((scores,i) => ({id:String(i),state:'CAST',scores}))
   });
 }
+// Tests that need exact ballots use the puzzle's flavors without its two starting ballots.
+const lesson = key => key === 'blank' ? {...examples.empty, rows:[]} : examples[key];
 function demo(key, extra = []) {
-  const {names, rows} = examples[key];
+  const {names, rows} = lesson(key);
   return count(names,[...rows,...extra]);
 }
 
@@ -32,6 +34,7 @@ for (const [key, scenario] of Object.entries({
 
 // Existing records without a policy retain the original stop rule.
 const outcomes = {
+  one: ['Chocolate','Chocolate'],
   first: ['Chocolate','Chocolate'],
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
@@ -44,7 +47,7 @@ const outcomes = {
   snacks: ['Popcorn','Popcorn'],
   chocolate: ['Milk','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
-  empty: ['NO_BALLOTS','Muffin']
+  empty: ['Chocolate','Chocolate']
 };
 for (const [key, {next,add}] of Object.entries(examples)) {
   const before = demo(key);
@@ -59,18 +62,18 @@ assert.deepEqual(demo('lunch').scores.map(stars),['10 stars','11 stars','0 stars
 assert.deepEqual([1,6,7,500].map(stars),['1 star','6 stars','7 stars','500 stars']);
 assert.equal(demo('breakfast').finalists,null);
 assert.deepEqual(demo('gelato').preferences,[2,2,0]);
-assert.throws(()=>demo('empty',[[6,0,0]]),/SCORE_RANGE/);
+assert.throws(()=>demo('blank',[[6,0,0]]),/SCORE_RANGE/);
 
 // Chart percentages use only expressed preferences. Equal scores still
 // contribute to the total ballot count and to both candidates' star totals.
 for (const [key, expected] of Object.entries({
-  first:[5,0,3], snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
-  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], quiz:[5,1,3], empty:null
+  one:[1,0,1], first:[5,0,3], snacks:[4,0,3], surprise:[5,0,3], lunch:[3,0,2], dessert:[1,2,1],
+  fruit:[3,0,2], breakfast:null, gelato:[4,0,3], sorbet:[5,0,3], quiz:[5,1,3], empty:[2,0,2], blank:null
 })) {
   const report = demo(key);
   const stats = runoffStats(report);
   assert.deepEqual(stats && [stats.expressed,stats.equal,stats.majority],expected,key);
-  const text = liveText(examples[key].title,report,examples[key].rows);
+  const text = liveText(lesson(key).title,report,lesson(key).rows);
   assert.doesNotMatch(text,/NaN|Infinity|undefined|\b(?:pts|points?)\b/i);
   if (!expected) {
     assert.match(text,/No runoff\. No winner\./);
@@ -84,7 +87,7 @@ assert.deepEqual(runoffStats(demo('dessert')).rows,[
   ['Pie',1,'33.3%','100.0%'],['Cake',0,'0.0%','0.0%'],['Neither (equal)',2,'66.7%','—']
 ]);
 const equalRows = [[5,5,0]];
-const equalRunoff = demo('empty',equalRows);
+const equalRunoff = demo('blank',equalRows);
 assert.equal(runoffStats(equalRunoff).majority,null);
 assert.doesNotMatch(liveText('Equal',equalRunoff,equalRows),/Majority needed|%/);
 const updated = examples.snacks.rows.map(row=>[...row]);
@@ -96,13 +99,13 @@ assert.match(transcript,/Pretzels\s+—\s+10\s+—\s+1st/);
 assert.match(transcript,/Popcorn\s+3 of 4 \(75%\)/);
 assert.match(transcript,/Popcorn wins\./);
 const full = Array.from({length:100},()=>[5,3,0]);
-const fullReport = demo('empty',full);
+const fullReport = demo('blank',full);
 assert.equal(runoffStats(fullReport).majority,51);
-assert.match(liveText('Full',fullReport,full),/Bagel\s+—\s+500\s+—\s+1st/);
+assert.match(liveText('Full',fullReport,full),/Chocolate\s+—\s+500\s+—\s+1st/);
 
-// Read the same tables the browser displays, then check the plain-text export.
+// Read each count through the full tabulation, then check its plain text.
 function advanced(key, extra = []) {
-  const {title,rows} = examples[key];
+  const {title,rows} = lesson(key);
   const sections = tabulation(title,demo(key,extra),[...rows,...extra]);
   const text = tabulatedText(sections);
   assert.doesNotMatch(text,/NaN|Infinity|undefined|\b(?:pts|points?)\b/i);
@@ -124,7 +127,7 @@ assert.match(ice.text,/Condorcet loser .*Mint/);
 assert.match(ice.text,/Runoff reversal .*18 stars.*15 stars.*3 to 2/);
 assert.match(ice.text,/Candidate\s+Rank\s+Stars/);
 assert.match(advanced('breakfast').text,/Tie for a finalist place at 6 stars/);
-assert.match(advanced('empty',[[5,1,1]]).text,/Tie for a finalist place at 1 star\./);
+assert.match(advanced('blank',[[5,1,1]]).text,/Tie for a finalist place at 1 star\./);
 assert.match(ice.text,/Chocolate\s+2\s+2\s+0\s+0\s+0\s+1\s+18\s+3\.60/);
 assert.match(advanced('surprise',[extra]).text,/Unresolved runoff tie/);
 assert.match(advanced('surprise',[extra,extra]).text,/Chocolate wins by 1 vote/);
@@ -132,17 +135,17 @@ assert.doesNotMatch(advanced('fruit').text,/Runoff reversal/);
 assert.match(advanced('breakfast').text,/Unresolved finalist tie/);
 assert.equal(advanced('breakfast').table('Preference'),undefined);
 assert.match(advanced('gelato').text,/Unresolved runoff tie/);
-assert.match(advanced('empty').text,/NO_BALLOTS/);
-assert.equal(advanced('empty').table('Row ↓'),undefined);
-assert.equal(advanced('empty',[[0,0,0]]).table('Method')[4][1],'No votes');
+assert.match(advanced('blank').text,/NO_BALLOTS/);
+assert.equal(advanced('blank').table('Row ↓'),undefined);
+assert.equal(advanced('blank',[[0,0,0]]).table('Method')[4][1],'No votes');
 assert.equal(advanced('dessert').table('Method')[4][1],'Unknown');
 assert.deepEqual(advanced('dessert').table('Preference').slice(1), [
   ['Pie',1,'33.3%','100.0%'], ['Cake',0,'0.0%','0.0%'], ['Neither (equal)',2,'66.7%','—']
 ]);
-const neither = advanced('empty',[[5,5,0]]);
-assert.deepEqual(neither.table('Preference')[1],['Bagel',0,'0.0%','Unavailable']);
+const neither = advanced('blank',[[5,5,0]]);
+assert.deepEqual(neither.table('Preference')[1],['Chocolate',0,'0.0%','Unavailable']);
 assert.doesNotMatch(neither.text,/Majority of expressed preferences =/);
-const cycle = advanced('empty',[[5,4,0],[0,5,4],[4,0,5]]);
+const cycle = advanced('blank',[[5,4,0],[0,5,4],[4,0,5]]);
 assert.match(cycle.text,/Condorcet winner .*None/);
 assert.match(cycle.text,/Condorcet loser .*None/);
 
@@ -202,7 +205,7 @@ for (const id of ['previous','next','show-text','show-charts']) {
 assert.match(main,/id="results"[\s\S]*?id="walk-title"[\s\S]*?id="show-text"[\s\S]*?id="show-charts"[\s\S]*?id="transcript"[\s\S]*?id="charts"/);
 assert.match(main,/id="sums"><summary>Show how the stars add up/);
 const reportLinks = lab.match(/<nav class="reports"[^>]*>([\s\S]*?)<\/nav>/)[1];
-assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['advanced','bettervoting','hastings','compare-methods']);
+assert.deepEqual([...reportLinks.matchAll(/<(?:button|a) id="([^"]+)"/g)].map(m => m[1]), ['bettervoting','hastings','compare-methods']);
 assert.match(reportLinks, /<details id="references" hidden>\s*<summary>Original example<\/summary>[\s\S]*id="bettervoting"[\s\S]*id="hastings"[\s\S]*<\/details>\s*<a id="compare-methods"/);
 assert.doesNotMatch(lab.slice(0,lab.indexOf(reportLinks)),/id="compare-methods"/);
 // An edit can leave the winner unchanged but invalidate both reference links.
@@ -242,15 +245,15 @@ practice[0][2] = 1;
 assert.ok(matchesStartingBallots(snacks,practice));
 assert.equal(matchesStartingBallots(snacks,practice.slice(1)),false);
 assert.equal(matchesStartingBallots(snacks,[...practice,[0,0,0]]),false);
-assert.ok(matchesStartingBallots(examples.empty,[]));
-assert.equal(matchesStartingBallots(examples.empty,[[0,0,0]]),false);
+assert.ok(matchesStartingBallots(lesson('blank'),[]));
+assert.equal(matchesStartingBallots(lesson('blank'),[[0,0,0]]),false);
 // Use controlled draws so the checks cover all scores without relying on luck.
 const draws = [0, 0.2, 0.4, 0.5, 0.8, 0.999999];
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[0,1,2]);
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[3,4,5]);
 assert.deepEqual(randomBallot(examples.sorbet.names,() => 0),[0,0,0,0]);
 const zero = randomBallot(examples.empty.names,() => 0);
-assert.equal(demo('empty',[zero]).counted,1);
+assert.equal(demo('blank',[zero]).counted,1);
 const sample = [0, 0.9, 0.1];
 const added = demo('snacks',[randomBallot(snacks.names,() => sample.shift())]);
 assert.deepEqual(added.scores,[14,15,3]);
@@ -258,19 +261,19 @@ assert.deepEqual(added.preferences,[1,4,0]);
 assert.equal(added.winner,'Popcorn');
 const sequence = [...lab.matchAll(/href="\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
-assert.equal(sequence[0],'first');
+assert.deepEqual(sequence.slice(0,2),['one','first']);
 assert.equal(sequence.at(-1),'empty');
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
 // The only links to BetterVoting lead to closed, matching examples.
 assert.equal(closedResults('qfd68v'),'https://bettervoting.com/qfd68v/results');
-for (const id of ['ykjjhy','dxg8pb','82gg36',undefined]) assert.equal(closedResults(id),null);
+for (const id of ['d96kcr','ykjjhy','dxg8pb','82gg36',undefined]) assert.equal(closedResults(id),null);
 const readme = readFileSync(new URL('../README.md',import.meta.url),'utf8');
 const [threeMethods,...publicResults] = readme.matchAll(/\[([^\]]+)\]\(https:\/\/bettervoting\.com\/([a-z0-9]+)\/results\)/g);
 assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
 assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
-  Object.values(examples).filter(item => closedResults(item.betterVotingId)).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
-assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-1);
+  Object.values(examples).filter(item => closedResults(item.betterVotingId) && !item.arrivals).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
+assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-3);
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
@@ -287,9 +290,41 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
     assert.deepEqual(report.table('Method').at(-1).slice(0,2),['Plurality',most+' · Different winner']);
     assert.deepEqual(demo(key).scores,scores);
     assert.deepEqual(demo(key).preferences,preferences);
-  } else if (rows.length) assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
-  else assert.equal(libraryCase,'bakery_worked_example');
+  } else if (key !== 'empty') assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
+  else assert.deepEqual([libraryCase,betterVotingId,rows.length],['bakery_worked_example',undefined,2]);
 }
+// Start here grows into Five friends, with a clear leader and no tiebreak on the way.
+const {one:start,first} = examples;
+assert.deepEqual(publishedBallots(start).rows,first.rows);
+assert.deepEqual(publishedBallots(first).rows,first.rows);
+for (const key of ['names','lotOrder','betterVotingId','libraryCase']) assert.deepEqual(start[key],first[key]);
+assert.equal(start.next,'first');
+const joined = structuredClone(start.rows), runoffs = [];
+for (let friend = true; friend; friend = nextArrival(start,joined.length)) {
+  if (friend !== true) joined.push(friend);
+  const {result} = checkPractice('one',joined);
+  assert.equal(result.tiebreaks,undefined);
+  assert.equal(result.winner,'Chocolate');
+  runoffs.push(result.preferences.slice(0,2).join('–'));
+}
+assert.deepEqual(joined,first.rows);
+assert.deepEqual(runoffs,['1–0','2–0','2–1','3–1','3–2']);
+assert.equal(nextArrival(first,5),null);
+// A guest who takes Abby's place decides between Chocolate and Vanilla.
+const guests = {decided:0, equal:0, mint:0};
+for (let n = 0; n < 216; n++) {
+  const guest = [Math.floor(n/36),Math.floor(n/6)%6,n%6];
+  const {result} = checkPractice('one',[guest,...start.arrivals]);
+  if (result.finalists.includes('Mint')) { guests.mint++; assert.equal(result.winner,'Vanilla'); }
+  else if (guest[0] === guest[1]) { guests.equal++; assert.equal(result.winner,'Vanilla'); }
+  else { guests.decided++; assert.equal(result.winner,guest[0] > guest[1] ? 'Chocolate' : 'Vanilla'); }
+}
+assert.deepEqual(guests,{decided:165,equal:33,mint:18});
+
+// The training path opens four of these lessons in teaching order, all as charts.
+const path = lab.slice(lab.indexOf('id="training"'),lab.indexOf('</section>',lab.indexOf('id="training"')));
+assert.deepEqual([...path.matchAll(/href="\?scenario=(\w+)&amp;report=steps"/g)].map(match => match[1]),['one','first','chocolate','quiz']);
+
 // The Lab's first lesson and the training videos quote these numbers.
 assert.deepEqual(demo('first').scores,[17,15,8]);
 assert.deepEqual(demo('first').finalists,['Chocolate','Vanilla']);
@@ -328,25 +363,35 @@ for (const key of Object.keys(examples)) {
   assert.deepEqual(voteLines.map(l=>l.parts.length),(report.preferences ?? []).filter((n,i)=>i<2 || n));
 }
 const crowd = Array.from({length:60},(_,i)=>i%3 ? [5,1,0] : [2,2,0]);
-const crowdLines = chartLines(demo('empty',crowd),crowd,people(crowd));
+const crowdLines = chartLines(demo('blank',crowd),crowd,people(crowd));
 assert.ok(crowdLines.voteLines.every(l=>l.parts.length === 1));
 assert.equal(crowdLines.voteLines[2].caption,'20 ballots');
 assert.equal(followBallot(demo('first'),[4,1,5],'Dan'),
   'Dan gave Chocolate 4, Vanilla 1 and Mint 5. In the runoff, Chocolate has more stars than Vanilla here, so Chocolate gets this vote.');
 assert.match(followBallot(sameForBoth,[5,5,0],'Finn'),/shows equal support\. Neither finalist gets a runoff vote/);
-assert.match(followBallot(demo('empty',[[1,0,0],[0,1,0],[0,0,1]]),[1,0,0],'Abby'),/no runoff yet/);
+assert.match(followBallot(demo('blank',[[1,0,0],[0,1,0],[0,0,1]]),[1,0,0],'Abby'),/no runoff yet/);
 
 assert.deepEqual(demo('snacks').preferences,[4,0,0]);
 assert.deepEqual(demo('fruit').preferences,[2,1,0]);
 const sorbet = demo('sorbet',[examples.sorbet.add]);
 assert.deepEqual(sorbet.finalists,['Berry','Peach']);
 assert.deepEqual(sorbet.preferences,[3,3,0]);
-const bakery = demo('empty',[[5,3,0],[5,3,0],[0,5,0]]);
-const changed = demo('empty',[[5,5,0],[5,5,0],[0,1,0]]);
-assert.deepEqual(bakery.scores,[10,11,0]);
-assert.deepEqual(changed.scores,bakery.scores);
-assert.deepEqual([bakery.winner,bakery.preferences],['Bagel',[1,2,0]]);
-assert.deepEqual([changed.winner,changed.preferences],['Muffin',[1,0,2]]);
+const solved = demo('blank',[[5,3,0],[5,3,0],[0,5,0]]);
+// The puzzle opens 2–0. Only a ballot with 5 for Vanilla and 0 for Chocolate solves it.
+assert.deepEqual(demo('empty').preferences,[2,0,0]);
+for (let n = 0; n < 216; n++) {
+  const third = [Math.floor(n/36),Math.floor(n/6)%6,n%6];
+  const {result} = checkPractice('empty',[...examples.empty.rows,third]);
+  const [a,b] = result.scores;
+  assert.equal(result.winner === 'Chocolate' && b > a, third[0] === 0 && third[1] === 5);
+}
+const nearly = demo('empty',[examples.empty.add]);
+assert.deepEqual([nearly.winner,...nearly.scores],['Chocolate',12,11,0]);
+const changed = demo('blank',[[5,5,0],[5,5,0],[0,1,0]]);
+assert.deepEqual(solved.scores,[10,11,0]);
+assert.deepEqual(changed.scores,solved.scores);
+assert.deepEqual([solved.winner,solved.preferences],['Chocolate',[1,2,0]]);
+assert.deepEqual([changed.winner,changed.preferences],['Vanilla',[1,0,2]]);
 
 // Every Lab count including each tiebreak comes from the compiled Rust counter.
 function checkPractice(key, ballots = examples[key].rows) {
@@ -422,26 +467,26 @@ assert.match(gelato.full,/Runoff tied 2–2.*\nTotal stars · Coffee 15, Pistach
 assert.equal(checkPractice('surprise',[...examples.surprise.rows,extra]).result.winner,'Chocolate');
 assert.equal(checkPractice('sorbet',[...examples.sorbet.rows,examples.sorbet.add]).result.winner,'Berry');
 assert.equal(checkPractice('fruit').result.tiebreaks,undefined);
-assert.equal(checkPractice('empty').result.winner,null);
+assert.equal(checkPractice('empty',[]).result.winner,null);
 const five = checkPractice('empty',[[5,1,0],[0,4,0]]);
 assert.deepEqual(explainRunoff(checkPractice('snacks').result,examples.snacks.rows),[]);
 assert.match(explainRunoff(gelato.result,examples.gelato.rows).join(' '),/2–2.*Coffee received 15 stars and Pistachio received 12 stars.*Coffee wins/);
 assert.match(explainRunoff(perfect.result,tieExamples.lunch.rows).join(' '),/five-star counts tied.*Pizza comes first/);
-assert.match(explainRunoff(five.result,[[5,1,0],[0,4,0]]).join(' '),/Bagel received 1 and Muffin received 0.*Bagel wins/);
+assert.match(explainRunoff(five.result,[[5,1,0],[0,4,0]]).join(' '),/Chocolate received 1 and Vanilla received 0.*Chocolate wins/);
 const draw = checkPractice('empty',tieExamples.empty.rows);
 assert.deepEqual(draw.result.scores,[8,8,2]);
 assert.deepEqual(draw.result.preferences,[1,1,0]);
-assert.match(draw.text,/Recorded lot order · Bagel → Muffin\.[\s\S]*Bagel wins by lot/);
-assert.match(draw.text,/\n     Bagel  1 of 2 \(50%\)\n    Muffin  1 of 2 \(50%\)/);
-assert.match(explainRunoff(draw.result,tieExamples.empty.rows).join(' '),/Donut → Bagel → Muffin.*Skip Donut \(2 stars\).*Bagel comes first/);
-const donutTie = [[0,0,5],[0,3,1]];
-assert.match(explainRunoff(checkPractice('empty',donutTie).result,donutTie).join(' '),/1–1.*Donut received 6 stars and Muffin received 3 stars.*Donut wins/);
-assert.equal(five.result.winner,'Bagel');
+assert.match(draw.text,/Recorded lot order · Chocolate → Vanilla\.[\s\S]*Chocolate wins by lot/);
+assert.match(draw.text,/\n    Chocolate  1 of 2 \(50%\)\n      Vanilla  1 of 2 \(50%\)/);
+assert.match(explainRunoff(draw.result,tieExamples.empty.rows).join(' '),/Mint → Chocolate → Vanilla.*Skip Mint \(2 stars\).*Chocolate comes first/);
+const mintTie = [[0,0,5],[0,3,1]];
+assert.match(explainRunoff(checkPractice('empty',mintTie).result,mintTie).join(' '),/1–1.*Mint received 6 stars and Vanilla received 3 stars.*Mint wins/);
+assert.equal(five.result.winner,'Chocolate');
 assert.equal(five.result.decidedBy,'five-star ratings');
 assert.doesNotMatch(five.text,/lot order/);
 const lot = checkPractice('empty',[[0,0,0]]);
-assert.deepEqual(lot.result.finalists,['Donut','Bagel']);
-assert.equal(lot.result.winner,'Donut');
+assert.deepEqual(lot.result.finalists,['Mint','Chocolate']);
+assert.equal(lot.result.winner,'Mint');
 assert.equal(lot.result.decidedBy,'lot order');
 assert.doesNotMatch(lot.text,/Majority needed|%/);
 // Three tied for second, then a tied runoff, as in the Library's ice cream example.
@@ -584,20 +629,20 @@ assert.match(lab,/<a href="#compare-icecream">Ice cream<\/a>/);
 assert.match(lab,/<a href="#compare-scores">4 · Change the stars<\/a>/);
 assert.match(lab,/<a class="rcv-name" href="https:\/\/masiarek\.github\.io\/star-voting-library\/06_Other\/RCV_IRV\/concepts\/RCV-IRV-confusing-name\.html" target="_blank" rel="noopener noreferrer"[^>]*>RCV-IRV ↗<\/a>/);
 
-const bakeryRows = tieExamples.empty.rows;
-const bakeryNames = examples.empty.names;
-const custom = count(bakeryNames,bakeryRows,{rule:'STAR',lot_order:['Donut','Muffin','Bagel']});
-assert.equal(custom.winner,'Muffin');
+const puzzleRows = tieExamples.empty.rows;
+const puzzleNames = examples.empty.names;
+const custom = count(puzzleNames,puzzleRows,{rule:'STAR',lot_order:['Mint','Vanilla','Chocolate']});
+assert.equal(custom.winner,'Vanilla');
 assert.equal(custom.runoff_tiebreak,'LOT_ORDER');
 assert.deepEqual(custom.scores,draw.result.scores);
-const fallback = practiceCount(count(bakeryNames,bakeryRows,{rule:'STAR'}),bakeryRows);
+const fallback = practiceCount(count(puzzleNames,puzzleRows,{rule:'STAR'}),puzzleRows);
 assert.equal(fallback.runoff_tiebreak,'COLUMN_ORDER');
-assert.equal(fallback.winner,'Bagel');
-assert.match(liveText('Bakery',fallback,bakeryRows),/Bagel wins by ballot column order/);
-assert.doesNotMatch(liveText('Bakery',fallback,bakeryRows),/by lot|Recorded lot/);
-assert.equal(count(bakeryNames,bakeryRows,{rule:'STOP'}).status,'UNRESOLVED_TIE');
-for (const policy of [null,{rule:'STAR',lot_order:null},{rule:'STAR',lot_order:['Bagel','Donut','Donut']},{rule:'STOP',lot_order:bakeryNames}]) {
-  assert.throws(()=>count(bakeryNames,bakeryRows,policy));
+assert.equal(fallback.winner,'Chocolate');
+assert.match(liveText('Puzzle',fallback,puzzleRows),/Chocolate wins by ballot column order/);
+assert.doesNotMatch(liveText('Puzzle',fallback,puzzleRows),/by lot|Recorded lot/);
+assert.equal(count(puzzleNames,puzzleRows,{rule:'STOP'}).status,'UNRESOLVED_TIE');
+for (const policy of [null,{rule:'STAR',lot_order:null},{rule:'STAR',lot_order:['Chocolate','Mint','Mint']},{rule:'STOP',lot_order:puzzleNames}]) {
+  assert.throws(()=>count(puzzleNames,puzzleRows,policy));
 }
 
 // Condorcet.Vote's cycle. Preserve the rankings while assigning illustrative

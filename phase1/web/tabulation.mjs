@@ -217,7 +217,7 @@ export function liveText(title, report, ballots, showRankings = false) {
   return lines.join('\n')+'\n';
 }
 
-// Use the same headings, lines and table cells on screen and in the text file.
+// The Lab no longer shows this full report. The checks read every count through it.
 export function tabulation(title, report, ballots) {
   const {setup:{candidates:names}, counted, finalists, scores, preferences, winner, status} = report;
   const sections = [];
