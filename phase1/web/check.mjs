@@ -311,15 +311,22 @@ assert.deepEqual(joined,first.rows);
 assert.deepEqual(runoffs,['1–0','2–0','2–1','3–1','3–2']);
 assert.equal(nextArrival(first,5),null);
 // A guest who takes Abby's place decides between Chocolate and Vanilla.
-const guests = {decided:0, equal:0, mint:0};
+const guests = {decided:0, equal:0, mint:0}, equalWithMint = [];
 for (let n = 0; n < 216; n++) {
   const guest = [Math.floor(n/36),Math.floor(n/6)%6,n%6];
   const {result} = checkPractice('one',[guest,...start.arrivals]);
-  if (result.finalists.includes('Mint')) { guests.mint++; assert.equal(result.winner,'Vanilla'); }
+  if (result.finalists.includes('Mint')) {
+    guests.mint++;
+    assert.deepEqual(result.finalists,['Vanilla','Mint']);
+    assert.equal(result.winner,'Vanilla');
+    if (guest[0] === guest[1]) equalWithMint.push([guest.join('/'),result.preferences.slice(0,2).join('–')]);
+  }
   else if (guest[0] === guest[1]) { guests.equal++; assert.equal(result.winner,'Vanilla'); }
   else { guests.decided++; assert.equal(result.winner,guest[0] > guest[1] ? 'Chocolate' : 'Vanilla'); }
 }
 assert.deepEqual(guests,{decided:165,equal:33,mint:18});
+// The same score for Chocolate and Vanilla does not always mean a 2–2 tie. Here Mint is a finalist and loses 3–2.
+assert.deepEqual(equalWithMint,[['0/0/4','3–2'],['0/0/5','3–2'],['1/1/5','3–2']]);
 
 // The training path opens four of these lessons in teaching order, all as charts.
 const path = lab.slice(lab.indexOf('id="training"'),lab.indexOf('</section>',lab.indexOf('id="training"')));
