@@ -254,6 +254,26 @@ export function nextArrival({rows,arrivals = []}, seen) {
   return arrivals[seen-rows.length] ?? null;
 }
 
+// Every ballot that scores each choice differently. The Lab takes two to five choices.
+function* differentScores(choices, used = []) {
+  if (used.length === choices) { yield used; return; }
+  for (let score = 5; score >= 0; score--) {
+    if (!used.includes(score)) yield* differentScores(choices,[...used,score]);
+  }
+}
+
+// Add ballot suggests a different score for each choice. isClear tells whether the count
+// would name a winner without a tiebreak. The favorite moves along the columns, so try
+// every ballot with this turn's favorite before the next. If none is clear, keep the first.
+export function suggestedBallot(names, seen, isClear) {
+  const n = names.length;
+  const spread = names.map((_,i) => 5-Math.floor(i*5/(n-1)));
+  const even = names.map((_,favorite) => names.map((_,i) => spread[(i-favorite+n)%n]));
+  const wait = scores => (scores.indexOf(Math.max(...scores))-seen%n+n)%n;
+  const ideas = [...even,...differentScores(n)].sort((a,b) => wait(a)-wait(b));
+  return ideas.find(isClear) ?? ideas[0];
+}
+
 // Each practice score is an independent draw. Equal scores and zeros are valid.
 export function randomBallot(names, draw = Math.random) {
   return names.map(() => Math.floor(draw()*6));

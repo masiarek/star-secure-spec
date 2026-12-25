@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, suggestedBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -252,6 +252,29 @@ const draws = [0, 0.2, 0.4, 0.5, 0.8, 0.999999];
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[0,1,2]);
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[3,4,5]);
 assert.deepEqual(randomBallot(examples.sorbet.names,() => 0),[0,0,0,0]);
+// Add ballot scores every choice differently and leaves a winner without a tiebreak.
+const favorites = new Set();
+for (const [key,{names,rows,lotOrder}] of Object.entries(examples)) {
+  const ballots = structuredClone(rows);
+  for (let seen = rows.length; seen < rows.length+12; seen++) {
+    const policy = {rule:'STAR',lot_order:lotOrder};
+    const isClear = scores => {
+      const {winner,scoring_tiebreak,runoff_tiebreak} = count(names,[...ballots,scores],policy);
+      return winner && !scoring_tiebreak && !runoff_tiebreak;
+    };
+    const scores = suggestedBallot(names,seen,isClear);
+    assert.equal(new Set(scores).size,names.length,key);
+    assert.ok(isClear(scores),key+' ballot '+(seen+1));
+    ballots.push(scores);
+    favorites.add(key+scores.indexOf(Math.max(...scores)));
+  }
+  // Within twelve ballots, every choice is somebody's favorite.
+  assert.ok(names.every((_,i) => favorites.has(key+i)),key);
+}
+// One voter's 5–2–0 needs a second ballot that agrees about the finalists.
+assert.deepEqual(suggestedBallot(examples.one.names,1,scores => scores[0] > scores[1]),[3,0,5]);
+// With nothing clear to find, the scores still differ.
+assert.deepEqual(suggestedBallot(examples.one.names,0,() => false),[5,3,0]);
 const zero = randomBallot(examples.empty.names,() => 0);
 assert.equal(demo('blank',[zero]).counted,1);
 const sample = [0, 0.9, 0.1];

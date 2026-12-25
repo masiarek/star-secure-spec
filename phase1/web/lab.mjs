@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
 import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=19';
-import {connectComparison} from './compare-view.mjs?v=9';
+import {connectComparison} from './compare-view.mjs?v=10';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=1';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, tieExamples} from './scenarios.mjs?v=19';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, suggestedBallot, tieExamples} from './scenarios.mjs?v=20';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -558,7 +558,10 @@ try {
   el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
   el('restore-draw').onclick = () => edit(restoreDraw);
   el('add').onclick = () => {
-    addBallot(names.map(() => 0));
+    addBallot(suggestedBallot(names,seen,scores => {
+      const {winner,scoring_tiebreak,runoff_tiebreak} = countScores(names,[...ballots,scores],tiePolicy());
+      return winner && !scoring_tiebreak && !runoff_tiebreak;
+    }));
     el('score-'+(ballots.length-1)+'-0').focus();
   };
   el('add-random').onclick = () => addBallot(randomBallot(names));
