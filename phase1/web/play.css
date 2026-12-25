@@ -20,6 +20,8 @@ button.main:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5}
 button.small{font-size:.88rem;padding:.2rem .6rem}
 header{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.3rem;background:#102d38;color:#cfe0e3;padding:.5rem 1.2rem}
 h1{font-size:1.35rem;letter-spacing:-.02em;color:#fff}
+h1 a{color:inherit;text-decoration:none}
+h1 a:hover{text-decoration:underline;text-underline-offset:.2em}
 .pick{display:flex;align-items:center;gap:.4rem}
 .pick label{font-weight:600}
 #method{width:13.6rem}

@@ -175,7 +175,7 @@ function lesson() {
 // Another voting method. A few examples have a twin there with the same voters.
 function other(method) {
   const target = new URL(el('method').querySelector('[value="'+method+'"]').dataset.url);
-  const twins = {plurality:!!example.plurality,robin:['chocolate','pets'].includes(key),range:['lunch','dessert'].includes(key)};
+  const twins = {plurality:!!example.plurality,bloc:['first','chocolate'].includes(key),robin:['chocolate','pets'].includes(key),range:['lunch','dessert'].includes(key)};
   if (twins[method]) target.searchParams.set('scenario',key);
   return target.href;
 }
@@ -198,6 +198,15 @@ menu.onkeydown = event => {
 };
 
 const move = by => { const {options,selectedIndex:i} = el('scenario'); open(options[(i+by+options.length)%options.length].value); };
+// The title goes home, to Start here with its first ballot. Other scenarios keep their edits.
+el('home').onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  open('one');
+  if (JSON.stringify(state.ballots) === JSON.stringify(example.rows)) return;
+  commit(now => Object.assign(now,fresh()));
+  tell('Back to the start. Undo brings your ballots back.');
+};
 el('scenario').onchange = () => open(el('scenario').value);
 el('previous').onclick = () => move(-1);
 el('next').onclick = () => move(1);
