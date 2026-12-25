@@ -27,6 +27,17 @@ Use **Voting method** to switch lessons in the same tab. The top bar marks Singl
 
 The Library hosts the other five labs as teaching examples. The [Phase 1 counter and verifier](../GATES.md#gate-1) remain single-winner STAR. [Q-34](../QUESTIONS.md#q-34) stays open.
 
+### Present level by level (prototype)
+
+[Open the levels](https://masiarek.github.io/star-secure-spec/phase1/levels.html) on a projector or a large monitor. This page tries another way to show the same counts. It uses the Lab's counter and elections, and the Lab stays the main tool.
+
+- **[Level 1](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1)** is a ballot to click, nine voting styles and links to open BetterVoting polls.
+- **[Level 2](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=2)** adds up the stars.
+- **[Level 3](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3)** runs the automatic runoff twice. In the second election, the flavor with the most stars loses.
+- **Levels 4–7** open Lab examples and a large BetterVoting poll.
+
+Press Space or use a presentation clicker for the next step. Press H for the other keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
+
 ### Check a practice file
 
 Open [Check a practice file](https://masiarek.github.io/star-secure-spec/phase1/play.html#practice-file) and download **Snacks YAML**. Choose the file, check the three names and four ballots, then select **Load practice ballots**. Popcorn earns 14 stars, Pretzels 10 and Chips 3. All four ballots prefer Popcorn to Pretzels. A failed check or **Cancel** leaves your edits and Undo history intact. Reloading clears the file.

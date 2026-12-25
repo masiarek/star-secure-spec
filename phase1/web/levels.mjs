@@ -1,0 +1,182 @@
+// The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
+import {examples} from './scenarios.mjs?v=21';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=20';
+import {voterNames} from './charts.mjs?v=2';
+
+const flavors = ['Chocolate','Vanilla','Mint'];
+
+// Each level adds one idea. A part is one ready-made election. Its steps appear one at a time.
+// Levels with an href open a page that already teaches the idea.
+export const levels = [
+  {
+    title:'Meet the ballot', idea:'Give each flavor 0 to 5 stars.',
+    ask:'How would you score these?',
+    parts:[{names:flavors, steps:['ballot','styles']}]
+  },
+  {
+    title:'Add up the stars', idea:'The two flavors with the most stars advance.',
+    ask:'Which two go through?',
+    parts:[{example:'first', steps:['ballots','totals','finalists']}]
+  },
+  {
+    title:'The automatic runoff', idea:'Each ballot is one vote for the finalist it scored higher.',
+    ask:'Can the flavor with the most stars lose?',
+    parts:[
+      {example:'first', ask:'Who wins the runoff?', steps:['finalists','runoff']},
+      {example:'surprise', steps:['finalists','runoff','why']}
+    ]
+  },
+  {
+    title:'Equal Support', idea:'The same score for both finalists helps them equally.',
+    ask:'What if you like both finalists the same?',
+    href:'play.html?scenario=quiz&report=steps', where:'STAR Voting Lab'
+  },
+  {
+    title:'A big crowd', idea:'Hundreds of voters, the same two rounds.',
+    ask:'Which pet do hundreds of voters pick?',
+    href:'https://bettervoting.com/pet/results', where:'BetterVoting'
+  },
+  {
+    title:'Ties', idea:'A tied runoff goes to the finalist with more stars.',
+    ask:'Two votes each. Now what?',
+    href:'play.html?scenario=gelato&report=steps', where:'STAR Voting Lab'
+  },
+  {
+    title:'Other voting methods', idea:'The same voters can get a different winner.',
+    ask:'Would choose-one voting pick the same pet?',
+    href:'play.html?scenario=pets&report=steps', where:'STAR Voting Lab'
+  }
+];
+
+// Open polls on BetterVoting. Anyone can vote, and each vote is saved there.
+export const realBallots = [
+  {title:'Three flavors', note:'Which ice cream should we share?', href:'https://bettervoting.com/b7m6kv'},
+  {title:'Seven pets', note:'What makes the best pet?', href:'https://bettervoting.com/pet'},
+  {title:'Eight flavors', note:'Which ice cream is best?', href:'https://bettervoting.com/2wfth7'},
+  {title:'Two kinds of ballot', note:'Choose one, then use stars', href:'https://bettervoting.com/f72x9p'}
+];
+
+// Nine of the Library's thirteen voting styles, the ones that differ with only three flavors.
+// The names match its gallery, and each links to its own page there.
+export const styles = [
+  {name:'Traditional', page:'traditional', scores:[5,null,null], says:'Chocolate, and nothing else.'},
+  {name:'Decent Backup', page:'decent_backup', scores:[5,4,null], says:'Chocolate. If not, Vanilla is nearly as good.'},
+  {name:'Not Much of a Backup', page:'not_much_of_a_backup', scores:[5,1,null], says:'Chocolate. Vanilla only if I have to.'},
+  {name:'Ranked', page:'ranked', scores:[5,4,3], says:'First, second and third, each with its own score.'},
+  {name:'Nuanced', page:'nuanced', scores:[5,2,2], says:'Chocolate is best. I can’t split the other two.'},
+  {name:'Anyone But…', page:'anyone_but', scores:[5,5,null], says:'Anything but Mint.'},
+  {name:'Compressed Middle', page:'compressed_middle', scores:[3,2,3], says:'They’re all roughly fine.'},
+  {name:'Protest Vote', page:'protest_vote', scores:[null,1,null], says:'I dislike them all. Vanilla is the least bad.'},
+  {name:'Null Ballot', page:'null_ballot', scores:[3,3,3], says:'No preference at all.'}
+];
+export const stylesPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/';
+
+export const partData = ({level,part}) => {
+  const lesson = levels[level-1], item = lesson.parts[part];
+  const example = item.example && examples[item.example];
+  return {...lesson, ...item, names:item.names ?? example.names, rows:example?.rows ?? [],
+    lotOrder:example?.lotOrder, betterVotingId:example?.betterVotingId};
+};
+
+// Space walks through every step, then every election, then the next level. Null is the level list.
+export function nextPlace(place) {
+  if (!place) return {level:1,part:0,step:0};
+  const {level,part,step} = place, {parts} = levels[level-1];
+  if (step+1 < parts[part].steps.length) return {level,part,step:step+1};
+  if (part+1 < parts.length) return {level,part:part+1,step:0};
+  return levels[level]?.parts ? {level:level+1,part:0,step:0} : null;
+}
+
+export function previousPlace(place) {
+  if (!place) return null;
+  const {level,part,step} = place;
+  if (step) return {level,part,step:step-1};
+  const last = (level,part) => ({level,part,step:levels[level-1].parts[part].steps.length-1});
+  if (part) return last(level,part-1);
+  return level > 1 ? last(level-1,levels[level-2].parts.length-1) : null;
+}
+
+// A link names the level and, when there are several, the election. An unknown one opens the list.
+export function readPlace(search) {
+  const params = new URLSearchParams(search), level = Number(params.get('level'));
+  const parts = levels[level-1]?.parts;
+  if (!parts) return null;
+  const part = Number(params.get('part') ?? 1)-1;
+  return {level, part:parts[part] ? part : 0, step:0};
+}
+export const placeLink = place => place ? '?level='+place.level+(place.part ? '&part='+(place.part+1) : '') : 'levels.html';
+
+const list = names => new Intl.ListFormat('en').format(names);
+
+// One ballot in words. A blank counts as 0 here, as it does on BetterVoting.
+export function ballotWords(names, scores) {
+  if (scores.every(score => score === null)) return ['Click a score to start.'];
+  const groups = [5,4,3,2,1,0].map(n => names.filter((_,i) => (scores[i] ?? 0) === n)).filter(group => group.length);
+  if (groups.length === 1) return ['Every flavor has the same score. That’s allowed, but it doesn’t help one beat another.'];
+  const [first,...rest] = groups;
+  return [
+    'You like '+list(first)+' best'+rest.map(group => ', then '+list(group)).join('')+'.',
+    ...groups.filter(group => group.length > 1).map(group => list(group)+' have the same score. That shows Equal Support.')
+  ];
+}
+
+export const scoreWords = score => score === null ? 'Blank. Counts as 0.' : stars(score)+(score === 5 ? '. The best score.' : score === 0 ? '. The worst score.' : '.');
+
+// Things to try on the first ballot. Each gets a check mark the first time it happens.
+export const tries = [
+  {id:'best', text:'Give your favorite 5 stars.', done:({after}) => after.includes(5)},
+  {id:'change', text:'Change your mind. Pick a different score.', done:({before,after}) => after.some((s,i) => s !== null && before[i] !== null && s !== before[i])},
+  {id:'same', text:'Give two flavors the same score.', done:({after}) => after.some((s,i) => s !== null && after.indexOf(s) !== i)},
+  {id:'blank', text:'Click a score again to clear it. Blank counts as 0.', done:({before,after}) => after.some((s,i) => s === null && before[i] !== null)}
+];
+
+export const voterName = i => voterNames[i] ?? 'Voter '+(i+1);
+
+// Up to eight ballots, a bar has one piece per ballot. Above that, one piece per score,
+// so a bar never has more than five pieces and stays readable with 100 ballots.
+export const smallCount = 8;
+export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots) {
+  const most = 5*ballots.length;
+  const order = scoreOrder(scores).sort((a,b) => finalists.includes(names[b])-finalists.includes(names[a]));
+  return order.map(i => {
+    const given = ballots.map(row => row[i]);
+    const counts = [5,4,3,2,1,0].map(n => [n,given.filter(score => score === n).length]);
+    const small = ballots.length <= smallCount;
+    return {
+      name:names[i], out:!finalists.includes(names[i]), total:scores[i], caption:stars(scores[i]),
+      parts:small ? given.filter(Boolean).map(n => ({text:String(n),size:n/most}))
+        : counts.filter(([n,count]) => n && count).map(([n,count]) => ({text:n+'★',size:n*count/most})),
+      sum:small ? given.join(' + ')+' = '+scores[i] : null,
+      counts:small ? null : counts.map(([n,count]) => n+'★ × '+count)
+    };
+  });
+}
+
+// Both percentages, as BetterVoting prints them: of every ballot, and of ballots with a preference.
+export function runoffRows(report, ballots, voters) {
+  const {expressed,equal,rows} = runoffStats(report);
+  const [a,b] = report.finalists.map(name => report.setup.candidates.indexOf(name));
+  const side = row => row[a] === row[b] ? 2 : row[a] > row[b] ? 0 : 1;
+  return rows.filter((_,s) => s < 2 || equal).map(([name,votes,ofAll,ofPreference],s) => ({
+    name, votes, ofAll, ofPreference, equal:name === 'Equal Support', size:expressed ? votes/expressed : 0,
+    who:ballots.length <= smallCount ? voters.filter((_,i) => side(ballots[i]) === s) : null
+  }));
+}
+
+export const runoffVote = (report,row) => {
+  const [a,b] = report.finalists.map(name => row[report.setup.candidates.indexOf(name)]);
+  return a === b ? 'Equal Support' : report.finalists[a > b ? 0 : 1];
+};
+
+// Did the flavor with the most stars win? Say why or why not.
+export function why({winner,finalists,preferences,scores,decidedBy,setup:{candidates:names}}) {
+  const other = finalists.find(name => name !== winner);
+  const lead = scores[names.indexOf(other)]-scores[names.indexOf(winner)];
+  const votes = Object.fromEntries(finalists.map((name,i) => [name,preferences[i]]));
+  const voters = n => n+(n === 1 ? ' voter' : ' voters');
+  if (decidedBy) return 'The runoff tied, so '+winner+' wins on '+decidedBy+'.';
+  if (lead > 0) return other+' has '+lead+' more '+(lead === 1 ? 'star' : 'stars')+', but '+voters(votes[winner])+' scored '+winner+
+    ' higher and only '+votes[other]+' scored '+other+' higher.';
+  if (lead === 0) return 'Both finalists have the same number of stars. More voters scored '+winner+' higher.';
+  return winner+' has the most stars and the most runoff votes.';
+}

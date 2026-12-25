@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
+import {ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -735,3 +736,70 @@ const {compareSchulze} = await import('./schulze.mjs');
 const overlap = compareSchulze(cycleLesson.names,[[0,1,2],[1,0,2],[0,0,0]],[0]);
 assert.ok(!overlap.same && !overlap.different);
 assert.deepEqual(overlap.winners,[0,1]);
+
+// levels.html · The lesson plan, its ready-made elections and its key order.
+{
+  const table = part => {
+    const {names,rows,lotOrder} = partData(part);
+    return {names,rows,report:practiceCount(count(names,rows,{rule:'STAR',lot_order:lotOrder}),rows),voters:rows.map((_,i) => voterName(i))};
+  };
+  // Next visits every step once, in order, then returns to the list. Back retraces it.
+  const walk = [];
+  for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
+  assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
+    ['ballot','styles','ballots','totals','finalists','finalists','runoff','finalists','runoff','why']);
+  walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
+  for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
+  for (const bad of ['','?level=0','?level=4','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
+  assert.deepEqual(readPlace('?level=3&part=9'),{level:3,part:0,step:0});
+  for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
+  for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {
+    assert.ok(Object.hasOwn(examples,new URL(href,'https://x.test').searchParams.get('scenario')),href);
+  }
+  assert.ok(realBallots.every(({href}) => /^https:\/\/bettervoting\.com\/[a-z0-9]+$/.test(href)));
+
+  // Level 2 and the first half of level 3 count the same five friends.
+  const five = table({level:3,part:0});
+  assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,sum}) => [name,total,out,sum]), [
+    ['Chocolate',17,false,'5 + 5 + 1 + 4 + 2 = 17'],['Vanilla',15,false,'2 + 2 + 5 + 1 + 5 = 15'],['Mint',8,true,'0 + 1 + 2 + 5 + 0 = 8']]);
+  assert.deepEqual(runoffRows(five.report,five.rows,five.voters).map(({name,votes,ofPreference,who}) => [name,votes,ofPreference,who.join(' ')]),
+    [['Chocolate',3,'60.0%','Abby Ben Dan'],['Vanilla',2,'40.0%','Cara Ella']]);
+  assert.equal(why(five.report),'Chocolate has the most stars and the most runoff votes.');
+  const ice = table({level:3,part:1});
+  assert.equal(why(ice.report),'Chocolate has 3 more stars, but 3 voters scored Vanilla higher and only 2 scored Chocolate higher.');
+  const tied = practiceCount(count(['A','B'],[[5,4],[4,5]],{rule:'STAR',lot_order:['A','B']}),[[5,4],[4,5]]);
+  assert.match(why(tied),/^The runoff tied, so A wins on /);
+
+  // Large elections keep every number, in at most five pieces a bar.
+  const names = five.names, many = Array.from({length:100},(_,i) => [i*7%6,i*5%6,(i*3+1)%6]);
+  const crowd = practiceCount(count(names,many,{rule:'STAR'}),many);
+  for (const {name,parts,counts,total} of scoringBars(crowd,many)) {
+    const i = names.indexOf(name);
+    assert.ok(parts.length <= 5);
+    assert.equal(counts.reduce((sum,text) => sum+text.split('★ × ').reduce((n,c) => n*c),0),total);
+    assert.equal(counts.reduce((sum,text) => sum+Number(text.split('× ')[1]),0),100);
+    assert.ok(Math.abs(parts.reduce((sum,{size}) => sum+size,0)-total/500) < 1e-9);
+    assert.equal(total,many.reduce((sum,row) => sum+row[i],0));
+  }
+  const crowdRows = runoffRows(crowd,many,many.map((_,i) => voterName(i)));
+  assert.equal(crowdRows.reduce((sum,{votes}) => sum+votes,0),100);
+  for (const row of crowdRows) assert.equal(row.votes,many.filter(ballot => runoffVote(crowd,ballot) === row.name).length);
+  assert.equal(new Set(many.map((_,i) => voterName(i))).size,100);
+
+  // The first ballot in words, its four things to try and the voting styles.
+  assert.deepEqual(ballotWords(names,[null,null,null]),['Click a score to start.']);
+  assert.deepEqual(ballotWords(names,[5,2,0]),['You like Chocolate best, then Vanilla, then Mint.']);
+  assert.deepEqual(ballotWords(names,[5,null,0]),['You like Chocolate best, then Vanilla and Mint.','Vanilla and Mint have the same score. That shows Equal Support.']);
+  assert.match(ballotWords(names,[3,3,3])[0],/^Every flavor has the same score/);
+  assert.equal(scoreWords(1),'1 star.');
+  assert.equal(scoreWords(null),'Blank. Counts as 0.');
+  const happens = (before,after) => tries.filter(({done}) => done({before,after})).map(({id}) => id).join(' ');
+  assert.equal(happens([null,null,null],[null,3,null]),'');
+  assert.equal(happens([null,3,null],[5,3,null]),'best');
+  assert.equal(happens([null,3,null],[null,4,null]),'change');
+  assert.equal(happens([null,3,null],[null,3,3]),'same');
+  assert.equal(happens([null,3,null],[null,null,null]),'blank');
+  assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
+  assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
+  console.log('Levels · '+walk.length+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
+}
