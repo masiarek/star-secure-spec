@@ -3,8 +3,8 @@ import {closedResults, matchesStartingBallots, randomClearBallot} from './scenar
 import {winnerLabel} from './tabulation.mjs?v=20';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 import {choiceColor} from './charts.mjs?v=2';
-import {ballotTitle, ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, runoffWords,
-  scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=5';
+import {ballotTitle, ballotWords, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, previousPlace, readPaste, readPlace, realBallots, runoffRows, runoffVote, runoffWords,
+  scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=6';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -67,7 +67,7 @@ function makeBallot(question, names, start, onChange = () => {}, colored = false
   point(0);
   return {
     node, get scores() { return [...scores]; },
-    fill(next) { scores = [...next]; show(); point(0); },
+    fill(next, at = 0) { scores = [...next]; show(); point(at); },
     // Digits score the marked row and move down. Arrows move the mark. Delete clears the row.
     key(event) {
       if (/^[0-5]$/.test(event.key)) {
@@ -94,7 +94,7 @@ let said = '';
 const tables = new Map();
 function table(where = place) {
   const {rows} = partData(where), key = where.level+'-'+where.part;
-  if (!tables.has(key)) tables.set(key,{ballots:rows.map(row => [...row]),voters:rows.map((_,i) => voterName(i)),past:[]});
+  if (!tables.has(key)) tables.set(key,{ballots:rows.map(row => [...row]),voters:rows.map((_,i) => voterName(i)),past:[],at:{row:0,col:0},note:null});
   return tables.get(key);
 }
 function count(names, ballots, lotOrder) {
@@ -120,7 +120,7 @@ function drawList() {
   document.title = 'STAR Voting, level by level';
   return h('div',{},
     h('h1',{},'STAR Voting, level by level'),
-    h('p',{class:'ask'},'Seven short levels, each with a ready-made election. Pick one, or press Space to start.'),
+    h('p',{class:'ask'},'Eight short levels. Pick one, or press Space to start.'),
     h('div',{class:'levels'},levels.map((item,i) => h('a',item.parts
       ? {href:'?level='+(i+1),onclick:goTo({level:i+1,part:0,step:0})} : {href:item.href,...out},
       h('p',{class:'number'},'Level '+(i+1)),h('h2',{},item.title),h('p',{},item.idea),h('em',{},'“'+item.ask+'”'),
@@ -181,7 +181,7 @@ function drawBallots(data, {ballots,voters}, report) {
       h('tbody',{},ballots.map((row,i) => {
         const vote = report && runoffVote(report,row), here = picked?.at === i;
         return h('tr',{class:here ? 'here' : '',onclick:event => { if (event.detail) document.activeElement.blur(); pick(here ? null : i); }},
-          h('td',{},h('button',{'aria-expanded':String(here),'aria-label':ballotTitle(voters[i])},voters[i])),row.map(score => h('td',{},String(score))),
+          h('td',{},h('button',{class:'who','aria-expanded':String(here),'aria-label':ballotTitle(voters[i])},voters[i])),row.map(score => h('td',{},String(score))),
           vote ? h('td',{class:vote === 'Equal Support' ? 'flavor-equal' : choiceColor(names,vote)},vote) : null);
       })))),
     picked ? null : h('p',{class:'tip'},'Click a row to see that person’s ballot.'));
@@ -190,38 +190,216 @@ function drawBallots(data, {ballots,voters}, report) {
 // One person's ballot. Each of its rows is a column in the table, and a new score counts at once.
 function drawPicked(data, {ballots,voters}, report) {
   const {at} = picked;
-  picked.paper ??= makeBallot(ballotTitle(voters[at]),data.names,ballots[at],(before,after) => {
+  const {rows,who} = data.grid ? gridRows({ballots,voters}) : {rows:ballots,who:voters};
+  picked.paper ??= makeBallot(ballotTitle(who[at]),data.names,rows[at],data.grid ? voteOnPaper : (before,after) => {
     remember().ballots[at] = after.map(score => score ?? 0);
     draw({still:true});
   },true);
+  if (data.grid) picked.paper.fill(rows[at],table().at.col);
   return h('div',{class:'picked'},picked.paper.node,
-    h('p',{class:'tip'},report ? runoffWords(report,ballots[at]) : 'Each row on this ballot is a column in the table. Click a score to change it.'));
+    h('p',{class:'tip'},rows[at].every(score => score === null) ? 'No scores yet, so this ballot isn’t counted.' : report ? runoffWords(report,rows[at].map(score => score ?? 0)) : 'Each row on this ballot is a column in the table. Click a score to change it.'));
 }
 function pick(at) {
   const row = at ?? picked?.at, inTable = document.activeElement.closest?.('tbody');
   picked = at === null ? null : {at};
   draw({still:true});
+  if (onGrid()) return focusCell();
   // Keep the keyboard on the same name after the table is drawn again.
-  if (inTable) document.querySelectorAll('tbody button')[row]?.focus();
+  if (inTable) document.querySelectorAll('tbody .who')[row]?.focus();
   if (picked) document.querySelector('tr.here').scrollIntoView({block:'nearest'});
 }
 
+// Level 5 · A grid to type in. It always ends with an empty row for the next voter.
+const onGrid = () => !!(place && levels[place.level-1].grid);
+const voting = () => onGrid() && !place.step;
+const gridRows = ({ballots,voters}) => ballots.length < maxBallots
+  ? {rows:[...ballots,partData(place).names.map(() => null)],who:[...voters,nextVoter(voters)]} : {rows:ballots,who:voters};
+const gridNote = '5 is best and 0 is worst. A blank counts as 0. A row with no scores isn’t counted.';
+
+function drawGrid(data, state, cast, report) {
+  const {names} = data, {rows,who} = gridRows(state), {length} = cast.ballots;
+  return h('div',{class:'card grid'},
+    h('div',{class:'title'},h('h2',{},length ? length+(length === 1 ? ' ballot' : ' ballots') : 'No ballots yet'),
+      h('button',{id:'copy',disabled:!length,onclick:copyScores},'Copy scores')),
+    h('p',{id:'note',class:'tip'}),
+    h('div',{class:'scroll'},h('table',{class:report ? 'votes' : ''},
+      h('thead',{},h('tr',{},h('th',{scope:'col'},'Voter'),
+        names.map(name => h('th',{scope:'col'},h('span',{class:choiceColor(names,name)},name),h('small',{},'0–5 ★'))),
+        report ? h('th',{scope:'col'},'Runoff vote') : null,h('th',{},h('span',{class:'unseen'},'Remove')))),
+      h('tbody',{},rows.map((row,r) => {
+        const waiting = !cast.at.includes(r), vote = report && !waiting && runoffVote(report,row.map(score => score ?? 0));
+        return h('tr',{class:waiting ? 'waiting' : ''},
+          // Tab stops only on scores. B opens the ballot, and clearing a row takes it out of the count.
+          h('td',{},h('button',{class:'who',tabindex:-1,'aria-label':ballotTitle(who[r]),onclick:() => {
+            if (voting()) return focusCell(r,0);
+            state.at = {row:r,col:0};
+            pick(picked?.at === r ? null : r);
+          }},who[r])),
+          names.map((name,c) => h('td',{},h('input',{class:'cell',type:'text',inputmode:'numeric',autocomplete:'off',value:row[c] ?? '',
+            'aria-label':who[r]+', '+name,onfocus:event => { event.target.select(); moveTo(r,c); },oninput:event => {
+              // Keys are handled below. This is for dictation and other ways to fill a box.
+              const typed = event.target.value.trim().slice(-1);
+              moveTo(r,c);
+              if (typed && !/[0-5]/.test(typed)) { event.target.value = row[c] ?? ''; tell('Scores go from 0 to 5.'); } else enter(typed ? Number(typed) : null);
+            }}))),
+          report ? h('td',{class:!vote ? '' : vote === 'Equal Support' ? 'flavor-equal' : choiceColor(names,vote)},vote || '') : null,
+          h('td',{},r < state.ballots.length ? h('button',{class:'remove',tabindex:-1,'aria-label':'Remove '+who[r],title:'Remove '+who[r],onclick:() => removeRow(r)},'×') : null));
+      })))));
+}
+
+// Show the cell, the row and the message without drawing the grid again.
+function markGrid() {
+  const {at,note} = table(), {names} = partData(place), message = el('note');
+  document.querySelectorAll('.grid tbody tr').forEach((row,r) => {
+    row.classList.toggle('here',voting() ? r === at.row : picked?.at === r);
+    row.querySelectorAll('.cell').forEach((cell,c) => cell.classList.toggle('now',r === at.row && c === at.col));
+  });
+  message.textContent = note?.text ?? gridNote;
+  message.classList.toggle('bad',!!note?.bad);
+  document.querySelector('.seat')?.replaceWith(drawSeat(names));
+}
+function tell(text, bad = true) {
+  table().note = {text,bad};
+  el('note').textContent = text;
+  el('note').classList.toggle('bad',bad);
+  say(text);
+}
+function moveTo(row, col) {
+  const state = table(), moved = row !== state.at.row;
+  state.at = {row,col};
+  if (moved && picked && !voting()) return pick(row);
+  markGrid();
+}
+function focusCell(row = table().at.row, col = table().at.col) {
+  const line = document.querySelectorAll('.grid tbody tr')[row], cell = line?.querySelectorAll('.cell')[col];
+  cell?.focus({preventScroll:true});
+  line?.scrollIntoView({block:'nearest'});
+}
+
+// The voter being scored, as a real ballot. Typing in the grid fills it in, and clicking it fills the grid.
+function drawSeat(names) {
+  const state = table(), {row,col} = state.at, {rows,who} = gridRows(state);
+  if (picked?.at !== row) picked = {at:row};
+  picked.paper ??= makeBallot(ballotTitle(who[row]),names,rows[row],voteOnPaper,true);
+  picked.paper.fill(rows[row],col);
+  return h('div',{class:'seat'},picked.paper.node,h('div',{class:'row'},
+    h('p',{class:'tip'},'Type 0 to 5, or click this ballot. You can also paste rows from Google Sheets or Excel.'),
+    h('button',{class:'main',onmousedown:event => event.preventDefault(),disabled:row >= state.ballots.length,onclick:nextRow},h('kbd',{},'Enter'),'Next voter')));
+}
+function voteOnPaper(before, after) {
+  const col = after.findIndex((score,i) => score !== before[i]), state = table();
+  if (col < 0) return;
+  state.at = {row:picked.at,col};
+  setScore(after[col]);
+  draw({still:true});
+}
+
+// Change one score. The empty last row turns into a voter with its first score, and back again.
+function setScore(score) {
+  const {row,col} = table().at, now = table().ballots[row]?.[col] ?? null;
+  table().note = null;
+  if (score === now) return;
+  const state = remember();
+  if (row === state.ballots.length) {
+    state.ballots.push(partData(place).names.map(() => null));
+    state.voters.push(nextVoter(state.voters));
+  }
+  state.ballots[row][col] = score;
+  if (row === state.ballots.length-1 && state.ballots[row].every(value => value === null)) { state.ballots.pop(); state.voters.pop(); }
+}
+let typed = false;
+function enter(score) {
+  setScore(score);
+  if (score !== null) step(1);
+  draw({still:true});
+  focusCell();
+  typed = score !== null;
+}
+function step(by) {
+  const state = table(), wide = partData(place).names.length, last = gridRows(state).rows.length*wide-1;
+  const next = Math.min(Math.max(state.at.row*wide+state.at.col+by,0),last);
+  state.at = {row:Math.floor(next/wide),col:next%wide};
+}
+function nextRow() {
+  const state = table();
+  if (state.at.row < gridRows(state).rows.length-1) state.at = {row:state.at.row+1,col:0};
+  focusCell();
+}
+function removeRow(row) {
+  const state = remember(), [name] = state.voters.splice(row,1);
+  state.ballots.splice(row,1);
+  if (state.at.row > row) state.at.row--;
+  picked = null;
+  draw({still:true});
+  focusCell();
+  tell(name+' is removed. Undo brings the ballot back.',false);
+}
+function pasteScores(text) {
+  const state = table(), {names} = partData(place), {row,col} = state.at, pasted = readPaste(text,names,col);
+  if (pasted.error) return tell(pasted.error);
+  const {length} = pasted.rows;
+  if (row+length > maxBallots) return tell('That would be '+(row+length)+' ballots. The limit is '+maxBallots+'. Nothing was pasted.');
+  Object.assign(remember(),pasteRows(state,pasted,row,names));
+  // A block of rows leaves the cursor on the next empty row, ready for more.
+  if (length > 1 || pasted.rows[0].scores.length > 1) state.at = {row:Math.min(row+length,gridRows(state).rows.length-1),col:0};
+  picked = null;
+  draw({still:true});
+  focusCell();
+  tell('Pasted '+length+(length === 1 ? ' row' : ' rows')+'. Undo takes '+(length === 1 ? 'it' : 'them')+' back.',false);
+}
+async function copyScores() {
+  const state = table(), {at} = castBallots(state), {length} = at;
+  try {
+    await navigator.clipboard.writeText(copyTable(partData(place).names,{ballots:at.map(i => state.ballots[i]),voters:at.map(i => state.voters[i])}));
+    tell('Copied '+length+(length === 1 ? ' ballot' : ' ballots')+'. Paste into Google Sheets or Excel.',false);
+  } catch { tell('This browser did not allow copying.'); }
+}
+
+// Digits score the cell and move on. True means the grid used the key.
+function gridKey(event) {
+  const {key} = event, {at,ballots} = table(), inCell = event.target.matches?.('.cell'), after = typed;
+  if (key !== 'Shift') typed = false;
+  if (/^[0-9]$/.test(key)) {
+    if (key > '5') tell('Scores go from 0 to 5.'); else enter(Number(key));
+    return true;
+  }
+  if (!inCell) {
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return false;
+    focusCell();
+    return true;
+  }
+  // A digit has already moved on, so the Tab or Enter many people press next stays put.
+  if (after && !event.shiftKey && (key === 'Tab' || key === 'Enter' && !at.col)) return true;
+  const last = gridRows(table()).rows.length-1, wide = partData(place).names.length;
+  if (key === 'ArrowLeft' || key === 'ArrowRight') { step(key === 'ArrowLeft' ? -1 : 1); focusCell(); }
+  else if (key === 'ArrowUp' || key === 'ArrowDown') focusCell(Math.min(Math.max(at.row+(key === 'ArrowUp' ? -1 : 1),0),last),at.col);
+  else if (key === 'Enter') nextRow();
+  else if (key === 'Delete' || key === 'Backspace' && (ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
+  else if (key === 'Backspace') { step(-1); focusCell(); }
+  else if (key === 'Escape') { if (picked && !voting()) pick(null); else event.target.blur(); }
+  else return false;
+  return true;
+}
+
+// The ballot that is open belongs to this one of the counted voters.
+const mine = () => !picked ? null : onGrid() ? castBallots(table()).at.indexOf(picked.at) : picked.at;
+
 const bar = ({name,caption,parts,note,color,half}) => h('div',{class:'bar '+color},
   h('div',{class:'label'},h('span',{},name),h('span',{},caption)),
-  h('div',{class:'track','aria-hidden':'true'},parts.map(({text,size,voter}) => h('b',{class:picked && voter === picked.at ? 'mine' : null,style:'width:'+(size*100).toFixed(3)+'%'},size > .045 || text.length === 1 && size > .02 ? h('span',{},text) : null)),half ? h('i',{class:'half'}) : null),
+  h('div',{class:'track','aria-hidden':'true'},parts.map(({text,size,voter}) => h('b',{class:voter === mine() ? 'mine' : null,style:'width:'+(size*100).toFixed(3)+'%'},size > (text.length === 1 ? .02 : .07) ? h('span',{},text) : null)),half ? h('i',{class:'half'}) : null),
   note);
 
 function drawScoring(data, report, ballots, finalists) {
   const bars = scoringBars(report,ballots), {names} = data;
   const rows = finalists ? bars : [...bars].sort((a,b) => names.indexOf(a.name)-names.indexOf(b.name));
   return h('div',{class:'card'},h('h2',{},h('i',{},'1'),'Scoring round'),
-    h('p',{class:'tip'},'Each flavor can earn up to '+5*ballots.length+' stars from '+ballots.length+' ballots.'),
+    h('p',{class:'tip'},'Each flavor can earn up to '+5*ballots.length+' stars from '+ballots.length+(ballots.length === 1 ? ' ballot.' : ' ballots.')),
     rows.flatMap((item,i) => [
       finalists && item.out && !rows[i-1]?.out ? h('hr',{class:'cut'}) : null,
       bar({...item,color:choiceColor(names,item.name),
         note:item.sum ? h('div',{class:'note'},item.sum) : h('div',{class:'note counts'},item.counts.map(text => h('span',{},text)))})]),
-    finalists ? (report.tiebreaks?.scoring ?? []).map(line => h('p',{class:'note'},line)) : null,
-    finalists ? h('p',{class:'result'},report.finalists.join(' and ')+' advance.') : null);
+    finalists ? h('p',{class:'result'},report.finalists.join(' and ')+' advance.') : null,
+    finalists ? (report.tiebreaks?.scoring ?? []).map(line => h('p',{class:'note'},line)) : null);
 }
 
 function drawRunoff(data, report, ballots, voters) {
@@ -236,21 +414,27 @@ function drawRunoff(data, report, ballots, voters) {
         parts:row.votes ? [{text:'',size:row.size}] : [],half:some > 0,color:choiceColor(data.names,row.name),
         note:h('div',{class:'note'},row.who ? row.who.join(', ') || 'No votes' : row.ofAll+' of all ballots')})),
     h('p',{class:'tip'},some ? 'Dashed line · half of the '+some+(some === 1 ? ' ballot' : ' ballots')+' with a preference' : 'No ballot prefers one finalist.'),
-    equal ? h('p',{class:'tip'},cast+' ballots − '+equal+' with Equal Support = '+some+' with a preference') : null,
+    equal ? h('p',{class:'tip'},cast+(cast === 1 ? ' ballot' : ' ballots')+' − '+equal+' with Equal Support = '+some+' with a preference') : null,
     (report.tiebreaks?.runoff ?? []).map(line => h('p',{class:'note'},line)));
 }
 
 function drawCountLevel(data) {
-  const state = table(), {ballots,voters} = state;
-  const step = data.steps[place.step], report = count(data.names,ballots,data.lotOrder);
+  const state = table(), cast = data.grid ? castBallots(state) : state, {ballots,voters} = cast;
+  const step = data.steps[place.step], report = ballots.length ? count(data.names,ballots,data.lotOrder) : null;
   const at = ['ballots','totals','finalists','runoff','why'].indexOf(step);
   const wait = text => h('div',{class:'wait'},text);
   const last = place.step === data.steps.length-1;
-  const link = last && matchesStartingBallots(data,ballots) && closedResults(data.betterVotingId);
-  say(at === 1 ? scoringBars(report,ballots).map(({name,caption}) => name+' '+caption).join(', ')+'.'
+  const link = last && !data.grid && matchesStartingBallots(data,ballots) && closedResults(data.betterVotingId);
+  say(at < 1 || !report ? data.ask : at === 1 ? scoringBars(report,ballots).map(({name,caption}) => name+' '+caption).join(', ')+'.'
     : at === 2 ? report.finalists.join(' and ')+' advance.'
     : at >= 3 ? (report.decidedBy ? winnerLabel(report) : report.winner+' wins the runoff')+'.' : data.ask);
   const runoffLevel = data.steps.includes('runoff');
+  if (data.grid) return h('div',{},heading(data),h('div',{class:'cols count turn'},
+    h('div',{class:'stack'+(picked && at ? ' open' : '')},drawGrid(data,state,cast,at >= 3 && report),picked && at ? drawPicked(data,state,at >= 3 && report) : null),
+    !at ? drawSeat(data.names) : !report ? h('div',{class:'wait seat-wide'},'No scores yet. Type some in the grid.') : [
+      drawScoring(data,report,ballots,at >= 2),
+      h('div',{class:'stack'},at >= 3 ? drawRunoff(data,report,ballots,voters) : wait('Guess first. Then press Space for the runoff.'),
+        at >= 4 ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null)]));
   return h('div',{},heading(data),
     h('div',{class:'cols '+(runoffLevel ? 'count' : 'two')},
       h('div',{class:'stack'+(picked ? ' open' : '')},drawBallots(data,state,at >= 3 && report),picked ? drawPicked(data,state,at >= 3 && report) : null,
@@ -271,13 +455,19 @@ function drawStrip() {
 }
 
 function draw({still = false} = {}) {
-  const data = place && partData(place), focus = document.activeElement;
+  const data = place && partData(place), focus = document.activeElement, inGrid = focus.matches?.('.cell');
+  const scrolled = still && document.querySelector('.scroll')?.scrollTop;
   el('stage').classList.toggle('still',still);
   if (place?.level !== 1) ballot = null;
   if (data) document.title = 'Level '+place.level+' · '+data.title+' · STAR Voting';
   el('stage').replaceChildren(!place ? drawList() : place.level === 1 ? drawBallotLevel(data) : drawCountLevel(data));
   drawStrip();
   drawKeys();
+  if (scrolled) document.querySelector('.scroll').scrollTop = scrolled;
+  if (data?.grid) {
+    markGrid();
+    if (inGrid) focusCell();
+  }
   // The same ballot goes back on the page after a new count. Keep its place for the keyboard.
   if (picked?.paper.node.contains(focus)) focus.focus({preventScroll:true});
 }
@@ -285,10 +475,11 @@ function draw({still = false} = {}) {
 function go(where, {push = true} = {}) {
   const moved = where?.level !== place?.level || where?.part !== place?.part;
   place = where;
-  if (moved) picked = null;
+  if (moved || onGrid()) picked = null;
   if (moved && push) history.pushState(null,'',placeLink(place));
   draw();
   if (moved) scrollTo(0,0);
+  if (voting()) focusCell();
 }
 
 // Everything the keys and the buttons can do. Each level shows only what it can use.
@@ -296,10 +487,11 @@ const counting = () => place?.level > 1;
 const commands = [
   {f:'F1',letter:'H',label:'How to play',run:() => el('help').open ? el('help').close() : el('help').showModal()},
   {f:'F2',letter:'S',label:'Voting style',help:'Fill in the next voting style (level 1)',when:() => place?.level === 1 && place.step === 1,run:() => ballot.nextStyle()},
-  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot',when:counting,run:() => openPaper()},
+  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot',when:() => counting() && !onGrid(),run:() => openPaper()},
+  {f:'F3',letter:'B',label:'Show ballot',help:'Show the ballot of the voter you are on (level 5)',when:() => onGrid() && !voting(),run:() => pick(picked ? null : table().at.row)},
   {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10.',when:counting,run:event => addRandom(event?.shiftKey ? 10 : 1)},
   {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
-  {f:'F7',letter:'←',key:'ArrowLeft',label:'Back',when:() => place,run:() => go(previousPlace(place))},
+  {f:'F7',letter:'←',key:'ArrowLeft',hint:() => onGrid() ? 'PgUp' : '←',label:'Back',when:() => place,run:() => go(previousPlace(place))},
   {f:'F8',letter:'L',label:'Levels',when:() => place,run:() => go(null)},
   {f:'F9',letter:'U',label:'Undo',when:counting,off:() => !table().past.length,run:undo},
   {f:'F10',letter:'N',label:'Start over',when:() => place,run:startOver},
@@ -313,10 +505,11 @@ function drawKeys() {
     // After a mouse click, let Space mean Next step again.
     if (event.detail) event.currentTarget.blur();
     command.run(event);
-  }},h('kbd',{},command.letter),!place && command.main ? 'Start' : command.label)));
+  }},h('kbd',{},command.hint?.() ?? command.letter),!place && command.main ? 'Start' : command.label)));
 }
 el('help-keys').replaceChildren(...commands.map(({f,letter,label,help}) => h('tr',{},h('td',{},h('kbd',{},letter),f ? [' or ',h('kbd',{},f)] : null),h('td',{},help ?? label))),
-  h('tr',{},h('td',{},h('kbd',{},'0'),' to ',h('kbd',{},'5')),h('td',{},'Score the marked row on a ballot')),
+  h('tr',{},h('td',{},h('kbd',{},'0'),' to ',h('kbd',{},'5')),h('td',{},'Score the marked row on a ballot, or the marked box in the grid')),
+  h('tr',{},h('td',{},h('kbd',{},'Enter')),h('td',{},'Next voter in the grid (level 5)')),
   h('tr',{},h('td',{},h('kbd',{},'↑'),h('kbd',{},'↓')),h('td',{},'Move down a ballot, or from voter to voter')));
 
 function remember() {
@@ -329,27 +522,37 @@ function undo() {
   Object.assign(state,state.past.pop());
   // Show the restored scores, or close the ballot if its voter is gone.
   if (picked) picked = state.ballots[picked.at] ? {at:picked.at} : null;
+  state.note = null;
+  if (onGrid()) state.at.row = Math.min(state.at.row,gridRows(state).rows.length-1);
   draw({still:true});
 }
 function startOver() {
   if (place.level === 1) { ballot = null; tried = new Set(); styleAt = -1; }
-  else tables.delete(place.level+'-'+place.part);
+  else if (onGrid()) {
+    // These are people's own votes, so Undo can bring them back.
+    if (table().ballots.length) Object.assign(remember(),{ballots:[],voters:[]});
+    Object.assign(table(),{at:{row:0,col:0},note:null});
+  } else tables.delete(place.level+'-'+place.part);
   place = {...place,step:0};
   picked = null;
   draw();
+  if (voting()) focusCell();
 }
 function addRandom(times) {
   const data = partData(place);
   if (table().ballots.length >= maxBallots) return say('That is the limit of '+maxBallots+' ballots.');
-  const state = remember();
+  const state = remember(), {length} = state.ballots;
   for (let i = 0; i < times && state.ballots.length < maxBallots; i++) {
     const isClear = scores => {
-      const {winner,scoring_tiebreak,runoff_tiebreak} = count(data.names,[...state.ballots,scores],data.lotOrder);
+      const {winner,scoring_tiebreak,runoff_tiebreak} = count(data.names,[...castBallots(state).ballots,scores],data.lotOrder);
       return winner && !scoring_tiebreak && !runoff_tiebreak;
     };
-    state.voters.push(voterName(state.ballots.length));
+    state.voters.push(nextVoter(state.voters));
     state.ballots.push(randomClearBallot(data.names,state.ballots.length,isClear));
   }
+  // On the empty row? Stay on the empty row, below the new ballots.
+  if (state.at.row >= length) state.at.row = gridRows(state).rows.length-1;
+  state.note = null;
   draw();
 }
 
@@ -373,9 +576,14 @@ el('paper-save').onclick = () => {
   draw();
 };
 
-const typing = node => node instanceof HTMLElement && (node.matches('input:not([type=radio]),textarea,select') || node.isContentEditable);
+const typing = node => node instanceof HTMLElement && (node.matches('input:not([type=radio],.cell),textarea,select') || node.isContentEditable);
 let swallow = false;
 addEventListener('keydown',event => {
+  if (onGrid() && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z' && !document.querySelector('dialog[open]')) {
+    event.preventDefault();
+    if (table().past.length) undo();
+    return;
+  }
   if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
   const done = () => event.preventDefault();
   if (el('paper').open) { if (paper.key(event)) done(); return; }
@@ -384,7 +592,8 @@ addEventListener('keydown',event => {
   if (event.key === 'PageUp') { done(); return go(previousPlace(place)); }
   if (ballot && event.key !== ' ' && ballot.key(event)) return done();
   if (counting()) {
-    if (picked && event.target.matches?.('input') && picked.paper.key(event)) return done();
+    if (picked?.paper?.node.contains(event.target) && picked.paper.key(event)) return done();
+    if (onGrid() && gridKey(event)) return done();
     // Up and down walk through the voters. Escape closes the ballot.
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const {length} = table().ballots, down = event.key === 'ArrowDown';
@@ -395,16 +604,23 @@ addEventListener('keydown',event => {
   }
   // Space works the button or link in focus. On a scored row it means Next step.
   if (event.key === ' ') {
-    if (event.target.matches?.('button,a,summary') || event.target.matches?.('input') && !event.target.checked) return;
+    if (event.target.matches?.('button,a,summary') || event.target.matches?.('input:not(.cell)') && !event.target.checked) return;
     swallow = true;
   }
   if (event.key === 'ArrowLeft' && event.target.matches?.('input')) return;
-  const command = commands.find(({f,letter,key}) => (f && event.key === f) || (key ? event.key === key : event.key.toUpperCase() === letter));
-  if (!command) return;
+  const matches = commands.filter(({f,letter,key}) => (f && event.key === f) || (key ? event.key === key : event.key.toUpperCase() === letter));
+  const command = matches.find(allowed) ?? matches[0];
+  // The grid takes digits only.
+  if (!command) { if (event.target.matches?.('.cell') && event.key.length === 1) done(); return; }
   done();
   if (allowed(command) && !command.off?.() && (!event.repeat || command.letter === 'R')) command.run(event);
 });
 addEventListener('keyup',event => { if (event.key === ' ' && swallow) { swallow = false; event.preventDefault(); } });
+addEventListener('paste',event => {
+  if (!onGrid() || document.querySelector('dialog[open]') || typing(event.target)) return;
+  event.preventDefault();
+  pasteScores(event.clipboardData.getData('text/plain'));
+});
 addEventListener('popstate',() => go(readPlace(location.search),{push:false}));
 el('home').onclick = goTo(null);
 

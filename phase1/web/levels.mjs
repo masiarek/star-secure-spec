@@ -32,6 +32,11 @@ export const levels = [
     href:'play.html?scenario=quiz&report=steps', where:'STAR Voting Lab'
   },
   {
+    title:'Your turn', idea:'Score it with your own group.',
+    ask:'Which flavor wins in this room?', grid:true,
+    parts:[{names:flavors, steps:['ballots','totals','finalists','runoff','why']}]
+  },
+  {
     title:'A big crowd', idea:'Hundreds of voters, the same two rounds.',
     ask:'Which pet do hundreds of voters pick?',
     href:'https://bettervoting.com/pet/results', where:'BetterVoting'
@@ -78,7 +83,8 @@ export const partData = ({level,part}) => {
     lotOrder:example?.lotOrder, betterVotingId:example?.betterVotingId};
 };
 
-// Space walks through every step, then every election, then the next level. Null is the level list.
+// Space walks through every step, then every election, then the next level. Null is the level list,
+// where a level that opens another page gets its turn.
 export function nextPlace(place) {
   if (!place) return {level:1,part:0,step:0};
   const {level,part,step} = place, {parts} = levels[level-1];
@@ -93,7 +99,8 @@ export function previousPlace(place) {
   if (step) return {level,part,step:step-1};
   const last = (level,part) => ({level,part,step:levels[level-1].parts[part].steps.length-1});
   if (part) return last(level,part-1);
-  return level > 1 ? last(level-1,levels[level-2].parts.length-1) : null;
+  const before = levels[level-2]?.parts;
+  return before ? last(level-1,before.length-1) : null;
 }
 
 // A link names the level and, when there are several, the election. An unknown one opens the list.
@@ -132,6 +139,66 @@ export const tries = [
 ];
 
 export const voterName = i => voterNames[i] ?? 'Voter '+(i+1);
+
+// Level 5. A row without scores hasn't voted, so it isn't counted. In a row that has, a blank is 0.
+export function castBallots({ballots,voters}) {
+  const at = ballots.map((_,i) => i).filter(i => ballots[i].some(score => score !== null));
+  return {at, ballots:at.map(i => ballots[i].map(score => score ?? 0)), voters:at.map(i => voters[i])};
+}
+export function nextVoter(voters) {
+  let i = voters.length;
+  while (voters.includes(voterName(i))) i++;
+  return voterName(i);
+}
+
+// Scores copied from a spreadsheet, or typed with commas or spaces. A heading row with these
+// choices and a first column of names are both optional. One bad cell stops the whole paste.
+export function readPaste(text, names, column = 0) {
+  const lines = text.replace(/\r\n?/g,'\n').split('\n');
+  while (lines.length && !lines.at(-1).trim()) lines.pop();
+  if (!lines.length) return {error:'There is nothing to paste.'};
+  const split = text.includes('\t') ? line => line.split('\t') : /[,;]/.test(text) ? line => line.split(/[,;]/)
+    : /^[\d\s]+$/.test(text) ? line => line.trim().split(/ +/) : line => [line];
+  const table = lines.map(line => split(line).map(cell => cell.trim()));
+  let width = Math.max(...table.map(row => row.length));
+  while (width > names.length+1 && table.every(row => !row[width-1])) width--;
+  // A full row starts at the first choice, wherever the cursor is.
+  const named = width === names.length+1 ? 1 : 0, start = width >= names.length ? 0 : column;
+  const under = names.slice(start,start+width-named);
+  if (under.length < width-named) {
+    return {error:'That is '+width+' columns, but only '+(names.length-start)+' fit here. Nothing was pasted.'};
+  }
+  const same = under.every((name,i) => name.toLowerCase() === table[0][i+named]?.toLowerCase());
+  const heading = same && table.length > 1 ? 1 : 0, rows = [];
+  for (const [r,row] of table.entries()) {
+    if (r < heading) continue;
+    const cells = under.map((_,i) => row[i+named] ?? ''), voter = named && row[0] || null;
+    const bad = cells.findIndex(cell => !/^[0-5]?$/.test(cell));
+    if (bad >= 0) {
+      return {error:(voter ?? 'Row '+(r+1))+', '+under[bad]+' is “'+cells[bad].slice(0,20)+'”. Use 0 to 5, or leave it blank. Nothing was pasted.'};
+    }
+    rows.push({voter,scores:cells.map(cell => cell === '' ? null : Number(cell))});
+  }
+  return {start,rows};
+}
+
+// Fill in pasted rows from one row down. Extra rows become new voters.
+export function pasteRows({ballots,voters}, {start,rows}, first, names) {
+  const next = {ballots:ballots.map(row => [...row]),voters:[...voters]};
+  rows.forEach(({voter,scores},i) => {
+    const at = first+i;
+    if (at === next.ballots.length) {
+      next.ballots.push(names.map(() => null));
+      next.voters.push(voter ?? nextVoter(next.voters));
+    } else if (voter) next.voters[at] = voter;
+    scores.forEach((score,j) => { next.ballots[at][start+j] = score; });
+  });
+  return next;
+}
+
+// The same table as text for a spreadsheet. Pasted back, it gives the same ballots.
+export const copyTable = (names,{ballots,voters}) =>
+  [['Voter',...names],...ballots.map((row,i) => [voters[i],...row.map(score => score ?? '')])].map(row => row.join('\t')).join('\n');
 
 // Up to eight ballots, a bar has one piece per ballot. Above that, one piece per score,
 // so a bar never has more than five pieces and stays readable with 100 ballots.

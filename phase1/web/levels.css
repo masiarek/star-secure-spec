@@ -21,6 +21,7 @@ button:hover{background:#eff9f9;border-color:#638b93}
 button:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5;cursor:default}
 button.main{background:#096c61;border-color:#096c61;color:#fff}
 button.main:hover{background:#06534b}
+button.main:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5}
 kbd{font:600 .78rem ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:.3rem;padding:.05rem .35rem;margin-right:.35rem;white-space:nowrap}
 .top{margin-bottom:.8rem}
 .top .level{font-weight:700;color:#086859}
@@ -122,10 +123,35 @@ tbody tr.here td:first-child{box-shadow:inset .3rem 0 #dc8615}
 .picked .star b{font-size:.8rem}
 .picked label span{width:2.3rem;height:1.7rem;font-size:.95rem}
 .picked .tip{margin-top:.4rem}
+/* Level 5. The grid keeps its place from step to step, with the ballot or the count beside it. */
+.turn{grid-template-columns:minmax(26rem,1.1fr) minmax(0,1fr) minmax(0,1fr)}
+main:has(.turn){padding-bottom:.1rem}
+.seat,.seat-wide{grid-column:span 2}
+.seat .row{align-items:center;justify-content:space-between}
+.note{font-size:.9rem;line-height:1.3}
+.grid .title{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.grid .title h2{margin:0}
+.grid .title button{font-size:.92rem;padding:.25rem .7rem}
+.grid #note{min-height:2.6em;margin:.3rem 0}
+.grid #note.bad{color:#a02c1c;font-weight:600}
+.grid .scroll{max-height:calc(100vh - 23.5rem)}
+.open .grid .scroll{max-height:calc(100vh - 36.4rem)}
+.grid thead th{z-index:1}
+.grid th small{display:block;font-weight:500;color:#50616b}
+.grid tbody tr:not(.here){background:none}
+.grid tbody tr{cursor:default;scroll-margin-top:3rem}
+.grid td{padding-block:.2rem}
+.grid .cell{display:block;width:100%;max-width:4.2rem;height:1.9rem;margin:0 auto;padding:0;border:1px solid #9fb4b6;border-radius:.4rem;background:#fff;color:#132f39;font:700 1.15rem system-ui;text-align:center;caret-color:transparent}
+.grid .cell::selection{background:transparent}
+.grid .cell.now{border-color:#096c61;box-shadow:0 0 0 .13rem #096c61}
+.grid .waiting .who{color:#50616b;font-style:italic}
+.grid .remove{color:#50616b;text-decoration:none;font-size:1.2rem;line-height:1;padding:.1rem .35rem}
+.grid .remove:hover{color:#a02c1c;background:#fbeae7}
+.grid .votes td:nth-last-child(2){font-weight:700}
 .still .track b{animation:none}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){.bar .track b{animation:none}}
-@media (max-width:1000px){html{font-size:16px}.first,.count,.two{grid-template-columns:minmax(0,1fr)}.scroll{max-height:none}footer{position:static}}
+@media (max-width:1000px){html{font-size:16px}.first,.count,.two,.turn{grid-template-columns:minmax(0,1fr)}.seat,.seat-wide{grid-column:auto}.scroll{max-height:none}footer{position:static}}
 @media (forced-colors:active){.ballot input:checked + span{border:4px double Highlight}.bar .track b{border:1px solid}}
 .styles{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
 .styles button{padding:.35rem .75rem}

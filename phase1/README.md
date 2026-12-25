@@ -34,7 +34,8 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 - **[Level 1](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1)** is a ballot to click, nine voting styles and links to open BetterVoting polls.
 - **[Level 2](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=2)** adds up the stars. Click a row to see that person’s ballot, then change a score and watch the count.
 - **[Level 3](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3)** runs the automatic runoff twice. In the second election, the flavor with the most stars loses.
-- **Levels 4–7** open Lab examples and a large BetterVoting poll.
+- **[Level 5](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=5)** counts your own group. Type scores into a grid, paste them from Google Sheets or Excel, or click the ballot beside it. A blank counts as 0, and a row with no scores isn’t counted. Scores stay in the open page, so use **Copy scores** to keep them.
+- **Levels 4 and 6–8** open Lab examples and a large BetterVoting poll.
 
 Press Space or use a presentation clicker for the next step. Press H for the other keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
 

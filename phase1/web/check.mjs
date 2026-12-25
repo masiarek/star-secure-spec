@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
-import {ballotTitle, ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, previousPlace, readPaste, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -760,6 +760,34 @@ assert.deepEqual(overlap.winners,[0,1]);
   }
   assert.ok(realBallots.every(({href}) => /^https:\/\/bettervoting\.com\/[a-z0-9]+$/.test(href)));
 
+  // Level 5 stands between two levels that open other pages, so both ends lead to the list.
+  const turn = [];
+  for (let place = readPlace('?level=5'); place; place = nextPlace(place)) turn.push(place);
+  assert.deepEqual(turn.map(({step}) => levels[4].parts[0].steps[step]),['ballots','totals','finalists','runoff','why']);
+  turn.forEach((place,i) => assert.deepEqual(previousPlace(place),turn[i-1] ?? null));
+
+  // Its grid. A row without scores isn't counted. In a row that has some, a blank is 0.
+  const three = partData({level:5,part:0}).names, _ = null;
+  const room = {ballots:[[5,_,1],[_,_,_],[0,_,_]],voters:['Abby','Ben','Cara']};
+  assert.deepEqual(castBallots(room),{at:[0,2],ballots:[[5,0,1],[0,0,0]],voters:['Abby','Cara']});
+  assert.deepEqual([nextVoter([]),nextVoter(['Abby','Cara']),nextVoter(['Abby','Dan','Cara'])],['Abby','Dan','Ella']);
+  const pasted = (text,at) => { const {start,rows,error} = readPaste(text,three,at); return error ?? [start,...rows.map(({voter,scores}) => (voter ? voter+' ' : '')+scores.map(n => n ?? '-').join(''))]; };
+  for (const [text,at,wanted] of [
+    ['5\t4\t1\r\n3\t\t0\r\n',0,[0,'541','3-0']],['5,4,1\n3,,0',0,[0,'541','3-0']],['5 4 1\n3 2 0',0,[0,'541','320']],
+    ['\t4\t1',0,[0,'-41']],['5\t4\t1',2,[0,'541']],['4',2,[2,'4']],['4\n5',1,[1,'4','5']],['4\t5',1,[1,'45']],
+    ['Voter\tChocolate\tVANILLA\tMint\nMaria\t0\t5\t2\n\t1\t1\t1',0,[0,'Maria 052','111']],['Chocolate\tVanilla\tMint\n1\t2\t3',0,[0,'123']],
+    ['Maria\t0\t5\t2\t\t',0,[0,'Maria 052']],
+    ['',0,'There is nothing to paste.'],['4\t5',2,'That is 2 columns, but only 1 fit here. Nothing was pasted.'],
+    ['1\t2\t3\t4\t5',0,'That is 5 columns, but only 3 fit here. Nothing was pasted.'],
+    ['5\t4\t1\n3\t6\t0',0,'Row 2, Vanilla is “6”. Use 0 to 5, or leave it blank. Nothing was pasted.'],
+    ['Maria\t0\tx\t2',0,'Maria, Vanilla is “x”. Use 0 to 5, or leave it blank. Nothing was pasted.'],
+    ['Mint\tVanilla\tChocolate\n1\t2\t3',0,'Row 1, Chocolate is “Mint”. Use 0 to 5, or leave it blank. Nothing was pasted.']
+  ]) assert.deepEqual(pasted(text,at),wanted,text);
+  const filled = pasteRows(room,readPaste('Mo\t1\t2\t3\n\t4\t5\t0',three),2,three);
+  assert.deepEqual(filled,{ballots:[[5,_,1],[_,_,_],[1,2,3],[4,5,0]],voters:['Abby','Ben','Mo','Dan']});
+  assert.deepEqual(room.ballots[2],[0,_,_]);
+  assert.deepEqual(pasteRows({ballots:[],voters:[]},readPaste(copyTable(three,filled),three),0,three),filled);
+
   // Level 2 and the first half of level 3 count the same five friends.
   const five = table({level:3,part:0});
   assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,sum}) => [name,total,out,sum]), [
@@ -808,5 +836,5 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(happens([null,3,null],[null,null,null]),'blank');
   assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
   assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
-  console.log('Levels · '+walk.length+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
+  console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
 }
