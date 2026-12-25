@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=19';
-import {connectComparison} from './compare-view.mjs?v=10';
-import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=1';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, suggestedBallot, tieExamples} from './scenarios.mjs?v=20';
+import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=20';
+import {connectComparison} from './compare-view.mjs?v=11';
+import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=2';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, suggestedBallot, tieExamples} from './scenarios.mjs?v=21';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -231,6 +231,12 @@ function addBallot(scores) {
   grid.scrollTop = grid.scrollHeight;
 }
 
+// Would the count name a winner without a tiebreak if this ballot joined?
+function isClear(scores) {
+  const {winner,scoring_tiebreak,runoff_tiebreak} = countScores(names,[...ballots,scores],tiePolicy());
+  return winner && !scoring_tiebreak && !runoff_tiebreak;
+}
+
 // Start here brings in one named friend at a time, then leads on to Five friends.
 function tryLabel() {
   const friend = nextArrival(example,seen);
@@ -367,7 +373,7 @@ function render() {
     const pref = tr.insertCell();
     if (finalists) {
       const [a,b] = finalists.map(name => names.indexOf(name));
-      pref.textContent = row[a] === row[b] ? 'Equal' : names[row[a]>row[b]?a:b];
+      pref.textContent = row[a] === row[b] ? 'Equal Support' : names[row[a]>row[b]?a:b];
       pref.className = color(pref.textContent);
     } else pref.textContent = '—';
     const remove = document.createElement('button');
@@ -526,7 +532,7 @@ function updateWalkthrough(title,report) {
   el('vote-rule').textContent = 'Each ballot is one vote for the finalist it gave more stars. The same score for both finalists shows equal support.';
   el('vote-note').textContent = expressed
     ? 'The marks in the middle show 50% of '+plural(expressed,'preference')+'.' : 'No ballot favored either finalist.';
-  el('equation').textContent = plural(counted,'ballot')+' − '+equal+' with equal scores = '+plural(expressed,'preference');
+  el('equation').textContent = plural(counted,'ballot')+' − '+equal+' with Equal Support = '+plural(expressed,'preference');
   el('majority').textContent = expressed
     ? 'Majority · '+plural(majority,'vote')+(report.decidedBy ? ' · Neither finalist reached it' : '')
     : 'Majority and preference shares are unavailable.';
@@ -558,13 +564,10 @@ try {
   el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
   el('restore-draw').onclick = () => edit(restoreDraw);
   el('add').onclick = () => {
-    addBallot(suggestedBallot(names,seen,scores => {
-      const {winner,scoring_tiebreak,runoff_tiebreak} = countScores(names,[...ballots,scores],tiePolicy());
-      return winner && !scoring_tiebreak && !runoff_tiebreak;
-    }));
+    addBallot(suggestedBallot(names,seen,isClear));
     el('score-'+(ballots.length-1)+'-0').focus();
   };
-  el('add-random').onclick = () => addBallot(randomBallot(names));
+  el('add-random').onclick = () => addBallot(randomClearBallot(names,seen,isClear));
   el('try').onclick = () => {
     const friend = nextArrival(example,seen);
     if (friend) addBallot([...friend]);

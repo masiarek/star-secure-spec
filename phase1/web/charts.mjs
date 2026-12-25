@@ -1,6 +1,6 @@
 // The Charts view. Each star total is built from one piece per ballot and each
 // runoff bar from one tile per ballot, so a learner can trace a single voter.
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=19';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=20';
 
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
 
@@ -36,7 +36,7 @@ export function chartLines(report, ballots, voters, room = ballots.length) {
   const voteLines = [0,1,2].filter(s => s < 2 || equal).map(s => {
     const [, count,,share] = rows[s];
     return {
-      name:s < 2 ? finalists[s] : 'Equal support', color:s < 2 ? choiceColor(names,finalists[s]) : 'choice--1',
+      name:s < 2 ? finalists[s] : 'Equal Support', color:s < 2 ? choiceColor(names,finalists[s]) : 'choice--1',
       caption:s < 2 ? plural(count,'vote')+(expressed ? ' · '+share.replace('.0%','%') : '') : plural(count,'ballot'),
       size:s < 2 ? expressed/slots : 0, half:s < 2 && expressed > 0,
       parts:small ? ballots.flatMap((row,n) => side(row) === s ?

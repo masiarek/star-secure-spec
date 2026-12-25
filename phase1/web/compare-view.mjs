@@ -1,7 +1,7 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=4';
-import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=18';
-import {choiceColor} from './charts.mjs?v=1';
-import {closedResults, examples} from './scenarios.mjs?v=20';
+import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=20';
+import {choiceColor} from './charts.mjs?v=2';
+import {closedResults, examples} from './scenarios.mjs?v=21';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -55,7 +55,7 @@ function showStar(names, report) {
   if (!finalists) return;
   const [a,b,equal] = preferences;
   line(panel,'Runoff votes · '+finalists[0]+' '+a+', '+finalists[1]+' '+b+'.');
-  line(panel,'Equal support · '+equal);
+  line(panel,'Equal Support · '+equal);
   if (tiebreaks) {
     const details = line(panel,'','details');
     line(details,'See the STAR tiebreak','summary');

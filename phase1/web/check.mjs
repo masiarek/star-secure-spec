@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, suggestedBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -84,7 +84,7 @@ for (const [key, expected] of Object.entries({
   }
 }
 assert.deepEqual(runoffStats(demo('dessert')).rows,[
-  ['Pie',1,'33.3%','100.0%'],['Cake',0,'0.0%','0.0%'],['Neither (equal)',2,'66.7%','—']
+  ['Pie',1,'33.3%','100.0%'],['Cake',0,'0.0%','0.0%'],['Equal Support',2,'66.7%','—']
 ]);
 const equalRows = [[5,5,0]];
 const equalRunoff = demo('blank',equalRows);
@@ -140,7 +140,7 @@ assert.equal(advanced('blank').table('Row ↓'),undefined);
 assert.equal(advanced('blank',[[0,0,0]]).table('Method')[4][1],'No votes');
 assert.equal(advanced('dessert').table('Method')[4][1],'Unknown');
 assert.deepEqual(advanced('dessert').table('Preference').slice(1), [
-  ['Pie',1,'33.3%','100.0%'], ['Cake',0,'0.0%','0.0%'], ['Neither (equal)',2,'66.7%','—']
+  ['Pie',1,'33.3%','100.0%'], ['Cake',0,'0.0%','0.0%'], ['Equal Support',2,'66.7%','—']
 ]);
 const neither = advanced('blank',[[5,5,0]]);
 assert.deepEqual(neither.table('Preference')[1],['Chocolate',0,'0.0%','Unavailable']);
@@ -275,6 +275,33 @@ for (const [key,{names,rows,lotOrder}] of Object.entries(examples)) {
 assert.deepEqual(suggestedBallot(examples.one.names,1,scores => scores[0] > scores[1]),[3,0,5]);
 // With nothing clear to find, the scores still differ.
 assert.deepEqual(suggestedBallot(examples.one.names,0,() => false),[5,3,0]);
+// Add random ballot never needs a tiebreak, and some of its ballots show Equal Support.
+// A fixed sequence of draws keeps this check the same on every run.
+let state = 1;
+const fixedDraw = () => (state = state*48271%2147483647)/2147483647;
+let equalSupport = 0, randomBallots = 0;
+for (const [key,{names,rows,lotOrder}] of Object.entries(examples)) {
+  for (let run = 0; run < 5; run++) {
+    const ballots = structuredClone(rows);
+    for (let seen = rows.length; seen < rows.length+6; seen++) {
+      const next = scores => count(names,[...ballots,scores],{rule:'STAR',lot_order:lotOrder});
+      const isClear = scores => {
+        const {winner,scoring_tiebreak,runoff_tiebreak} = next(scores);
+        return winner && !scoring_tiebreak && !runoff_tiebreak;
+      };
+      const scores = randomClearBallot(names,seen,isClear,fixedDraw);
+      assert.ok(isClear(scores),key+' random ballot '+(seen+1));
+      const [a,b] = next(scores).finalists.map(name => names.indexOf(name));
+      if (scores[a] === scores[b]) equalSupport++;
+      randomBallots++;
+      ballots.push(scores);
+    }
+  }
+}
+assert.ok(equalSupport > randomBallots/8 && equalSupport < randomBallots/2,equalSupport+' of '+randomBallots);
+console.log('Equal Support on '+equalSupport+' of '+randomBallots+' random ballots, no ties');
+// With no clear ballot to find, the button still adds one.
+assert.equal(randomClearBallot(examples.one.names,0,() => false,fixedDraw).length,3);
 const zero = randomBallot(examples.empty.names,() => 0);
 assert.equal(demo('blank',[zero]).counted,1);
 const sample = [0, 0.9, 0.1];

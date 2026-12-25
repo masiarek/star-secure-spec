@@ -278,3 +278,13 @@ export function suggestedBallot(names, seen, isClear) {
 export function randomBallot(names, draw = Math.random) {
   return names.map(() => Math.floor(draw()*6));
 }
+
+// Add random ballot draws again while the count would need a tiebreak. Equal scores stay
+// in play, so some of these ballots show Equal Support.
+export function randomClearBallot(names, seen, isClear, draw = Math.random) {
+  for (let tries = 0; tries < 300; tries++) {
+    const scores = randomBallot(names,draw);
+    if (isClear(scores)) return scores;
+  }
+  return suggestedBallot(names,seen,isClear);
+}

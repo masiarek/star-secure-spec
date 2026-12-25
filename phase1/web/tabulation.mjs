@@ -89,7 +89,7 @@ export function runoffStats({finalists, preferences, counted}) {
     rows:[
       [finalists[0], x, share(x,counted), share(x,expressed)],
       [finalists[1], y, share(y,counted), share(y,expressed)],
-      ['Neither (equal)', equal, share(equal,counted), '—']
+      ['Equal Support', equal, share(equal,counted), '—']
     ]
   };
 }
@@ -178,7 +178,7 @@ export function liveText(title, report, ballots, showRankings = false) {
   lines.push('', 'Tabulating '+counted+' '+ballotUnit+'.');
   const numericRow = row => row.map((v,i) => String(v).padStart(names[i].length)).join(', ');
   lines.push(numericRow(names), ...ballots.map(numericRow));
-  const width = Math.max('Equal support'.length,...names.map(name => name.length));
+  const width = Math.max('Equal Support'.length,...names.map(name => name.length));
   const result = (name,n,rank) => name.padStart(width)+'  —  '+String(n).padStart(3)+(rank ? '  —  '+rank : '');
   lines.push('', '[Scoring round]', 'The two choices with the most stars advance.');
   const order = scoreOrder(scores);
@@ -199,9 +199,9 @@ export function liveText(title, report, ballots, showRankings = false) {
     for (const [name,n] of rows.slice(0,2).sort((a,b) => b[1]-a[1])) {
       lines.push(result(name,n, rows[0][1] === rows[1][1] ? 'Tied for 1st' : name === winner ? '1st' : '2nd'));
     }
-    lines.push(result('Equal support',equal), '', 'Runoff math',
+    lines.push(result('Equal Support',equal), '', 'Runoff math',
       '    '+String(counted).padStart(3)+' '+ballotUnit+' cast',
-      '  − '+String(equal).padStart(3)+' with equal scores for the finalists',
+      '  − '+String(equal).padStart(3)+' with Equal Support',
       '  = '+String(expressed).padStart(3)+' with a preference');
     if (expressed) {
       lines.push('    '+(report.decidedBy ? 'Majority threshold' : 'Majority needed')+' = '+majority, '', 'Share of ballots with a preference');
