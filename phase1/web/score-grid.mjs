@@ -11,12 +11,12 @@ const node = (tag,props = {},...children) => {
 // commit(change) saves the ballots for Undo, runs the change and draws the page again.
 export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
   let names = [], state, at = {row:0,col:0}, typed = false;
-  const head = node('tr'), body = node('tbody');
-  box.append(node('table',{},node('thead',{},head),body));
+  const head = node('tr'), body = node('tbody'), sums = node('tr');
+  box.append(node('table',{},node('thead',{},head),body,node('tfoot',{},sums)));
   const rowsNow = () => state.ballots.length < maxBallots
     ? {rows:[...state.ballots,names.map(() => null)],who:[...state.voters,nextVoter(state.voters)]} : {rows:state.ballots,who:state.voters};
 
-  function draw(next, votes, picked) {
+  function draw(next, votes, picked, totals) {
     const inGrid = body.contains(document.activeElement);
     state = next;
     if (names !== state.names) {
@@ -47,6 +47,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
       line.append(node('td',{},...(r < state.ballots.length ? [remove] : [])));
       return line;
     }));
+    sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:color(names,name)},String(totals[i]))),node('td'),node('td'));
     if (inGrid) focus();
   }
   function focus(row = at.row, col = at.col) {

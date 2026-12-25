@@ -18,16 +18,22 @@ button.main{background:#096c61;border-color:#096c61;color:#fff}
 button.main:hover{background:#06534b}
 button.main:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5}
 button.small{font-size:.88rem;padding:.2rem .6rem}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.6rem;background:#102d38;color:#cfe0e3;padding:.5rem 1.2rem}
+header{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.3rem;background:#102d38;color:#cfe0e3;padding:.5rem 1.2rem}
 h1{font-size:1.35rem;letter-spacing:-.02em;color:#fff}
-h1 small{margin-left:.5rem;border:1px solid #6d8c96;border-radius:.3rem;padding:.1rem .45rem;font-size:.8rem;font-weight:600;letter-spacing:0;color:#cfe0e3}
-.pick{display:flex;align-items:center;gap:.4rem;flex:1}
+.pick{display:flex;align-items:center;gap:.4rem}
 .pick label{font-weight:600}
-.pick select{min-width:18rem}
-header nav{display:flex;align-items:center;gap:1rem}
-header a{color:#e4f6f3;font-weight:600}
-#help{color:#fff;background:transparent;border-color:#6d8c96}
-#help:hover{background:#24515c}
+#method{width:13.6rem}
+#scenario{width:17.5rem}
+header nav{display:flex;align-items:center;gap:.5rem;margin-left:auto}
+#help,summary{color:#fff;background:transparent;border-color:#6d8c96}
+#help:hover,summary:hover{background:#24515c}
+summary{cursor:pointer;font:600 1rem system-ui;border:1px solid #6d8c96;border-radius:.5rem;padding:.4rem .8rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ▾"}
+#more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + .4rem);display:grid;grid-template-columns:auto auto;gap:0 2rem;padding:.4rem 1.3rem 1rem;border:1px solid #c3d0d0;border-radius:.7rem;background:#fff;box-shadow:0 .8rem 2.5rem #0004;white-space:nowrap}
+.menu h2{margin:.7rem 0 .1rem;font-size:.85rem;letter-spacing:0;color:#50616b}
+.menu a{display:block;padding:.18rem 0;font-weight:600}
 #board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1.2fr) minmax(0,.83fr);gap:.9rem;padding:.9rem 1.2rem}
 #board>section{min-height:0;display:flex;flex-direction:column;border-radius:.8rem;padding:.9rem 1.1rem}
 .card{background:#fff;border:1px solid #d3dddc}
@@ -41,7 +47,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #grid td,#grid th{padding:.14rem .2rem;border-bottom:1px solid #e1e8e7;text-align:center}
 #grid thead th{position:sticky;top:0;z-index:1;background:#fff;font-size:.92rem;padding-bottom:.3rem}
 #grid tr>:first-child{text-align:left}
-#grid tbody tr{scroll-margin-top:2.2rem}
+#grid tbody tr{scroll-margin:2.2rem 0}
+#grid tfoot :is(td,th){position:sticky;bottom:0;border:0;box-shadow:inset 0 2px #9fb4b6;padding-block:.3rem;background:#fff;font-weight:700;font-size:1.05rem}
+#grid tfoot th{font-size:.92rem;color:#132f39;white-space:nowrap}
 #grid tbody tr:focus-within{background:#eef6f4}
 #grid tbody tr.picked{background:#fff1c9}
 #grid tr.picked td:first-child{box-shadow:inset .25rem 0 #dc8615}
@@ -94,7 +102,9 @@ pre b{color:#a7e8dc}
 .equal{color:#596975}
 dialog{border:0;border-radius:1rem;padding:1.4rem 1.6rem;width:min(92vw,42rem);color:inherit;box-shadow:0 1rem 4rem #0005}
 dialog::backdrop{background:#102d38a8}
-dialog p,dialog table{margin:.7rem 0}
+dialog p,dialog table,dialog ol{margin:.7rem 0}
+dialog ol{padding-left:1.4rem}
+dialog li{margin:.3rem 0}
 dialog th,dialog td{padding:.3rem .8rem .3rem 0;text-align:left;border-bottom:1px solid #e1e8e7;font-weight:500}
 dialog th{color:#132f39;font-weight:700;white-space:nowrap}
 @media (max-width:1100px),(max-height:560px){

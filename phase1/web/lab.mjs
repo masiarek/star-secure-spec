@@ -159,6 +159,7 @@ function reset(replay = false) {
   example = (replay && tieExamples[scenario.value]) || scenarioData(scenario.value);
   for (const option of scenario.options) option.text = scenarioData(option.value).title;
   updateLink();
+  document.querySelector('#newer a').href = 'play.html'+(example === localExample ? '' : '?scenario='+scenario.value);
   const position = scenario.selectedIndex + 1;
   el('position').textContent = position+' of '+scenario.length;
   el('objective').textContent = example.objective;
@@ -553,6 +554,18 @@ try {
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error(response.status);
   tally = await counter(await response.arrayBuffer());
+  // The new Lab sends the ballots on its screen here for the comparison and the tie rules.
+  const sent = params.get('ballots') === 'mine' && JSON.parse(sessionStorage.getItem('star-lab-ballots'));
+  if (sent) {
+    localExample = {
+      title:'Your ballots · From the Lab', names:sent.names, rows:sent.rows, lotOrder:sent.lotOrder,
+      objective:'Compare methods or tie rules with the ballots you had on screen.',
+      tip:'Your ballots from the Lab', lesson:'Changes here stay in this tab. Your other tab keeps its own ballots.',
+      add:sent.names.map((_,i) => i === 0 ? 5 : 0)
+    };
+    scenario.add(new Option(localExample.title,'file'));
+    scenario.value = 'file';
+  }
   scenario.onchange = el('reset').onclick = () => reset();
   for (const [id,step] of [['previous',-1],['next',1]]) {
     el(id).onclick = () => {
@@ -579,9 +592,9 @@ try {
   el('show-text').disabled = el('show-charts').disabled = false;
   el('lab').hidden = scenario.disabled = el('reset').disabled = false;
   el('previous').disabled = el('next').disabled = false;
-  if (location.hash === '#practice-file') {
-    el('practice-file').open = true;
-    el('practice-file').scrollIntoView({block:'center'});
+  for (const id of ['practice-file','tie-settings']) if (location.hash === '#'+id) {
+    el(id).open = true;
+    el(id).scrollIntoView({block:'center'});
   }
   if (location.hash === '#balance' && !el('balance').hidden) {
     el('balance').open = true;

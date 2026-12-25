@@ -4,6 +4,8 @@ body{margin:0;background:#f5f6f2;color:#50616b;font:16px/1.45 system-ui,sans-ser
 .wrap{width:min(1180px,94%);margin:auto}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header{background:#102d38;color:white;padding:12px 0;font-size:14px}
+#newer{margin:12px 0 0;padding:8px 14px;border-radius:9px;background:#fff1c9;color:#3f2f12}
+@media(max-width:700px){#newer{display:none}}
 .intro{margin:14px 0;gap:12px}
 h1,h2,strong{color:#132f39}
 h1{margin:0;font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.045em}

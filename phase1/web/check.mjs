@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
+import {earlierLab} from './earlier.mjs';
 import {glance, headline, reportText} from './glance.mjs';
 import {ballotTitle, ballotWords, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, previousPlace, readPaste, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
@@ -152,7 +153,7 @@ assert.match(cycle.text,/Condorcet winner .*None/);
 assert.match(cycle.text,/Condorcet loser .*None/);
 
 // The teaching guide follows the menu. Its links must point to the same cases.
-const lab = readFileSync(new URL('../play.html',import.meta.url),'utf8');
+const lab = readFileSync(new URL('../play-classic.html',import.meta.url),'utf8');
 // The editor and live count are on the page together, outside any dialog.
 const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer '));
 assert.doesNotMatch(main,/<dialog/);
@@ -313,7 +314,7 @@ const added = demo('snacks',[randomBallot(snacks.names,() => sample.shift())]);
 assert.deepEqual(added.scores,[14,15,3]);
 assert.deepEqual(added.preferences,[1,4,0]);
 assert.equal(added.winner,'Popcorn');
-const sequence = [...lab.matchAll(/href="\?scenario=(\w+)"/g)].map(match => match[1]);
+const sequence = [...lab.matchAll(/href="play\.html\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
 assert.deepEqual(sequence.slice(0,2),['one','first']);
 assert.equal(sequence.at(-1),'empty');
@@ -384,7 +385,7 @@ assert.deepEqual(equalWithMint,[['0/0/4','3–2'],['0/0/5','3–2'],['1/1/5','3�
 
 // The training path opens four of these lessons in teaching order, all as charts.
 const path = lab.slice(lab.indexOf('id="training"'),lab.indexOf('</section>',lab.indexOf('id="training"')));
-assert.deepEqual([...path.matchAll(/href="\?scenario=(\w+)&amp;report=steps"/g)].map(match => match[1]),['one','first','chocolate','quiz']);
+assert.deepEqual([...path.matchAll(/href="play\.html\?scenario=(\w+)&amp;report=steps"/g)].map(match => match[1]),['one','first','chocolate','quiz']);
 
 // The Lab's first lesson and the training videos quote these numbers.
 assert.deepEqual(demo('first').scores,[17,15,8]);
@@ -840,7 +841,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
 }
 
-// lab-next.html · The text and the bars give the same counts, each with its percentage.
+// play.html · The text and the bars give the same counts, each with its percentage.
 {
   const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
   const lines = text => text.split('\n').map(line => line.trim().replace(/\s+/g,' '));
@@ -864,6 +865,8 @@ assert.deepEqual(overlap.winners,[0,1]);
     const at = heading => text.findIndex(line => line.startsWith(heading));
     if (at('[Different winners') >= 0) assert.ok(at('[Result]') < at('[Different winners'),key);
     const saved = reportText(key,report,rows,true);
+    // The Library's report tools read the ballots back out of the saved file this way.
+    assert.equal(/^Tabulating (\d+) ballots?\.\n([\s\S]+?)\n\n\[Scoring round\]$/m.exec(saved)?.[2].split('\n').length,rows.length+1,key);
     assert.ok(saved.includes(rows[0].map((v,i) => String(v).padStart(names[i].length)).join(', ')) && !text.includes(names.join(', ')),key);
   }
   assert.equal(headline(record(examples.surprise)),'Vanilla wins 3 to 2');
@@ -876,5 +879,32 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(glance(level).runoff.votes[0].share,null);
   assert.equal(glance(level).runoff.equal.share,'100%');
   assert.ok(!/NaN|null/.test(reportText('Even',level,even)));
-  console.log('New Lab design · '+Object.keys(examples).length+' scenarios, text and bars agree');
+  console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
+}
+
+// play.html · Everything the earlier Lab links to is still one click away, and old links keep working.
+{
+  const page = readFileSync(new URL('../play.html',import.meta.url),'utf8'), code = readFileSync(new URL('./play.mjs',import.meta.url),'utf8');
+  const ids = [...page.matchAll(/ id="([\w-]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(ids.includes(id),id);
+  assert.ok(page.indexOf('id="add-random"') < page.indexOf('id="grid"'));
+  const menu = html => Object.fromEntries([...html.slice(html.indexOf('<select id="method"'),html.indexOf('</select>')).matchAll(/value="(\w+)"(?: data-url="([^"]+)")?/g)].map(([,method,url]) => [method,url]));
+  const now = menu(page), before = menu(lab);
+  assert.deepEqual(Object.keys(now),Object.keys(before));
+  for (const method of ['bloc','approval','robin']) assert.equal(now[method],labs.find(([,name]) => name === method)[2]);
+  for (const method of ['range','plurality']) assert.equal(now[method],before[method]);
+  assert.ok(page.includes(roomLink));
+  for (const site of ['https://bettervoting.com/','https://www.starvoting.org/','https://www.equalvote.org/','https://www.equalvote.org/donate','https://masiarek.github.io/star-voting-library/']) assert.ok(page.includes('href="'+site+'"'),site);
+  // These open the new screen on a computer.
+  for (const link of ['','?scenario=surprise','?v=labs-5','?scenario=first&report=steps','?scenario=pets&report=text','?scenario=blank','?report=summary']) {
+    assert.equal(earlierLab(link,'',false),null,link);
+    assert.equal(earlierLab(link,'',true),'play-classic.html'+link,link);
+  }
+  // Only the earlier Lab can answer these.
+  for (const [search,hash] of [['','#compare'],['','#compare-nine'],['?v=compare-1','#compare-scores'],['?scenario=chocolate','#compare'],['','#practice-file'],
+    ['?scenario=surprise&report=steps','#balance'],['?scenario=lunch&example=tie',''],['?guide=scenarios',''],['?report=advanced',''],['?ballots=mine','#tie-settings']]) {
+    assert.equal(earlierLab(search,hash,false),'play-classic.html'+search+hash);
+  }
+  for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }

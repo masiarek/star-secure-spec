@@ -1,69 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STAR Voting Lab, new design</title>
-<meta name="description" content="A prototype of a new STAR Voting Lab. Type the scores, read the count and see it as bars on one screen.">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="web/lab-next.css?v=1">
-<script type="module" src="web/lab-next.mjs?v=1"></script>
-</head>
-<body>
-<header>
-  <h1>STAR Voting Lab <small>New design · Prototype</small></h1>
-  <div class="pick">
-    <label for="scenario">Scenario</label>
-    <select id="scenario" autocomplete="off"></select>
-    <button id="previous" title="Previous scenario" aria-label="Previous scenario">←</button>
-    <button id="next" title="Next scenario" aria-label="Next scenario">→</button>
-    <button id="reset">↺ Reset</button>
-  </div>
-  <nav><button id="help">How to play</button> <a href="./#new-lab-design-prototype">Goals</a> <a id="current" href="play.html">Current Lab</a></nav>
-</header>
-<main id="board">
-  <section id="ballots" class="card" aria-labelledby="ballots-title">
-    <div class="line">
-      <h2 id="ballots-title">Ballots <span id="count"></span></h2>
-      <div class="line">
-        <button id="add-random" class="main" title="Pick random scores that avoid a tie. Some ballots show Equal Support.">Add random ballot</button>
-        <button id="undo" title="Undo (Cmd or Ctrl and Z)">↶ Undo</button>
-      </div>
-    </div>
-    <div class="line under"><p id="note" role="status"></p><button id="copy" class="small">Copy scores</button></div>
-    <div id="grid" class="scroll"></div>
-    <div id="side"></div>
-  </section>
-  <section id="report" aria-labelledby="result">
-    <div class="line">
-      <h2 id="result" aria-live="polite" aria-atomic="true">Loading…</h2>
-      <a id="save">Download .txt</a>
-    </div>
-    <p id="why"></p>
-    <pre id="text" tabindex="0" aria-label="Text report"></pre>
-  </section>
-  <section id="glance" class="card" aria-label="The same count as bars">
-    <div id="scoring"></div>
-    <div id="runoff"></div>
-    <p id="key" hidden></p>
-  </section>
-</main>
-<noscript>This page needs JavaScript.</noscript>
-<dialog id="how" aria-labelledby="how-title">
-  <h2 id="how-title">How to play</h2>
-  <p>Each row is one voter. <strong>5 is best and 0 is worst.</strong> A blank counts as 0. A row with no scores isn’t counted.</p>
-  <table>
-    <tr><th>0 to 5</th><td>Score this box and move to the next one</td></tr>
-    <tr><th>Tab, arrows</th><td>Move between boxes</td></tr>
-    <tr><th>Enter</th><td>Go to the next voter</td></tr>
-    <tr><th>Delete</th><td>Clear a score</td></tr>
-    <tr><th>Paste</th><td>Fill in rows copied from Google Sheets or Excel</td></tr>
-    <tr><th>B, or a voter’s name</th><td>Show that voter’s ballot and mark it in the bars</td></tr>
-    <tr><th>Cmd or Ctrl and Z</th><td>Undo</td></tr>
-  </table>
-  <p>Your scores stay in this open page. Use <strong>Copy scores</strong> to keep them.</p>
-  <p>Tiebreak settings, practice files and the comparison with other voting methods are only in the <a href="play.html">current Lab</a> for now.</p>
-  <form method="dialog"><button class="main">Close</button></form>
-</dialog>
-</body>
+<title>STAR Voting Lab</title>
+<link rel="canonical" href="play.html">
+<script>location.replace('play.html'+location.search)</script>
+<p>This design is now the <a href="play.html">STAR Voting Lab</a>.</p>
 </html>

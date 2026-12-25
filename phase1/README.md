@@ -14,9 +14,9 @@
 
 Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine). STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. [RCV-IRV](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) (instant runoff voting) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
 
-Choose **Compare voting methods** below the ballots to compare your current scores. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
+Choose **More → Compare voting methods** to compare your current scores. That opens the earlier Lab in a new tab. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** there keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
-Use **Voting method** to switch lessons in the same tab. The top bar marks Single Winner STAR as the current Lab. Its links to Bloc STAR, Approval Voting and Ranked Robin open in new tabs. Open **How to play** for the three steps and tie rules, then **More** for reports and links. To compare first choices, select Plurality in the menu or follow the comparison beside a Chocolate or Pets result.
+Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. To compare first choices, open Chocolate or Pets and select Plurality.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
@@ -39,22 +39,18 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 
 Press Space or use a presentation clicker for the next step. Press H for the other keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
 
-### New Lab design (prototype)
+### What the Lab’s screen is for
 
-[Open the new design](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=surprise) on a computer screen. It puts the ballots, the text report and a few bars side by side. The [current Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html) stays as it is while we try this out.
-
-**The question to answer.** Can a presenter type in ballots and explain the result from one screen, with the text report as the main view and a small graphic beside it?
+The Lab puts the ballots, the text report and a few bars side by side. It should let a presenter type in ballots and explain the result from one screen. Check a change to the page against these goals.
 
 | Goal | How to check it |
 |---|---|
-| The whole count fits on a big monitor without scrolling | Open [Pets](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=pets) with 22 voters. The winner, the count and the bars should all be visible. A long list of ballots, or notes about other methods below the result, may scroll. |
+| The whole count fits on a big monitor without scrolling | Open [Pets](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=pets) with 22 voters. The winner, the count and the bars should all be visible. A long list of ballots, tie steps or notes about other methods may scroll. |
 | Every result shows a count and a percentage | Compare the text with the bars. Both should say how many and what share. |
-| The keyboard is enough | Open the [blank grid](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=blank). Enter three voters, fix a score and undo it without the mouse. |
-| Someone new can say why the winner won | Show [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=surprise) and ask, “Chocolate has the most stars. Why does Vanilla win?” |
+| The keyboard is enough | Open the [blank grid](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=blank). Enter three voters, fix a score and undo it without the mouse. |
+| Someone new can say why the winner won | Show [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise) and ask, “Chocolate has the most stars. Why does Vanilla win?” |
 
-**Left out for now.** Phones, the other voting methods, tiebreak settings, practice files and the comparison of methods.
-
-**Then decide.** If it meets the goals, this design replaces the Lab’s screen and the other labs follow. If it doesn’t, the prototype goes away.
+**The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Compare voting methods** and **More → Change the tie rules** open the earlier Lab in a new tab with the ballots you have on screen.
 
 ### Check a practice file
 
@@ -120,7 +116,7 @@ The rankings come from [Condorcet.Vote’s cycle](https://condorcet.vote/en/cond
 
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
-The lab opens with **Start here**, a single ballot shown in **Charts**. Add four friends one at a time and the bars grow into **Five friends**, the complete count that comes next. Both use the same public election. The first eleven examples start with at most six invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use **Previous** and **Next** beside the scenario menu. The sequence wraps in both directions between Puzzle and Start here. Switching scenarios clears your edits. The guide opens examples in separate tabs for side-by-side comparisons.
+The Lab opens with **Start here**, a single ballot. Add four friends one at a time and the count grows into **Five friends**, the complete count that comes next. Both use the same public election. The first eleven examples start with at most six invented ballots each, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use the arrows beside the scenario menu. After Puzzle comes a blank grid for your own group, then Start here again. Your edits stay with each scenario until you reload the page. The guide opens examples in separate tabs for side-by-side comparisons.
 
 | Order | Public BetterVoting results | Why this comes here |
 |---|---|---|
@@ -134,7 +130,7 @@ The lab opens with **Start here**, a single ballot shown in **Charts**. Add four
 | 12–13 | [Chocolate](https://bettervoting.com/9cff2d/results), Pets (saved count below) | Compare first choices with separate STAR ballots. In Chocolate, Vanilla wins Plurality 3–2–2 while Milk wins the STAR runoff 4–2. In Pets, Dog leads 9–7–6 in Plurality while Cat beats Fish 15–7 in STAR. |
 | 14 | Puzzle (practice ballots only) | Two ballots favor Chocolate. Add a third that gives Vanilla the most stars while Chocolate still wins 2–1. Redistribute one candidate’s stars to change the winner without changing the totals. |
 
-**Comparing the charts.** Open **Original example** below the report. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Puzzle starts with two ballots. The Library shows one possible solution.
+**Checking the starting ballots.** Open **More** and look under **This example**. Practice edits stay in the Lab. BetterVoting links appear only for closed elections checked against the original ballots. For Pets and the ranked comparisons, use the saved Library counts. Use the [Library lessons](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html) to check the starting ballots. For the paired examples, open [Chocolate](https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star.html) or [Pets](https://masiarek.github.io/star-voting-library/method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star.html). Puzzle starts with two ballots. The Library shows one possible solution.
 
 ### Can two opposite ballots cancel out?
 
@@ -144,7 +140,7 @@ The lab opens with **Start here**, a single ballot shown in **Charts**. Add four
 
 ### How the Lab breaks ties
 
-Start with [one tie in each round](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied). The [full Library guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html) explains the sequence of checks. For a tie among three or more choices, this Lab shows the losses and the remaining choices at each comparison. Choose **What broke the tie?** under the ballots to follow the steps that chose the finalists or winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) the underlined result also explains **on total stars** with the current vote and star counts.
+Start with [one tie in each round](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/index.html#which-round-tied). The [full Library guide](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html) explains the sequence of checks. For a tie among three or more choices, this Lab shows the losses and the remaining choices at each comparison. The text report lists the steps that chose the finalists or the winner. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato) it shows how Coffee wins on total stars.
 
 - **Finalist spots.** Two tied leaders both advance. When more choices tie than there are places left, compare every pair in that group. Whoever lost the most matchups drops out, as long as enough choices remain for the open places. Compare the rest again until nobody else drops out. A drawn matchup is not a loss. If dropping the most-beaten would leave too few, the others advance and the most-beaten compete for the last place. Keep any spots already earned. This [repeated head-to-head](../QUESTIONS.md#repeat-head-to-head) can differ from the Library engine, which counts matchups won once.
 - **Runoff.** When both finalists have the same number of votes, the one with more total stars wins. In [Gelato](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=gelato), Coffee wins on stars, 15–12. The runoff stays 2–2.
@@ -156,7 +152,7 @@ Start with [one tie in each round](https://masiarek.github.io/star-voting-librar
 
 [Replay the Puzzle draw](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Chocolate and Vanilla tie 1–1 with 8 stars and one five-star rating each. The draw lists Mint, Chocolate, Vanilla in that order. Mint has 2 stars and misses the runoff. The report highlights the order among the tied choices alone. Choose **Chocolate wins by lot** to see the complete draw and each step. Lower Chocolate’s second score to 2 and Vanilla wins on total stars, 8–7.
 
-**Try a different draw.** Open **Tiebreak settings** below the [Puzzle ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Under **Second**, choose Vanilla. The Lab swaps Vanilla and Chocolate in the draw. Vanilla now wins with the same two ballots, the same 8–8 star totals and the same 1–1 runoff. **Undo** reverses the swap. **Restore scenario settings** keeps any scores you edited.
+**Try a different draw.** The replays above open in the earlier Lab. Open **Tiebreak settings** below the [Puzzle ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=empty&example=tie). Under **Second**, choose Vanilla. The Lab swaps Vanilla and Chocolate in the draw. Vanilla now wins with the same two ballots, the same 8–8 star totals and the same 1–1 runoff. **Undo** reverses the swap. **Restore scenario settings** keeps any scores you edited.
 
 **Where the order comes from.** Each lesson starts with the [example’s saved draw](https://github.com/masiarek/star-voting-library/tree/fdab10fc27c9def04d622d36af7821732a3c9d35/01_STAR/02_Examples/voting_lab/cases). With no draw, the [Python Library’s practice fallback](https://github.com/masiarek/star-voting-library/blob/3f361de18fe4112aafca9dee282575c9eb4afca6/STARVote_LH_tabulation_engine/starvote_larry_hastings.py#L134-L159) uses the leftmost tied choice on the ballot. The Lab labels that option **Use ballot column order**. It performs no random draw. **Stop at an unresolved tie** lets you try the [draft stop rule](../QUESTIONS.md#q-03). BetterVoting applies its own [tie rules](https://docs.bettervoting.com/help/ties.html).
 
@@ -166,29 +162,31 @@ The [Rust counter](https://github.com/masiarek/star-secure-spec/blob/main/phase1
 
 In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The text report and download explain it only when a lower scorer wins. They also flag different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
 
-The Lab opens with the **Text report** beside the practice ballots. On a small screen the report follows the ballots. Change a score to update the result at the top of the report. The text and its download name the method once at the top. Switch to **Charts** in the results panel to compare stars and runoff votes. Your edits and **Undo** history carry over. Open **How to play** for the rules. **Create on BetterVoting.com** opens the external site in a new tab. No Lab scores travel with the link.
+The text report is the main view, with the ballots on its left and the bars on its right. Change a score and all three update. The winner and the reason stand above the report. The **Total** row under the ballots adds each column.
 
-**Follow one voter.** Each practice ballot has an invented name. Choose a name to highlight that ballot in the charts and read where its stars and its runoff vote went. In **Charts**, every star bar is built from one piece per ballot and the runoff shows one tile per voter. Above 24 ballots the pieces join into plain bars. Remove a ballot with ×. New voters get new names, so a removed name never returns to somebody else. Practice files keep their ballot numbers.
+**Follow one voter.** Each practice ballot has an invented name. Choose a name, or press B in that row, to open the ballot. The bars outline that voter’s stars and runoff vote. Press Escape to close it. Remove a ballot with ×.
+
+**Enter your own scores.** Type 0 to 5 in the grid and the cursor moves on. A blank counts as 0, and a row with no scores isn’t counted. You can paste rows from Google Sheets or Excel, with or without a heading row and a column of names. One bad score stops the whole paste and the Lab names it. **Copy scores** gives you the same table back.
 
 **Add random ballot** picks a whole number from 0 to 5 for each choice and draws again if the count would need a tiebreak. A ballot can give several choices the same score, even all zeros. When the two finalists get the same score, the ballot shows Equal Support. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
 
-Copy the page address to share the current scenario and view. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits.
+Copy the page address to share the current scenario. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits and lists every ballot.
 
-**Original example** appears only when the ballots and tie settings match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring the original example back.
+**More → This example** appears only when the ballots match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring the original example back.
 
 | Choose | What you can inspect |
 |---|---|
-| **[Text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks&report=text)** | Follow the live count from the scores on each ballot through the finalists, runoff math and result. |
-| **[Charts](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps)** | Compare the star totals and runoff votes. Check each ballot’s preference and the number of votes needed for a majority. |
+| **[Text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks)** | Follow the live count through the finalists, runoff math and result. |
+| **[Bars](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert)** | Compare the star totals and runoff votes. Each has its count and its percentage. |
 | **[Compare voting methods](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=chocolate#compare)** | Count your current ballots with STAR, Ranked Robin and RCV-IRV. Open **See the matchups** for every pair and **Other counts** for Plurality, Score and Approval. |
 | **BetterVoting results ↗** | Check the starting ballots in a closed election. BetterVoting applies its own tie rules. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Puzzle links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
 
-**Stars and votes.** A ballot can give each choice up to 5 stars. The [Lunch chart](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch&report=steps) starts with three ballots, so each choice can earn up to 15 stars. Choose **Show how the stars add up** below the ballots to check each total. In the runoff, each ballot gives one vote to the finalist it rated higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
+**Stars and votes.** A ballot can give each choice up to 5 stars. [Lunch](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=lunch) starts with three ballots, so each choice can earn up to 15 stars. Add up a column of scores to check its total. In the runoff, each ballot gives one vote to the finalist it rated higher. Both scores count toward the star totals. Matching scores show equal support in the runoff.
 
-**Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now has 10 stars to Popcorn’s 9, yet Popcorn wins the runoff 3–1. Switch views to compare the counts, then choose **Undo**.
+**Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now has 10 stars to Popcorn’s 9, yet Popcorn wins the runoff 3–1. Compare the text with the bars, then choose **Undo**.
 
-**Reading the dashed line.** It marks half of the ballots that favor one finalist. A majority means more than half. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert&report=steps), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
+**Reading the dashed line.** It marks half of the ballots that favor one finalist. A majority means more than half. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
 
 Under **See the matchups**, **Vanilla beats Chocolate 3–2** means three ballots scored Vanilla higher and two scored Chocolate higher. Equal scores are listed separately. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. [Compare the methods on Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert#compare).
 

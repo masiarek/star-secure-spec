@@ -1,10 +1,11 @@
 import {counter} from './engine.mjs';
-import {examples, matchesStartingBallots, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=21';
+import {closedResults, examples, matchesStartingBallots, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=21';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 import {choiceColor} from './charts.mjs?v=2';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=6';
+import {earlierLab} from './earlier.mjs?v=1';
 import {glance, headline, reportText} from './glance.mjs?v=1';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=1';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=2';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -20,8 +21,8 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 
-// The Lab's scenarios, and an empty grid with level 5's flavors.
-const {names:flavors,lotOrder} = levels.find(level => level.grid).parts[0];
+// The Lab's scenarios, and an empty grid with level 5's flavors and their recorded draw.
+const {names:flavors} = levels.find(level => level.grid).parts[0], {lotOrder} = examples.first;
 const lessons = {...examples, blank:{title:'Blank grid · Your own group', names:flavors, lotOrder, rows:[],
   tip:'Count your own group', lesson:'Ask each person for their scores and type them in. Or paste rows from Google Sheets or Excel.'}};
 for (const [key,{title}] of Object.entries(lessons)) el('scenario').add(new Option(title,key));
@@ -39,7 +40,7 @@ function open(name) {
   const url = new URL(location.href);
   url.search = '?scenario='+key;
   history.replaceState(null,'',url);
-  el('current').href = 'play.html'+(key === 'blank' ? '' : '?scenario='+key);
+  el('earlier').href = 'play-classic.html'+(key === 'blank' ? '' : '?scenario='+key);
   render();
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
@@ -86,7 +87,7 @@ function render() {
   const title = original || key === 'blank' ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
   const votes = [];
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
-  grid.draw(state,votes,picked);
+  grid.draw(state,votes,picked,report.scores);
   el('count').textContent = ballots.length;
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
@@ -98,6 +99,14 @@ function render() {
   el('text').replaceChildren(...reportText(title,report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
   el('save').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(reportText(title,report,ballots,true));
   el('save').download = 'star-'+key+'.txt';
+  // The public reports describe the starting ballots, so they go away after an edit.
+  const same = key !== 'blank' && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
+  el('original').hidden = !same;
+  el('bettervoting').hidden = !results;
+  el('plurality').hidden = !example.plurality;
+  if (results) el('bettervoting').href = results;
+  if (same) el('hastings').href = library+(example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase)+'.html#what-the-engine-says';
+  if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
@@ -160,6 +169,31 @@ function lesson() {
     more ? h('a',{href:library+more[1],target:'_blank',rel:'noopener noreferrer'},more[0]) : null));
 }
 
+// Another voting method. A few examples have a twin there with the same voters.
+function other(method) {
+  const target = new URL(el('method').querySelector('[value="'+method+'"]').dataset.url);
+  const twins = {plurality:!!example.plurality,robin:['chocolate','pets'].includes(key),range:['lunch','dessert'].includes(key)};
+  if (twins[method]) target.searchParams.set('scenario',key);
+  return target.href;
+}
+el('method').onchange = () => {
+  const {value} = el('method');
+  el('method').value = 'star';
+  if (value !== 'star') location.assign(other(value));
+};
+// The earlier Lab opens in a new tab and counts the ballots that are on the screen here.
+for (const link of document.querySelectorAll('.mine')) link.onclick = () =>
+  sessionStorage.setItem('star-lab-ballots',JSON.stringify({names:example.names,lotOrder:example.lotOrder,rows:castBallots(state).ballots}));
+const menu = el('more');
+menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
+addEventListener('pointerdown',({target}) => { if (!menu.contains(target)) menu.open = false; });
+menu.onkeydown = event => {
+  if (event.key !== 'Escape' || !menu.open) return;
+  event.stopPropagation();
+  menu.open = false;
+  menu.querySelector('summary').focus();
+};
+
 const move = by => { const {options,selectedIndex:i} = el('scenario'); open(options[(i+by+options.length)%options.length].value); };
 el('scenario').onchange = () => open(el('scenario').value);
 el('previous').onclick = () => move(-1);
@@ -194,7 +228,9 @@ addEventListener('paste',event => {
   grid.paste(event.clipboardData.getData('text/plain'));
 });
 
-try {
+const instead = earlierLab(location.search,location.hash,matchMedia('(max-width:700px)').matches);
+if (instead) location.replace(instead);
+else try {
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
