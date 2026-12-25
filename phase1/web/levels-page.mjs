@@ -4,7 +4,7 @@ import {winnerLabel} from './tabulation.mjs?v=20';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 import {choiceColor} from './charts.mjs?v=2';
 import {ballotTitle, ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, runoffWords,
-  scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=3';
+  scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=4';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;

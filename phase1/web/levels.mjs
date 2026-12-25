@@ -50,10 +50,9 @@ export const levels = [
 
 // Open polls on BetterVoting. Anyone can vote, and each vote is saved there.
 export const realBallots = [
-  {title:'Three flavors', note:'Which ice cream should we share?', href:'https://bettervoting.com/b7m6kv'},
-  {title:'Seven pets', note:'What makes the best pet?', href:'https://bettervoting.com/pet'},
-  {title:'Eight flavors', note:'Which ice cream is best?', href:'https://bettervoting.com/2wfth7'},
-  {title:'Two kinds of ballot', note:'Choose one, then use stars', href:'https://bettervoting.com/f72x9p'}
+  {title:'Share an ice cream', note:'3 flavors. Which one do we get?', href:'https://bettervoting.com/b7m6kv'},
+  {title:'Find the best ice cream', note:'8 flavors, 3 of them chocolate', href:'https://bettervoting.com/2wfth7'},
+  {title:'Choose one or give stars', note:'Vote both ways on 6 flavors', href:'https://bettervoting.com/f72x9p'}
 ];
 
 // Nine of the Library's thirteen voting styles, the ones that differ with only three flavors.
