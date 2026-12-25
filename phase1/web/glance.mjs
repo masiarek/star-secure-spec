@@ -1,0 +1,58 @@
+// The new Lab design. One count in two forms, the text report and a few plain bars.
+import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=20';
+
+const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
+
+export function headline(report) {
+  const {winner,decidedBy,preferences,counted} = report;
+  if (!counted) return 'No ballots yet';
+  if (!winner) return 'Tie. No winner yet.';
+  return decidedBy ? winnerLabel(report) : winner+' wins '+Math.max(preferences[0],preferences[1])+' to '+Math.min(preferences[0],preferences[1]);
+}
+
+// Add a percentage at the end of each choice's line, in a straight column.
+function addShares(block, names, shareOf) {
+  const lines = block.split('\n'), at = names.map(name => lines.findIndex(line => line.trimStart().startsWith(name+'  —  ')));
+  const width = Math.max(...at.map(i => lines[i].length));
+  at.forEach((i,n) => { lines[i] = lines[i].padEnd(width)+'  —  '+shareOf(names[n]); });
+  return lines.join('\n');
+}
+
+// The Lab's report with a percentage beside every count. The count comes first and side notes,
+// such as other methods, come last. On screen the ballots stand next to the text and the line
+// under the result explains a reversal, so only the saved file repeats those.
+export function reportText(title, report, ballots, toSave = false) {
+  const {scores,counted,finalists,setup:{candidates:names}} = report, stats = runoffStats(report);
+  const blocks = liveText(title,report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
+    if (block.startsWith('Tabulating') && !toSave) return block.split('\n')[0];
+    if (block.startsWith('[Scoring round]') && counted) {
+      return addShares(block,names,name => share(scores[names.indexOf(name)],5*counted))
+        .replace('most stars advance.','most stars advance.\nPercent of the '+5*counted+' stars possible.');
+    }
+    if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
+      return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name =>
+        share(stats.rows.find(([finalist]) => finalist === name)[1],stats.expressed))
+        .replace('it rated higher.','it rated higher.\nPercent of the '+stats.expressed+(stats.expressed === 1 ? ' ballot' : ' ballots')+' with a preference.')
+        .replace(/^Equal Support  —  .*$/m,line => stats.equal ? line+'  —  '+share(stats.equal,counted)+' of all '+counted : line);
+    }
+    return block;
+  });
+  const note = block => /^\[(Runoff reversal|Different winners|Ranked Robin)/.test(block);
+  const [head,...rest] = blocks;
+  return [head,...rest.filter(block => !note(block)),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
+}
+
+// Every bar carries its number and its percentage, and says what the percentage is of.
+export function glance(report) {
+  const {scores,finalists,winner,counted,setup:{candidates:names}} = report, most = 5*counted;
+  if (!counted) return null;
+  const top = finalists ?? [];
+  const order = scoreOrder(scores).sort((a,b) => top.includes(names[b])-top.includes(names[a]));
+  const scoring = order.map(i => ({name:names[i],n:scores[i],most,share:share(scores[i],most),size:scores[i]/most,out:!!finalists && !top.includes(names[i])}));
+  const stats = runoffStats(report);
+  if (!stats) return {scoring,runoff:null};
+  const {expressed,equal,majority,rows} = stats;
+  return {scoring,runoff:{expressed,majority,
+    votes:rows.slice(0,2).sort((a,b) => b[1]-a[1]).map(([name,n]) => ({name,n,share:expressed ? share(n,expressed) : null,all:equal ? share(n,counted) : null,size:expressed ? n/expressed : 0,wins:name === winner})),
+    equal:equal ? {n:equal,share:share(equal,counted)} : null}};
+}

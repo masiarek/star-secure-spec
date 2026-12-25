@@ -39,6 +39,23 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 
 Press Space or use a presentation clicker for the next step. Press H for the other keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
 
+### New Lab design (prototype)
+
+[Open the new design](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=surprise) on a computer screen. It puts the ballots, the text report and a few bars side by side. The [current Lab](https://masiarek.github.io/star-secure-spec/phase1/play.html) stays as it is while we try this out.
+
+**The question to answer.** Can a presenter type in ballots and explain the result from one screen, with the text report as the main view and a small graphic beside it?
+
+| Goal | How to check it |
+|---|---|
+| The whole count fits on a big monitor without scrolling | Open [Pets](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=pets) with 22 voters. The winner, the count and the bars should all be visible. A long list of ballots, or notes about other methods below the result, may scroll. |
+| Every result shows a count and a percentage | Compare the text with the bars. Both should say how many and what share. |
+| The keyboard is enough | Open the [blank grid](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=blank). Enter three voters, fix a score and undo it without the mouse. |
+| Someone new can say why the winner won | Show [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/lab-next.html?scenario=surprise) and ask, “Chocolate has the most stars. Why does Vanilla win?” |
+
+**Left out for now.** Phones, the other voting methods, tiebreak settings, practice files and the comparison of methods.
+
+**Then decide.** If it meets the goals, this design replaces the Lab’s screen and the other labs follow. If it doesn’t, the prototype goes away.
+
 ### Check a practice file
 
 Open [Check a practice file](https://masiarek.github.io/star-secure-spec/phase1/play.html#practice-file) and download **Snacks YAML**. Choose the file, check the three names and four ballots, then select **Load practice ballots**. Popcorn earns 14 stars, Pretzels 10 and Chips 3. All four ballots prefer Popcorn to Pretzels. A failed check or **Cancel** leaves your edits and Undo history intact. Reloading clears the file.

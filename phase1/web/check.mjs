@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
+import {glance, headline, reportText} from './glance.mjs';
 import {ballotTitle, ballotWords, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, previousPlace, readPaste, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -837,4 +838,43 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
   assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
   console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
+}
+
+// lab-next.html · The text and the bars give the same counts, each with its percentage.
+{
+  const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
+  const lines = text => text.split('\n').map(line => line.trim().replace(/\s+/g,' '));
+  for (const [key,scenario] of Object.entries(examples)) {
+    const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(key,report,rows)), most = 5*rows.length;
+    for (const {name,n,share,size} of view.scoring) {
+      const total = rows.reduce((sum,row) => sum+row[names.indexOf(name)],0);
+      assert.equal(n,total,key);
+      assert.equal(size,total/most,key);
+      assert.equal(share,Math.round(1000*total/most)/10+'%',key);
+      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share)),key+' '+name);
+    }
+    const {votes,equal,expressed,majority} = view.runoff, [a,b] = votes.map(({name}) => names.indexOf(name));
+    assert.deepEqual(votes.map(({n}) => n),[rows.filter(row => row[a] > row[b]).length,rows.filter(row => row[b] > row[a]).length],key);
+    assert.ok(votes[0].n >= votes[1].n && votes[0].n+votes[1].n === expressed && expressed+(equal?.n ?? 0) === rows.length,key);
+    assert.ok(majority*2 > expressed && (majority-1)*2 <= expressed,key);
+    for (const {name,n,share} of votes) assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share)),key+' '+name);
+    if (equal) assert.ok(text.includes('Equal Support — '+equal.n+' — '+equal.share+' of all '+rows.length),key);
+    assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
+    // The result comes before notes about other methods. Only the saved file lists the ballots.
+    const at = heading => text.findIndex(line => line.startsWith(heading));
+    if (at('[Different winners') >= 0) assert.ok(at('[Result]') < at('[Different winners'),key);
+    const saved = reportText(key,report,rows,true);
+    assert.ok(saved.includes(rows[0].map((v,i) => String(v).padStart(names[i].length)).join(', ')) && !text.includes(names.join(', ')),key);
+  }
+  assert.equal(headline(record(examples.surprise)),'Vanilla wins 3 to 2');
+  assert.equal(headline(record(examples.gelato)),'Coffee wins on total stars');
+  assert.equal(headline(record(examples.first,[])),'No ballots yet');
+  assert.equal(glance(record(examples.first,[])),null);
+  assert.ok(reportText('Empty',record(examples.first,[]),[]).includes('No ballots yet.'));
+  // Nobody prefers a finalist. There is no percentage to give, so none is made up.
+  const even = [[5,5,0],[3,3,1]], level = record(examples.first,even);
+  assert.equal(glance(level).runoff.votes[0].share,null);
+  assert.equal(glance(level).runoff.equal.share,'100%');
+  assert.ok(!/NaN|null/.test(reportText('Even',level,even)));
+  console.log('New Lab design · '+Object.keys(examples).length+' scenarios, text and bars agree');
 }
