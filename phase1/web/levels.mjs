@@ -115,7 +115,8 @@ export function ballotWords(names, scores) {
   if (groups.length === 1) return ['Every flavor has the same score. That’s allowed, but it doesn’t help one beat another.'];
   const [first,...rest] = groups;
   return [
-    'You like '+list(first)+' best'+rest.map(group => ', then '+list(group)).join('')+'.',
+    // Only the order. A 0 doesn't tell us whether the voter dislikes a flavor.
+    'Your order: '+list(first)+' first'+rest.map(group => ', then '+list(group)).join('')+'.',
     ...groups.filter(group => group.length > 1).map(group => list(group)+' have the same score. That shows Equal Support.')
   ];
 }

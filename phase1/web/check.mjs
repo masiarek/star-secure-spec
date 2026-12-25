@@ -795,8 +795,8 @@ assert.deepEqual(overlap.winners,[0,1]);
 
   // The first ballot in words, its four things to try and the voting styles.
   assert.deepEqual(ballotWords(names,[null,null,null]),['Click a score to start.']);
-  assert.deepEqual(ballotWords(names,[5,2,0]),['You like Chocolate best, then Vanilla, then Mint.']);
-  assert.deepEqual(ballotWords(names,[5,null,0]),['You like Chocolate best, then Vanilla and Mint.','Vanilla and Mint have the same score. That shows Equal Support.']);
+  assert.deepEqual(ballotWords(names,[5,2,0]),['Your order: Chocolate first, then Vanilla, then Mint.']);
+  assert.deepEqual(ballotWords(names,[5,null,0]),['Your order: Chocolate first, then Vanilla and Mint.','Vanilla and Mint have the same score. That shows Equal Support.']);
   assert.match(ballotWords(names,[3,3,3])[0],/^Every flavor has the same score/);
   assert.equal(scoreWords(1),'1 star.');
   assert.equal(scoreWords(null),'Blank. Counts as 0.');
