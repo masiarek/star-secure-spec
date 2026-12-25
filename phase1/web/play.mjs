@@ -1,11 +1,11 @@
 import {counter} from './engine.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=21';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=22';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 import {choiceColor} from './charts.mjs?v=2';
-import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=6';
+import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=7';
 import {earlierLab} from './earlier.mjs?v=1';
 import {glance, headline, reportText} from './glance.mjs?v=1';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=2';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -25,7 +25,8 @@ function h(tag, props = {}, ...children) {
 const {names:flavors} = levels.find(level => level.grid).parts[0], {lotOrder} = examples.first;
 const lessons = {...examples, blank:{title:'Blank grid · Your own group', names:flavors, lotOrder, rows:[],
   tip:'Count your own group', lesson:'Ask each person for their scores and type them in. Or paste rows from Google Sheets or Excel.'}};
-for (const [key,{title}] of Object.entries(lessons)) el('scenario').add(new Option(title,key));
+const group = (label,keys) => el('scenario').append(h('optgroup',{label},...keys.map(key => new Option(lessons[key].title,key))));
+for (const [label,keys] of Object.entries(groups)) group(label,keys);
 
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
@@ -36,6 +37,8 @@ function open(name) {
   if (!tables.has(key)) tables.set(key,{names:example.names,...fresh(),past:[]});
   state = tables.get(key);
   picked = message = null;
+  // An example that left the menu still opens from a link.
+  if (!el('scenario').querySelector('[value="'+key+'"]')) group('From a link',[key]);
   el('scenario').value = key;
   const url = new URL(location.href);
   url.search = '?scenario='+key;

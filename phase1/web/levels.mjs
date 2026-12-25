@@ -1,5 +1,5 @@
 // The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
-import {examples} from './scenarios.mjs?v=21';
+import {examples} from './scenarios.mjs?v=22';
 import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=20';
 import {voterNames} from './charts.mjs?v=2';
 
@@ -48,8 +48,8 @@ export const levels = [
   },
   {
     title:'Other voting methods', idea:'The same voters can get a different winner.',
-    ask:'Would choose-one voting pick the same pet?',
-    href:'play.html?scenario=pets&report=steps', where:'STAR Voting Lab'
+    ask:'Would choose-one voting pick the same flavor?',
+    href:'play.html?scenario=second', where:'STAR Voting Lab'
   }
 ];
 

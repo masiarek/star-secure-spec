@@ -6,7 +6,7 @@
 <title>Single Winner STAR · Earlier STAR Voting Lab</title>
 <link rel="stylesheet" href="web/lab.css?v=35">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=38"></script>
+<script type="module" src="web/lab.mjs?v=39"></script>
 </head>
 <body>
 <header>
@@ -48,7 +48,7 @@
     <p>Use <strong>Compare voting methods</strong> below the ballots to try your scores under different rules and see how every pair of choices compares. Start with <a href="#compare-icecream">five ice cream ballots</a> or try <a href="#compare-nine">nine voters</a> and add two more.</p>
     <p><strong>Previous</strong> and <strong>Next</strong> move between scenarios. <strong>Add random ballot</strong> avoids a tie if it can. Change the scores to your own. Some of its ballots show Equal Support, the same score for both finalists. Use <strong>Undo</strong> for the last edit or <strong>Reset</strong> for the original example. Reloading or switching scenarios clears edits. Shared links open the starting ballots.</p>
     <p><strong>Voting method</strong> switches labs. Single Winner STAR fills one seat. Bloc STAR starts with two and lets you change the number. Approval uses checkboxes. Plurality lets you pick one. Range adds scores. Ranked Robin and <a href="https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html" target="_blank" rel="noopener noreferrer">RCV-IRV ↗</a> (instant runoff) use rankings.</p>
-    <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate or Pets in STAR, Ranked Robin and Plurality, or Lunch and Dessert in STAR and Range.</p>
+    <p>The links to other labs at the top open in new tabs. To compare matching examples with the menu, try Chocolate in STAR, Ranked Robin and Plurality, or Lunch and Dessert in STAR and Range.</p>
     <p>Switch between <strong>Text report</strong> and <strong>Charts</strong>. Both follow your edits.</p>
     <p>Open <strong>Original example</strong> to check the starting ballots. Look for <strong>BetterVoting results</strong> and the <strong>Larry Hastings report</strong> from the Library. Puzzle links to a worked solution. After an edit, use <strong>Reset</strong> to bring the original example back.</p>
     <p>Thank you to Larry Hastings for creating <a href="https://github.com/larryhastings/starvote" target="_blank" rel="noopener noreferrer">starvote ↗</a>. His round-by-round reports inspired the STAR Lab’s live text report.</p>
@@ -369,7 +369,7 @@
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>
     <button>Close</button>
   </form>
-  <p>The first eleven examples start with six ballots or fewer so you can check the count by hand. Start with one ballot, then follow a count, compare two counts and build one of your own.</p>
+  <p>The first five are the basics, in the order a newcomer needs them. After them, pick what your group asks about. Most examples start with six ballots or fewer so you can check the count by hand.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the text report and the bars.</p>
   <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
@@ -386,7 +386,7 @@
     <p>Ten minutes is enough for the first two. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_training.html" target="_blank" rel="noopener noreferrer">STAR training · 10 and 30 minutes ↗</a></p>
   </section>
   <section>
-    <h3><span>1–2</span> How does STAR Voting work?</h3>
+    <h3>How does STAR Voting work?</h3>
     <p>Begin with <a href="play.html?scenario=one" target="_blank" rel="noopener">Start here</a> and one ballot. Abby gives Chocolate 5, Vanilla 2 and Mint 0. Where do the stars go, and where does the one runoff vote go? Add Abby’s four friends one at a time. Guess who leads before each one.</p>
     <p>Then open <a href="play.html?scenario=first" target="_blank" rel="noopener">Five friends</a> to see the same five ballots together. Add each column of stars. Which two flavors go to the runoff?</p>
     <p>Dan’s favorite is Mint. Will Dan’s ballot help decide the winner?</p>
@@ -397,8 +397,8 @@
     </details>
   </section>
   <section>
-    <h3><span>3–4</span> How can the choice with the most stars lose?</h3>
-    <p>Next try <a href="play.html?scenario=snacks" target="_blank" rel="noopener">Snacks</a>. Everyone prefers Popcorn, so you can follow both steps without a close finish. Then try <a href="play.html?scenario=surprise" target="_blank" rel="noopener">Ice cream</a> to see why STAR needs a second step.</p>
+    <h3>How can the choice with the most stars lose?</h3>
+    <p>Open <a href="play.html?scenario=surprise" target="_blank" rel="noopener">Ice cream</a> to see why STAR needs a second step.</p>
     <p>A ballot gives Vanilla 5 and Chocolate 4. How does it help Chocolate, and who gets its runoff vote?</p>
     <details>
       <summary>Check the two rounds</summary>
@@ -407,7 +407,34 @@
     <p>Ready for one more experiment? <a href="play.html?scenario=surprise&amp;report=steps#balance" target="_blank" rel="noopener">Add two opposite ice cream ballots</a> and check who wins.</p>
   </section>
   <section>
-    <h3><span>5–6</span> What do totals leave out?</h3>
+    <h3>What can a single choice tell us?</h3>
+    <p>In Plurality, each person chooses one favorite and the choice with the most votes wins. Try <a href="play.html?scenario=chocolate" target="_blank" rel="noopener">Chocolate</a> in both labs. The same fictional voters fill in both kinds of ballot. You cannot recover their star ratings from their first choices.</p>
+    <details>
+      <summary>Compare the winners</summary>
+      <p>Vanilla wins Plurality with three votes. The four chocolate fans split evenly between Milk and Dark. Their STAR ballots give both chocolates enough stars to advance. Milk wins 4–2 with one equal rating.</p>
+      <p>For a bigger split, see <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html" target="_blank" rel="noopener noreferrer">100 voters and three chocolates</a>. In Plurality, 66 chocolate fans split 24–22–20 and Vanilla wins with 34. In STAR, Milk Chocolate wins. <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/index.html" target="_blank" rel="noopener noreferrer">More about vote splitting</a>.</p>
+    </details>
+  </section>
+  <section>
+    <h3>Can you count one yourself?</h3>
+    <p><a href="play.html?scenario=quiz" target="_blank" rel="noopener">Your turn</a> has six friends and four ice cream flavors. Write down the two finalists, the runoff votes and the winner before you look at the result.</p>
+    <details>
+      <summary>Check your count</summary>
+      <p>Chocolate has 22 stars, Strawberry 20, Mint 14 and Vanilla 9. Chocolate and Strawberry advance. Abby and Ben prefer Chocolate. Cara, Dan and Ella prefer Strawberry. Finn gives both 5 stars and shows equal support. Strawberry wins 3–2.</p>
+    </details>
+  </section>
+  <section>
+    <h3>Can everyone’s second choice win?</h3>
+    <p>In <a href="play.html?scenario=second" target="_blank" rel="noopener">Nine friends</a>, four love Chocolate, three love Mint and only two love Vanilla. All nine give Vanilla at least 3 stars.</p>
+    <p>Mint misses the runoff. Where do the three Mint fans’ votes go?</p>
+    <details>
+      <summary>Compare first choices with stars</summary>
+      <p>Vanilla has 31 stars, Chocolate 26 and Mint 17. All three Mint fans scored Vanilla higher than Chocolate, so Vanilla wins the runoff 5–4. Plurality counts only the favorites and elects Chocolate, 4–3–2. RCV-IRV drops Vanilla first and elects Chocolate 6–3.</p>
+      <p>One more Chocolate fan ties the runoff 5–5. Vanilla still wins, with 34 stars to 31. <a href="https://masiarek.github.io/star-voting-library/method_comparisons/center_squeeze/index.html" target="_blank" rel="noopener noreferrer">More about the center squeeze ↗</a></p>
+    </details>
+  </section>
+  <section>
+    <h3>What do totals leave out?</h3>
     <p>Compare <a href="play.html?scenario=lunch" target="_blank" rel="noopener">Lunch</a> with <a href="play.html?scenario=dessert" target="_blank" rel="noopener">Dessert</a> one column at a time. Pizza and Cake each get 10 stars. Tacos and Pie each get 11. Soup and Flan each get 0. The same totals come from different ratings.</p>
     <p>In Lunch the first two ballots score the finalists 5 and 4. In Dessert they score them 5 and 5. Does the same column win both times?</p>
     <details>
@@ -416,47 +443,7 @@
     </details>
   </section>
   <section>
-    <h3><span>7–9</span> How does each tie get resolved?</h3>
-    <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="play.html?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. <a href="play.html?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second. <a href="play.html?scenario=gelato" target="_blank" rel="noopener">Gelato</a> has a tied runoff.</p>
-    <p>Which tie needs no extra step? Where does a draw matter? When do total stars decide?</p>
-    <details>
-      <summary>Locate each tie</summary>
-      <p><strong>Fruit.</strong> Apple and Mango each earn 10 stars. Both fit into the two finalist spots, and Apple wins 2–1.</p>
-      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. One ballot favors each and one scores them equally. Neither gets a 5. The recorded draw gives Toast the second spot. Waffles beats Toast 3–0.</p>
-      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. Coffee wins the tiebreak with 15 stars to Pistachio’s 12.</p>
-      <p><strong>Try a perfect tie.</strong> In <a href="play.html?scenario=lunch&amp;example=tie" target="_blank" rel="noopener">Lunch with two ballots</a>, Pizza and Tacos each get one vote, 9 stars and one five-star rating. The recorded draw puts Pizza ahead of Tacos. Lower Pizza’s second score by one star. Does the draw still matter?</p>
-      <p><strong>Extra challenge.</strong> In <a href="play.html?scenario=snacks&amp;example=tie" target="_blank" rel="noopener">Snacks with 16 ballots</a>, two choices earn 37 stars apiece and tie head-to-head. Which ballots give Chips 5 stars?</p>
-    </details>
-  </section>
-  <section>
-    <h3><span>10</span> Can one ballot change both rounds?</h3>
-    <p><a href="play.html?scenario=sorbet" target="_blank" rel="noopener">Sorbet</a> adds a fourth choice. Now you have to check which pair to compare before counting votes.</p>
-    <p>Imagine adding one ballot with 5 for Peach and 0 for everyone else. Who leaves the runoff? Which earlier ballots now count for Peach?</p>
-    <details>
-      <summary>Trace the change</summary>
-      <p>Peach rises from 11 to 16, passing Lime at 12. Berry stays at 17. The first two ballots now favor Peach, as does the new one. The other three favor Berry. The runoff ties 3–3, so Berry wins by one star.</p>
-    </details>
-  </section>
-  <section>
-    <h3><span>11</span> Can you count one yourself?</h3>
-    <p><a href="play.html?scenario=quiz" target="_blank" rel="noopener">Your turn</a> has six friends and four ice cream flavors. Write down the two finalists, the runoff votes and the winner before you look at the result.</p>
-    <details>
-      <summary>Check your count</summary>
-      <p>Chocolate has 22 stars, Strawberry 20, Mint 14 and Vanilla 9. Chocolate and Strawberry advance. Abby and Ben prefer Chocolate. Cara, Dan and Ella prefer Strawberry. Finn gives both 5 stars and shows equal support. Strawberry wins 3–2.</p>
-    </details>
-  </section>
-  <section>
-    <h3><span>12–13</span> What can a single choice tell us?</h3>
-    <p>In Plurality, each person chooses one favorite and the choice with the most votes wins. Try <a href="play.html?scenario=chocolate" target="_blank" rel="noopener">Chocolate</a> and <a href="play.html?scenario=pets" target="_blank" rel="noopener">Pets</a> in both labs. Each pair supplies two sets of ballots from the same fictional voters. You cannot recover their star ratings from their first choices.</p>
-    <details>
-      <summary>Compare the winners</summary>
-      <p>Vanilla wins Plurality with three votes. The four chocolate fans split evenly between Milk and Dark. Their STAR ballots give both chocolates enough stars to advance. Milk wins 4–2 with one equal rating.</p>
-      <p>For a bigger split, see <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html" target="_blank" rel="noopener noreferrer">100 voters and three chocolates</a>. In Plurality, 66 chocolate fans split 24–22–20 and Vanilla wins with 34. In STAR, Milk Chocolate wins. <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/index.html" target="_blank" rel="noopener noreferrer">More about vote splitting</a>.</p>
-      <p>Dog gets nine first choices, Fish seven and Cat six. In STAR, Cat and Fish advance. All nine Dog voters prefer Cat to Fish, so Cat wins 15–7.</p>
-    </details>
-  </section>
-  <section>
-    <h3><span>14</span> Can you build a surprise?</h3>
+    <h3>Can you build a surprise?</h3>
     <p><a href="play.html?scenario=empty" target="_blank" rel="noopener">Puzzle</a> starts with two ballots that both favor Chocolate. Add one more. Can you give Vanilla the most stars and still have Chocolate win the runoff 2–1?</p>
     <p><a href="play.html?scenario=empty&amp;example=tie" target="_blank" rel="noopener">Replay a two-ballot draw</a>. Chocolate and Vanilla tie at every step. Choose the underlined result to find out why the draw skips Mint.</p>
     <details>
@@ -471,6 +458,35 @@
       </table>
       <p>Chocolate wins the first two ballots. Vanilla wins the third by a big enough margin to lead by one star, 11–10. The totals match Lunch and Dessert.</p>
       <p><strong>Try one more change.</strong> Redistribute Vanilla’s 11 stars as 5, 5 and 1. Predict the new winner, then check the result against Dessert. How did the winner change while all three totals stayed the same?</p>
+    </details>
+  </section>
+  <section>
+    <h3>How does each tie get resolved?</h3>
+    <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="play.html?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. <a href="play.html?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second. <a href="play.html?scenario=gelato" target="_blank" rel="noopener">Gelato</a> has a tied runoff.</p>
+    <p>Which tie needs no extra step? Where does a draw matter? When do total stars decide?</p>
+    <details>
+      <summary>Locate each tie</summary>
+      <p><strong>Fruit.</strong> Apple and Mango each earn 10 stars. Both fit into the two finalist spots, and Apple wins 2–1.</p>
+      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. One ballot favors each and one scores them equally. Neither gets a 5. The recorded draw gives Toast the second spot. Waffles beats Toast 3–0.</p>
+      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. Coffee wins the tiebreak with 15 stars to Pistachio’s 12.</p>
+      <p><strong>Try a perfect tie.</strong> In <a href="play.html?scenario=lunch&amp;example=tie" target="_blank" rel="noopener">Lunch with two ballots</a>, Pizza and Tacos each get one vote, 9 stars and one five-star rating. The recorded draw puts Pizza ahead of Tacos. Lower Pizza’s second score by one star. Does the draw still matter?</p>
+      <p><strong>Extra challenge.</strong> In <a href="play.html?scenario=snacks&amp;example=tie" target="_blank" rel="noopener">Snacks with 16 ballots</a>, two choices earn 37 stars apiece and tie head-to-head. Which ballots give Chips 5 stars?</p>
+    </details>
+  </section>
+  <section>
+    <h3>More practice</h3>
+    <p>These three left the Lab’s menu. The links still open them.</p>
+    <p>In <a href="play.html?scenario=snacks" target="_blank" rel="noopener">Snacks</a> everyone prefers Popcorn, so you can follow both steps without a close finish.</p>
+    <p><a href="play.html?scenario=sorbet" target="_blank" rel="noopener">Sorbet</a> adds a fourth choice. Now you have to check which pair to compare before counting votes.</p>
+    <p>Imagine adding one ballot with 5 for Peach and 0 for everyone else. Who leaves the runoff? Which earlier ballots now count for Peach?</p>
+    <details>
+      <summary>Trace the change</summary>
+      <p>Peach rises from 11 to 16, passing Lime at 12. Berry stays at 17. The first two ballots now favor Peach, as does the new one. The other three favor Berry. The runoff ties 3–3, so Berry wins by one star.</p>
+    </details>
+    <p><a href="play.html?scenario=pets" target="_blank" rel="noopener">Pets</a> has 22 voters, enough to see how the Lab handles a longer list. Dog has the most first choices. Who wins the runoff between Cat and Fish?</p>
+    <details>
+      <summary>Check the pets</summary>
+      <p>Dog gets nine first choices, Fish seven and Cat six. In STAR, Cat and Fish advance. All nine Dog voters prefer Cat to Fish, so Cat wins 15–7.</p>
     </details>
   </section>
 </dialog>

@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -50,6 +50,7 @@ const outcomes = {
   snacks: ['Popcorn','Popcorn'],
   chocolate: ['Milk','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
+  second: ['Vanilla','UNRESOLVED_TIE'],
   empty: ['Chocolate','Chocolate']
 };
 for (const [key, {next,add}] of Object.entries(examples)) {
@@ -317,7 +318,9 @@ assert.equal(added.winner,'Popcorn');
 const sequence = [...lab.matchAll(/href="play\.html\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
 assert.deepEqual(sequence.slice(0,2),['one','first']);
-assert.equal(sequence.at(-1),'empty');
+// The Lab's menu follows the same order. Three examples open only from links.
+assert.deepEqual([...Object.values(menu).flat().filter(key => key !== 'blank'),'snacks','sorbet','pets'],sequence);
+assert.deepEqual(Object.keys(menu),['Basics','Go further','Ties']);
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
 // The only links to BetterVoting lead to closed, matching examples.
 assert.equal(closedResults('qfd68v'),'https://bettervoting.com/qfd68v/results');
@@ -345,6 +348,14 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
     assert.deepEqual(report.table('Method').at(-1).slice(0,2),['Plurality',most+' · Different winner']);
     assert.deepEqual(demo(key).scores,scores);
     assert.deepEqual(demo(key).preferences,preferences);
+  } else if (key === 'second') {
+    // Few first choices, the most stars. Plurality and RCV-IRV pick someone else.
+    assert.equal(libraryPath,'method_comparisons/center_squeeze/cases/cases_pages/bv2337_'+betterVotingId+'_center_squeeze_ice_cream');
+    const {scores,finalists,preferences} = demo(key);
+    assert.deepEqual([scores,finalists,preferences],[[26,31,17],['Vanilla','Chocolate'],[5,4,0]]);
+    assert.deepEqual(advanced(key).table('Candidate').slice(1).map(row=>row[3]),[4,2,3]);
+    const more = checkPractice(key,[...rows,examples[key].add]).result;
+    assert.deepEqual([more.winner,more.scores,more.preferences],['Vanilla',[31,34,17],[5,5,0]]);
   } else if (key !== 'empty') assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
   else assert.deepEqual([libraryCase,betterVotingId,rows.length],['bakery_worked_example',undefined,2]);
 }

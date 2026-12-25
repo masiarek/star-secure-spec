@@ -2,13 +2,21 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
 }
 
-// The menu and Next button follow this teaching order. Keep Lunch and Dessert together.
+// The Lab's menu, in teaching order. The basics are enough for a first talk. blank is the empty grid.
+// Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
+export const menu = {
+  'Basics': ['one','first','surprise','chocolate','quiz','blank'],
+  'Go further': ['second','lunch','dessert','empty'],
+  'Ties': ['fruit','breakfast','gelato']
+};
+
+// The examples follow the same order. Keep Lunch and Dessert together.
 // Each lotOrder is the corresponding race’s Results entry (perm) from the Library's frozen BetterVoting
 // export for that ID, translated to names. Reuse it for edits and Undo.
 // Start here adds these five ballots one at a time. Five friends opens with all of them.
@@ -41,18 +49,6 @@ export const examples = {
     lesson: 'Dan’s favorite, Mint, misses the runoff. Choose Dan’s name to follow the ballot. Who gets Dan’s vote? Then add a voter who gives Chocolate and Vanilla 5 stars each. Which numbers change?',
     add: [5,5,0]
   },
-  snacks: {
-    title: 'Snacks · Everyone agrees',
-    betterVotingId: 'xwr4m3',
-    lotOrder: ['Chips', 'Popcorn', 'Pretzels'],
-    libraryCase: 'bv2298_xwr4m3_lab_snacks',
-    objective: 'See how different scores can express the same preference.',
-    names: ['Popcorn','Pretzels','Chips'],
-    rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
-    tip: 'Different scores, same preference',
-    lesson: 'Every ballot rates Popcorn above Pretzels. If one new ballot gives Pretzels 5 and Popcorn 0, who will have the most stars? Who will win the runoff?',
-    add: [0,5,0]
-  },
   surprise: {
     title: 'Ice cream · Runoff surprise',
     betterVotingId: '77qq74',
@@ -65,8 +61,48 @@ export const examples = {
     lesson: 'Vanilla wins 3–2. Add one Chocolate ballot to tie the runoff. What breaks the tie? Add a second and compare how Chocolate wins.',
     add: [0,5,0]
   },
+  chocolate: {
+    title: 'Chocolate · Split vote',
+    betterVotingId: '9cff2d',
+    lotOrder: ['Milk','Vanilla','Dark'],
+    libraryPath: 'method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',
+    publicNote: 'See race 2 for STAR on BetterVoting.',
+    objective: 'Find out what the first choices leave out.',
+    names: ['Milk','Dark','Vanilla'],
+    rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
+    plurality: 'Vanilla wins Plurality 3–2–2. Four voters rate both chocolates above Vanilla.',
+    tip: 'Why does Milk Chocolate win?',
+    more: ['Bigger example · 100 voters, three chocolates ↗','method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html'],
+    lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
+    add: [0,0,5]
+  },
+  quiz: {
+    title: 'Your turn · Six friends',
+    betterVotingId: '9wrtc2',
+    lotOrder: ['Mint', 'Strawberry', 'Vanilla', 'Chocolate'],
+    libraryCase: 'bv2371_9wrtc2_lab_your_turn',
+    objective: 'Count a full STAR election and explain each step.',
+    names: ['Chocolate','Vanilla','Mint','Strawberry'],
+    rows: [[5,3,0,1],[5,1,0,2],[2,0,4,5],[2,1,5,3],[3,0,5,4],[5,4,0,5]],
+    tip: 'Can you explain why Strawberry wins?',
+    lesson: 'Chocolate has more stars. Who prefers Strawberry in the runoff? Which ballot shows equal support? Now add one more Chocolate fan. What decides the winner?',
+    add: [5,0,0,0]
+  },
+  second: {
+    title: 'Nine friends · Second choice',
+    betterVotingId: '7223mh',
+    lotOrder: ['Chocolate','Vanilla','Mint'],
+    libraryPath: 'method_comparisons/center_squeeze/cases/cases_pages/bv2337_7223mh_center_squeeze_ice_cream',
+    publicNote: 'The public reports give the same nine ballots other voter names.',
+    objective: 'See how a choice that few voters put first can still win.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,3,0],[5,3,0],[5,3,0],[5,3,0],[0,3,5],[0,3,5],[0,3,5],[3,5,1],[3,5,1]],
+    tip: 'Why does Vanilla win?',
+    lesson: 'Chocolate is the favorite of four friends, Mint of three and Vanilla of two. Mint misses the runoff. Who gets the votes of Ella, Finn and Gwen? Then add one more Chocolate fan. Is that enough for Chocolate?',
+    add: [5,3,0]
+  },
   lunch: {
-    title: 'Lunch · 10, 11, 0 stars',
+    title: 'Lunch · A one-star lead',
     betterVotingId: 'qdpg77',
     lotOrder: ['Pizza', 'Soup', 'Tacos'],
     libraryCase: 'bv2300_qdpg77_lab_lunch',
@@ -78,7 +114,7 @@ export const examples = {
     next: 'dessert'
   },
   dessert: {
-    title: 'Dessert · 10, 11, 0 stars',
+    title: 'Dessert · Same totals',
     betterVotingId: 'w4jf67',
     lotOrder: ['Cake', 'Flan', 'Pie'],
     libraryCase: 'bv2301_w4jf67_lab_dessert',
@@ -88,6 +124,19 @@ export const examples = {
     tip: 'Same star totals as Lunch. Who wins now?',
     lesson: 'Cake matches Pizza at 10 stars, Pie matches Tacos at 11 and Flan matches Soup at 0. The first two ballots now give both finalists 5. Only the third ballot favors a finalist, so Pie wins 1–0.',
     next: 'lunch'
+  },
+  // Shared links use this key. The puzzle once started with no ballots, so BetterVoting has no matching count.
+  empty: {
+    title: 'Puzzle · Add one ballot',
+    lotOrder: ['Mint', 'Chocolate', 'Vanilla'],
+    libraryCase: 'bakery_worked_example',
+    publicNote: 'The Library report adds a third ballot that solves the puzzle.',
+    objective: 'Build an example where the choice with the most stars loses.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,3,0],[5,3,0]],
+    tip: 'Can Chocolate win with fewer stars?',
+    lesson: 'Abby and Ben both like Chocolate best. Add Cara’s ballot so that Vanilla has the most stars and Chocolate still wins. The button below gets close. Which score has to change?',
+    add: [2,5,0]
   },
   fruit: {
     title: 'Fruit · Tied leaders',
@@ -127,6 +176,18 @@ export const examples = {
     lesson: 'The runoff ties 2–2, so Coffee wins on total stars. Give Pistachio 5 and Coffee 4 on a new ballot. Can Pistachio win with fewer stars?',
     add: [4,5,0]
   },
+  snacks: {
+    title: 'Snacks · Everyone agrees',
+    betterVotingId: 'xwr4m3',
+    lotOrder: ['Chips', 'Popcorn', 'Pretzels'],
+    libraryCase: 'bv2298_xwr4m3_lab_snacks',
+    objective: 'See how different scores can express the same preference.',
+    names: ['Popcorn','Pretzels','Chips'],
+    rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
+    tip: 'Different scores, same preference',
+    lesson: 'Every ballot rates Popcorn above Pretzels. If one new ballot gives Pretzels 5 and Popcorn 0, who will have the most stars? Who will win the runoff?',
+    add: [0,5,0]
+  },
   sorbet: {
     title: 'Sorbet · Four flavors',
     betterVotingId: 'rrt23b',
@@ -138,33 +199,6 @@ export const examples = {
     tip: 'Can a single ballot change the finalists?',
     lesson: 'Peach trails Lime by one star. Give Peach 5 stars and watch which two flavors reach the runoff.',
     add: [5,0,0,0]
-  },
-  quiz: {
-    title: 'Your turn · Six friends',
-    betterVotingId: '9wrtc2',
-    lotOrder: ['Mint', 'Strawberry', 'Vanilla', 'Chocolate'],
-    libraryCase: 'bv2371_9wrtc2_lab_your_turn',
-    objective: 'Count a full STAR election and explain each step.',
-    names: ['Chocolate','Vanilla','Mint','Strawberry'],
-    rows: [[5,3,0,1],[5,1,0,2],[2,0,4,5],[2,1,5,3],[3,0,5,4],[5,4,0,5]],
-    tip: 'Can you explain why Strawberry wins?',
-    lesson: 'Chocolate has more stars. Who prefers Strawberry in the runoff? Which ballot shows equal support? Now add one more Chocolate fan. What decides the winner?',
-    add: [5,0,0,0]
-  },
-  chocolate: {
-    title: 'Chocolate · Split vote',
-    betterVotingId: '9cff2d',
-    lotOrder: ['Milk','Vanilla','Dark'],
-    libraryPath: 'method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',
-    publicNote: 'See race 2 for STAR on BetterVoting.',
-    objective: 'Find out what the first choices leave out.',
-    names: ['Milk','Dark','Vanilla'],
-    rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
-    plurality: 'Vanilla wins Plurality 3–2–2. Four voters rate both chocolates above Vanilla.',
-    tip: 'Why does Milk Chocolate win?',
-    more: ['Bigger example · 100 voters, three chocolates ↗','method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html'],
-    lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
-    add: [0,0,5]
   },
   pets: {
     title: 'Pets · 22 voters',
@@ -183,19 +217,6 @@ export const examples = {
     tip: 'Whose ballots put Cat ahead?',
     lesson: 'The first nine voters like Dog best. Each gives Cat 3 stars and Fish 1, so all nine prefer Cat in the runoff. Add a voter who only gives stars to Dog. Does the runoff change?',
     add: [5,0,0]
-  },
-  // Shared links use this key. The puzzle once started with no ballots, so BetterVoting has no matching count.
-  empty: {
-    title: 'Puzzle · Add one ballot',
-    lotOrder: ['Mint', 'Chocolate', 'Vanilla'],
-    libraryCase: 'bakery_worked_example',
-    publicNote: 'The Library report adds a third ballot that solves the puzzle.',
-    objective: 'Build an example where the choice with the most stars loses.',
-    names: ['Chocolate','Vanilla','Mint'],
-    rows: [[5,3,0],[5,3,0]],
-    tip: 'Can Chocolate win with fewer stars?',
-    lesson: 'Abby and Ben both like Chocolate best. Add Cara’s ballot so that Vanilla has the most stars and Chocolate still wins. The button below gets close. Which score has to change?',
-    add: [2,5,0]
   }
 };
 
