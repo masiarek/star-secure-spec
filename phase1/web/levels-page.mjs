@@ -301,7 +301,7 @@ const commands = [
   {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
   {f:'F7',letter:'←',key:'ArrowLeft',label:'Back',when:() => place,run:() => go(previousPlace(place))},
   {f:'F8',letter:'L',label:'Levels',when:() => place,run:() => go(null)},
-  {f:'F9',letter:'U',label:'Undo',when:() => counting() && table().past.length,run:undo},
+  {f:'F9',letter:'U',label:'Undo',when:counting,off:() => !table().past.length,run:undo},
   {f:'F10',letter:'N',label:'Start over',when:() => place,run:startOver},
   {letter:'F',label:'Full screen',when:() => document.fullscreenEnabled,
     run:() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}
@@ -309,7 +309,7 @@ const commands = [
 const allowed = command => !command.when || command.when();
 
 function drawKeys() {
-  el('keys').replaceChildren(...commands.filter(allowed).map(command => h('button',{class:command.main ? 'main' : '',onclick:event => {
+  el('keys').replaceChildren(...commands.filter(allowed).map(command => h('button',{class:command.main ? 'main' : '',disabled:command.off?.(),onclick:event => {
     // After a mouse click, let Space mean Next step again.
     if (event.detail) event.currentTarget.blur();
     command.run(event);
@@ -402,7 +402,7 @@ addEventListener('keydown',event => {
   const command = commands.find(({f,letter,key}) => (f && event.key === f) || (key ? event.key === key : event.key.toUpperCase() === letter));
   if (!command) return;
   done();
-  if (allowed(command) && (!event.repeat || command.letter === 'R')) command.run(event);
+  if (allowed(command) && !command.off?.() && (!event.repeat || command.letter === 'R')) command.run(event);
 });
 addEventListener('keyup',event => { if (event.key === ' ' && swallow) { swallow = false; event.preventDefault(); } });
 addEventListener('popstate',() => go(readPlace(location.search),{push:false}));

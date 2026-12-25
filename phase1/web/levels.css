@@ -18,6 +18,7 @@ main{flex:1;width:min(94vw,92rem);margin:0 auto;padding:.8rem 0 1rem;outline:0}
 footer{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;background:#e6ece9;border-top:1px solid #c7d4d5;padding:.55rem 1rem}
 button{cursor:pointer;font:600 1rem system-ui;color:#173c47;background:#fff;border:1px solid #aebfc1;border-radius:.55rem;padding:.45rem .9rem}
 button:hover{background:#eff9f9;border-color:#638b93}
+button:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5;cursor:default}
 button.main{background:#096c61;border-color:#096c61;color:#fff}
 button.main:hover{background:#06534b}
 kbd{font:600 .78rem ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:.3rem;padding:.05rem .35rem;margin-right:.35rem;white-space:nowrap}
@@ -66,7 +67,7 @@ h1{font-size:2.2rem;line-height:1.15;letter-spacing:-.03em}
 .real a:hover{background:#dff1ec}
 .real strong{display:block;color:#086859;text-decoration:underline}
 .real span,.tip{color:#50616b;font-size:.92rem}
-.scroll{max-height:calc(100vh - 24.3rem);overflow:auto}
+.scroll{max-height:calc(100vh - 25.6rem);overflow:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 td,th{padding:.32rem .4rem;border-bottom:1px solid #e1e8e7;text-align:center}
 thead th{position:sticky;top:0;background:#fff;font-size:.92rem}

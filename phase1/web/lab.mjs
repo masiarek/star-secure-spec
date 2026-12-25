@@ -2,7 +2,7 @@ import {counter} from './engine.mjs';
 import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=20';
 import {connectComparison} from './compare-view.mjs?v=11';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, suggestedBallot, tieExamples} from './scenarios.mjs?v=21';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=21';
 import {practiceCount} from './tiebreaks.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -332,7 +332,7 @@ function render() {
   showBalance(report);
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
-  el('add').disabled = el('add-random').disabled = full;
+  el('add-random').disabled = full;
   el('try').textContent = tryLabel();
   el('try').disabled = full && (!example.next || !!nextArrival(example,seen));
   const focus = document.activeElement.id;
@@ -563,10 +563,6 @@ try {
   el('undo').onclick = () => { ({ballots,voters,seen,tieMode,draw} = undoHistory.pop()); render(); };
   el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
   el('restore-draw').onclick = () => edit(restoreDraw);
-  el('add').onclick = () => {
-    addBallot(suggestedBallot(names,seen,isClear));
-    el('score-'+(ballots.length-1)+'-0').focus();
-  };
   el('add-random').onclick = () => addBallot(randomClearBallot(names,seen,isClear));
   el('try').onclick = () => {
     const friend = nextArrival(example,seen);

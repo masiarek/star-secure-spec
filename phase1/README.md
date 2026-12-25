@@ -152,7 +152,7 @@ The Lab opens with the **Text report** beside the practice ballots. On a small s
 
 **Follow one voter.** Each practice ballot has an invented name. Choose a name to highlight that ballot in the charts and read where its stars and its runoff vote went. In **Charts**, every star bar is built from one piece per ballot and the runoff shows one tile per voter. Above 24 ballots the pieces join into plain bars. Remove a ballot with ×. New voters get new names, so a removed name never returns to somebody else. Practice files keep their ballot numbers.
 
-**Add ballot** starts a row with a different score for each choice. It picks scores that leave a winner without a tiebreak whenever such a ballot exists, so with two ballots the second agrees with the first about the finalists. Change the scores to your own. **Add random ballot** picks a whole number from 0 to 5 for each choice and draws again if the count would need a tiebreak. A ballot can give several choices the same score, even all zeros. When the two finalists get the same score, the ballot shows Equal Support. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
+**Add random ballot** picks a whole number from 0 to 5 for each choice and draws again if the count would need a tiebreak. A ballot can give several choices the same score, even all zeros. When the two finalists get the same score, the ballot shows Equal Support. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
 
 Copy the page address to share the current scenario and view. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits.
 

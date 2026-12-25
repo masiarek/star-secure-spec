@@ -262,7 +262,7 @@ function* differentScores(choices, used = []) {
   }
 }
 
-// Add ballot suggests a different score for each choice. isClear tells whether the count
+// Suggests a different score for each choice, for when no random ballot is clear. isClear tells whether the count
 // would name a winner without a tiebreak. The favorite moves along the columns, so try
 // every ballot with this turn's favorite before the next. If none is clear, keep the first.
 export function suggestedBallot(names, seen, isClear) {

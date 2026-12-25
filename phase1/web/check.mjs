@@ -157,6 +157,8 @@ const main = lab.slice(lab.indexOf('<div id="lab"'),lab.indexOf('<footer '));
 assert.doesNotMatch(main,/<dialog/);
 assert.match(main,/id="editor"/);
 assert.match(main,/id="add-random"[^>]*>[\s\S]*?Add random ballot/);
+// Above the list, so it stays put while the list grows.
+assert.ok(main.indexOf('id="add-random"') < main.indexOf('id="rows"'));
 const intro = lab.slice(lab.indexOf('<div class="line intro">'),lab.indexOf('<p id="loading"'));
 // Navigation stays outside the starting-ballot references that disappear after an edit.
 const header = lab.slice(lab.indexOf('<header>'),lab.indexOf('</header>'));
@@ -253,7 +255,7 @@ const draws = [0, 0.2, 0.4, 0.5, 0.8, 0.999999];
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[0,1,2]);
 assert.deepEqual(randomBallot(snacks.names,() => draws.shift()),[3,4,5]);
 assert.deepEqual(randomBallot(examples.sorbet.names,() => 0),[0,0,0,0]);
-// Add ballot scores every choice differently and leaves a winner without a tiebreak.
+// The suggested ballot scores every choice differently and leaves a winner without a tiebreak.
 const favorites = new Set();
 for (const [key,{names,rows,lotOrder}] of Object.entries(examples)) {
   const ballots = structuredClone(rows);
