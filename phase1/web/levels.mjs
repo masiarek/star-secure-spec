@@ -144,7 +144,7 @@ export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots
     const small = ballots.length <= smallCount;
     return {
       name:names[i], out:!finalists.includes(names[i]), total:scores[i], caption:stars(scores[i]),
-      parts:small ? given.filter(Boolean).map(n => ({text:String(n),size:n/most}))
+      parts:small ? given.map((n,voter) => ({text:String(n),size:n/most,voter})).filter(({size}) => size)
         : counts.filter(([n,count]) => n && count).map(([n,count]) => ({text:n+'★',size:n*count/most})),
       sum:small ? given.join(' + ')+' = '+scores[i] : null,
       counts:small ? null : counts.map(([n,count]) => n+'★ × '+count)
@@ -167,6 +167,14 @@ export const runoffVote = (report,row) => {
   const [a,b] = report.finalists.map(name => row[report.setup.candidates.indexOf(name)]);
   return a === b ? 'Equal Support' : report.finalists[a > b ? 0 : 1];
 };
+
+// The title over one person's ballot, and what it does in the runoff.
+export const ballotTitle = voter => /^You\b/.test(voter) ? 'Your ballot' : voter+'’s ballot';
+export function runoffWords(report, row) {
+  const vote = runoffVote(report,row);
+  return vote === 'Equal Support' ? 'Both finalists have the same score here, so this ballot shows Equal Support.'
+    : 'In the runoff, this ballot is one vote for '+vote+'.';
+}
 
 // Did the flavor with the most stars win? Say why or why not.
 export function why({winner,finalists,preferences,scores,decidedBy,setup:{candidates:names}}) {

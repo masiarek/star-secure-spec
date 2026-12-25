@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
-import {ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, levels, nextPlace, partData, placeLink, previousPlace, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -767,6 +767,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(why(five.report),'Chocolate has the most stars and the most runoff votes.');
   const ice = table({level:3,part:1});
   assert.equal(why(ice.report),'Chocolate has 3 more stars, but 3 voters scored Vanilla higher and only 2 scored Chocolate higher.');
+  // A marked piece belongs to the voter whose ballot is open. A score of 0 has no piece.
+  assert.deepEqual(scoringBars(five.report,five.rows)[2].parts.map(({voter,text}) => [voter,text]),[[1,'1'],[2,'2'],[3,'5']]);
+  assert.deepEqual([five.voters[0],'You','You 2'].map(ballotTitle),['Abby’s ballot','Your ballot','Your ballot']);
+  assert.equal(runoffWords(five.report,five.rows[3]),'In the runoff, this ballot is one vote for Chocolate.');
+  assert.match(runoffWords(five.report,[4,4,0]),/shows Equal Support\.$/);
   const tied = practiceCount(count(['A','B'],[[5,4],[4,5]],{rule:'STAR',lot_order:['A','B']}),[[5,4],[4,5]]);
   assert.match(why(tied),/^The runoff tied, so A wins on /);
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting, level by level</title>
 <meta name="description" content="Learn STAR Voting on a big screen, one idea at a time. Start with a ballot you can click.">
-<link rel="stylesheet" href="web/levels.css?v=1">
-<script type="module" src="web/levels-page.mjs?v=1"></script>
+<link rel="stylesheet" href="web/levels.css?v=2">
+<script type="module" src="web/levels-page.mjs?v=2"></script>
 </head>
 <body>
 <header>
@@ -24,10 +24,10 @@
   <form method="dialog"><button class="main">Close</button></form>
 </dialog>
 <dialog id="paper" aria-labelledby="paper-title">
-  <h2 id="paper-title"></h2>
+  <h2 id="paper-title">Your ballot</h2>
   <div id="paper-ballot"></div>
   <p class="tip">Type 0 to 5 to score each row. A blank counts as 0.</p>
-  <div class="row"><button id="paper-save" class="main"></button><button id="paper-cancel">Cancel</button></div>
+  <div class="row"><button id="paper-save" class="main">Add this ballot</button><button id="paper-cancel">Cancel</button></div>
 </dialog>
 </body>
 </html>

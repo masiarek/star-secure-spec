@@ -32,7 +32,7 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 [Open the levels](https://masiarek.github.io/star-secure-spec/phase1/levels.html) on a projector or a large monitor. This page tries another way to show the same counts. It uses the Lab's counter and elections, and the Lab stays the main tool.
 
 - **[Level 1](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1)** is a ballot to click, nine voting styles and links to open BetterVoting polls.
-- **[Level 2](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=2)** adds up the stars.
+- **[Level 2](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=2)** adds up the stars. Click a row to see that person’s ballot, then change a score and watch the count.
 - **[Level 3](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3)** runs the automatic runoff twice. In the second election, the flavor with the most stars loses.
 - **Levels 4–7** open Lab examples and a large BetterVoting poll.
 
