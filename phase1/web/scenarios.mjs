@@ -114,7 +114,7 @@ export const examples = {
     add: [0,0,5,0,0,0]
   },
   party: {
-    title: 'Ice cream party · Vote splitting',
+    title: 'Ice cream party · Seven flavors',
     betterVotingId: '2j69cf',
     lotOrder: ['Vanilla','Milk Chocolate','Strawberry','Chocolate Mint','Dark Chocolate','Chocolate Fudge','Chocolate Chip'],
     libraryCase: 'bv2379_2j69cf_lab_ice_cream_party',

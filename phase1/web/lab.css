@@ -59,6 +59,7 @@ i{margin-right:5px}
 .flavor-milk{color:#a4511f}
 .flavor-strawberry{color:#b3205a}
 .flavor-dark{color:#432719}
+.flavor-fudge{color:#8c63ab}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
 .bar div div{background:currentColor}
