@@ -1029,15 +1029,12 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(votes[0].name,report.winner,key);
     assert.ok(votes[0].n >= votes[1].n && votes[0].n+votes[1].n === expressed && expressed+(equal?.n ?? 0) === rows.length,key);
     assert.equal(votes[0].part+votes[1].part,1,key);
-    // With Equal Support, a finalist's line in the text also has the share of all ballots.
+    // The text has the pie's percentages, and Equal Support is a plain count.
     for (const {name,n,share} of votes) {
-      const all = equal && Math.round(1000*n/rows.length)/10+'%';
-      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share+(all ? ' — '+all : ''))),key+' '+name);
+      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share) && line.split('%').length === 2),key+' '+name);
     }
-    if (equal) {
-      assert.ok(text.includes('Equal Support — '+equal.n+' — '+equal.share),key);
-      assert.ok(text.includes('Percent of the '+expressed+' with a preference, then of all '+rows.length+' ballots.'),key);
-    }
+    assert.ok(text.includes('Equal Support — '+(equal?.n ?? 0)),key);
+    assert.ok(text.includes('Percent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'),key);
     assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
     // The screen starts with the count. The saved file also says what was counted, and names the draw order for a tie.
     assert.equal(text[0],'[Scoring round]',key);
@@ -1055,14 +1052,13 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(headline(record(examples.first,[])),'No ballots yet');
   assert.equal(glance(record(examples.first,[])),null);
   assert.ok(reportText('Empty',record(examples.first,[]),[]).includes('No ballots yet.'));
-  // The shares of all ballots line up in the last column, and together they make up every ballot.
+  // The two percentages add up to 100, and Equal Support is a count.
   const {rows:six} = examples.six, sixText = reportText('Six',record(examples.six),six).match(/\[Automatic runoff\][^]*?\n\n/)[0].trimEnd().split('\n').slice(-3);
-  assert.deepEqual(sixText.map(line => line.slice(line.lastIndexOf('  —  ')+5)),['57.1%','28.6%','14.3%']);
-  assert.equal(new Set(sixText.map(line => line.lastIndexOf('  —  '))).size,1);
+  assert.deepEqual(sixText.map(line => line.slice(line.lastIndexOf('  —  ')+5).trim()),['66.7%','33.3%','1']);
   // A tied runoff has the longest lines. They still fit the 58 characters a 1440-pixel window shows.
   const tied = [...Array(9).fill([5,3,0]),...Array(9).fill([3,5,0]),...Array(4).fill([4,4,0])];
   const tiedText = reportText('Tied',record(examples.first,tied),tied).split('\n').filter(line => /^ *(Chocolate|Vanilla|Equal Support)  —  /.test(line)).slice(-3);
-  assert.deepEqual(tiedText.map(line => line.trim().split(/ +— +/).slice(-1)[0]),['40.9%','40.9%','18.2%']);
+  assert.deepEqual(tiedText.map(line => line.trim().split(/ +— +/).slice(-1)[0]),['50%','50%','4']);
   assert.ok(tiedText.every(line => line.length <= 58),tiedText.join('\n'));
   // Nobody prefers a finalist. There is no percentage to give, so none is made up.
   const even = [[5,5,0],[3,3,1]], level = record(examples.first,even);
@@ -1070,8 +1066,8 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(glance(level).runoff.equal.share,'100%');
   const evenText = reportText('Even',level,even);
   assert.ok(!/NaN|null|unavailable/.test(evenText));
-  assert.match(evenText,/^Equal Support  —  +2  —  100% of all 2$/m);
-  assert.match(reportText('One',record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1  —  100% of 1$/m);
+  assert.match(evenText,/^Equal Support  —  +2$/m);
+  assert.match(reportText('One',record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1$/m);
   console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
 }
 

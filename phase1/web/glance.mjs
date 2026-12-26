@@ -2,8 +2,6 @@
 import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=22';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
-// "of all 12", and just "of 1" for a single ballot.
-const ofAll = n => ' of '+(n === 1 ? '' : 'all ')+n;
 
 export function headline(report) {
   const {winner,decidedBy,preferences,counted} = report;
@@ -49,26 +47,17 @@ export function bvReport(id, ...ballots) {
 // such as other methods, come last. The screen already shows the method, the scenario, the ballots
 // and why the result reversed, so only the saved file repeats those. A tie lists the draw order.
 export function reportText(title, report, ballots, toSave = false) {
-  const {counted,finalists} = report, stats = runoffStats(report);
+  const {finalists} = report, stats = runoffStats(report);
   const blocks = liveText(title,report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
+    // One percentage, the same as in the pie. A second one, of all ballots, needed explaining.
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
-      const {expressed,equal,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
-      const width = Math.max(...finalists.map(name => share(votes(name),expressed).length));
-      // Without Equal Support both percentages would be the same, so each line has one. With it, the last
-      // column adds up to every ballot, and Equal Support belongs only there. The words above name the two
-      // columns, which keeps the lines short enough for a narrow panel.
-      const text = addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name =>
-        equal ? share(votes(name),expressed).padEnd(width)+'  —  '+share(votes(name),counted) : share(votes(name),expressed))
-        .replace('it rated higher.','it rated higher.\nPercent of the '+expressed+(equal ? ' with a preference, then of all '+counted+' ballots.'
-          : (expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'));
-      if (!equal) return text;
-      const column = text.split('\n').find(line => line.trimStart().startsWith(finalists[0]+'  —  ')).lastIndexOf('  —  ');
-      return text.replace(/^ *Equal Support  —  .*$/m,line => line.padEnd(column)+'  —  '+share(equal,counted));
+      const {expressed,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
+      return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name => share(votes(name),expressed))
+        .replace('it rated higher.','it rated higher.\nPercent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.');
     }
-    // Every ballot shows Equal Support, so only that line has a percentage.
+    // Every ballot shows Equal Support, so there is nothing to give a percentage of.
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {
-      return block.replace(/^Equal Support  —  .*$/m,line => line+'  —  '+share(stats.equal,counted)+ofAll(counted))
-        .replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
+      return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
     // On screen, a flag above the report can have the RCV-IRV line.
     if (block.startsWith('[Different winners') && !toSave && irvPick(report,ballots)) {
