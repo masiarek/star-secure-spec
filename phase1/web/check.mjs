@@ -1,4 +1,4 @@
-import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
+import {comparisons, explainRunoff, irvPick, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
-import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize} from './blank-grid.mjs';
+import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
@@ -55,6 +55,8 @@ const outcomes = {
   pets: ['Cat','Cat'],
   second: ['Vanilla','UNRESOLVED_TIE'],
   six: ['Vanilla','Vanilla'],
+  party: ['Chocolate Chip','Chocolate Chip'],
+  love: ['Vanilla','Chocolate'],
   empty: ['Chocolate','Chocolate']
 };
 for (const [key, {next,add}] of Object.entries(examples)) {
@@ -265,6 +267,8 @@ assert.deepEqual(randomBallot(examples.sorbet.names,() => 0),[0,0,0,0]);
 // The suggested ballot scores every choice differently and leaves a winner without a tiebreak.
 const favorites = new Set();
 for (const [key,{names,rows,lotOrder}] of Object.entries(examples)) {
+  // Seven choices can't all get a different score.
+  if (names.length > 6) continue;
   const ballots = structuredClone(rows);
   for (let seen = rows.length; seen < rows.length+12; seen++) {
     const policy = {rule:'STAR',lot_order:lotOrder};
@@ -360,6 +364,29 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
     assert.deepEqual(advanced(key).table('Candidate').slice(1).map(row=>row[3]),[4,2,3]);
     const more = checkPractice(key,[...rows,examples[key].add]).result;
     assert.deepEqual([more.winner,more.scores,more.preferences],['Vanilla',[31,34,17],[5,5,0]]);
+  } else if (key === 'party') {
+    // Similar choices split the first choices. Three ways to count give three winners.
+    assert.equal(libraryCase,'bv2379_'+betterVotingId+'_lab_ice_cream_party');
+    const {scores,finalists,preferences,winner} = demo(key);
+    assert.deepEqual([scores,finalists,preferences,winner],[[13,20,14,12,31,18,9],['Chocolate Chip','Dark Chocolate'],[6,2,0],'Chocolate Chip']);
+    const first = ballots => names.map((_,i) => ballots.filter(row => row[i] === Math.max(...row)).length);
+    const {names,add} = examples[key];
+    assert.deepEqual([first(rows),first([...rows,add])],[[1,2,1,1,0,3,0],[1,2,2,1,0,3,0]]);
+    assert.ok([...rows,add].every(row => row[4] === [...row].sort((a,b) => b-a)[1] && row.filter(n => n === row[4]).length === 1));
+    assert.deepEqual(irvPick(demo(key),rows),{name:'Dark Chocolate',best:'Chocolate Chip',words:'Voters prefer Chocolate Chip to Dark Chocolate 6 to 2, and Chocolate Chip beats every other choice one on one too.'});
+    assert.equal(irvPick(demo(key,[add]),[...rows,add]).name,'Dark Chocolate');
+    assert.match(liveText(key,demo(key),rows),/Plurality · Vanilla has the most first choices\.\nRCV-IRV \(instant runoff\) · Dark Chocolate wins/);
+  } else if (key === 'love') {
+    // The other way around. RCV-IRV picks the choice that beats every other one on one, and STAR misses it.
+    assert.equal(libraryCase,'bv2380_'+betterVotingId+'_lab_love_or_hate');
+    const {scores,finalists,preferences,winner} = demo(key);
+    assert.deepEqual([scores,finalists,preferences,winner],[[25,40,29],['Vanilla','Mint'],[9,0,0],'Vanilla']);
+    assert.deepEqual(irvPick(demo(key),rows),{name:'Chocolate',best:'Chocolate',words:'Voters prefer Chocolate to Vanilla 5 to 4, and Chocolate beats every other choice one on one too.'});
+    const added = [...rows,examples[key].add], more = checkPractice(key,added).result;
+    assert.deepEqual([more.scores,more.finalists,more.preferences,irvPick(more,added)],[[30,40,29],['Vanilla','Chocolate'],[4,6,0],null]);
+    // Later-no-harm. Two fans who drop their stars for Mint get Chocolate into the runoff, and it wins.
+    const dropped = rows.map((row,i) => i === 0 || i === 2 ? [5,4,0] : row), later = checkPractice(key,dropped).result;
+    assert.deepEqual([later.scores,later.preferences,later.winner],[[25,40,23],[4,5,0],'Chocolate']);
   } else if (key === 'six') {
     // Four favorites miss the runoff. Three of those ballots vote for Vanilla and one shows equal support.
     assert.equal(libraryCase,'bv2378_'+betterVotingId+'_lab_six_flavors');
@@ -607,7 +634,7 @@ assert.match(drawn.tiebreaks.scoring.join(' '),/Matchups lost · A 1, B 0, C 0[.
 
 // The Lab compares the same voters. The Library's BV2151 and BV2150 differ
 // only by two Andy-first ballots. BV2225 and BV2226 have identical rankings.
-const {lessons, support, rankedRobin, instantRunoff, irvTrial, ranking} = await import('./compare.mjs');
+const {lessons, support, rankedRobin, instantRunoff, instantWinner, irvTrial, ranking} = await import('./compare.mjs');
 const {nine,eleven,equal} = lessons;
 assert.deepEqual(eleven.rows,[[5,3,1],[5,3,1],...nine.rows]);
 assert.match(eleven.insight,/Carl last.*Carl the RCV-IRV winner.*Beth, their second choice, wins.*No-Show paradox/);
@@ -741,6 +768,22 @@ assert.deepEqual(cycleSTAR.scores,[320,310,270]);
 assert.deepEqual(cycleSTAR.preferences,[35,65,0]);
 assert.equal(cycleSTAR.winner,'Camille');
 assert.equal(instantRunoff(cycleLesson.names,cycleLesson.rows).winner,'Camille');
+// instantWinner agrees with the round-by-round count, and goes on past a tie for last place that doesn't matter.
+assert.equal(instantWinner(cycleLesson.names,cycleLesson.rows),'Camille');
+assert.equal(instantWinner(nine.names,[[5,1,0],[5,1,0],[5,1,0],[0,5,1],[0,1,5]]),nine.names[0]);
+assert.equal(instantWinner(nine.names,[[5,0,0],[5,0,0],[0,5,0],[0,5,0],[0,0,5]]),null);
+assert.equal(instantWinner(nine.names,[[5,5,0]]),null);
+assert.equal(instantWinner(nine.names,[[0,0,0]]),null);
+for (let n = 0; n < 400; n++) {
+  const names = ['a','b','c','d','e'], rows = Array.from({length:3+n%9},() => names.map(() => Math.floor(fixedDraw()*6)));
+  const {winner} = instantRunoff(names,rows), beats = (a,b) => rows.filter(row => row[a] > row[b]).length > rows.filter(row => row[b] > row[a]).length;
+  if (winner) assert.equal(instantWinner(names,rows),winner);
+  const pick = irvPick({winner:'a',setup:{candidates:names}},rows), best = names.find((_,a) => names.every((_,b) => a === b || beats(a,b)));
+  assert.equal(pick?.best ?? null,pick ? best : null);
+  if (pick) assert.equal(rankedRobin(names,rows).winner,best);
+  if (pick) assert.equal(pick.name,instantWinner(names,rows));
+  if (best && instantWinner(names,rows) && instantWinner(names,rows) !== 'a') assert.ok(pick);
+}
 const cycleRR = rankedRobin(cycleLesson.names,cycleLesson.rows);
 assert.deepEqual(cycleRR.copeland,[0,0,0]);
 assert.deepEqual(cycleRR.ties[0].margins,[20,10,-30]);
@@ -937,6 +980,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   // A link keeps them.
   assert.deepEqual([gridLink(flavorNames(3)),gridLink(flavorNames(8))],[{search:'',hash:''},{search:'&choices=8',hash:''}]);
   assert.deepEqual(readNames(gridLink(own).hash),own);
+  // The number in the link wins over the number of names in it.
+  const opened = (search,names = own) => startingNames(search,gridLink(names).hash);
+  assert.deepEqual([opened(''),opened('?choices=3'),opened('?choices=2'),opened('?choices=5')],[own,own,own.slice(0,2),[...own,'Strawberry','Coffee']]);
+  assert.deepEqual([startingNames('',''),startingNames('?choices=8','')],[flavorNames(3),flavorNames(8)]);
   for (const bad of ['','#compare','#choice=Tea','#choice=Tea&choice=tea','#choice=Tea&choice=','#'+Array.from({length:11},(_,i) => 'choice=C'+i).join('&')]) assert.equal(readNames(bad),null,bad);
   // A table from a spreadsheet can bring its own names.
   const read = text => { const found = pastedHeading(text); return found && (found.error ?? [found.names,found.table && readPaste(found.table,found.names).rows]); };
@@ -960,20 +1007,22 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Blank grid · '+fewest+' to '+most+' choices, with any names');
 }
 
-// play.html · The text gives every count with its percentage. The bars and the pie show the same counts.
+// play.html · The text gives every star total, and every runoff count with its percentage. The bars and the pie show the same counts.
 {
   const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
   const lines = text => text.split('\n').map(line => line.trim().replace(/\s+/g,' '));
   for (const [key,scenario] of Object.entries(examples)) {
-    const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(key,report,rows)), most = 5*rows.length;
+    const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(key,report,rows));
     assert.equal(Math.max(...view.scoring.map(({size}) => size)),1,key);
     for (const {name,n,size,out} of view.scoring) {
       const total = rows.reduce((sum,row) => sum+row[names.indexOf(name)],0);
       assert.equal(n,total,key);
       assert.equal(size,total/Math.max(...view.scoring.map(line => line.n)),key);
       assert.equal(out,!report.finalists.includes(name),key);
-      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+Math.round(1000*total/most)/10+'%')),key+' '+name);
+      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ')),key+' '+name);
     }
+    // Shares of the stars possible don't add up to 100, so the scoring round has none.
+    for (const toSave of [false,true]) assert.ok(!reportText(key,report,rows,toSave).split('[Automatic runoff]')[0].split('[Scoring round]')[1].includes('%'),key);
     const {votes,equal,expressed} = view.runoff, [a,b] = votes.map(({name}) => names.indexOf(name));
     assert.deepEqual(votes.map(({n}) => n),[rows.filter(row => row[a] > row[b]).length,rows.filter(row => row[b] > row[a]).length],key);
     // The winner leads the key, also after a tie.

@@ -111,6 +111,37 @@ export function rankedRobin(names, rows) {
 
 // Read positive scores in descending order. A lower tie needs no decision
 // unless a ballot actually reaches it. Never choose an order on a voter's behalf.
+// The RCV-IRV winner when it is the same however a tie for last place is broken. Otherwise null, also
+// when a ballot scores its next choices the same. Two choices with no first choices are the usual tie.
+export function instantWinner(names, rows) {
+  const known = new Map();
+  const from = active => {
+    const key = active.join();
+    if (known.has(key)) return known.get(key);
+    const votes = names.map(()=>0);
+    let count = 0, winner = null, clear = true;
+    for (const row of rows) {
+      const high = Math.max(...active.map(i=>row[i]));
+      if (!high) continue;
+      const best = active.filter(i=>row[i]===high);
+      if (best.length>1) { clear = false; break; }
+      votes[best[0]]++;
+      count++;
+    }
+    if (clear && count) {
+      winner = active.find(i=>votes[i]*2>count) ?? null;
+      if (winner===null) {
+        const min = Math.min(...active.map(i=>votes[i]));
+        const next = active.filter(i=>votes[i]===min).map(out=>from(active.filter(i=>i!==out)));
+        if (next.every(i=>i===next[0])) winner = next[0];
+      }
+    }
+    known.set(key,winner);
+    return winner;
+  };
+  return names[from(names.map((_,i)=>i))] ?? null;
+}
+
 export function instantRunoff(names, rows, complete=false) {
   const rounds = [];
   let active = names.map((_,i)=>i);

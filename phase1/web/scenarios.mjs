@@ -2,7 +2,7 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -12,7 +12,7 @@ export function closedResults(id) {
 // Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
 export const menu = {
   'Basics': ['one','first','surprise','chocolate','quiz','blank'],
-  'Go further': ['second','six','lunch','dessert','empty'],
+  'Go further': ['second','six','party','love','lunch','dessert','empty'],
   'Ties': ['fruit','breakfast','gelato']
 };
 
@@ -112,6 +112,31 @@ export const examples = {
     tip: 'Whose favorite is out?',
     lesson: 'Four friends love a flavor that misses the runoff. Three of them still help pick the winner, because they scored the finalists too. The filled score shows each ballot’s vote. Now add a friend who gives stars only to Mint. What does that ballot do in the runoff?',
     add: [0,0,5,0,0,0]
+  },
+  party: {
+    title: 'Ice cream party · Vote splitting',
+    betterVotingId: '2j69cf',
+    lotOrder: ['Vanilla','Milk Chocolate','Strawberry','Chocolate Mint','Dark Chocolate','Chocolate Fudge','Chocolate Chip'],
+    libraryCase: 'bv2379_2j69cf_lab_ice_cream_party',
+    objective: 'See how similar choices split the first choices of a big group.',
+    names: ['Milk Chocolate','Dark Chocolate','Chocolate Fudge','Chocolate Mint','Chocolate Chip','Vanilla','Strawberry'],
+    rows: [[5,3,2,1,4,0,0],[2,5,3,1,4,0,1],[1,3,5,2,4,1,0],[3,5,2,0,4,1,0],[0,3,2,5,4,1,0],[1,0,0,1,3,5,2],[0,1,0,0,4,5,3],[1,0,0,2,4,5,3]],
+    tip: 'Which tub should they buy?',
+    lesson: 'Eight friends share one tub. Five want chocolate but split between four favorites, so Vanilla has the most first choices. Chocolate Chip is nobody’s favorite and everyone’s second choice. Its stars take it to the runoff, and it wins. Now add a sixth chocolate fan. Does Vanilla still have the most first choices?',
+    add: [2,3,5,1,4,0,1]
+  },
+  love: {
+    title: 'Love or hate · Majority favorite',
+    betterVotingId: '2gv4by',
+    lotOrder: ['Chocolate','Vanilla','Mint'],
+    libraryCase: 'bv2380_2gv4by_lab_love_or_hate',
+    objective: 'See that STAR can miss the choice that beats every other one on one.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,4,3],[5,4,2],[5,4,3],[5,4,3],[5,4,3],[0,5,4],[0,5,4],[0,5,3],[0,5,4]],
+    tip: 'Which winner is fairer?',
+    more: ['What is later-no-harm? ↗','07_Concepts/topics/favorite_betrayal_and_later_no_harm.html'],
+    lesson: 'Five of nine friends love Chocolate, and four can’t stand it. RCV-IRV picks Chocolate, the favorite of the five. STAR picks Vanilla, which everyone gave 4 or 5 stars. The Chocolate fans’ stars for Mint kept Chocolate out of the runoff. Now add a friend who gives stars only to Chocolate. Who wins?',
+    add: [5,0,0]
   },
   lunch: {
     title: 'Lunch · A one-star lead',

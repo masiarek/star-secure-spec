@@ -36,6 +36,11 @@ export function readNames(hash) {
   const names = new URLSearchParams(hash.replace(/^#/,'')).getAll('choice').map(tidy);
   return allFine(names) ? names : null;
 }
+// The number in the link decides how many there are, also when it has more or fewer names.
+export function startingNames(search, hash) {
+  const names = readNames(hash), n = readChoices(search) ?? names?.length ?? usual;
+  return names ? resize({names,ballots:[],voters:[]},n).names : flavorNames(n);
+}
 export function gridLink(names) {
   const own = names.some((name,i) => name !== flavors[i]);
   return {search:names.length === usual ? '' : '&choices='+names.length, hash:own ? '#'+new URLSearchParams(names.map(name => ['choice',name])) : ''};

@@ -1,6 +1,6 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
-import {longest} from './blank-grid.mjs?v=2';
-import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=12';
+import {longest} from './blank-grid.mjs?v=3';
+import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=13';
 
 export const maxBallots = 100;
 const node = (tag,props = {},...children) => {
@@ -18,7 +18,9 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
   box.append(table);
   box.after(marks);
   // From five choices up, the runoff vote is a filled score. The names need the room of its column.
-  const wide = () => names.length > 4;
+  // Long names or a zoomed page can need it sooner, and after that the headings get smaller.
+  let fit = 0;
+  const wide = () => names.length > 4 || fit > 0, tooWide = () => box.scrollWidth > box.clientWidth+1;
   const rowsNow = () => state.ballots.length < maxBallots
     ? {rows:[...state.ballots,names.map(() => null)],who:[...state.voters,nextVoter(state.voters)]} : {rows:state.ballots,who:state.voters};
 
@@ -46,9 +48,10 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     if (names !== state.names) {
       names = state.names;
       at.col = Math.min(at.col,names.length-1);
-      table.className = wide() ? 'wide' : '';
-      marks.hidden = !wide();
+      fit = 0;
     }
+    table.className = (wide() ? 'wide' : '')+(fit > 1 ? ' small' : '');
+    marks.hidden = !wide();
     // The two finalists keep their colors. The other names and totals turn gray, as they do beside the bars.
     const tone = name => finalists && !finalists.includes(name) ? 'out' : color(names,name);
     head.replaceChildren(node('th',{scope:'col'},'Voter'),
@@ -77,6 +80,10 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     }));
     sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:tone(name)},String(totals[i]))),...(wide() ? [] : [room()]),node('td'));
     if (inGrid) focus();
+    if (fit < 2 && tooWide()) {
+      fit = wide() ? 2 : 1;
+      draw(next,votes,picked,totals,finalists,canRename);
+    }
   }
   function focus(row = at.row, col = at.col) {
     const line = body.children[row], cell = line?.querySelectorAll('.cell')[col];
@@ -219,5 +226,5 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key.length !== 1) return;
     event.preventDefault();
   });
-  return {draw, paste, tooWide:() => box.scrollWidth > box.clientWidth+1, setScore, end:() => { box.scrollTop = box.scrollHeight; }};
+  return {draw, paste, refit:() => { fit = 0; }, setScore, end:() => { box.scrollTop = box.scrollHeight; }};
 }

@@ -1,16 +1,18 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=24';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=25';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=3';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
+import {choiceColor} from './charts.mjs?v=4';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=13';
+import {irvPick} from './tabulation.mjs?v=22';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=8';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=7';
-import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, readNames, rename, resize, usual} from './blank-grid.mjs?v=2';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=9';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=8';
+import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
+const rcvName = library+'06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html';
 const plural = (n,unit) => n+' '+unit+(n === 1 ? '' : 's');
 function h(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -24,13 +26,12 @@ function h(tag, props = {}, ...children) {
 }
 
 // The Lab's scenarios, and an empty grid with two to ten choices of your own.
-const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(readNames(location.hash) ?? flavorNames(readChoices(location.search) ?? usual)), rows:[]}};
+const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(startingNames(location.search,location.hash)), rows:[]}};
 const group = (label,keys) => el('scenario').append(h('optgroup',{label},...keys.map(key => new Option(lessons[key].title,key))));
 for (const [label,keys] of Object.entries(groups)) group(label,keys);
 for (let n = fewest; n <= most; n++) el('choices').append(new Option(n));
 // From seven choices up, the ballots get the full width and the reports move below them.
 const manyChoices = 7;
-let tight = null;
 
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
@@ -49,12 +50,16 @@ function open(name) {
   el('earlier').href = 'play-classic.html'+(key === 'blank' ? '' : '?scenario='+key);
   render();
 }
+// Safari refuses a page that changes its address too often, so a refused change waits for a while.
+let later;
 function showLink() {
+  clearTimeout(later);
   const url = new URL(location.href);
   const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
   url.search = '?scenario='+key+search;
   url.hash = hash;
-  history.replaceState(null,'',url);
+  if (url.href === location.href) return;
+  try { history.replaceState(null,'',url); } catch { later = setTimeout(showLink,3000); }
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
 function commit(change, removed) {
@@ -102,8 +107,7 @@ const grid = scoreGrid(el('grid'),{commit, tell, color:choiceColor, onPick:row =
 function render() {
   // The blank grid can change its choices, and Undo can change them back.
   if (example.names !== state.names) { example = {...example,...choicesFor(state.names)}; showLink(); }
-  // So do fewer choices when the grid can't fit them, because of long names or a zoomed page.
-  el('board').className = state.names.length < manyChoices && tight !== state.names ? '' : 'many';
+  el('board').className = state.names.length < manyChoices ? '' : 'many';
   el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
   // Friends joining in order are part of the lesson, not an edit.
@@ -114,10 +118,6 @@ function render() {
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
   close = tiebreakNote(report);
   grid.draw(state,votes,picked,report.scores,ballots.length ? report.finalists : null,key === 'blank');
-  if (!el('board').className && grid.tooWide()) {
-    tight = state.names;
-    el('board').className = 'many';
-  }
   el('count').textContent = ballots.length;
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
@@ -125,6 +125,9 @@ function render() {
   showNote();
   el('result').textContent = headline(report);
   el('why').textContent = !ballots.length ? 'Type a score to start.' : report.winner ? why(report) : '';
+  const irv = ballots.length ? irvPick(report,ballots) : null;
+  el('flag').hidden = !irv;
+  el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
   // Section names stand out, as they do in the Lab's report.
   el('text').replaceChildren(...reportText(title,report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
   el('save').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(reportText(title,report,ballots,true));
@@ -259,7 +262,7 @@ el('copy').onclick = async () => {
 };
 addEventListener('resize',() => {
   if (!state || document.activeElement?.matches('input.rename')) return;
-  tight = null;
+  grid.refit();
   render();
 });
 addEventListener('keydown',event => {

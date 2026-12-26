@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · Earlier STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=36">
+<link rel="stylesheet" href="web/lab.css?v=37">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=43"></script>
+<script type="module" src="web/lab.mjs?v=44"></script>
 </head>
 <body>
 <header>
@@ -440,6 +440,25 @@
     <details>
       <summary>Follow the four ballots</summary>
       <p>Vanilla has 24 stars, Chocolate 19, Strawberry 14, Coffee 12, Mint 11 and Peach 10. Vanilla and Chocolate advance. Ben, Dan and Ella scored Vanilla higher than Chocolate, so Vanilla gets their votes. Cara gave both 3 stars and shows equal support. Vanilla wins 4–2.</p>
+    </details>
+  </section>
+  <section>
+    <h3>What if many choices are alike?</h3>
+    <p><a href="play.html?scenario=party" target="_blank" rel="noopener">Ice cream party</a> has eight friends who share one tub. Five want chocolate, but they split between four favorites. Which flavor has the most first choices? Which one would you buy?</p>
+    <details>
+      <summary>Compare three ways to count</summary>
+      <p>Plurality counts only the favorites. Vanilla has three and no chocolate has more than two, so Vanilla wins with 3 of 8. Chocolate Chip has none, so RCV-IRV drops it early. The chocolate votes then move to Dark Chocolate, which beats Vanilla 5–3.</p>
+      <p>In STAR, Chocolate Chip has 31 stars and Dark Chocolate 20. Six of the eight friends scored Chocolate Chip higher, so it wins 6–2. It is everyone’s second choice, and it beats every other flavor one on one.</p>
+      <p>One more chocolate fan doesn’t change the first choices enough. Vanilla still has three, and Dark Chocolate and Chocolate Fudge have two each.</p>
+    </details>
+  </section>
+  <section>
+    <h3>Can STAR miss the majority’s favorite?</h3>
+    <p>Yes. In <a href="play.html?scenario=love" target="_blank" rel="noopener">Love or hate</a>, five of nine friends love Chocolate and four can’t stand it. Everyone gives Vanilla 4 or 5 stars. Which tub would you buy?</p>
+    <details>
+      <summary>Compare the two winners</summary>
+      <p>RCV-IRV and Plurality pick Chocolate, the favorite of five. Chocolate also beats Vanilla and Mint 5–4 one on one. In STAR, Vanilla has 40 stars, Mint 29 and Chocolate 25, so Chocolate misses the runoff and Vanilla wins 9–0. One side can say that the majority should decide, and the other that nobody should be stuck with a flavor they can’t stand.</p>
+      <p>The Chocolate fans’ stars for Mint made the difference. If two of them had given Mint 0 instead of 3, Chocolate would reach the runoff and win 5–4. A method has <a href="https://masiarek.github.io/star-voting-library/07_Concepts/topics/favorite_betrayal_and_later_no_harm.html" target="_blank" rel="noopener noreferrer">later-no-harm ↗</a> if stars for a lower choice can never hurt your favorite. RCV-IRV has it and STAR doesn’t.</p>
     </details>
   </section>
   <section>

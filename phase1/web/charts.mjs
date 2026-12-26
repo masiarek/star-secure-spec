@@ -1,6 +1,6 @@
 // The Charts view. Each star total is built from one piece per ballot and each
 // runoff bar from one tile per ballot, so a learner can trace a single voter.
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=21';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=22';
 
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
 
@@ -9,7 +9,8 @@ export const voterNames = ['Abby','Ben','Cara','Dan','Ella','Finn','Gwen','Hugo'
   'Nick','Olga','Paul','Quinn','Ruth','Sam','Tess','Uma','Vic','Wes','Xena','Yuri','Zoe'];
 
 // A flavor keeps its color in every scenario. Other choices use their column.
-const flavors = {Chocolate:'chocolate',Vanilla:'vanilla',Mint:'mint',Strawberry:'strawberry',Milk:'milk',Dark:'dark'};
+const flavors = {Chocolate:'chocolate',Vanilla:'vanilla',Mint:'mint',Strawberry:'strawberry',Milk:'milk',Dark:'dark',
+  'Milk Chocolate':'milk','Dark Chocolate':'dark','Chocolate Mint':'mint'};
 export const choiceColor = (names,name) => Object.hasOwn(flavors,name) ? 'flavor-'+flavors[name] : 'choice-'+names.indexOf(name);
 
 const smallCount = 24; // Above this, single pieces are too narrow to follow.

@@ -70,6 +70,9 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 .level{background:#dfe5e7!important;border:2px solid #596975}
 .wide :is(td,th){padding-inline:.12rem!important}
 .wide thead th{font-size:.86rem!important}
+.small thead th{font-size:.74rem!important}
+.small .rename{overflow-wrap:anywhere}
+.small thead th{overflow-wrap:anywhere}
 .marks{display:flex;gap:1.4rem;margin-top:.5rem}
 .marks b{display:inline-block;min-width:1.5rem;margin-right:.25rem;padding:.02rem .3rem;border:2px solid #132f39;border-radius:.3rem;text-align:center;color:#132f39}
 .marks .level{border-color:#596975}
@@ -98,6 +101,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #report h2{color:#fff;font-size:1.75rem;text-wrap:balance}
 #report a{color:#a7e8dc;font-size:.92rem;font-weight:600;white-space:nowrap}
 #why{margin:.1rem 0 .6rem;color:#cdd5de}
+#flag{margin:0 0 .7rem;padding:.05rem 0 .05rem .6rem;border-left:3px solid #e9b949;color:#cdd5de}
 pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.855rem/1.38 ui-monospace,Menlo,Consolas,monospace}
 pre b{color:#a7e8dc}
 /* The bars and the pie are a second look at the same numbers, drawn like Report à la BV. */
@@ -161,7 +165,7 @@ dialog th{color:#132f39;font-weight:700;white-space:nowrap}
  .many .paper .tip{line-height:1.25}
  .many #glance{display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1.15fr) minmax(0,1fr);gap:.7rem 2rem}
  .many #glance>h2{margin:0}
- .many #scoring{--rest:5.7rem;align-content:start}
+ .many #scoring{--rest:5.95rem;align-content:start}
  .many #runoff{grid-column:2;grid-row:1/3}
  .many #key{grid-column:2}
 }

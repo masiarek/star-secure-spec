@@ -1,4 +1,4 @@
-import {rankedRobin, instantRunoff} from './compare.mjs?v=4';
+import {rankedRobin, instantWinner} from './compare.mjs?v=5';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -42,6 +42,22 @@ function reversal({winner,finalists,preferences,setup,scores}) {
     winner+' won the runoff '+Math.max(a,b)+' to '+Math.min(a,b)+'.';
 }
 
+// Who RCV-IRV would pick when it isn't the STAR winner, and what the ballots say about it. Only shown
+// when one choice beats every other one on one. That is the Condorcet winner, and Schulze always picks
+// it too. The words are the same whichever method picked it, so the reader can judge.
+export function irvPick({winner,setup:{candidates:names}}, ballots) {
+  const name = winner && instantWinner(names,ballots);
+  if (!name || name===winner) return null;
+  const votes = (a,b) => ballots.filter(row=>row[names.indexOf(a)]>row[names.indexOf(b)]).length;
+  const best = names.find(a=>names.every(b=>a===b || votes(a,b)>votes(b,a)));
+  if (!best) return null;
+  const rival = best===winner ? name : winner;
+  return {name,best,words:best===winner || best===name
+    ? 'Voters prefer '+best+' to '+rival+' '+votes(best,rival)+' to '+votes(rival,best)+
+      (names.length>2 ? ', and '+best+' beats every other choice one on one too.' : '.')
+    : best+' beats every other choice one on one, but neither method picks it.'};
+}
+
 // Only report a difference when the alternate count has a definite winner.
 // Score is already explained by the runoff reversal.
 function differences(report, ballots, robin) {
@@ -56,8 +72,8 @@ function differences(report, ballots, robin) {
   }
   if (first && first!==winner) lines.push('Plurality · '+first+' has the most first choices.');
   if (robin && robin!==winner) lines.push('Ranked Robin · '+robin+' wins when we compare every pair.');
-  const irv = instantRunoff(names,ballots).winner;
-  if (irv && irv!==winner) lines.push('RCV-IRV (instant runoff) · '+irv+' wins using the order of positive scores.');
+  const irv = instantWinner(names,ballots), more = irvPick(report,ballots);
+  if (irv && irv!==winner) lines.push('RCV-IRV (instant runoff) · '+irv+' wins using the order of positive scores.'+(more ? ' '+more.words : ''));
   return lines;
 }
 

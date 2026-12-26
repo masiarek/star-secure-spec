@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=21';
+import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=22';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 // "of all 12", and just "of 1" for a single ballot.
@@ -44,16 +44,13 @@ export function bvReport(id, ...ballots) {
   return 'report-bv.html#'+link;
 }
 
-// The Lab's report with a percentage beside every count. The count comes first and side notes,
+// The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
+// star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The count comes first and side notes,
 // such as other methods, come last. The screen already shows the method, the scenario, the ballots
 // and why the result reversed, so only the saved file repeats those. A tie lists the draw order.
 export function reportText(title, report, ballots, toSave = false) {
-  const {scores,counted,finalists,setup:{candidates:names}} = report, stats = runoffStats(report);
+  const {counted,finalists} = report, stats = runoffStats(report);
   const blocks = liveText(title,report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
-    if (block.startsWith('[Scoring round]') && counted) {
-      return addShares(block,names,name => share(scores[names.indexOf(name)],5*counted))
-        .replace('most stars advance.','most stars advance.\nPercent of the '+5*counted+' stars possible.');
-    }
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
       const {expressed,equal,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
       const width = Math.max(...finalists.map(name => share(votes(name),expressed).length));
@@ -73,8 +70,13 @@ export function reportText(title, report, ballots, toSave = false) {
       return block.replace(/^Equal Support  —  .*$/m,line => line+'  —  '+share(stats.equal,counted)+ofAll(counted))
         .replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
+    // On screen, a flag above the report can have the RCV-IRV line.
+    if (block.startsWith('[Different winners') && !toSave && irvPick(report,ballots)) {
+      const lines = block.split('\n').filter(line => !line.startsWith('RCV-IRV'));
+      return lines.length > 2 ? lines.join('\n') : '';
+    }
     return block;
-  });
+  }).filter(Boolean);
   const note = block => /^\[(Runoff reversal|Different winners|Ranked Robin)/.test(block);
   const [head,...rest] = blocks;
   return [...(toSave ? [head] : []),...rest.filter(block => !note(block) && (toSave || !block.startsWith('Tabulating'))),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
