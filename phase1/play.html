@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=9">
-<script type="module" src="web/play.mjs?v=15"></script>
+<link rel="stylesheet" href="web/play.css?v=10">
+<script type="module" src="web/play.mjs?v=16"></script>
 </head>
 <body>
 <header>
@@ -28,6 +28,10 @@
     <button id="previous" title="Previous scenario" aria-label="Previous scenario">←</button>
     <button id="next" title="Next scenario" aria-label="Next scenario">→</button>
     <button id="reset">↺ Reset</button>
+  </div>
+  <div class="pick" id="size" hidden>
+    <label for="choices">Choices</label>
+    <select id="choices" autocomplete="off"></select>
   </div>
   <nav>
     <button id="help">How to play</button>

@@ -2,11 +2,13 @@ import {comparisons, explainRunoff, liveText, patterns, runoffStats, stars, tabu
 import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
+import {choiceColor} from './charts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
+import {choicesFor, fewest, most, readChoices, resize} from './blank-grid.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
@@ -890,6 +892,38 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
   assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
   console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
+}
+
+// play.html · The blank grid takes two to ten choices, from the menu or from a link.
+{
+  assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,3,3]);
+  assert.deepEqual(choicesFor(3),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
+  assert.deepEqual(choicesFor(6).names,examples.six.names);
+  const everyColor = readFileSync(new URL('./play.css',import.meta.url),'utf8');
+  for (let n = fewest; n <= most; n++) {
+    const {names,lotOrder} = choicesFor(n), colors = names.map(name => choiceColor(names,name));
+    assert.equal(names.length,n);
+    assert.deepEqual([...lotOrder].sort(),[...names].sort());
+    assert.ok(new Set(colors).size === n && colors.every(color => everyColor.includes('.'+color+'{')),String(n));
+    // Add random ballot finds a clear winner at every size. The totals and the runoff agree with a count by hand.
+    const run = rows => practiceCount(count(names,rows,{rule:'STAR',lot_order:lotOrder}),rows), rows = [];
+    const isClear = scores => { const {winner,scoring_tiebreak,runoff_tiebreak} = run([...rows,scores]); return winner && !scoring_tiebreak && !runoff_tiebreak; };
+    for (let voter = 0; voter < 9; voter++) {
+      const scores = randomClearBallot(names,voter,isClear);
+      assert.ok(isClear(scores),n+' choices, voter '+voter);
+      rows.push(scores);
+      const {scores:totals,finalists,winner} = run(rows), byHand = names.map((_,i) => rows.reduce((sum,row) => sum+row[i],0));
+      assert.deepEqual(totals,byHand);
+      const [a,b] = finalists.map(name => names.indexOf(name)), votes = (x,y) => rows.filter(row => row[x] > row[y]).length;
+      assert.ok(names.every((_,i) => i === a || i === b || byHand[i] < Math.min(byHand[a],byHand[b])));
+      assert.equal(winner,names[votes(a,b) > votes(b,a) ? a : b]);
+    }
+  }
+  const start = {ballots:[[5,3,0],[null,null,4]],voters:['Abby','Ben']}, more = resize(start,5), fewer = resize(start,2);
+  assert.deepEqual([more.ballots,more.voters,more.lost],[[[5,3,0,null,null],[null,null,4,null,null]],['Abby','Ben'],false]);
+  assert.deepEqual([fewer.names,fewer.ballots,fewer.voters,fewer.lost],[['Chocolate','Vanilla'],[[5,3]],['Abby'],true]);
+  assert.deepEqual(start.ballots,[[5,3,0],[null,null,4]]);
+  console.log('Blank grid · '+fewest+' to '+most+' choices');
 }
 
 // play.html · The text gives every count with its percentage. The bars and the pie show the same counts.

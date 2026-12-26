@@ -287,7 +287,7 @@ export function nextArrival({rows,arrivals = []}, seen) {
   return arrivals[seen-rows.length] ?? null;
 }
 
-// Every ballot that scores each choice differently. The Lab takes two to five choices.
+// Every ballot that scores each choice differently. From seven choices up there are none, because only six scores exist.
 function* differentScores(choices, used = []) {
   if (used.length === choices) { yield used; return; }
   for (let score = 5; score >= 0; score--) {

@@ -2,11 +2,12 @@ import {counter} from './engine.mjs';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
-import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
+import {ballotTitle, castBallots, copyTable, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
 import {bvReport, fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=8';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
+import {choicesFor, fewest, most, readChoices, resize, usual} from './blank-grid.mjs?v=1';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -22,12 +23,14 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 
-// The Lab's scenarios, and an empty grid with level 5's flavors and their recorded draw.
-const {names:flavors} = levels.find(level => level.grid).parts[0], {lotOrder} = examples.first;
-const lessons = {...examples, blank:{title:'Blank grid · Your own group', names:flavors, lotOrder, rows:[],
+// The Lab's scenarios, and an empty grid with two to ten choices.
+const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(readChoices(location.search) ?? usual), rows:[],
   tip:'Count your own group', lesson:'Ask each person for their scores and type them in. Or paste rows from Google Sheets or Excel.'}};
 const group = (label,keys) => el('scenario').append(h('optgroup',{label},...keys.map(key => new Option(lessons[key].title,key))));
 for (const [label,keys] of Object.entries(groups)) group(label,keys);
+for (let n = fewest; n <= most; n++) el('choices').append(new Option(n));
+// From seven choices up, the ballots get the full width and the reports move below them.
+const manyChoices = 7;
 
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
@@ -41,15 +44,19 @@ function open(name) {
   // An example that left the menu still opens from a link.
   if (!el('scenario').querySelector('[value="'+key+'"]')) group('From a link',[key]);
   el('scenario').value = key;
-  const url = new URL(location.href);
-  url.search = '?scenario='+key;
-  history.replaceState(null,'',url);
+  el('size').hidden = key !== 'blank';
+  showLink();
   el('earlier').href = 'play-classic.html'+(key === 'blank' ? '' : '?scenario='+key);
   render();
 }
+function showLink() {
+  const url = new URL(location.href);
+  url.search = '?scenario='+key+(key === 'blank' && state.names.length !== usual ? '&choices='+state.names.length : '');
+  history.replaceState(null,'',url);
+}
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
 function commit(change, removed) {
-  state.past.push(structuredClone({ballots:state.ballots,voters:state.voters}));
+  state.past.push({names:state.names,...structuredClone({ballots:state.ballots,voters:state.voters})});
   if (state.past.length > 200) state.past.shift();
   message = null;
   change(state);
@@ -84,6 +91,10 @@ const grid = scoreGrid(el('grid'),{commit, tell, color:choiceColor, onPick:row =
   onRow:row => { if (picked !== null && picked !== row) { picked = row; render(); } }});
 
 function render() {
+  // The blank grid can change its choices, and Undo can change them back.
+  if (example.names !== state.names) { example = {...example,...choicesFor(state.names.length)}; showLink(); }
+  el('board').className = state.names.length < manyChoices ? '' : 'many';
+  el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
   // Friends joining in order are part of the lesson, not an edit.
   const planned = example.arrivals ? {rows:publishedBallots(example).rows.slice(0,ballots.length)} : example;
@@ -138,6 +149,7 @@ function drawGlance(report, row) {
   const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name),mark:row ? row[names.indexOf(line.name)]/longest : 0})));
   // Each side of the line says which choices it means.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
+  el('scoring').style.setProperty('--n',names.length);
   el('scoring').replaceChildren(...lines);
   if (!runoff) return el('runoff').replaceChildren();
   const {expressed,votes,equal} = runoff, parts = votes.map(line => ({...line,label:line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
@@ -208,6 +220,12 @@ el('home').onclick = event => {
 el('scenario').onchange = () => open(el('scenario').value);
 el('previous').onclick = () => move(-1);
 el('next').onclick = () => move(1);
+el('choices').onchange = () => {
+  const n = Number(el('choices').value), {lost,...next} = resize(state,n);
+  picked = null;
+  commit(now => Object.assign(now,next));
+  if (lost) tell('The grid has '+n+' choices now. Undo brings the others and their scores back.');
+};
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
@@ -244,7 +262,9 @@ else try {
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
-  open(new URLSearchParams(location.search).get('scenario'));
+  const asked = new URLSearchParams(location.search), many = readChoices(location.search);
+  open(asked.get('scenario') ?? (many && 'blank'));
+  if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
 } catch (error) {
   console.error(error);
   el('result').textContent = 'The vote counter did not load. Reload the page.';
