@@ -229,9 +229,8 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
     else if (key.toLowerCase() === 'b') onPick(at.row);
-    else if (key.toLowerCase() === 'n') nextBlank();
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1) return;
+    else if (key.length !== 1 || /[ncrf?]/i.test(key)) return; // The page's own shortcuts.
     event.preventDefault();
   });
   return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, end:() => { box.scrollTop = box.scrollHeight; }};

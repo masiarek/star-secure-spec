@@ -7,7 +7,7 @@ import {irvPick} from './tabulation.mjs?v=23';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=12';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=14';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=15';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -316,15 +316,17 @@ addEventListener('keydown',event => {
     else if (document.activeElement.matches('.cell')) document.activeElement.blur();
   }
   // The grid has already used the arrows that move between score boxes.
-  if (!state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  if (!state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey && event.key.length > 1) return;
   const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:undo,ArrowDown:forward}[event.key], {target} = event, text = el('text');
   if (by && !target.closest('input,select:not(#scenario)')) {
     event.preventDefault();
     if (!event.repeat) move(by);
   }
-  if (event.key.toLowerCase() === 'n' && !target.closest('input,select')) {
+  // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
+  const press = {n:() => grid.nextBlank(),r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
-    grid.nextBlank();
+    if (!event.repeat) press();
   }
   // Up and down keep scrolling the text report after a click in it, and the page in a window too small for the whole Lab.
   const long = box => box.scrollHeight > box.clientHeight+1, scrolls = long(document.documentElement) || target === text && long(text);

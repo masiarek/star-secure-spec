@@ -164,6 +164,8 @@ dialog ol{padding-left:1.4rem}
 dialog li{margin:.3rem 0}
 dialog th,dialog td{padding:.3rem .8rem .3rem 0;text-align:left;border-bottom:1px solid #e1e8e7;font-weight:500}
 dialog th{color:#132f39;font-weight:700;white-space:nowrap}
+dialog .part{padding-top:.8rem;color:#176452;font-size:1.15rem}
+dialog tr:first-child .part{padding-top:0}
 /* Seven or more choices. The ballots get the full width, with the reports side by side below. */
 @media (min-width:1101px) and (min-height:561px){
  .many#board{grid-template:minmax(0,.49fr) minmax(0,.51fr) / minmax(0,.8fr) minmax(0,1.2fr)}
