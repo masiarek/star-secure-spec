@@ -1,5 +1,7 @@
 // Report à la BV. This Lab counts the ballots and breaks the ties. Only the layout follows
-// BetterVoting.com: whole percentages, the winner first, and three colors that repeat.
+// BetterVoting.com, with whole percentages. BetterVoting gives its colors by
+// place. Here each choice keeps its color from the Lab, whatever its place.
+import {choiceColor} from './charts.mjs?v=3';
 import {runoffStats} from './tabulation.mjs?v=21';
 
 const percent = part => part > 0 && part < .01 ? '<1%' : Math.round(100*part)+'%';
@@ -29,13 +31,14 @@ export function bvStyle(report) {
   const {scores,winner,finalists,decidedBy,counted,setup:{candidates:names,tie_policy}} = report, total = name => scores[names.indexOf(name)];
   const draw = tie_policy?.lot_order ?? names, byStars = [...names].sort((a,b) => total(b)-total(a) || draw.indexOf(a)-draw.indexOf(b));
   const pair = [winner,finalists.find(name => name !== winner)];
-  const order = [...pair,...byStars.filter(name => !pair.includes(name))];
+  // The Scoring Round goes by stars, so a runoff that reverses it is easy to see. BetterVoting puts the winner first.
+  const order = [...total(pair[1]) > total(winner) ? [...pair].reverse() : pair,...byStars.filter(name => !pair.includes(name))];
   const {expressed,equal,rows} = runoffStats(report), most = Math.max(...scores), votes = name => rows.find(([finalist]) => finalist === name)[1];
   return {
     voters:counted, winner, tied:!!decidedBy, reversed:total(pair[1]) > total(winner),
-    scoring:order.map((name,i) => ({name,n:total(name),size:most ? total(name)/most : 0,color:i%3})),
-    pie:expressed ? pair.map((name,i) => ({name,part:votes(name)/expressed,label:Math.round(100*votes(name)/expressed)+'%',color:i})) : null,
-    equalShare:(100*equal/counted).toFixed(1)+'%',
+    scoring:order.map(name => ({name,n:total(name),size:most ? total(name)/most : 0,color:choiceColor(names,name)})),
+    pie:expressed ? pair.map(name => ({name,n:votes(name),part:votes(name)/expressed,label:Math.round(100*votes(name)/expressed)+'%',color:choiceColor(names,name)})) : null,
+    equalShare:equal+' of '+counted+(counted === 1 ? ' voter (' : ' voters (')+(100*equal/counted).toFixed(1)+'%)',
     runoff:[...pair.map(name => [name,votes(name),percent(votes(name)/counted),expressed ? percent(votes(name)/expressed) : '']),
       ['Equal Support',equal,percent(equal/counted),''],['Total',counted,'100%',expressed ? '100%' : '']]
   };

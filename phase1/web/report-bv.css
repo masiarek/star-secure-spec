@@ -1,4 +1,4 @@
-/* Laid out like a BetterVoting results page. The colors are BetterVoting's. */
+/* Laid out like a BetterVoting results page. Each choice has its color from the Lab. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:clamp(12px,min(1.1vw,1.77vh),32px)}
@@ -28,16 +28,22 @@ h2{font-size:1.35rem;margin-bottom:.6rem}
 svg{width:12.6rem;height:12.6rem}
 svg :is(path,circle){stroke:#fff;stroke-width:3}
 svg text{font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:central}
-#pie ul{padding:0;list-style:none;text-align:left;font-weight:700}
-#pie li{display:flex;align-items:center;gap:.4rem;margin-top:.2rem}
+#pie ul{padding:0;list-style:none;text-align:left}
+#pie li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.4rem;margin-top:.45rem;line-height:1.3}
+#pie span{grid-column:2}
 #pie li i{width:1rem;height:.75rem}
-.c0{background:#5ac7d6;fill:#5ac7d6}
-.c1{background:#87c76a;fill:#87c76a}
-.c2{background:#c4e44c;fill:#c4e44c}
+/* The same colors as play.css. A seventh choice and later ones are gray. */
+[class*=choice-]{color:#50616b}
+.choice-0{color:#08776b}.choice-1{color:#534cba}.choice-2{color:#ac5611}.choice-3{color:#a03269}.choice-4{color:#384f85}.choice-5{color:#c2410c}
+.flavor-chocolate{color:#7a4527}.flavor-vanilla{color:#8c6400}.flavor-mint{color:#0b7a57}.flavor-milk{color:#a4511f}.flavor-strawberry{color:#b3205a}.flavor-dark{color:#432719}
+#bars i,#pie li i{background:currentColor}
+svg :is(path,circle){fill:currentColor}
+#bars i,svg text{-webkit-text-fill-color:#fff;fill:#fff}
 #left-out{margin-top:.35rem;font-size:.85rem;line-height:1.3}
 #left-out:empty{display:none}
 #equal{font-style:italic;font-size:.9rem;margin-top:.6rem}
 #reversed{margin-top:.8rem;padding:.7rem 1rem;border-radius:.3rem;box-shadow:0 .1rem .5rem #0004;text-align:left;font-size:.92rem}
+.card:has(#reversed:not([hidden])) svg{width:9.4rem;height:9.4rem}
 #reversed h3{font-size:1rem;padding-bottom:.35rem;margin-bottom:.35rem;border-bottom:1px solid #999}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{border:1px solid #000;padding:.12rem .4rem}

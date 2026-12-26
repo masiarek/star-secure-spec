@@ -965,17 +965,29 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(fullLink(scenario.title,names,lotOrder,rows).split('#')[1]+'&bv=8wbwxg',link.split('#')[1]);
     assert.equal(winner[0],report.winner,key);
     assert.deepEqual([winner[0],other[0]].sort(),[...report.finalists].sort(),key);
-    assert.deepEqual(view.scoring.slice(0,2).map(({name}) => name),[winner[0],other[0]],key);
+    // The finalists come first, and the one with more stars leads, even if the runoff reverses it.
+    assert.deepEqual(view.scoring.slice(0,2).map(({name}) => name).sort(),[...report.finalists].sort(),key);
+    assert.ok(view.scoring[0].n >= view.scoring[1].n,key);
     assert.deepEqual(view.scoring.map(({name}) => name).sort(),[...names].sort(),key);
     for (const {name,n} of view.scoring) assert.equal(n,rows.reduce((sum,row) => sum+row[names.indexOf(name)],0),key);
     assert.equal(winner[1]+other[1]+equal[1],all[1],key);
     assert.equal(all[1],rows.length,key);
   }
+  assert.deepEqual(bvStyle(record(examples.surprise)).scoring.map(({name}) => name),['Chocolate','Vanilla','Mint']);
+  assert.equal(bvStyle(record(examples.surprise)).pie[0].name,'Vanilla');
   // The same numbers as https://bettervoting.com/8wbwxg/results.
   const six = bvStyle(record(examples.six));
   assert.deepEqual(six.scoring.map(({name,n}) => name+' '+n),['Vanilla 24','Chocolate 19','Strawberry 14','Coffee 12','Mint 11','Peach 10']);
   assert.deepEqual(six.runoff,[['Vanilla',4,'57%','67%'],['Chocolate',2,'29%','33%'],['Equal Support',1,'14%',''],['Total',7,'100%','100%']]);
-  assert.equal(six.equalShare,'14.3%');
+  assert.equal(six.equalShare,'1 of 7 voters (14.3%)');
+  assert.deepEqual(six.pie.map(({name,n,label}) => name+' '+n+' '+label),['Vanilla 4 67%','Chocolate 2 33%']);
+  // A flavor has one color, on this page and in the Lab, wherever it finishes.
+  assert.deepEqual(six.pie.map(({color}) => color),['flavor-vanilla','flavor-chocolate']);
+  {
+    const colors = file => [...readFileSync(new URL(file,import.meta.url),'utf8').matchAll(/\.((?:flavor|choice)-\w+)\{color:(#\w+)\}/g)].map(match => match.slice(1).join(' ')).sort();
+    assert.ok(colors('./play.css').length > 9);
+    assert.deepEqual(colors('./report-bv.css'),colors('./play.css'));
+  }
   // The Lab's own rules. Every ballot counts, and three tied choices are compared head to head.
   // BetterVoting leaves out a ballot of equal scores and would send A and B to this runoff, so B would win.
   const three = {names:['A','B','C','D'],lotOrder:['D','B','A','C'],rows:[[0,1,3,3],[5,2,2,0],[1,3,4,1],[5,5,2,2]]}, tied = record(three);
@@ -988,7 +1000,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   // The same numbers as a BetterVoting draft with these two ballots, 43w89p, read on 2026-12-26.
   const two = bvStyle(record(examples.first,[[5,2,0],[5,2,1]]));
   assert.deepEqual(two.runoff,[['Chocolate',2,'100%','100%'],['Vanilla',0,'0%','0%'],['Equal Support',0,'0%',''],['Total',2,'100%','100%']]);
-  assert.deepEqual([two.equalShare,...two.pie.map(({label}) => label)],['0.0%','100%','0%']);
+  assert.deepEqual([two.equalShare,...two.pie.map(({label}) => label)],['0 of 2 voters (0.0%)','100%','0%']);
   // Choices that tie below the finalists follow the draw order, as in https://bettervoting.com/rkgtpk/results.
   const below = {names:['A','B','C','D'],lotOrder:['D','B','A','C'],rows:[[5,4,1,1],[4,5,1,1],[5,3,0,0]]};
   assert.deepEqual(bvStyle(record(below)).scoring.map(({name}) => name),['A','B','D','C']);

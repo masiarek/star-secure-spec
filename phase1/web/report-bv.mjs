@@ -2,7 +2,7 @@ import {counter} from './engine.mjs';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {tiebreakNote} from './glance.mjs?v=7';
 import {why} from './levels.mjs?v=12';
-import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=2';
+import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=3';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -14,6 +14,7 @@ function h(tag, props = {}, ...children) {
 const table = (heads, rows, kind) => h('table',{class:kind},h('thead',{},h('tr',{},heads.map(head => h('th',{scope:'col'},head)))),
   h('tbody',{},rows.map(([name,...cells]) => h('tr',{},h('th',{scope:'row'},name),cells.map(cell => h('td',{},String(cell)))))));
 
+// BetterVoting's chart has only percentages. The key gives the votes too.
 // The winner's part starts at the top and goes left, as on BetterVoting.
 function pie(parts) {
   const at = (turn,r) => [110-r*Math.sin(2*Math.PI*turn),110-r*Math.cos(2*Math.PI*turn)].map(v => v.toFixed(2)).join(' ');
@@ -31,8 +32,8 @@ function pie(parts) {
   // A finalist with no votes has no slice. BetterVoting writes its 0% on the other finalist's color, which misleads.
   const shown = parts.filter(({part}) => part).map(slice => ({...slice,from,to:from += slice.part}));
   for (const {part,from,to,color} of shown) {
-    if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:'c'+color});
-    else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:'c'+color});
+    if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:color});
+    else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:color});
   }
   for (const {part,from,label} of shown) {
     const [x,y] = part === 1 ? [110,110] : at(from+part/2,68).split(' ');
@@ -64,15 +65,15 @@ function render() {
   el('broken').textContent = view.tied ? why(report) : '';
   el('voters').textContent = view.voters+(view.voters === 1 ? ' voter' : ' voters');
   el('bars').replaceChildren(...view.scoring.map(({name,n,size,color}) => {
-    const bar = h('i',{class:'c'+color}), number = h('span',{},String(n));
+    const bar = h('i',{class:color}), number = h('span',{},String(n));
     bar.style.width = (size*100).toFixed(3)+'%';
     // A short bar has no room for its number.
     if (size >= .3) bar.append(number);
     return h('div',{},h('strong',{},name),h('p',{},bar,size >= .3 ? '' : number));
   }));
   el('advance').textContent = tiebreakNote(report);
-  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,color},i) => h('li',{},h('i',{class:'c'+color}),(i ? '' : '⭐ ')+name)))] : []);
-  el('equal').textContent = view.equalShare+' of voters gave equal support to the two finalists.';
+  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,n,label,color},i) => h('li',{},h('i',{class:color}),h('strong',{},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))))] : []);
+  el('equal').textContent = view.equalShare+' gave equal support to the two finalists.';
   el('reversed').hidden = !view.reversed;
   if (view.reversed) el('reason').textContent = why(report);
   el('scores').replaceChildren(table(['Candidate','Score'],view.scoring.map(({name,n}) => [name,n]),'scores'));
