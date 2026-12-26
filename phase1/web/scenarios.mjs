@@ -77,7 +77,7 @@ export const examples = {
     add: [0,0,5]
   },
   guess: {
-    title: 'Guess the winner · One ballot at a time',
+    title: 'Guess the winner · Six ballots',
     betterVotingId: 'y2qtch',
     lotOrder: ['Vanilla','Mint','Chocolate'],
     libraryCase: 'bv2381_y2qtch_lab_guess_the_winner',
