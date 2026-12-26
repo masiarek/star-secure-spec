@@ -39,7 +39,7 @@ let tally, key, example, state, close = '', picked = null, message = null;
 function open(name) {
   key = Object.hasOwn(lessons,name) ? name : 'one';
   example = lessons[key];
-  if (!tables.has(key)) tables.set(key,{names:example.names,...fresh(),past:[]});
+  if (!tables.has(key)) tables.set(key,{names:example.names,...fresh(),past:[],undone:[]});
   state = tables.get(key);
   picked = message = null;
   // An example that left the menu still opens from a link.
@@ -61,19 +61,34 @@ function showLink() {
   try { history.replaceState(null,'',url); } catch { later = setTimeout(showLink,3000); }
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
+const saved = () => ({names:state.names,...structuredClone({ballots:state.ballots,voters:state.voters})});
 function commit(change, removed) {
-  state.past.push({names:state.names,...structuredClone({ballots:state.ballots,voters:state.voters})});
+  state.past.push(saved());
   if (state.past.length > 200) state.past.shift();
+  state.undone = [];
   message = null;
   change(state);
   if (removed !== undefined && picked !== null) picked = picked === removed ? null : picked-(picked > removed);
   render();
 }
-function undo() {
-  if (!state.past.length) return;
-  Object.assign(state,state.past.pop());
-  picked = message = null;
+// Undo and redo take a state from one list and leave the present one in the other.
+function step(from, to, text) {
+  if (!from.length) return false;
+  to.push(saved());
+  Object.assign(state,from.pop());
+  picked = null;
+  message = text ? {text} : null;
   render();
+  return true;
+}
+const undo = () => step(state.past,state.undone,'Undone. The down arrow brings it back.');
+const redo = () => step(state.undone,state.past);
+// With nothing to bring back, the down arrow adds the yellow box's next ballot.
+function forward() {
+  const add = document.querySelector('#try.adds:enabled');
+  if (redo()) return true;
+  add?.click();
+  return !!add;
 }
 
 function count(ballots) {
@@ -201,9 +216,9 @@ function lesson(report, ballots) {
   const {rows,arrivals,add,next,more} = example, friend = nextArrival({rows,arrivals},state.voters.length);
   const join = scores => commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
   const full = state.ballots.length >= maxBallots;
-  const action = friend ? h('button',{id:'try',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
+  const action = friend ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
     : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
-    : add ? h('button',{id:'try',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
+    : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
   return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
     stack(1,(props,text) => h('p',props,text,' ',more ? h('a',{href:library+more[1],target:'_blank',rel:'noopener noreferrer'},more[0]) : null)));
 }
@@ -295,16 +310,21 @@ addEventListener('resize',() => {
 });
 addEventListener('keydown',event => {
   if (document.querySelector('dialog[open]')) return;
-  if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') { event.preventDefault(); undo(); }
+  if (state && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z') { event.preventDefault(); (event.shiftKey ? redo : undo)(); }
   if (event.key === 'Escape') {
     if (picked !== null) { picked = null; render(); }
     else if (document.activeElement.matches('.cell')) document.activeElement.blur();
   }
   // The grid has already used the arrows that move between score boxes.
-  const by = {ArrowLeft:-1,ArrowRight:1}[event.key];
-  if (!by || !state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.target.closest('input,select:not(#scenario)')) return;
-  event.preventDefault();
-  if (!event.repeat) move(by);
+  if (!state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:undo,ArrowDown:forward}[event.key], {target} = event, text = el('text');
+  if (by && !target.closest('input,select:not(#scenario)')) {
+    event.preventDefault();
+    if (!event.repeat) move(by);
+  }
+  // Up and down keep scrolling the text report after a click in it, and the page in a window too small for the whole Lab.
+  const long = box => box.scrollHeight > box.clientHeight+1, scrolls = long(document.documentElement) || target === text && long(text);
+  if (back && !event.repeat && !scrolls && !target.closest('input,select,#more') && back()) event.preventDefault();
 });
 // A table with its own heading row names the choices of an empty grid.
 function pasteTable(text) {
