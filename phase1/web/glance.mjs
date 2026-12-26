@@ -20,6 +20,15 @@ function addShares(block, names, shareOf) {
   return lines.join('\n');
 }
 
+// The Library's report page counts the ballots in this link again and shows every number.
+// They follow the #, so they stay in the browser.
+export function fullReport(title, names, lotOrder, ballots) {
+  const link = new URLSearchParams({title,rows:ballots.map(row => row.join('')).join('.')});
+  for (const name of names) link.append('choice',name);
+  if (lotOrder) link.set('draw',lotOrder.map(name => names.indexOf(name)).join('.'));
+  return 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/report_styles.html#'+link;
+}
+
 // The Lab's report with a percentage beside every count. The count comes first and side notes,
 // such as other methods, come last. The screen already shows the method, the scenario, the ballots
 // and why the result reversed, so only the saved file repeats those. A tie lists the draw order.

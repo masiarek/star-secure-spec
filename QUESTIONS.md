@@ -91,7 +91,7 @@ Keep UNRESOLVED_TIE only for a tie that the protocol's own evidence cannot settl
 
 **The gap.** Equal Vote's rule breaks a scoring-round tie by comparing the tied candidates head to head and "eliminating the candidate(s) who lost the most match-ups".
 The [Library's ladder](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html#the-ladder-both-rounds) adds "repeat as needed".
-The Library's LH engine counts matchups won once among the tied group, then goes to five-star ratings.
+Until 2026-12-25 the Library's LH engine counted matchups won once among the tied group, then went to five-star ratings.
 The readings can elect different winners.
 
 **Example.** Six synthetic ballots score A, B, C, D and E.
@@ -113,8 +113,8 @@ Repeated, D and E go out, B beats C, and then B beats A 3–2.
 
 | Reading | Finalists | Winner |
 |---|---|---|
-| Count matchups won once (LH engine) | A and C | A |
-| Eliminate, then compare the rest again (Phase 1) | A and B | B |
+| Count matchups won once (LH engine before 2026-12-25) | A and C | A |
+| Eliminate, then compare the rest again (Phase 1, and the LH engine now) | A and B | B |
 
 A drawn matchup opens the same gap with three candidates tied for the last finalist spot.
 If X beats Y, Y beats Z and X draws with Z, X and Y each win one matchup, but only X lost none.
@@ -129,7 +129,8 @@ The [Phase 1 counter](phase1/README.md#how-the-lab-breaks-ties) and verifier app
 
 **Still open.** Whether the governing protocol for a real contest adopts this reading (see the proposal above).
 Whether the ladder should restart at head-to-head after five-star ratings narrow the group.
-The Library's LH engine and BetterVoting still differ, so a case that turns on this step is specific to Phase 1.
+The Library's LH engine [adopted the same rule](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/matchups_won_vs_preference_votes.html#matchups-lost-and-repeat) on 2026-12-25, and 12,000 random small elections now give the same finalists and winner in both.
+BetterVoting still skips this step when more than two are tied, so a case that turns on it can end differently there.
 
 <a id="ballot-order-draw"></a>
 ### Can one draw decide both ballot order and a tie?

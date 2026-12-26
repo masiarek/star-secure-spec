@@ -4,7 +4,7 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=2';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=8';
 import {earlierLab} from './earlier.mjs?v=1';
-import {glance, headline, ofAll, reportText} from './glance.mjs?v=3';
+import {fullReport, glance, headline, ofAll, reportText} from './glance.mjs?v=4';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=4';
 
 const el = id => document.getElementById(id);
@@ -102,6 +102,8 @@ function render() {
   el('text').replaceChildren(...reportText(title,report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
   el('save').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(reportText(title,report,ballots,true));
   el('save').download = 'star-'+key+'.txt';
+  el('full').hidden = !ballots.length;
+  el('full').href = fullReport(title,names,example.lotOrder,ballots);
   // The public reports describe the starting ballots, so they go away after an edit.
   const same = key !== 'blank' && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
   el('original').hidden = !same;
