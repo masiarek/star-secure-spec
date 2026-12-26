@@ -1,13 +1,13 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=29';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=6';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=18';
-import {irvPick} from './tabulation.mjs?v=23';
+import {choiceColor} from './charts.mjs?v=7';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=19';
+import {irvPick} from './tabulation.mjs?v=24';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=12';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=15';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=13';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=16';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -227,7 +227,9 @@ function lesson(report, ballots) {
 function other(method) {
   const target = new URL(el('method').querySelector('[value="'+method+'"]').dataset.url);
   const twins = {plurality:!!example.plurality,bloc:['first','chocolate'].includes(key),robin:['chocolate','pets'].includes(key),range:['lunch','dessert'].includes(key)};
-  if (twins[method]) target.searchParams.set('scenario',key);
+  // The other single-winner Labs call the five friends of Runoff surprise friends.
+  if (key === 'surprise' && method !== 'bloc') target.searchParams.set('scenario','friends');
+  else if (twins[method]) target.searchParams.set('scenario',key);
   return target.href;
 }
 el('method').onchange = () => {

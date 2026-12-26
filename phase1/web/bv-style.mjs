@@ -1,8 +1,8 @@
 // Report à la BV. This Lab counts the ballots and breaks the ties. Only the layout follows
 // BetterVoting.com, with whole percentages. BetterVoting gives its colors by
 // place. Here each choice keeps its color from the Lab, whatever its place.
-import {choiceColor} from './charts.mjs?v=6';
-import {runoffStats} from './tabulation.mjs?v=23';
+import {choiceColor} from './charts.mjs?v=7';
+import {runoffStats} from './tabulation.mjs?v=24';
 
 const percent = part => part > 0 && part < .01 ? '<1%' : Math.round(100*part)+'%';
 

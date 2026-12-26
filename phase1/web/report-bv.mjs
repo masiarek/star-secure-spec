@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {tiebreakNote} from './glance.mjs?v=12';
-import {why} from './levels.mjs?v=18';
+import {tiebreakNote} from './glance.mjs?v=13';
+import {why} from './levels.mjs?v=19';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
-import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=6';
+import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=7';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
