@@ -7,7 +7,7 @@
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
 <link rel="stylesheet" href="web/play.css?v=13">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/play.mjs?v=23"></script>
+<script type="module" src="web/play.mjs?v=24"></script>
 </head>
 <body>
 <header>
@@ -26,8 +26,8 @@
   <div class="pick">
     <label for="scenario">Scenario</label>
     <select id="scenario" autocomplete="off"></select>
-    <button id="previous" title="Previous scenario" aria-label="Previous scenario">←</button>
-    <button id="next" title="Next scenario" aria-label="Next scenario">→</button>
+    <button id="previous" title="Previous scenario (left arrow key)" aria-label="Previous scenario" aria-keyshortcuts="ArrowLeft">←</button>
+    <button id="next" title="Next scenario (right arrow key)" aria-label="Next scenario" aria-keyshortcuts="ArrowRight">→</button>
     <button id="reset">↺ Reset</button>
   </div>
   <div class="pick" id="size" hidden>
@@ -109,6 +109,7 @@
   </ol>
   <p>If there’s a tie, the text report lists each step that breaks it. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Read the tie rules ↗</a></p>
   <table>
+    <tr><th>← and →</th><td>Previous or next scenario. In the scores, they move between boxes, and Esc gets you out</td></tr>
     <tr><th>0 to 5</th><td>Score this box and move to the next one</td></tr>
     <tr><th>Tab, arrows, Enter</th><td>Move between boxes. Enter goes to the next voter</td></tr>
     <tr><th>Delete</th><td>Clear a score. A row with no scores isn’t counted</td></tr>

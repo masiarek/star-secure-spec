@@ -268,7 +268,15 @@ addEventListener('resize',() => {
 addEventListener('keydown',event => {
   if (document.querySelector('dialog[open]')) return;
   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') { event.preventDefault(); undo(); }
-  if (event.key === 'Escape' && picked !== null) { picked = null; render(); }
+  if (event.key === 'Escape') {
+    if (picked !== null) { picked = null; render(); }
+    else if (document.activeElement.matches('.cell')) document.activeElement.blur();
+  }
+  // The grid has already used the arrows that move between score boxes.
+  const by = {ArrowLeft:-1,ArrowRight:1}[event.key];
+  if (!by || !state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.target.closest('input,select:not(#scenario)')) return;
+  event.preventDefault();
+  if (!event.repeat) move(by);
 });
 // A table with its own heading row names the choices of an empty grid.
 function pasteTable(text) {
