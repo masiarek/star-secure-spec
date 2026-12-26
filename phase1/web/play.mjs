@@ -4,7 +4,7 @@ import {practiceCount} from './tiebreaks.mjs?v=3';
 import {choiceColor} from './charts.mjs?v=2';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=7';
 import {earlierLab} from './earlier.mjs?v=1';
-import {glance, headline, reportText} from './glance.mjs?v=1';
+import {glance, headline, ofAll, reportText} from './glance.mjs?v=2';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -142,10 +142,10 @@ function drawGlance(report, row) {
   const vote = row && runoffVote(report,row), {expressed,votes,equal,majority} = runoff;
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
     ...votes.map(line => bar({...line,half:!!expressed,mark:vote === line.name ? 1/expressed : 0,
-      caption:plural(line.n,'vote')+(line.share ? ' · '+line.share : ''),note:line.all && line.all+' of all '+plural(report.counted,'ballot')})),
-    equal ? h('p',{class:'equal-line'},h('strong',{},'Equal Support'),h('span',{},plural(equal.n,'ballot')+' · '+equal.share+' of all '+report.counted)) : null,
+      caption:plural(line.n,'vote')+(line.share ? ' · '+line.share : ''),note:line.all && line.all+ofAll(report.counted)+(report.counted === 1 ? ' ballot' : ' ballots')})),
+    equal ? h('p',{class:'equal-line'},h('strong',{},'Equal Support'),h('span',{},plural(equal.n,'ballot')+' · '+equal.share+ofAll(report.counted))) : null,
     h('p',{class:'tip'},expressed ? 'Percent of the '+plural(expressed,'ballot')+' with a preference. The dashed line is half. '+plural(majority,'vote')+(majority === 1 ? ' is' : ' are')+' more than half.'
-      : 'Nobody prefers one finalist, so there are no percentages.')].filter(Boolean));
+      : 'Every ballot shows Equal Support, so neither finalist gets a vote.')].filter(Boolean));
 }
 const nameAt = row => state.voters[row] ?? nextVoter(state.voters);
 

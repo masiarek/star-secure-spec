@@ -889,7 +889,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   const even = [[5,5,0],[3,3,1]], level = record(examples.first,even);
   assert.equal(glance(level).runoff.votes[0].share,null);
   assert.equal(glance(level).runoff.equal.share,'100%');
-  assert.ok(!/NaN|null/.test(reportText('Even',level,even)));
+  const evenText = reportText('Even',level,even);
+  assert.ok(!/NaN|null|unavailable/.test(evenText));
+  assert.match(evenText,/^Equal Support  —  +2  —  100% of all 2$/m);
+  assert.match(reportText('One',record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1  —  100% of 1$/m);
   console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
 }
 

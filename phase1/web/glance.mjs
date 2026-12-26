@@ -2,6 +2,8 @@
 import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=20';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
+// "of all 12", and just "of 1" for a single ballot.
+export const ofAll = n => ' of '+(n === 1 ? '' : 'all ')+n;
 
 export function headline(report) {
   const {winner,decidedBy,preferences,counted} = report;
@@ -33,7 +35,12 @@ export function reportText(title, report, ballots, toSave = false) {
       return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name =>
         share(stats.rows.find(([finalist]) => finalist === name)[1],stats.expressed))
         .replace('it rated higher.','it rated higher.\nPercent of the '+stats.expressed+(stats.expressed === 1 ? ' ballot' : ' ballots')+' with a preference.')
-        .replace(/^Equal Support  —  .*$/m,line => stats.equal ? line+'  —  '+share(stats.equal,counted)+' of all '+counted : line);
+        .replace(/^Equal Support  —  .*$/m,line => stats.equal ? line+'  —  '+share(stats.equal,counted)+ofAll(counted) : line);
+    }
+    // Every ballot shows Equal Support, so only that line has a percentage.
+    if (block.startsWith('[Automatic runoff]') && stats?.equal) {
+      return block.replace(/^Equal Support  —  .*$/m,line => line+'  —  '+share(stats.equal,counted)+ofAll(counted))
+        .replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
     return block;
   });
