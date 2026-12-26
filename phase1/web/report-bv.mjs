@@ -54,8 +54,10 @@ try {
   tally = await counter(await response.arrayBuffer());
   render();
   addEventListener('hashchange',render);
+  window.started = true;
 } catch (error) {
   console.error(error);
+  window.startAgain?.();
   el('empty').hidden = false;
   el('empty').textContent = 'The vote counter did not load. Reload the page.';
 }

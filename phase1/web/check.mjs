@@ -1158,5 +1158,12 @@ assert.deepEqual(overlap.winners,[0,1]);
     ['?scenario=surprise&report=steps','#balance'],['?scenario=lunch&example=tie',''],['?guide=scenarios',''],['?report=advanced',''],['?ballots=mine','#tie-settings']]) {
     assert.equal(earlierLab(search,hash,false),'play-classic.html'+search+hash);
   }
+  // After an update, a saved copy of a page can meet the new scripts. Every page then reloads itself once.
+  for (const file of ['play','levels','play-classic','report-bv']) {
+    const html = readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8'), script = html.match(/<script type="module" src="(web\/[\w-]+\.mjs)/)[1];
+    assert.ok(html.indexOf('web/fresh.js') > 0 && html.indexOf('web/fresh.js') < html.indexOf(script),file);
+    const start = readFileSync(new URL('../'+script,import.meta.url),'utf8');
+    assert.ok(start.includes('window.started = true;') && start.includes('window.startAgain?.()'),file);
+  }
   for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }

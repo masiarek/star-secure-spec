@@ -297,7 +297,8 @@ else try {
   const asked = new URLSearchParams(location.search), many = readChoices(location.search);
   open(asked.get('scenario') ?? (many && 'blank'));
   if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
+  window.started = true;
 } catch (error) {
   console.error(error);
-  el('result').textContent = 'The vote counter did not load. Reload the page.';
+  if (!window.startAgain?.()) el('result').textContent = 'The Lab did not start. Reload the page.';
 }

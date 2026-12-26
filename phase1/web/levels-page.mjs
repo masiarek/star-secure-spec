@@ -708,7 +708,8 @@ try {
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
   go(readPlace(location.search),{push:false});
+  window.started = true;
 } catch (error) {
   console.error(error);
-  el('stage').replaceChildren(h('p',{class:'ask'},'The vote counter did not load. Reload the page, or ',h('a',{href:'play.html'},'open the STAR Voting Lab'),'.'));
+  if (!window.startAgain?.()) el('stage').replaceChildren(h('p',{class:'ask'},'The vote counter did not load. Reload the page, or ',h('a',{href:'play.html'},'open the STAR Voting Lab'),'.'));
 }

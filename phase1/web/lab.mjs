@@ -611,7 +611,8 @@ try {
       location.hash = 'compare';
     }
   }
+  window.started = true;
 } catch (err) {
   console.error(err);
-  el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
+  if (!window.startAgain?.()) el('loading').textContent = 'Could not load the counter. Open this page over HTTP or HTTPS in a browser with WebAssembly enabled, then reload.';
 }
