@@ -28,15 +28,14 @@ function pie(parts) {
   svg.setAttribute('role','img');
   svg.setAttribute('aria-label',parts.map(({name,label}) => name+' '+label).join(', '));
   let from = 0;
-  const shown = parts.map(slice => ({...slice,from,to:from += slice.part}));
-  for (const {part,from,to,color} of shown.filter(({part}) => part)) {
+  // A finalist with no votes has no slice. BetterVoting writes its 0% on the other finalist's color, which misleads.
+  const shown = parts.filter(({part}) => part).map(slice => ({...slice,from,to:from += slice.part}));
+  for (const {part,from,to,color} of shown) {
     if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:'c'+color});
     else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:'c'+color});
   }
-  // A finalist with no votes has no slice, only a line at the top and its 0%.
-  if (shown.some(({part}) => part === 1)) draw('path',{d:'M110 110V10'});
   for (const {part,from,label} of shown) {
-    const [x,y] = at(from+part/2,68).split(' ');
+    const [x,y] = part === 1 ? [110,110] : at(from+part/2,68).split(' ');
     draw('text',{x,y},label);
   }
   return svg;
@@ -72,7 +71,7 @@ function render() {
     return h('div',{},h('strong',{},name),h('p',{},bar,size >= .3 ? '' : number));
   }));
   el('advance').textContent = tiebreakNote(report);
-  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,color},i) => h('li',{},h('i',{class:'c'+color}),(i ? '' : '⭐ ')+name)).reverse())] : []);
+  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,color},i) => h('li',{},h('i',{class:'c'+color}),(i ? '' : '⭐ ')+name)))] : []);
   el('equal').textContent = view.equalShare+' of voters gave equal support to the two finalists.';
   el('reversed').hidden = !view.reversed;
   if (view.reversed) el('reason').textContent = why(report);
