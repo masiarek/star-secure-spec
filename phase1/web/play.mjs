@@ -1,11 +1,11 @@
 import {counter} from './engine.mjs';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=23';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
-import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=11';
+import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
 import {fullReport, glance, headline, ofAll, reportText} from './glance.mjs?v=5';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=5';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';

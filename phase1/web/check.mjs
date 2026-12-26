@@ -332,7 +332,7 @@ assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
 assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
   Object.values(examples).filter(item => closedResults(item.betterVotingId) && !item.arrivals).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
-assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-4);
+assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-3);
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
@@ -359,7 +359,7 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
     assert.deepEqual([more.winner,more.scores,more.preferences],['Vanilla',[31,34,17],[5,5,0]]);
   } else if (key === 'six') {
     // Four favorites miss the runoff. Three of those ballots vote for Vanilla and one shows equal support.
-    assert.deepEqual([libraryCase,libraryPath,betterVotingId],[undefined,undefined,undefined]);
+    assert.equal(libraryCase,'bv2378_'+betterVotingId+'_lab_six_flavors');
     const {scores,finalists,preferences,winner} = demo(key);
     assert.deepEqual([scores,finalists,preferences,winner],[[19,24,11,14,12,10],['Vanilla','Chocolate'],[4,2,1],'Vanilla']);
     const out = rows.filter(row => row.indexOf(Math.max(...row)) > 1);

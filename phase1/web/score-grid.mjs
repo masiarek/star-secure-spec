@@ -1,5 +1,5 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
-import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=11';
+import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=12';
 
 export const maxBallots = 100;
 const node = (tag,props = {},...children) => {

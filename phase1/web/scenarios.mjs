@@ -2,7 +2,7 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -101,10 +101,11 @@ export const examples = {
     lesson: 'Chocolate is the favorite of four friends, Mint of three and Vanilla of two. Mint misses the runoff. Who gets the votes of Ella, Finn and Gwen? Then add one more Chocolate fan. Is that enough for Chocolate?',
     add: [5,3,0]
   },
-  // Not on BetterVoting yet, so the page has no public results to link to.
   six: {
     title: 'Six flavors · More choices',
-    lotOrder: ['Peach','Mint','Chocolate','Coffee','Strawberry','Vanilla'],
+    betterVotingId: '8wbwxg',
+    lotOrder: ['Peach','Chocolate','Coffee','Mint','Vanilla','Strawberry'],
+    libraryCase: 'bv2378_8wbwxg_lab_six_flavors',
     objective: 'See that a ballot still counts when its favorite is out.',
     names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach'],
     rows: [[5,2,0,1,3,0],[1,4,5,0,2,3],[3,3,0,5,1,2],[2,3,0,1,5,0],[1,4,2,3,0,5],[5,3,1,4,0,0],[2,5,3,0,1,0]],
