@@ -51,6 +51,8 @@ The Lab puts the ballots, the text report and a few bars side by side. It should
 | The keyboard is enough | Open the [blank grid](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=blank). Enter three voters, fix a score and undo it without the mouse. |
 | Someone new can say why the winner won | Show [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise) and ask, “Chocolate has the most stars. Why does Vanilla win?” |
 
+**Report à la BV** sits above the bars. It shows the ballots on the screen the way a BetterVoting results page would, with its bars, pie and two tables. The Lab still counts the ballots and breaks the ties, so a tie can end differently on BetterVoting. [See where the two can differ](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html).
+
 **The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Compare voting methods** and **More → Change the tie rules** open the earlier Lab in a new tab with the ballots you have on screen.
 
 ### Check a practice file

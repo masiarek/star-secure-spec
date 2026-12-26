@@ -4,7 +4,7 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
-import {fullReport, glance, headline, ofAll, reportText} from './glance.mjs?v=5';
+import {bvReport, fullReport, glance, headline, ofAll, reportText, tiebreakNote} from './glance.mjs?v=6';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
 
 const el = id => document.getElementById(id);
@@ -90,11 +90,8 @@ function render() {
   const title = original || key === 'blank' ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
   const votes = [];
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
-  const finalists = ballots.length ? report.finalists : null, total = name => report.scores[names.indexOf(name)];
-  // Two equal totals with only one in color look like a mistake, so say why.
-  const lucky = (finalists ?? []).filter(name => names.some(other => !finalists.includes(other) && total(other) === total(name)));
-  close = lucky.length ? lucky.join(' and ')+(lucky.length === 1 ? ' advances' : ' advance')+' on a tiebreak.' : '';
-  grid.draw(state,votes,picked,report.scores,finalists);
+  close = tiebreakNote(report);
+  grid.draw(state,votes,picked,report.scores,ballots.length ? report.finalists : null);
   el('count').textContent = ballots.length;
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
@@ -115,6 +112,8 @@ function render() {
   el('bettervoting').hidden = !results;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
+  el('bv-style').hidden = !ballots.length;
+  el('bv-style').href = bvReport(results && example.betterVotingId,title,names,example.lotOrder,ballots);
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
   if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
@@ -138,7 +137,7 @@ function drawGlance(report, row) {
   el('key').hidden = !row;
   if (row) el('key').textContent = 'The yellow outline marks '+(nameAt(picked))+'’s stars'+(view.runoff && runoffVote(report,row) !== 'Equal Support' ? ' and runoff vote.' : '.');
   if (!view) {
-    el('scoring').replaceChildren(h('h2',{},'Scoring round'),h('p',{class:'tip'},'The bars appear with the first score.'));
+    el('scoring').replaceChildren(h('p',{class:'tip'},'The bars appear with the first score.'));
     return el('runoff').replaceChildren();
   }
   const {scoring,runoff} = view, stars = view.scoring[0].most, cut = scoring.findIndex(({out}) => out);
@@ -146,7 +145,7 @@ function drawGlance(report, row) {
   // The words stay above the line. Below it, they read like a heading for the choices that are out.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'));
   // Sometimes they do add up to 100%, as with 5, 0 and 0.
-  el('scoring').replaceChildren(h('h2',{},'Scoring round'),...lines,
+  el('scoring').replaceChildren(...lines,
     h('p',{class:'tip'},'Percent of the '+plural(stars,'star')+' each choice could get. These don’t have to add up to 100%.'));
   if (!runoff) return el('runoff').replaceChildren();
   const vote = row && runoffVote(report,row), {expressed,votes,equal,majority} = runoff;

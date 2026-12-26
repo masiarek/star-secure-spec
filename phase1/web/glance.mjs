@@ -20,13 +20,28 @@ function addShares(block, names, shareOf) {
   return lines.join('\n');
 }
 
-// The Library's report page counts the ballots in this link again and shows every number.
-// They follow the #, so they stay in the browser.
-export function fullReport(title, names, lotOrder, ballots) {
+// Two equal totals with only one of them in the runoff look like a mistake, so say why.
+export function tiebreakNote({counted,finalists,scores,setup:{candidates:names}}) {
+  if (!counted || !finalists) return '';
+  const total = name => scores[names.indexOf(name)];
+  const lucky = finalists.filter(name => names.some(other => !finalists.includes(other) && total(other) === total(name)));
+  return lucky.length ? lucky.join(' and ')+(lucky.length === 1 ? ' advances' : ' advance')+' on a tiebreak.' : '';
+}
+
+// Both report pages count the ballots in the link again. They follow the #, so they stay in the browser.
+function ballotLink(title, names, lotOrder, ballots) {
   const link = new URLSearchParams({title,rows:ballots.map(row => row.join('')).join('.')});
   for (const name of names) link.append('choice',name);
   if (lotOrder) link.set('draw',lotOrder.map(name => names.indexOf(name)).join('.'));
-  return 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/report_styles.html#'+link;
+  return link;
+}
+// The Library's report page shows every number.
+export const fullReport = (...ballots) => 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/report_styles.html#'+ballotLink(...ballots);
+// The same count laid out like BetterVoting. An ID adds a link to the same ballots there.
+export function bvReport(id, ...ballots) {
+  const link = ballotLink(...ballots);
+  if (id) link.set('bv',id);
+  return 'report-bv.html#'+link;
 }
 
 // The Lab's report with a percentage beside every count. The count comes first and side notes,

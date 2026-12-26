@@ -1,0 +1,32 @@
+// Report à la BV. This Lab counts the ballots and breaks the ties. Only the layout follows
+// BetterVoting.com: whole percentages, the winner first, and three colors that repeat.
+import {runoffStats, scoreOrder} from './tabulation.mjs?v=21';
+
+const percent = part => part > 0 && part < .01 ? '<1%' : Math.round(100*part)+'%';
+
+// The ballots after the # in the link. Anything unexpected gives null.
+export function readBallots(hash) {
+  const link = new URLSearchParams(hash.replace(/^#/,'')), names = link.getAll('choice');
+  const rows = (link.get('rows') ?? '').split('.').filter(Boolean).map(row => [...row].map(Number));
+  const lotOrder = (link.get('draw') ?? '').split('.').filter(Boolean).map(i => names[i]);
+  if (names.length < 2 || names.length > 12 || new Set(names).size < names.length || names.some(name => !name.trim() || name.length > 60)) return null;
+  if (!rows.length || rows.length > 1000 || rows.some(row => row.length !== names.length || row.some(score => !(score >= 0 && score <= 5)))) return null;
+  if (lotOrder.length !== names.length || new Set(lotOrder).size < names.length || lotOrder.includes(undefined)) return null;
+  const id = link.get('bv') ?? '';
+  return {title:(link.get('title') ?? '').slice(0,120),names,rows,lotOrder,id:/^[a-z0-9]{4,12}$/.test(id) ? id : null};
+}
+
+export function bvStyle(report) {
+  const {scores,winner,finalists,decidedBy,counted,setup:{candidates:names}} = report, total = name => scores[names.indexOf(name)];
+  const pair = [winner,finalists.find(name => name !== winner)];
+  const order = [...pair,...scoreOrder(scores).map(i => names[i]).filter(name => !pair.includes(name))];
+  const {expressed,equal,rows} = runoffStats(report), most = Math.max(...scores), votes = name => rows.find(([finalist]) => finalist === name)[1];
+  return {
+    voters:counted, winner, tied:!!decidedBy, reversed:total(pair[1]) > total(winner),
+    scoring:order.map((name,i) => ({name,n:total(name),size:most ? total(name)/most : 0,color:i%3})),
+    pie:expressed ? pair.map((name,i) => ({name,part:votes(name)/expressed,label:percent(votes(name)/expressed),color:i})) : null,
+    equalShare:(100*equal/counted).toFixed(1).replace('.0','')+'%',
+    runoff:[...pair.map(name => [name,votes(name),percent(votes(name)/counted),expressed ? percent(votes(name)/expressed) : '']),
+      ['Equal Support',equal,percent(equal/counted),''],['Total',counted,'100%',expressed ? '100%' : '']]
+  };
+}

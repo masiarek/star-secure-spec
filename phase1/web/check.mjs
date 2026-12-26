@@ -7,7 +7,8 @@ import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
-import {glance, headline, reportText} from './glance.mjs';
+import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
+import {bvStyle, readBallots} from './bv-style.mjs';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -936,6 +937,46 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.match(evenText,/^Equal Support  —  +2  —  100% of all 2$/m);
   assert.match(reportText('One',record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1  —  100% of 1$/m);
   console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
+}
+
+// report-bv.html · The Lab's count, laid out like BetterVoting. The link carries the ballots both ways.
+{
+  const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
+  for (const [key,scenario] of Object.entries(examples)) {
+    const {names,rows,lotOrder} = scenario, report = record(scenario), view = bvStyle(report), [winner,other,equal,all] = view.runoff;
+    const link = bvReport('8wbwxg',scenario.title,names,lotOrder,rows), read = readBallots(link.slice(link.indexOf('#')));
+    assert.deepEqual(read,{title:scenario.title,names,rows,lotOrder,id:'8wbwxg'},key);
+    assert.equal(fullLink(scenario.title,names,lotOrder,rows).split('#')[1]+'&bv=8wbwxg',link.split('#')[1]);
+    assert.equal(winner[0],report.winner,key);
+    assert.deepEqual([winner[0],other[0]].sort(),[...report.finalists].sort(),key);
+    assert.deepEqual(view.scoring.slice(0,2).map(({name}) => name),[winner[0],other[0]],key);
+    assert.deepEqual(view.scoring.map(({name}) => name).sort(),[...names].sort(),key);
+    for (const {name,n} of view.scoring) assert.equal(n,rows.reduce((sum,row) => sum+row[names.indexOf(name)],0),key);
+    assert.equal(winner[1]+other[1]+equal[1],all[1],key);
+    assert.equal(all[1],rows.length,key);
+  }
+  // The same numbers as https://bettervoting.com/8wbwxg/results.
+  const six = bvStyle(record(examples.six));
+  assert.deepEqual(six.scoring.map(({name,n}) => name+' '+n),['Vanilla 24','Chocolate 19','Strawberry 14','Coffee 12','Mint 11','Peach 10']);
+  assert.deepEqual(six.runoff,[['Vanilla',4,'57%','67%'],['Chocolate',2,'29%','33%'],['Equal Support',1,'14%',''],['Total',7,'100%','100%']]);
+  assert.equal(six.equalShare,'14.3%');
+  // The Lab's own rules. Every ballot counts, and three tied choices are compared head to head.
+  // BetterVoting leaves out a ballot of equal scores and would send A and B to this runoff, so B would win.
+  const three = {names:['A','B','C','D'],lotOrder:['D','B','A','C'],rows:[[0,1,3,3],[5,2,2,0],[1,3,4,1],[5,5,2,2]]}, tied = record(three);
+  assert.equal(tied.winner,'C');
+  assert.deepEqual([...tied.finalists].sort(),['B','C']);
+  assert.equal(tiebreakNote(tied),'C and B advance on a tiebreak.');
+  assert.equal(bvStyle(record(three,[...three.rows,[3,3,3,3]])).voters,5);
+  const even = bvStyle(record(examples.first,[[5,5,0],[3,3,1]]));
+  assert.equal(even.pie,null);
+  assert.deepEqual(even.runoff.map(row => row[3]),['','','','']);
+  assert.ok(!/NaN|undefined|null/.test(JSON.stringify([even.runoff,even.scoring])));
+  assert.equal(bvStyle(record(examples.first,[[0,0,0]])).scoring[0].size,0);
+  for (const bad of ['','#','#rows=52&choice=A&choice=B','#rows=529&choice=A&choice=B&draw=0.1','#rows=5&choice=A&choice=B&draw=0.1','#rows=59&choice=A&choice=B&draw=0.1','#rows=52&choice=A&choice=A&draw=0.1','#rows=52&choice=A&choice=B&draw=0.0','#rows=52&choice=A&choice=B&draw=0.7']) assert.equal(readBallots(bad),null,bad);
+  assert.equal(readBallots('#rows=52&choice=A&choice=B&draw=0.1&bv=../x').id,null);
+  const page = readFileSync(new URL('../report-bv.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-bv.mjs',import.meta.url),'utf8');
+  for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
+  console.log('Report à la BV · '+Object.keys(examples).length+' scenarios');
 }
 
 // play.html · Everything the earlier Lab links to is still one click away, and old links keep working.

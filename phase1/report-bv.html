@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report à la BV · STAR Voting Lab</title>
+<meta name="description" content="The Lab’s ballots and count, laid out like a BetterVoting results page.">
+<link rel="stylesheet" href="web/report-bv.css?v=1">
+<script type="module" src="web/report-bv.mjs?v=1"></script>
+</head>
+<body>
+<header>
+  <a href="play.html">STAR Voting Lab</a>
+  <span>Report à la BV</span>
+  <a id="public" target="_blank" rel="noopener noreferrer" hidden>Same ballots on BetterVoting ↗</a>
+</header>
+<p id="empty" hidden>This page shows ballots from the Lab. <a href="play.html">Open the Lab</a> and choose <strong>Report à la BV</strong>.</p>
+<main id="report" hidden>
+  <p id="title"></p>
+  <h1 id="winner"></h1>
+  <p id="broken"></p>
+  <p><span id="voters"></span> · <a class="quiet" href="https://www.starvoting.org/star" target="_blank" rel="noopener noreferrer">How STAR Voting works</a></p>
+  <div class="row">
+    <section class="card">
+      <h2>Scoring Round</h2>
+      <p>Add the stars from all the ballots.<br>The two highest scoring candidates are the finalists.</p>
+      <div id="bars"></div>
+      <p id="advance"></p>
+    </section>
+    <section class="card">
+      <h2>Automatic Runoff Round</h2>
+      <p>Each vote goes to the voter’s preferred finalist.<br>The finalist with the most votes wins.</p>
+      <div id="pie"></div>
+      <p id="equal"></p>
+      <div id="reversed" hidden><h3>Why didn’t the candidate with the most stars win?</h3><p id="reason"></p></div>
+    </section>
+  </div>
+  <h2>Race Details</h2>
+  <div class="row">
+    <section class="card"><h2>Scores Table</h2><div id="scores"></div></section>
+    <section class="card"><h2>Runoff Table</h2><div id="runoff"></div></section>
+  </div>
+  <p class="quiet">The Lab counts the ballots and breaks the ties. The layout follows BetterVoting. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html" target="_blank" rel="noopener noreferrer">Where the two counts can differ ↗</a></p>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
