@@ -142,8 +142,8 @@ function drawGlance(report, row) {
   }
   const {scoring,runoff} = view, stars = view.scoring[0].most, cut = scoring.findIndex(({out}) => out);
   const lines = scoring.map(line => bar({...line,mark:row ? row[names.indexOf(line.name)]/stars : 0,caption:line.n+' of '+plural(stars,'star')+' · '+line.share}));
-  // The words stay above the line. Below it, they read like a heading for the choices that are out.
-  if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'));
+  // Each side of the line says which choices it means.
+  if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
   // Sometimes they do add up to 100%, as with 5, 0 and 0.
   el('scoring').replaceChildren(...lines,
     h('p',{class:'tip'},'Percent of the '+plural(stars,'star')+' each choice could get. These don’t have to add up to 100%.'));
