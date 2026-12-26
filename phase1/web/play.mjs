@@ -4,7 +4,7 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
-import {bvReport, fullReport, glance, headline, ofAll, reportText, tiebreakNote} from './glance.mjs?v=6';
+import {bvReport, fullReport, glance, headline, ofAll, reportText, tiebreakNote} from './glance.mjs?v=7';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
 
 const el = id => document.getElementById(id);

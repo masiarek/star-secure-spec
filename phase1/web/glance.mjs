@@ -55,10 +55,18 @@ export function reportText(title, report, ballots, toSave = false) {
         .replace('most stars advance.','most stars advance.\nPercent of the '+5*counted+' stars possible.');
     }
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
-      return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name =>
-        share(stats.rows.find(([finalist]) => finalist === name)[1],stats.expressed))
-        .replace('it rated higher.','it rated higher.\nPercent of the '+stats.expressed+(stats.expressed === 1 ? ' ballot' : ' ballots')+' with a preference.')
-        .replace(/^Equal Support  —  .*$/m,line => stats.equal ? line+'  —  '+share(stats.equal,counted)+ofAll(counted) : line);
+      const {expressed,equal,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
+      const width = Math.max(...finalists.map(name => share(votes(name),expressed).length));
+      // Without Equal Support both percentages would be the same, so each line has one. With it, the last
+      // column adds up to every ballot, and Equal Support belongs only there. The words above name the two
+      // columns, which keeps the lines short enough for a narrow panel.
+      const text = addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name =>
+        equal ? share(votes(name),expressed).padEnd(width)+'  —  '+share(votes(name),counted) : share(votes(name),expressed))
+        .replace('it rated higher.','it rated higher.\nPercent of the '+expressed+(equal ? ' with a preference, then of all '+counted+' ballots.'
+          : (expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'));
+      if (!equal) return text;
+      const column = text.split('\n').find(line => line.trimStart().startsWith(finalists[0]+'  —  ')).lastIndexOf('  —  ');
+      return text.replace(/^ *Equal Support  —  .*$/m,line => line.padEnd(column)+'  —  '+share(equal,counted));
     }
     // Every ballot shows Equal Support, so only that line has a percentage.
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {

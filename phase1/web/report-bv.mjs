@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {tiebreakNote} from './glance.mjs?v=6';
+import {tiebreakNote} from './glance.mjs?v=7';
 import {why} from './levels.mjs?v=12';
 import {bvStyle, readBallots} from './bv-style.mjs?v=1';
 
