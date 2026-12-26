@@ -10,8 +10,13 @@ const flavors = ['Chocolate','Vanilla','Mint'];
 export const levels = [
   {
     title:'Meet the ballot', idea:'Give each flavor 0 to 5 stars.',
-    ask:'How would you score these?',
-    parts:[{names:flavors, steps:['ballot','styles']}]
+    ask:'How would you score these?', ballot:true,
+    parts:[{names:flavors, steps:['ballot']}]
+  },
+  {
+    title:'From ballot to row', idea:'One ballot becomes one row of numbers.',
+    ask:'Where does each score go?', ballot:true,
+    parts:[{names:flavors, steps:['row','moved','back','blank','styles']}]
   },
   {
     title:'Add up the stars', idea:'The two flavors with the most stars advance.',
@@ -75,6 +80,36 @@ export const styles = [
   {name:'Null Ballot', page:'null_ballot', scores:[3,3,3], says:'No preference at all.'}
 ];
 export const stylesPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/';
+
+// Level 2 writes a ballot the way a count lists it. The first line has a letter for each choice.
+// The next line has that ballot's scores in the same order. A blank counts as 0.
+export const letters = names => names.map((_,i) => String.fromCharCode(65+i));
+export const rowText = scores => scores.map(score => score ?? 0).join(',');
+export const rowWords = scores => new Intl.ListFormat('en').format(scores.map((score,i) =>
+  String.fromCharCode(65+i)+' got '+(score ?? 0)+(i ? '' : score === 1 ? ' star' : ' stars')))+'.';
+// A ballot for anyone who arrives without scoring one, and rows to turn back into ballots.
+export const sampleRow = [3,1,2];
+export const practiceRows = [[3,1,2],[0,5,5],[4,0,1],[2,5,3],[5,5,0]];
+// The last choice left blank or scored 0, as each count and file records it. BetterVoting's CSV and JSON
+// come from BallotDataExport.tsx in its code, and the dash from the Library's election files.
+export function blankOrZero(scores) {
+  const rest = scores.slice(0,-1), cells = gap => rest.map(score => score ?? gap);
+  return [
+    ['In the count','adds 0 stars','adds 0 stars'],
+    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(','),true],
+    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(','),true],
+    ['BetterVoting JSON','"score": null','"score": 0',true],
+    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(','),true],
+    ['Library score table','in the Abs column','in the 0 column']
+  ].map(([where,blank,zero,code]) => ({where,blank,zero,code:!!code,same:blank === zero}));
+}
+// What to say about a ballot being marked from a row. A mistake comes first.
+export function rowCheck(row, scores) {
+  const wrong = row.findIndex((score,i) => scores[i] !== null && scores[i] !== score), letter = i => String.fromCharCode(65+i);
+  if (wrong >= 0) return {text:letter(wrong)+' has '+scores[wrong]+' on this ballot. The row says '+row[wrong]+'.', bad:true};
+  const next = scores.indexOf(null);
+  return next < 0 ? {text:'Yes. '+rowWords(row), done:true} : {text:'Which number is for '+letter(next)+'?'};
+}
 
 export const partData = ({level,part}) => {
   const lesson = levels[level-1], item = lesson.parts[part];

@@ -95,7 +95,7 @@ pre b{color:#a7e8dc}
 .track i{position:absolute;right:0;top:0;bottom:0;min-width:.45rem;border:.18rem solid #ffca47;border-radius:0 .25rem .25rem 0}
 .track u{position:absolute;left:50%;top:-.2rem;bottom:-.2rem;border-left:2px dashed #132f39}
 .bar small{display:block;font-size:.85rem;color:#50616b;text-align:right}
-.cut{border-top:2px dashed #9fb4b6;margin-top:.8rem;padding-top:.15rem;font-size:.85rem;color:#50616b}
+.cut{border-bottom:2px dashed #9fb4b6;margin:.35rem 0 .8rem;padding-bottom:.35rem;font-size:.85rem;font-weight:600;color:#132f39}
 .equal-line{margin:.7rem 0}
 #runoff .tip{margin-top:.6rem}
 #key{padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}

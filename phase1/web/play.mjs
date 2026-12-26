@@ -138,7 +138,8 @@ function drawGlance(report, row) {
   }
   const {scoring,runoff} = view, stars = view.scoring[0].most, cut = scoring.findIndex(({out}) => out);
   const lines = scoring.map(line => bar({...line,mark:row ? row[names.indexOf(line.name)]/stars : 0,caption:line.n+' of '+plural(stars,'star')+' · '+line.share}));
-  if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'Top two advance'));
+  // The words stay above the line. Below it, they read like a heading for the choices that are out.
+  if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'));
   el('scoring').replaceChildren(h('h2',{},'Scoring round'),...lines);
   if (!runoff) return el('runoff').replaceChildren();
   const vote = row && runoffVote(report,row), {expressed,votes,equal,majority} = runoff;

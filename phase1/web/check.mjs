@@ -8,7 +8,7 @@ import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
 import {glance, headline, reportText} from './glance.mjs';
-import {ballotTitle, ballotWords, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, previousPlace, readPaste, readPlace, realBallots, runoffRows, runoffVote, runoffWords, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -762,25 +762,34 @@ assert.deepEqual(overlap.winners,[0,1]);
   const walk = [];
   for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
   assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
-    ['ballot','styles','ballots','totals','finalists','finalists','runoff','finalists','runoff','why']);
+    ['ballot','row','moved','back','blank','styles','ballots','totals','finalists','finalists','runoff','finalists','runoff','why']);
   walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
   for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
-  for (const bad of ['','?level=0','?level=4','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
-  assert.deepEqual(readPlace('?level=3&part=9'),{level:3,part:0,step:0});
+  for (const bad of ['','?level=0','?level=5','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
+  assert.deepEqual(readPlace('?level=4&part=9'),{level:4,part:0,step:0});
   for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
   for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {
     assert.ok(Object.hasOwn(examples,new URL(href,'https://x.test').searchParams.get('scenario')),href);
   }
   assert.ok(realBallots.every(({href}) => /^https:\/\/bettervoting\.com\/[a-z0-9]+$/.test(href)));
 
-  // Level 5 stands between two levels that open other pages, so both ends lead to the list.
+  // Level 2 turns a ballot into a row and back. A blank counts as 0, and only some files keep it.
+  assert.deepEqual([rowText([3,1,2]),rowText([2,2,null]),rowWords([1,5,null])],['3,1,2','2,2,0','A got 1 star, B got 5, and C got 0.']);
+  assert.deepEqual(rowCheck([3,1,2],[null,null,null]),{text:'Which number is for A?'});
+  assert.deepEqual(rowCheck([3,1,2],[3,null,1]),{text:'C has 1 on this ballot. The row says 2.',bad:true});
+  assert.deepEqual(rowCheck([3,1,2],[3,1,2]),{text:'Yes. A got 3 stars, B got 1, and C got 2.',done:true});
+  assert.deepEqual(blankOrZero([2,2,null]).map(({blank,zero}) => blank+' | '+zero),
+    ['adds 0 stars | adds 0 stars','2,2,0 | 2,2,0','2,2, | 2,2,0','"score": null | "score": 0','2,2,- | 2,2,0','in the Abs column | in the 0 column']);
+  assert.ok([sampleRow,...practiceRows].every(row => row.length === 3 && row.every(score => score >= 0 && score <= 5)));
+
+  // Level 6 stands between two levels that open other pages, so both ends lead to the list.
   const turn = [];
-  for (let place = readPlace('?level=5'); place; place = nextPlace(place)) turn.push(place);
-  assert.deepEqual(turn.map(({step}) => levels[4].parts[0].steps[step]),['ballots','totals','finalists','runoff','why']);
+  for (let place = readPlace('?level=6'); place; place = nextPlace(place)) turn.push(place);
+  assert.deepEqual(turn.map(({step}) => levels[5].parts[0].steps[step]),['ballots','totals','finalists','runoff','why']);
   turn.forEach((place,i) => assert.deepEqual(previousPlace(place),turn[i-1] ?? null));
 
   // Its grid. A row without scores isn't counted. In a row that has some, a blank is 0.
-  const three = partData({level:5,part:0}).names, _ = null;
+  const three = partData({level:6,part:0}).names, _ = null;
   const room = {ballots:[[5,_,1],[_,_,_],[0,_,_]],voters:['Abby','Ben','Cara']};
   assert.deepEqual(castBallots(room),{at:[0,2],ballots:[[5,0,1],[0,0,0]],voters:['Abby','Cara']});
   assert.deepEqual([nextVoter([]),nextVoter(['Abby','Cara']),nextVoter(['Abby','Dan','Cara'])],['Abby','Dan','Ella']);
@@ -801,14 +810,14 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(room.ballots[2],[0,_,_]);
   assert.deepEqual(pasteRows({ballots:[],voters:[]},readPaste(copyTable(three,filled),three),0,three),filled);
 
-  // Level 2 and the first half of level 3 count the same five friends.
-  const five = table({level:3,part:0});
+  // Level 3 and the first half of level 4 count the same five friends.
+  const five = table({level:4,part:0});
   assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,sum}) => [name,total,out,sum]), [
     ['Chocolate',17,false,'5 + 5 + 1 + 4 + 2 = 17'],['Vanilla',15,false,'2 + 2 + 5 + 1 + 5 = 15'],['Mint',8,true,'0 + 1 + 2 + 5 + 0 = 8']]);
   assert.deepEqual(runoffRows(five.report,five.rows,five.voters).map(({name,votes,ofPreference,who}) => [name,votes,ofPreference,who.join(' ')]),
     [['Chocolate',3,'60.0%','Abby Ben Dan'],['Vanilla',2,'40.0%','Cara Ella']]);
   assert.equal(why(five.report),'Chocolate has the most stars and the most runoff votes.');
-  const ice = table({level:3,part:1});
+  const ice = table({level:4,part:1});
   assert.equal(why(ice.report),'Chocolate has 3 more stars, but 3 voters scored Vanilla higher and only 2 scored Chocolate higher.');
   // A marked piece belongs to the voter whose ballot is open. A score of 0 has no piece.
   assert.deepEqual(scoringBars(five.report,five.rows)[2].parts.map(({voter,text}) => [voter,text]),[[1,'1'],[2,'2'],[3,'5']]);
