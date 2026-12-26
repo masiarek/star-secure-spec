@@ -140,7 +140,9 @@ function drawGlance(report, row) {
   const lines = scoring.map(line => bar({...line,mark:row ? row[names.indexOf(line.name)]/stars : 0,caption:line.n+' of '+plural(stars,'star')+' · '+line.share}));
   // The words stay above the line. Below it, they read like a heading for the choices that are out.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'));
-  el('scoring').replaceChildren(h('h2',{},'Scoring round'),...lines);
+  // Sometimes they do add up to 100%, as with 5, 0 and 0.
+  el('scoring').replaceChildren(h('h2',{},'Scoring round'),...lines,
+    h('p',{class:'tip'},'Percent of the '+plural(stars,'star')+' each choice could get. These don’t have to add up to 100%.'));
   if (!runoff) return el('runoff').replaceChildren();
   const vote = row && runoffVote(report,row), {expressed,votes,equal,majority} = runoff;
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
