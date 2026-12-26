@@ -21,12 +21,11 @@ function addShares(block, names, shareOf) {
 }
 
 // The Lab's report with a percentage beside every count. The count comes first and side notes,
-// such as other methods, come last. On screen the ballots stand next to the text and the line
-// under the result explains a reversal, so only the saved file repeats those.
+// such as other methods, come last. The screen already shows the method, the scenario, the ballots
+// and why the result reversed, so only the saved file repeats those. A tie lists the draw order.
 export function reportText(title, report, ballots, toSave = false) {
   const {scores,counted,finalists,setup:{candidates:names}} = report, stats = runoffStats(report);
   const blocks = liveText(title,report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
-    if (block.startsWith('Tabulating') && !toSave) return block.split('\n')[0];
     if (block.startsWith('[Scoring round]') && counted) {
       return addShares(block,names,name => share(scores[names.indexOf(name)],5*counted))
         .replace('most stars advance.','most stars advance.\nPercent of the '+5*counted+' stars possible.');
@@ -46,7 +45,7 @@ export function reportText(title, report, ballots, toSave = false) {
   });
   const note = block => /^\[(Runoff reversal|Different winners|Ranked Robin)/.test(block);
   const [head,...rest] = blocks;
-  return [head,...rest.filter(block => !note(block)),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
+  return [...(toSave ? [head] : []),...rest.filter(block => !note(block) && (toSave || !block.startsWith('Tabulating'))),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
 }
 
 // Every bar carries its number and its percentage, and says what the percentage is of.

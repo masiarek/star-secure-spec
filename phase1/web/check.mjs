@@ -872,10 +872,13 @@ assert.deepEqual(overlap.winners,[0,1]);
     for (const {name,n,share} of votes) assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share)),key+' '+name);
     if (equal) assert.ok(text.includes('Equal Support — '+equal.n+' — '+equal.share+' of all '+rows.length),key);
     assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
+    // The screen starts with the count. The saved file also says what was counted, and names the draw order for a tie.
+    assert.equal(text[0],'[Scoring round]',key);
     // The result comes before notes about other methods. Only the saved file lists the ballots.
     const at = heading => text.findIndex(line => line.startsWith(heading));
     if (at('[Different winners') >= 0) assert.ok(at('[Result]') < at('[Different winners'),key);
     const saved = reportText(key,report,rows,true);
+    assert.ok(saved.startsWith('[Single Winner STAR Voting]\n'+key+' · Practice\n'+(report.tiebreaks ? 'STAR tiebreaks · ' : '')),key);
     // The Library's report tools read the ballots back out of the saved file this way.
     assert.equal(/^Tabulating (\d+) ballots?\.\n([\s\S]+?)\n\n\[Scoring round\]$/m.exec(saved)?.[2].split('\n').length,rows.length+1,key);
     assert.ok(saved.includes(rows[0].map((v,i) => String(v).padStart(names[i].length)).join(', ')) && !text.includes(names.join(', ')),key);
