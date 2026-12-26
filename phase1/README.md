@@ -14,7 +14,7 @@
 
 Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.html#compare-nine). STAR adds the stars and compares the two highest scorers. Ranked Robin compares every pair. [RCV-IRV](https://masiarek.github.io/star-voting-library/06_Other/RCV_IRV/concepts/RCV-IRV-confusing-name.html) (instant runoff voting) counts first choices and moves votes from the candidate with the fewest to each voter’s next remaining choice until someone has more than half the active votes.
 
-Choose **More → Compare voting methods** to compare your current scores. That opens the earlier Lab in a new tab. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** there keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
+Choose **More → Earlier Lab, same ballots** and then **Compare voting methods** there to compare your current scores. It opens in a new tab. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** there keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
 Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. To compare first choices, open Chocolate and select Plurality.
 
@@ -53,7 +53,7 @@ The Lab puts the ballots, the text report and a few bars with a pie side by side
 
 The bars and the pie follow the layout of a BetterVoting results page. The Lab still counts the ballots and breaks the ties, so a tie can end differently on BetterVoting. BetterVoting also leaves out a ballot that gives every choice the same score. Its runoff box opens with bars. The pie is one click away there, and here its key gives the votes as well as the percentages. An earlier version of the Lab linked to a separate page called **Report à la BV**. Links to it still work. [See where the two can differ](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html).
 
-**The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Compare voting methods** and **More → Change the tie rules** open the earlier Lab in a new tab with the ballots you have on screen.
+**The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Earlier Lab, same ballots** opens it in a new tab with the ballots you have on screen.
 
 ### Check a practice file
 
@@ -120,6 +120,10 @@ The rankings come from [Condorcet.Vote’s cycle](https://condorcet.vote/en/cond
 ### [Why these scenarios? Why this order?](https://masiarek.github.io/star-secure-spec/phase1/play.html?guide=scenarios)
 
 The Lab opens with **Start here**, a single ballot. Add four friends one at a time and the count grows into **Five friends**, the complete count that comes next. Both use the same public election. The menu starts with the **Basics**, enough for a first talk, and ends them with a blank grid for your own group. **Go further** and **Ties** are for the questions that come up. Most examples start with at most six invented ballots, so a learner can check the count by hand. Ask for a prediction before revealing each answer in the guide. Use the arrows beside the scenario menu, or the left and right arrow keys. Select the **STAR Voting Lab** title to go back to Start here with its first ballot. After the last tie comes Start here again. Your edits stay with each scenario until you reload the page. The guide opens examples in separate tabs for side-by-side comparisons.
+
+**More → All scenarios** lists every scenario on one screen, with what it shows and how many choices and ballots it has. Choose one to open it.
+
+**The story follows the ballots.** The text under the ballots changes with each ballot its button adds. It says what that ballot did and asks about the next one. After any other change, it compares the result with the one before your changes. The stories are in `web/scenarios.mjs`, and `web/check.mjs` checks their numbers against the count.
 
 | Menu | Public BetterVoting results | Why this comes here |
 |---|---|---|

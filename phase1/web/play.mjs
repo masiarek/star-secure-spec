@@ -1,13 +1,13 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=28';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=29';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=5';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=16';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=17';
 import {irvPick} from './tabulation.mjs?v=22';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=10';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=11';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=12';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -26,7 +26,7 @@ function h(tag, props = {}, ...children) {
 }
 
 // The Lab's scenarios, and an empty grid with two to ten choices of your own.
-const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(startingNames(location.search,location.hash)), rows:[]}};
+const lessons = {...examples, blank:{title:'Blank grid · Your own group', objective:'Score your own choices with your own group.', ...choicesFor(startingNames(location.search,location.hash)), rows:[]}};
 const group = (label,keys) => el('scenario').append(h('optgroup',{label},...keys.map(key => new Option(lessons[key].title,key))));
 for (const [label,keys] of Object.entries(groups)) group(label,keys);
 for (let n = fewest; n <= most; n++) el('choices').append(new Option(n));
@@ -47,7 +47,6 @@ function open(name) {
   el('scenario').value = key;
   el('size').hidden = key !== 'blank';
   showLink();
-  el('earlier').href = 'play-classic.html'+(key === 'blank' ? '' : '?scenario='+key);
   render();
 }
 // Safari refuses a page that changes its address too often, so a refused change waits for a while.
@@ -132,6 +131,7 @@ function render() {
   el('text').replaceChildren(...reportText(title,report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
   el('save').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(reportText(title,report,ballots,true));
   el('save').download = 'star-'+key+'.txt';
+  el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
   el('full').hidden = !ballots.length;
   el('full').href = fullReport(title,names,example.lotOrder,ballots);
   // The public reports describe the starting ballots, so they go away after an edit.
@@ -146,7 +146,7 @@ function render() {
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
-  el('side').replaceChildren(picked === null ? example.lesson ? lesson() : '' : paper(report,mine < 0 ? null : ballots[mine]));
+  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : '' : paper(report,mine < 0 ? null : ballots[mine]));
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
 }
 
@@ -186,15 +186,28 @@ function paper(report, row) {
     h('p',{class:'tip'},row && report.finalists ? runoffWords(report,row) : 'Click a score, or type in the row above.'));
 }
 
-function lesson() {
+// Every added ballot gets its own story. After other changes, compare the count with the one before them.
+function changed(report, ballots) {
+  if (!ballots.length) return 'Type a score to start, or choose Reset to bring the example back.';
+  const {rows,arrivals = []} = example, planned = [...rows,...arrivals].slice(0,Math.max(rows.length,ballots.length));
+  const before = headline(count(planned)), now = headline(report), loser = report.finalists?.find(name => name !== report.winner);
+  const stars = name => report.scores[example.names.indexOf(name)];
+  return (before === now ? 'The result is the same with your changes. '+now+'.' : 'Before your changes, '+before.replace(' wins ',' won ')+'. Now '+now+'.')
+    +(report.winner && stars(loser) > stars(report.winner) ? ' '+loser+' has more stars and still loses.' : '')+' Reset brings the example back.';
+}
+function lesson(report, ballots) {
+  const step = storyStep(example,ballots), stories = [[example.tip,example.lesson],...example.then ?? []];
+  const shown = step === null ? stories.push(['You changed the ballots',changed(report,ballots)])-1 : step;
+  // The box is as tall as its longest story, so the button stays in place.
+  const stack = (part,make) => h('div',{class:'stack'},stories.map((story,i) => make(i === shown ? {} : {class:'spare','aria-hidden':'true'},story[part])));
   const {rows,arrivals,add,next,more} = example, friend = nextArrival({rows,arrivals},state.voters.length);
   const join = scores => commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
   const full = state.ballots.length >= maxBallots;
   const action = friend ? h('button',{id:'try',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
     : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
     : add ? h('button',{id:'try',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
-  return h('div',{class:'lesson'},h('div',{class:'line'},h('h3',{},example.tip),action),h('p',{},example.lesson,' ',
-    more ? h('a',{href:library+more[1],target:'_blank',rel:'noopener noreferrer'},more[0]) : null));
+  return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
+    stack(1,(props,text) => h('p',props,text,' ',more ? h('a',{href:library+more[1],target:'_blank',rel:'noopener noreferrer'},more[0]) : null)));
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
@@ -244,6 +257,23 @@ el('choices').onchange = () => {
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
+// Every scenario with what it shows. A choice opens here, and the ballots of the others stay as they are.
+el('guide').onclick = () => {
+  const ballotsIn = ({rows,arrivals = []}) => arrivals.length ? rows.length+' to '+(rows.length+arrivals.length) : rows.length;
+  const go = name => event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    open(name);
+    el('lessons').close();
+  };
+  el('sequence').replaceChildren(h('tr',{},['Scenario','What it shows','Choices','Ballots'].map(text => h('th',{scope:'col'},text))),
+    ...Object.entries(groups).flatMap(([label,keys]) => [h('tr',{},h('th',{class:'group',colspan:4,scope:'colgroup'},label)),...keys.map(name => {
+      const {title,objective,names} = lessons[name], blank = name === 'blank';
+      return h('tr',{'aria-current':name === key && 'true'},h('td',{},h('a',{href:'?scenario='+name,onclick:go(name)},title)),h('td',{},objective),
+        h('td',{},blank ? fewest+' to '+most : names.length),h('td',{},blank ? 'Yours' : ballotsIn(lessons[name])));
+    })]));
+  el('lessons').showModal();
+};
 el('add-random').onclick = () => {
   const {ballots} = castBallots(state), isClear = scores => {
     const {winner,scoring_tiebreak,runoff_tiebreak} = count([...ballots,scores]);

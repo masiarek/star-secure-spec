@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=13">
+<link rel="stylesheet" href="web/play.css?v=14">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/play.mjs?v=24"></script>
+<script type="module" src="web/play.mjs?v=25"></script>
 </head>
 <body>
 <header>
@@ -40,9 +40,6 @@
       <summary>More</summary>
       <div class="menu">
         <div>
-          <h2>These ballots</h2>
-          <a id="compare" class="mine" href="play-classic.html?ballots=mine#compare" target="_blank" rel="opener">Compare voting methods</a>
-          <a class="mine" href="play-classic.html?ballots=mine#tie-settings" target="_blank" rel="opener">Change the tie rules</a>
           <div id="original">
             <h2>This example</h2>
             <a id="bettervoting" target="_blank" rel="noopener noreferrer">BetterVoting results ↗</a>
@@ -50,9 +47,11 @@
             <a id="plurality" target="_blank" rel="noopener noreferrer">Same voters in Plurality ↗</a>
           </div>
           <h2>Teach</h2>
-          <a href="play-classic.html?guide=scenarios" target="_blank" rel="noopener">Why these scenarios?</a>
-          <a href="levels.html" target="_blank" rel="noopener">Present level by level</a>
-          <a href="play-classic.html#practice-file" target="_blank" rel="noopener">Check a practice file</a>
+          <button id="guide">All scenarios</button>
+          <a href="levels.html" target="_blank" rel="noopener">Present level by level ↗</a>
+          <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_training.html" target="_blank" rel="noopener noreferrer">Train a group in 10 or 30 minutes ↗</a>
+          <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/video_lessons.html" target="_blank" rel="noopener noreferrer">Video lessons ↗</a>
+          <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">How ties are broken ↗</a>
         </div>
         <div>
           <h2>Vote with a group</h2>
@@ -60,11 +59,11 @@
           <a href="https://star-voting-room.mobileoleander3.chatgpt.site/" target="_blank" rel="noopener noreferrer">STAR Voting Room ↗</a>
           <h2>Learn more</h2>
           <a href="https://masiarek.github.io/star-voting-library/" target="_blank" rel="noopener noreferrer">STAR Voting Library ↗</a>
-          <a href="https://www.starvoting.org/" target="_blank" rel="noopener noreferrer">STAR Voting ↗</a>
-          <a href="https://www.equalvote.org/" target="_blank" rel="noopener noreferrer">Equal Vote Coalition ↗</a>
+          <a href="https://www.starvoting.org/" target="_blank" rel="noopener noreferrer">StarVoting.org ↗</a>
+          <a href="https://www.equalvote.org/" target="_blank" rel="noopener noreferrer">EqualVote.org ↗</a>
           <a href="https://www.equalvote.org/donate" target="_blank" rel="noopener noreferrer">Donate to Equal Vote ↗</a>
           <h2>Before this design</h2>
-          <a id="earlier" href="play-classic.html">Earlier Lab</a>
+          <a id="earlier" class="mine" href="play-classic.html" target="_blank" rel="opener">Earlier Lab, same ballots ↗</a>
         </div>
       </div>
     </details>
@@ -101,13 +100,17 @@
 </main>
 <noscript>This page needs JavaScript.</noscript>
 <dialog id="how" aria-labelledby="how-title">
-  <h2 id="how-title">How to play</h2>
+  <div class="line"><h2 id="how-title" tabindex="-1" autofocus>How to play</h2><form method="dialog"><button class="main">Close</button></form></div>
+  <div class="halves">
+  <div>
   <ol>
     <li><strong>Score each choice.</strong> 5 is best and 0 is worst. You can give several choices the same score. A blank counts as 0.</li>
     <li><strong>Find the finalists.</strong> Add up each choice’s stars. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot is one vote for the finalist it scored higher. The same score for both shows Equal Support. The finalist with more votes wins.</li>
   </ol>
   <p>If there’s a tie, the text report lists each step that breaks it. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Read the tie rules ↗</a></p>
+    <p>Your scores stay in this open page. A reload clears them, so use <strong>Copy scores</strong> to keep them.</p>
+  </div>
   <table>
     <tr><th>← and →</th><td>Previous or next scenario. In the scores, they move between boxes, and Esc gets you out</td></tr>
     <tr><th>0 to 5</th><td>Score this box and move to the next one</td></tr>
@@ -118,8 +121,12 @@
     <tr><th>B, or a voter’s name</th><td>Show that voter’s ballot and mark it in the bars and the runoff</td></tr>
     <tr><th>Cmd or Ctrl and Z</th><td>Undo</td></tr>
   </table>
-  <p>Your scores stay in this open page. A reload clears them, so use <strong>Copy scores</strong> to keep them.</p>
-  <form method="dialog"><button class="main">Close</button></form>
+  </div>
+</dialog>
+<dialog id="lessons" aria-labelledby="guide-title">
+  <div class="line"><h2 id="guide-title" tabindex="-1" autofocus>All scenarios</h2><form method="dialog"><button class="main">Close</button></form></div>
+  <table id="sequence"></table>
+  <p>Teaching a group? The <a href="play-classic.html?guide=scenarios" target="_blank" rel="noopener">guide to these scenarios ↗</a> has a question and an answer for each one.</p>
 </dialog>
 </body>
 </html>

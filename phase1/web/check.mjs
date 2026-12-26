@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, irvPick, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import {choiceColor} from './charts.mjs';
 import assert from 'node:assert/strict';
@@ -1151,7 +1151,34 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Report à la BV · '+Object.keys(examples).length+' scenarios');
 }
 
-// play.html · Everything the earlier Lab links to is still one click away, and old links keep working.
+// The story under the ballots. Every number in it has to match the count it goes with.
+{
+  let told = 0;
+  for (const [key,{rows,arrivals,add,names,lotOrder,lesson,then = []}] of Object.entries(examples)) {
+    assert.equal(then.length,arrivals?.length ?? (add ? Math.max(1,then.length) : 0),key);
+    const record = ballots => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
+    const planned = n => [...rows,...arrivals ? arrivals.slice(0,n) : Array(n).fill(add)];
+    for (const [i,[tip,text]] of then.entries()) {
+      const ballots = planned(i+1), now = record(ballots), before = record(planned(i)), [x,y] = now.preferences;
+      assert.equal(storyStep(examples[key],ballots),i+1,key);
+      assert.ok(tip.length <= 42 && text.length <= Math.max(lesson.length,215),key+' '+(i+1));
+      const votes = [...text.matchAll(/(\d+)–(\d+)/g)];
+      assert.ok(votes.length,key);
+      // Votes are those of this count, except where the story looks back at the last one.
+      for (const [,a,b] of votes) assert.ok([[x,y],[y,x]].some(pair => pair.join() === a+','+b),key+' '+a+'–'+b);
+      for (const [,n] of text.matchAll(/(\d+)(?= stars)/g)) assert.ok(Number(n) <= 5 || now.scores.includes(Number(n)) || before.scores.includes(Number(n)),key+' '+n);
+      const wins = text.match(/(\w+(?: Chip)?)(?:, which)? wins/)?.[1];
+      if (names.includes(wins)) assert.equal(wins,now.winner,key+' '+(i+1));
+      told++;
+    }
+    assert.equal(storyStep(examples[key],rows),0);
+    assert.equal(storyStep(examples[key],[...rows,names.map(() => 3)]),null);
+    if (then.length) assert.equal(storyStep(examples[key],[...planned(then.length),names.map(() => 3)]),null);
+  }
+  console.log('Stories · '+told+' added ballots');
+}
+
+// play.html · The links people need are one click away, and old links keep working.
 {
   const page = readFileSync(new URL('../play.html',import.meta.url),'utf8'), code = readFileSync(new URL('./play.mjs',import.meta.url),'utf8');
   const ids = [...page.matchAll(/ id="([\w-]+)"/g)].map(match => match[1]);
