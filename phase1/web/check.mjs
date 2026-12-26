@@ -1164,6 +1164,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.ok(text.split('\n').every(line => line.length <= 160),key);
     // The page only adds color.
     assert.equal(parts(text).map(([part]) => part).join(''),text,key);
+    for (const heading of ['lab_report','stars','RCV-IRV']) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
   }
   const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);

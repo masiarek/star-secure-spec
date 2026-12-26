@@ -112,4 +112,4 @@ export const sameBallots = (depth, cells) => {
 };
 
 // Sections and notes get their own color. Everything else is plain text.
-export const parts = text => text.split(/((?:^|(?<=\n)) *[\w ]+:(?=\n|   #)|(?:^|(?<= {3})|(?<=\n))#.*)/).map((part,i) => [part,i%2 ? part.startsWith('#') ? 'note' : 'section' : null]);
+export const parts = text => text.split(/((?:^|(?<=\n)) *[\w -]+:(?=\n|   #)|(?:^|(?<= {3})|(?<=\n))#.*)/).map((part,i) => [part,i%2 ? part.startsWith('#') ? 'note' : 'section' : null]);

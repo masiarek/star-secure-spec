@@ -4,7 +4,7 @@ import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=5';
 import {voterName, why} from './levels.mjs?v=18';
 import {headline, tiebreakNote} from './glance.mjs?v=12';
 import {readBallots} from './bv-style.mjs?v=6';
-import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=1';
+import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=2';
 
 // The ballots after the # in the link. A dash is a blank. The usual voters don't need their names in the link.
 export function readReport(hash) {
