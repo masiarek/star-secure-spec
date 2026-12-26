@@ -3,8 +3,8 @@ import {closedResults, matchesStartingBallots, randomClearBallot} from './scenar
 import {winnerLabel} from './tabulation.mjs?v=20';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=2';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, letters, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=9';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=10';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -34,17 +34,17 @@ function star() {
 
 // A STAR ballot to click. Blank rows stay blank until scored, and a second click clears a score.
 let ballotCount = 0;
-function makeBallot(question, names, start, onChange = () => {}, colored = false, lettered = false) {
+function makeBallot(question, names, start, onChange = () => {}, colored = false) {
   const id = 'b'+(++ballotCount);
   let scores = [...start], row = 0;
   const rows = names.map((name,i) => h('fieldset',{class:'line choice'},
-    h('legend',{class:'unseen'},(lettered ? letters(names)[i]+', ' : '')+name),
-    h('span',{class:'name '+(colored ? choiceColor(names,name) : ''),'aria-hidden':'true'},lettered ? chip(names,i) : null,name),
+    h('legend',{class:'unseen'},name),
+    h('span',{class:'name '+(colored ? choiceColor(names,name) : ''),'aria-hidden':'true'},name),
     [0,1,2,3,4,5].map(n => h('label',{},
       h('input',{type:'radio',name:id+'-'+i,value:n,'aria-label':n+(n === 1 ? ' star' : ' stars'),
         onclick:() => put(i,scores[i] === n ? null : n), onfocus:() => point(i)}),
       h('span',{'aria-hidden':'true'},String(n))))));
-  const node = h('div',{class:'ballot'+(lettered ? ' lettered' : '')},
+  const node = h('div',{class:'ballot'},
     h('p',{class:'question'},question),
     h('div',{class:'line ends','aria-hidden':'true'},h('span'),h('span',{},'Worst'),h('span'),h('span'),h('span'),h('span'),h('span',{},'Best')),
     h('div',{class:'line head','aria-hidden':'true'},h('span'),[0,1,2,3,4,5].map(n => h('span',{class:'star'},n ? star() : null,h('b',{},String(n))))),
@@ -129,18 +129,20 @@ function drawList() {
 
 // Levels 1 and 2 share one ballot, so the scores from level 1 are the ones that turn into a row.
 let own = null, practice = {at:0,scores:null}, gap = [2,2,null];
-const chip = (names,i) => h('i',{class:'letter'},h('b',{},letters(names)[i]));
+// The names, then the scores in the same order. A name and its score share a color.
+const asText = (names,scores) => h('pre',{},...[names,rowText(scores).split(',')].flatMap((line,l) => [l ? '\n' : '',
+  ...line.flatMap((text,i) => [i ? ',' : '',h('b',{class:choiceColor(names,names[i])},text)])]));
 const stepName = () => place && levels[place.level-1].parts[place.part].steps[place.step];
 
 // The row in boxes, then as text. A box waits for its score until the score has moved in.
 function drawRow(names, scores, {guess = false, short = false} = {}) {
-  const blank = letters(names).filter((_,i) => scores[i] === null);
+  const blank = names.filter((_,i) => scores[i] === null);
   return h('div',{class:'card as-row'},h('h2',{},'The same ballot as a row'),
     short ? null : h('div',{class:'boxes'},names.map((name,i) => h('div',{class:choiceColor(names,name)},
-      chip(names,i),h('small',{},name),h('b',{class:'box'+(guess ? ' guess' : '')},guess ? '?' : String(scores[i] ?? 0))))),
+      h('small',{},name),h('b',{class:'box'+(guess ? ' guess' : '')},guess ? '?' : String(scores[i] ?? 0))))),
     guess ? h('div',{class:'wait'},'Guess first. Then press Space to move the scores.') : [
-      h('div',{class:'as-text'},h('pre',{},letters(names).join(',')+'\n'+rowText(scores)),
-        h('div',{},h('p',{},rowWords(scores)),h('p',{class:'tip'},'These are stars, not places. 5 is best.'),
+      h('div',{class:'as-text'},asText(names,scores),
+        short ? null : h('div',{},h('p',{},rowWords(names,scores)),h('p',{class:'tip'},'These are stars, not places. 5 is best.'),
           blank.length ? h('p',{class:'tip'},blank.join(' and ')+(blank.length === 1 ? ' is' : ' are')+' blank on the ballot, so the row says 0.') : null))]);
 }
 
@@ -188,7 +190,7 @@ function drawBallotLevel(data) {
       h('div',{},words.map(text => h('p',{},text))));
     list.replaceChildren(...tries.map(({id,text}) => h('li',{class:tried.has(id) ? 'done' : ''},text,tried.has(id) ? h('span',{class:'unseen'},' Done') : null)));
     if (back) {
-      const {text,bad,done} = rowCheck(target,scores);
+      const {text,bad,done} = rowCheck(names,target,scores);
       hint.textContent = text;
       hint.classList.toggle('bad',!!bad);
       hint.classList.toggle('done',!!done);
@@ -196,7 +198,7 @@ function drawBallotLevel(data) {
     }
     if (!first) row.replaceChildren(blank ? drawBlank(names,scores) : drawRow(names,scores,{guess:shown === 'row',short:shown === 'styles'}));
     if (blank) return [names.at(-1)+(scores.at(-1) === null ? ' is blank.' : ' has '+scores.at(-1)+'.')];
-    return first || shown === 'styles' ? words : shown === 'moved' ? [rowText(scores)+'. '+rowWords(scores)] : [];
+    return first || shown === 'styles' ? words : shown === 'moved' ? [rowText(scores)+'. '+rowWords(names,scores)] : [];
   };
   const buttons = styles.map((style,i) => h('button',{'aria-pressed':'false',onclick:() => pick(i)},style.name));
   const pick = i => {
@@ -221,7 +223,7 @@ function drawBallotLevel(data) {
     mark();
     say(describe().join(' '));
     if (shown === 'moved') fly(after.flatMap((score,i) => score === before[i] ? [] : [i]));
-  },!first,!first);
+  },!first);
   ballot.nextStyle = () => pick((styleAt+1)%styles.length);
   const words = describe();
   mark();
@@ -233,7 +235,7 @@ function drawBallotLevel(data) {
         h('div',{class:'real'},realBallots.map(({title,note,href}) => h('a',{href,...out},h('strong',{},title+' ↗'),h('span',{},note))))))));
   if (back) return h('div',{},heading({...data,idea:'Now turn a row into a ballot.',ask:'Mark '+rowText(target)+' on this ballot.'}),
     h('div',{class:'cols first'},ballot.node,h('div',{class:'stack'},h('div',{class:'card as-row'},h('h2',{},'The row'),
-      h('div',{class:'as-text'},h('pre',{},letters(names).join(',')+'\n'+rowText(target))),hint,h('button',{onclick:anotherRow},'Try another row')))));
+      h('div',{class:'as-text'},asText(names,target)),hint,h('button',{onclick:anotherRow},'Try another row')))));
   if (shown === 'styles') return h('div',{},heading({...data,idea:'Vote the way you like.',ask:'Which style is closest to yours?'}),
     h('div',{class:'cols first'},h('div',{class:'stack'},ballot.node,says),h('div',{class:'stack'},
       h('div',{class:'card'},h('h2',{},'Voting styles'),h('div',{class:'styles'},buttons),quote,

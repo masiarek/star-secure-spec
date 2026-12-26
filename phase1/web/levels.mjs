@@ -81,12 +81,11 @@ export const styles = [
 ];
 export const stylesPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/';
 
-// Level 2 writes a ballot the way a count lists it. The first line has a letter for each choice.
-// The next line has that ballot's scores in the same order. A blank counts as 0.
-export const letters = names => names.map((_,i) => String.fromCharCode(65+i));
+// Level 2 writes a ballot the way a file lists it. The first line has the names. The next line has that
+// ballot's scores in the same order. A blank counts as 0.
 export const rowText = scores => scores.map(score => score ?? 0).join(',');
-export const rowWords = scores => new Intl.ListFormat('en').format(scores.map((score,i) =>
-  String.fromCharCode(65+i)+' got '+(score ?? 0)+(i ? '' : score === 1 ? ' star' : ' stars')))+'.';
+export const rowWords = (names, scores) => new Intl.ListFormat('en').format(scores.map((score,i) =>
+  names[i]+' got '+(score ?? 0)+(i ? '' : score === 1 ? ' star' : ' stars')))+'.';
 // A ballot for anyone who arrives without scoring one, and rows to turn back into ballots.
 export const sampleRow = [3,1,2];
 export const practiceRows = [[3,1,2],[0,5,5],[4,0,1],[2,5,3],[5,5,0]];
@@ -104,11 +103,11 @@ export function blankOrZero(scores) {
   ].map(([where,blank,zero,code]) => ({where,blank,zero,code:!!code,same:blank === zero}));
 }
 // What to say about a ballot being marked from a row. A mistake comes first.
-export function rowCheck(row, scores) {
-  const wrong = row.findIndex((score,i) => scores[i] !== null && scores[i] !== score), letter = i => String.fromCharCode(65+i);
-  if (wrong >= 0) return {text:letter(wrong)+' has '+scores[wrong]+' on this ballot. The row says '+row[wrong]+'.', bad:true};
+export function rowCheck(names, row, scores) {
+  const wrong = row.findIndex((score,i) => scores[i] !== null && scores[i] !== score);
+  if (wrong >= 0) return {text:names[wrong]+' has '+scores[wrong]+' on this ballot. The row says '+row[wrong]+'.', bad:true};
   const next = scores.indexOf(null);
-  return next < 0 ? {text:'Yes. '+rowWords(row), done:true} : {text:'Which number is for '+letter(next)+'?'};
+  return next < 0 ? {text:'Yes. '+rowWords(names,row), done:true} : {text:'Which number is for '+names[next]+'?'};
 }
 
 export const partData = ({level,part}) => {

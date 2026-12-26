@@ -153,21 +153,16 @@ main:has(.turn){padding-bottom:.1rem}
 @media (prefers-reduced-motion:reduce){.bar .track b{animation:none}}
 @media (max-width:1000px){html{font-size:16px}.first,.count,.two,.turn{grid-template-columns:minmax(0,1fr)}.seat,.seat-wide{grid-column:auto}.scroll{max-height:none}footer{position:static}}
 @media (forced-colors:active){.ballot input:checked + span{border:4px double Highlight}.bar .track b{border:1px solid}}
-/* Level 2. A row down the ballot and a column in the row share a letter and a color. */
-.letter{display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:.4rem;background:currentColor;font:700 1.1rem system-ui;margin-right:.6rem}
-.letter b{color:#fff}
-.lettered .line{grid-template-columns:minmax(10.4rem,1.7fr) repeat(6,minmax(2.6rem,1fr))}
-.lettered .name{white-space:nowrap}
+/* Level 2. A name on the ballot and its score in the row share a color. */
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;text-align:center;margin:.6rem 0 1rem}
 .boxes>div{display:grid;justify-items:center;gap:.2rem}
-.boxes .letter{margin:0}
-.boxes small{font-size:1rem;font-weight:700}
+.boxes small{font-size:1.15rem;font-weight:700}
 .box{display:grid;place-items:center;width:100%;height:4.4rem;border:2px solid currentColor;border-radius:.6rem;font-size:2.6rem;line-height:1}
 .box.guess{border-style:dashed;color:#7f979c}
 .box.coming{color:transparent;border-color:#9fb4b6}
 .flying{position:fixed;z-index:2;display:grid;place-items:center;font-size:2.6rem;line-height:1;color:#132f39;pointer-events:none}
-.as-text{display:flex;align-items:center;gap:1.6rem}
-.as-text pre{margin:0;padding:.6rem 1.1rem;border-radius:.6rem;background:#102d38;color:#fff;font:600 1.7rem/1.35 ui-monospace,Menlo,monospace}
+.as-text{display:grid;gap:.7rem;justify-items:start}
+.as-text pre{margin:0;padding:.5rem 1rem;border:1px solid #b9c8c8;border-radius:.6rem;background:#f8faf9;color:#132f39;font:700 1.5rem/1.4 ui-monospace,Menlo,monospace}
 .as-text.waiting{visibility:hidden}
 .as-text p+p{margin-top:.3rem}
 /* Blank or 0. The column for the ballot as it stands is marked. */

@@ -773,11 +773,12 @@ assert.deepEqual(overlap.winners,[0,1]);
   }
   assert.ok(realBallots.every(({href}) => /^https:\/\/bettervoting\.com\/[a-z0-9]+$/.test(href)));
 
+  const flavor3 = partData({level:2,part:0}).names;
   // Level 2 turns a ballot into a row and back. A blank counts as 0, and only some files keep it.
-  assert.deepEqual([rowText([3,1,2]),rowText([2,2,null]),rowWords([1,5,null])],['3,1,2','2,2,0','A got 1 star, B got 5, and C got 0.']);
-  assert.deepEqual(rowCheck([3,1,2],[null,null,null]),{text:'Which number is for A?'});
-  assert.deepEqual(rowCheck([3,1,2],[3,null,1]),{text:'C has 1 on this ballot. The row says 2.',bad:true});
-  assert.deepEqual(rowCheck([3,1,2],[3,1,2]),{text:'Yes. A got 3 stars, B got 1, and C got 2.',done:true});
+  assert.deepEqual([rowText([3,1,2]),rowText([2,2,null]),rowWords(flavor3,[1,5,null])],['3,1,2','2,2,0','Chocolate got 1 star, Vanilla got 5, and Mint got 0.']);
+  assert.deepEqual(rowCheck(flavor3,[3,1,2],[null,null,null]),{text:'Which number is for Chocolate?'});
+  assert.deepEqual(rowCheck(flavor3,[3,1,2],[3,null,1]),{text:'Mint has 1 on this ballot. The row says 2.',bad:true});
+  assert.deepEqual(rowCheck(flavor3,[3,1,2],[3,1,2]),{text:'Yes. Chocolate got 3 stars, Vanilla got 1, and Mint got 2.',done:true});
   assert.deepEqual(blankOrZero([2,2,null]).map(({blank,zero}) => blank+' | '+zero),
     ['adds 0 stars | adds 0 stars','2,2,0 | 2,2,0','2,2, | 2,2,0','"score": null | "score": 0','2,2,- | 2,2,0','in the Abs column | in the 0 column']);
   assert.ok([sampleRow,...practiceRows].every(row => row.length === 3 && row.every(score => score >= 0 && score <= 5)));
