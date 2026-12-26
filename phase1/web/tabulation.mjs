@@ -31,7 +31,7 @@ export function comparisons(report, ballots) {
   return {rows, totals, alternatives};
 }
 
-function reversal({winner,finalists,preferences,setup,scores}) {
+export function reversal({winner,finalists,preferences,setup,scores}) {
   if (!winner || !finalists) return;
   const other = finalists.find(name=>name!==winner);
   const total = name=>scores[setup.candidates.indexOf(name)];

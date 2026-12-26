@@ -174,9 +174,9 @@ The [Rust counter](https://github.com/masiarek/star-secure-spec/blob/main/phase1
 
 ### Reading the reports
 
-In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The text report and download explain it only when a lower scorer wins. They also flag different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
+In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The Lab explains it only when a lower scorer wins. The text report also flags different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
 
-The text report is the main view, with the ballots on its left and the bars and pie on its right. Change a score and all three update. The winner and the reason stand above the report. The downloaded text also names the scenario and lists every ballot, which the screen shows in other places. The **Total** row under the ballots adds each column.
+The text report is the main view, with the ballots on its left and the bars and pie on its right. Change a score and all three update. The winner and the reason stand above the report. The **Total** row under the ballots adds each column.
 
 **Follow one voter.** Each practice ballot has an invented name. Choose a name, or press B in that row, to open the ballot. A yellow outline marks that voter’s stars in the bars and the finalist who gets the vote. Press Escape to close it. Remove a ballot with ×.
 
@@ -190,7 +190,9 @@ The text report is the main view, with the ballots on its left and the bars and 
 
 **Add random ballot** picks a whole number from 0 to 5 for each choice and draws again if the count would need a tiebreak. A ballot can give several choices the same score, even all zeros. When the two finalists get the same score, the ballot shows Equal Support. The Lab counts the row immediately. Edit any score or choose **Undo** to remove the new row.
 
-Copy the page address to share the current scenario. Opening the link starts with the original ballots and draw. Use **Download .txt** to keep a count that includes your edits and lists every ballot. **Full report** opens the same ballots on the [Library’s report page](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/report_styles.html), with every head-to-head comparison, the score distribution, each tie step and other voting methods. The ballots travel in the part of the link after #, which the browser doesn’t send to the website.
+Copy the page address to share the current scenario. Opening the link starts with the original ballots and draw. **Full report** opens the ballots on your screen, edits included, as one [YAML file](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Five+friends&rows=520.521.152.415.250&choice=Chocolate&choice=Vanilla&choice=Mint&draw=2.1.0). The ballots come first. Below them are the star totals, the runoff with both percentages and the names behind each vote, the score distribution, every pair, each tie step, other voting methods and a second count that checks the first. **Copy** and **Download .yaml** keep the file.
+
+The first part of the file follows the Library’s [shared election format](https://masiarek.github.io/star-voting-library/07_Concepts/tabulation_engines/shared_election_format/), so other tools can open it. `lab_report` holds the Lab’s own results. A blank stays a blank there, as `-`. The ballots travel in the part of the link after #, which the browser doesn’t send to the website.
 
 **More → This example** appears only when the ballots match the starting example. For instance, change Chips from 1 to 0 on the first Snacks ballot. Popcorn still wins 4–0, but the Library’s count gives Chips 3 stars and yours gives it 2. Restore the score by hand, choose **Undo** or use **Reset** to bring the original example back.
 

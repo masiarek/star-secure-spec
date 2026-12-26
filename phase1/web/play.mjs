@@ -1,13 +1,13 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=29';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=5';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=17';
-import {irvPick} from './tabulation.mjs?v=22';
+import {choiceColor} from './charts.mjs?v=6';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=18';
+import {irvPick} from './tabulation.mjs?v=23';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=10';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=12';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=11';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=13';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -128,17 +128,15 @@ function render() {
   el('flag').hidden = !irv;
   el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
   // Section names stand out, as they do in the Lab's report.
-  el('text').replaceChildren(...reportText(title,report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
-  el('save').href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(reportText(title,report,ballots,true));
-  el('save').download = 'star-'+key+'.txt';
+  el('text').replaceChildren(...reportText(report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
   el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
   el('full').hidden = !ballots.length;
-  el('full').href = fullReport(title,names,example.lotOrder,ballots);
   // The public reports describe the starting ballots, so they go away after an edit.
   const saved = example.libraryPath ?? (example.libraryCase && '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
   const same = !!saved && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
+  el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';

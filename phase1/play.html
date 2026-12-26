@@ -7,7 +7,7 @@
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
 <link rel="stylesheet" href="web/play.css?v=14">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/play.mjs?v=25"></script>
+<script type="module" src="web/play.mjs?v=26"></script>
 </head>
 <body>
 <header>
@@ -85,7 +85,7 @@
   <section id="report" aria-labelledby="result">
     <div class="line">
       <h2 id="result" aria-live="polite" aria-atomic="true">Loading…</h2>
-      <span class="files"><a id="full" target="_blank" rel="noopener" title="Ballots, head-to-head table, ties and other voting methods">Full report ↗</a> <a id="save">Download .txt</a></span>
+      <span class="files"><a id="full" target="_blank" rel="noopener" title="Every number as a YAML file, with the ballots, all pairs, ties and other voting methods">Full report ↗</a></span>
     </div>
     <p id="why"></p>
     <p id="flag" hidden></p>
@@ -109,7 +109,7 @@
     <li><strong>Compare the finalists.</strong> Each ballot is one vote for the finalist it scored higher. The same score for both shows Equal Support. The finalist with more votes wins.</li>
   </ol>
   <p>If there’s a tie, the text report lists each step that breaks it. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Read the tie rules ↗</a></p>
-    <p>Your scores stay in this open page. A reload clears them, so use <strong>Copy scores</strong> to keep them.</p>
+    <p>Your scores stay in this open page. A reload clears them. To keep them, use <strong>Copy scores</strong>, or open the <strong>Full report</strong> and download it.</p>
   </div>
   <table>
     <tr><th>← and →</th><td>Previous or next scenario. In the scores, they move between boxes, and Esc gets you out</td></tr>

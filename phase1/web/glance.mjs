@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=22';
+import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=23';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
@@ -26,15 +26,21 @@ export function tiebreakNote({counted,finalists,scores,setup:{candidates:names}}
   return lucky.length ? lucky.join(' and ')+(lucky.length === 1 ? ' advances' : ' advance')+' on a tiebreak.' : '';
 }
 
-// Both report pages count the ballots in the link again. They follow the #, so they stay in the browser.
+// The report pages count the ballots in the link again. They follow the #, so they stay in the browser.
 function ballotLink(title, names, lotOrder, ballots) {
   const link = new URLSearchParams({title,rows:ballots.map(row => row.join('')).join('.')});
   for (const name of names) link.append('choice',name);
   if (lotOrder) link.set('draw',lotOrder.map(name => names.indexOf(name)).join('.'));
   return link;
 }
-// The Library's report page shows every number.
-export const fullReport = (...ballots) => 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/report_styles.html#'+ballotLink(...ballots);
+// The Full report is a YAML file with every number. In its link a dash is a blank, and the voters are
+// named only if they aren't the usual ones in the usual order.
+export function fullReport({title,names,lotOrder,cells,voters,id}, usual) {
+  const link = ballotLink(title,names,lotOrder,cells.map(row => row.map(score => score ?? '-')));
+  if (voters.some((name,i) => name !== usual(i))) link.set('voters',voters.join('.'));
+  if (id) link.set('bv',id);
+  return 'report.html#'+link;
+}
 // The same count laid out like BetterVoting. An ID adds a link to the same ballots there.
 export function bvReport(id, ...ballots) {
   const link = ballotLink(...ballots);
@@ -45,10 +51,10 @@ export function bvReport(id, ...ballots) {
 // The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
 // star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The count comes first and side notes,
 // such as other methods, come last. The screen already shows the method, the scenario, the ballots
-// and why the result reversed, so only the saved file repeats those. A tie lists the draw order.
-export function reportText(title, report, ballots, toSave = false) {
+// and why the result reversed, so the text leaves those out. A tie lists the draw order.
+export function reportText(report, ballots) {
   const {finalists} = report, stats = runoffStats(report);
-  const blocks = liveText(title,report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
+  const blocks = liveText('',report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
     // One percentage, the same as in the pie. A second one, of all ballots, needed explaining.
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
       const {expressed,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
@@ -59,16 +65,16 @@ export function reportText(title, report, ballots, toSave = false) {
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {
       return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
-    // On screen, a flag above the report can have the RCV-IRV line.
-    if (block.startsWith('[Different winners') && !toSave && irvPick(report,ballots)) {
+    // A flag above the report can have the RCV-IRV line.
+    if (block.startsWith('[Different winners') && irvPick(report,ballots)) {
       const lines = block.split('\n').filter(line => !line.startsWith('RCV-IRV'));
       return lines.length > 2 ? lines.join('\n') : '';
     }
     return block;
   }).filter(Boolean);
-  const note = block => /^\[(Runoff reversal|Different winners|Ranked Robin)/.test(block);
-  const [head,...rest] = blocks;
-  return [...(toSave ? [head] : []),...rest.filter(block => !note(block) && (toSave || !block.startsWith('Tabulating'))),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
+  const note = block => /^\[(Different winners|Ranked Robin)/.test(block);
+  const shown = blocks.slice(1).filter(block => !/^(Tabulating|\[Runoff reversal\])/.test(block));
+  return [...shown.filter(block => !note(block)),...shown.filter(note)].join('\n\n')+'\n';
 }
 
 // What the bars and the pie show. A bar's size is its share of the longest one.
