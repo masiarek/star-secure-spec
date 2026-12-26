@@ -892,26 +892,29 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
 }
 
-// play.html · The text and the bars give the same counts, each with its percentage.
+// play.html · The text gives every count with its percentage. The bars and the pie show the same counts.
 {
   const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
   const lines = text => text.split('\n').map(line => line.trim().replace(/\s+/g,' '));
   for (const [key,scenario] of Object.entries(examples)) {
     const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(key,report,rows)), most = 5*rows.length;
-    for (const {name,n,share,size} of view.scoring) {
+    assert.equal(Math.max(...view.scoring.map(({size}) => size)),1,key);
+    for (const {name,n,size,out} of view.scoring) {
       const total = rows.reduce((sum,row) => sum+row[names.indexOf(name)],0);
       assert.equal(n,total,key);
-      assert.equal(size,total/most,key);
-      assert.equal(share,Math.round(1000*total/most)/10+'%',key);
-      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share)),key+' '+name);
+      assert.equal(size,total/Math.max(...view.scoring.map(line => line.n)),key);
+      assert.equal(out,!report.finalists.includes(name),key);
+      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+Math.round(1000*total/most)/10+'%')),key+' '+name);
     }
-    const {votes,equal,expressed,majority} = view.runoff, [a,b] = votes.map(({name}) => names.indexOf(name));
+    const {votes,equal,expressed} = view.runoff, [a,b] = votes.map(({name}) => names.indexOf(name));
     assert.deepEqual(votes.map(({n}) => n),[rows.filter(row => row[a] > row[b]).length,rows.filter(row => row[b] > row[a]).length],key);
+    // The winner leads the key, also after a tie.
+    assert.equal(votes[0].name,report.winner,key);
     assert.ok(votes[0].n >= votes[1].n && votes[0].n+votes[1].n === expressed && expressed+(equal?.n ?? 0) === rows.length,key);
-    assert.ok(majority*2 > expressed && (majority-1)*2 <= expressed,key);
-    // With Equal Support, a finalist's line also has the share of all ballots, as the bars do.
-    for (const {name,n,share,all} of votes) {
-      assert.equal(all,equal ? Math.round(1000*n/rows.length)/10+'%' : null,key);
+    assert.equal(votes[0].part+votes[1].part,1,key);
+    // With Equal Support, a finalist's line in the text also has the share of all ballots.
+    for (const {name,n,share} of votes) {
+      const all = equal && Math.round(1000*n/rows.length)/10+'%';
       assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share+(all ? ' — '+all : ''))),key+' '+name);
     }
     if (equal) {
@@ -946,7 +949,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.ok(tiedText.every(line => line.length <= 58),tiedText.join('\n'));
   // Nobody prefers a finalist. There is no percentage to give, so none is made up.
   const even = [[5,5,0],[3,3,1]], level = record(examples.first,even);
-  assert.equal(glance(level).runoff.votes[0].share,null);
+  assert.deepEqual(glance(level).runoff.votes.map(({share,part}) => [share,part]),[[null,0],[null,0]]);
   assert.equal(glance(level).runoff.equal.share,'100%');
   const evenText = reportText('Even',level,even);
   assert.ok(!/NaN|null|unavailable/.test(evenText));

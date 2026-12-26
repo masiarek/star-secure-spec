@@ -1,9 +1,9 @@
-// The new Lab design. One count in two forms, the text report and a few plain bars.
+// The new Lab design. One count in two forms, the text report and a few bars with a pie.
 import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=21';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 // "of all 12", and just "of 1" for a single ballot.
-export const ofAll = n => ' of '+(n === 1 ? '' : 'all ')+n;
+const ofAll = n => ' of '+(n === 1 ? '' : 'all ')+n;
 
 export function headline(report) {
   const {winner,decidedBy,preferences,counted} = report;
@@ -80,17 +80,17 @@ export function reportText(title, report, ballots, toSave = false) {
   return [...(toSave ? [head] : []),...rest.filter(block => !note(block) && (toSave || !block.startsWith('Tabulating'))),...rest.filter(block => note(block) && (toSave || !block.startsWith('[Runoff reversal]')))].join('\n\n')+'\n';
 }
 
-// Every bar carries its number and its percentage, and says what the percentage is of.
+// What the bars and the pie show. A bar's size is its share of the longest one.
 export function glance(report) {
-  const {scores,finalists,winner,counted,setup:{candidates:names}} = report, most = 5*counted;
+  const {scores,finalists,winner,counted,setup:{candidates:names}} = report, longest = Math.max(1,...scores);
   if (!counted) return null;
   const top = finalists ?? [];
   const order = scoreOrder(scores).sort((a,b) => top.includes(names[b])-top.includes(names[a]));
-  const scoring = order.map(i => ({name:names[i],n:scores[i],most,share:share(scores[i],most),size:scores[i]/most,out:!!finalists && !top.includes(names[i])}));
+  const scoring = order.map(i => ({name:names[i],n:scores[i],size:scores[i]/longest,out:!!finalists && !top.includes(names[i])}));
   const stats = runoffStats(report);
   if (!stats) return {scoring,runoff:null};
-  const {expressed,equal,majority,rows} = stats;
-  return {scoring,runoff:{expressed,majority,
-    votes:rows.slice(0,2).sort((a,b) => b[1]-a[1]).map(([name,n]) => ({name,n,share:expressed ? share(n,expressed) : null,all:equal ? share(n,counted) : null,size:expressed ? n/expressed : 0,wins:name === winner})),
+  const {expressed,equal,rows} = stats;
+  return {scoring,runoff:{expressed,
+    votes:rows.slice(0,2).map(([name,n]) => ({name,n,share:expressed ? share(n,expressed) : null,part:expressed ? n/expressed : 0})).sort((a,b) => (b.name === winner)-(a.name === winner) || b.n-a.n),
     equal:equal ? {n:equal,share:share(equal,counted)} : null}};
 }

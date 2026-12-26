@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=8">
-<script type="module" src="web/play.mjs?v=14"></script>
+<link rel="stylesheet" href="web/play.css?v=9">
+<script type="module" src="web/play.mjs?v=15"></script>
 </head>
 <body>
 <header>
@@ -86,7 +86,7 @@
     <p id="why"></p>
     <pre id="text" tabindex="0" aria-label="Text report"></pre>
   </section>
-  <section id="glance" class="card" aria-label="The same count as bars">
+  <section id="glance" class="card" aria-label="The same count as bars and a pie">
     <div class="line"><h2>Scoring round</h2><a id="bv-style" target="_blank" rel="noopener" title="This count, laid out like a BetterVoting results page">Report à la BV ↗</a></div>
     <div id="scoring"></div>
     <div id="runoff"></div>
@@ -107,7 +107,7 @@
     <tr><th>Tab, arrows, Enter</th><td>Move between boxes. Enter goes to the next voter</td></tr>
     <tr><th>Delete</th><td>Clear a score. A row with no scores isn’t counted</td></tr>
     <tr><th>Paste</th><td>Fill in rows copied from Google Sheets or Excel</td></tr>
-    <tr><th>B, or a voter’s name</th><td>Show that voter’s ballot and mark it in the bars</td></tr>
+    <tr><th>B, or a voter’s name</th><td>Show that voter’s ballot and mark it in the bars and the runoff</td></tr>
     <tr><th>Cmd or Ctrl and Z</th><td>Undo</td></tr>
   </table>
   <p>Your scores stay in this open page. A reload clears them, so use <strong>Copy scores</strong> to keep them.</p>

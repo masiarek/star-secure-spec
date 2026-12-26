@@ -1,0 +1,59 @@
+// The bars and the pie that the Lab and Report à la BV share. Each page sets the size in its own CSS.
+const svgSpace = 'http://www.w3.org/2000/svg';
+function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key,value] of Object.entries(props)) if (value) node.setAttribute(key,value);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+// One bar per choice, with its stars at the end. size is the bar's length and mark the chosen
+// voter's part of it, both as shares of the longest bar.
+export const scoringBars = choices => choices.map(({name,n,size,color,out,mark = 0}) => {
+  const bar = h('i',{class:color}), number = h('span',{},String(n),h('span',{class:'unseen'},n === 1 ? ' star' : ' stars'));
+  bar.style.width = (size*100).toFixed(3)+'%';
+  // A short bar has no room for its number.
+  const inside = size >= .3;
+  if (inside) bar.append(number);
+  if (mark) {
+    const part = h('b'), width = (mark/size*100).toFixed(3)+'%';
+    part.style.width = width;
+    // The number moves left of a small outline and stays inside a big one.
+    if (inside && mark/size < .6) number.style.marginRight = 'calc(max(.45rem,'+width+') + .35rem)';
+    bar.append(part);
+  }
+  return h('div',{class:out && 'out'},h('strong',{},name),h('p',{},bar,!inside && number));
+});
+
+// The winner comes first. Its part starts at the top and goes left, as on BetterVoting.
+// Labels sit reach away from the middle. A slice below the smallest share has none. The key has every number.
+export function pie(parts, {smallest = 0, reach = 68} = {}) {
+  const at = (turn,r) => [110-r*Math.sin(2*Math.PI*turn),110-r*Math.cos(2*Math.PI*turn)].map(v => v.toFixed(2)).join(' ');
+  const svg = document.createElementNS(svgSpace,'svg');
+  const draw = (tag,props,text = '') => {
+    const node = document.createElementNS(svgSpace,tag);
+    for (const [key,value] of Object.entries(props)) node.setAttribute(key,value);
+    node.textContent = text;
+    svg.append(node);
+  };
+  svg.setAttribute('viewBox','0 0 220 220');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',parts.map(({name,label}) => name+' '+label).join(', '));
+  let from = 0;
+  // A finalist with no votes has no slice. BetterVoting writes its 0% on the other finalist's color, which misleads.
+  const shown = parts.filter(({part}) => part).map(slice => ({...slice,from,to:from += slice.part}));
+  for (const {part,from,to,color} of shown) {
+    if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:color});
+    else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:color});
+  }
+  for (const {part,from,label} of shown) {
+    if (part < smallest) continue;
+    const [x,y] = part === 1 ? [110,110] : at(from+part/2,reach).split(' ');
+    draw('text',{x,y},label);
+  }
+  return svg;
+}
+
+// BetterVoting's chart has only percentages. The key gives the votes too.
+export const pieKey = parts => h('ul',{},...parts.map(({name,n,label,color,chosen},i) => h('li',{class:chosen && 'chosen'},h('i',{class:color}),
+  h('strong',{},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))));

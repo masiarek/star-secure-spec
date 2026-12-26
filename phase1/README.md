@@ -42,16 +42,16 @@ Press Space or use a presentation clicker for the next step. Press H for the oth
 
 ### What the Lab’s screen is for
 
-The Lab puts the ballots, the text report and a few bars side by side. It should let a presenter type in ballots and explain the result from one screen. Check a change to the page against these goals.
+The Lab puts the ballots, the text report and a few bars with a pie side by side. It should let a presenter type in ballots and explain the result from one screen. Check a change to the page against these goals.
 
 | Goal | How to check it |
 |---|---|
 | The whole count fits on a big monitor without scrolling | Open [Pets](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=pets) with 22 voters. The winner, the count and the bars should all be visible. A long list of ballots, tie steps or notes about other methods may scroll. |
-| Every result shows a count and a percentage | Compare the text with the bars. Both should say how many and what share. |
+| Every result shows a count and a percentage | Read the text report. Every line should say how many and what share. The runoff box beside it should too. |
 | The keyboard is enough | Open the [blank grid](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=blank). Enter three voters, fix a score and undo it without the mouse. |
 | Someone new can say why the winner won | Show [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise) and ask, “Chocolate has the most stars. Why does Vanilla win?” |
 
-**Report à la BV** sits above the bars. It shows the ballots on the screen the way a BetterVoting results page would, with its bars, pie and two tables. The Lab still counts the ballots and breaks the ties, so a tie can end differently on BetterVoting. BetterVoting also leaves out a ballot that gives every choice the same score, and the report says so when there is one. Its runoff box opens with bars. The pie shown here is one click away there, and here its key gives the votes as well as the percentages. Each choice keeps its color from the Lab, and the scoring round lists the most stars first. [See where the two can differ](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html).
+The bars and the pie in the Lab come from **Report à la BV**, which opens from the link above them. That page shows the ballots on the screen the way a BetterVoting results page would, with its bars, pie and two tables. The Lab still counts the ballots and breaks the ties, so a tie can end differently on BetterVoting. BetterVoting also leaves out a ballot that gives every choice the same score, and the report says so when there is one. Its runoff box opens with bars. The pie shown here is one click away there, and here its key gives the votes as well as the percentages. Each choice keeps its color from the Lab, and the scoring round lists the most stars first. [See where the two can differ](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html).
 
 **The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Compare voting methods** and **More → Change the tie rules** open the earlier Lab in a new tab with the ballots you have on screen.
 
@@ -169,9 +169,9 @@ The [Rust counter](https://github.com/masiarek/star-secure-spec/blob/main/phase1
 
 In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The text report and download explain it only when a lower scorer wins. They also flag different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
 
-The text report is the main view, with the ballots on its left and the bars on its right. Change a score and all three update. The winner and the reason stand above the report. The downloaded text also names the scenario and lists every ballot, which the screen shows in other places. The **Total** row under the ballots adds each column.
+The text report is the main view, with the ballots on its left and the bars and pie on its right. Change a score and all three update. The winner and the reason stand above the report. The downloaded text also names the scenario and lists every ballot, which the screen shows in other places. The **Total** row under the ballots adds each column.
 
-**Follow one voter.** Each practice ballot has an invented name. Choose a name, or press B in that row, to open the ballot. The bars outline that voter’s stars and runoff vote. Press Escape to close it. Remove a ballot with ×.
+**Follow one voter.** Each practice ballot has an invented name. Choose a name, or press B in that row, to open the ballot. A yellow outline marks that voter’s stars in the bars and the finalist who gets the vote. Press Escape to close it. Remove a ballot with ×.
 
 **Enter your own scores.** Type 0 to 5 in the grid and the cursor moves on. A blank counts as 0, and a row with no scores isn’t counted. You can paste rows from Google Sheets or Excel, with or without a heading row and a column of names. One bad score stops the whole paste and the Lab names it. **Copy scores** gives you the same table back.
 
@@ -184,7 +184,7 @@ Copy the page address to share the current scenario. Opening the link starts wit
 | Choose | What you can inspect |
 |---|---|
 | **[Text report](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=snacks)** | Follow the live count through the finalists, runoff math and result. |
-| **[Bars](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert)** | Compare the star totals and runoff votes. Each has its count and its percentage. |
+| **[Bars](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert)** | Compare the star totals in the bars and the runoff votes in the pie. The text beside them has every percentage. |
 | **[Compare voting methods](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=chocolate#compare)** | Count your current ballots with STAR, Ranked Robin and RCV-IRV. Open **See the matchups** for every pair and **Other counts** for Plurality, Score and Approval. |
 | **BetterVoting results ↗** | Check the starting ballots in a closed election. BetterVoting applies its own tie rules. |
 | **[Larry Hastings report ↗](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2298_xwr4m3_lab_snacks.html#what-the-engine-says)** | The Library’s version of Larry Hastings’ `starvote` counts the starting ballots. Check its scoring round, runoff and preference matrix. Puzzle links to the [three-ballot worked example](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/cases/cases_pages/bakery_worked_example.html#what-the-engine-says). |
@@ -193,7 +193,7 @@ Copy the page address to share the current scenario. Opening the link starts wit
 
 **Try a live edit.** Snacks starts with four ballots favoring Popcorn. Three votes are enough to win. On the first ballot change Popcorn from 5 to 0. Pretzels now has 10 stars to Popcorn’s 9, yet Popcorn wins the runoff 3–1. Compare the text with the bars, then choose **Undo**.
 
-**Reading the dashed line.** It marks half of the ballots that favor one finalist. A majority means more than half. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
+**Reading the pie.** It holds only the ballots that favor one finalist, so the bigger slice is a majority of those. **Equal Support** has its own line below the pie. In [Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert), two of three ballots give both finalists 5. Pie wins 1–0 with 33.3% of all ballots and 100% of the one expressed preference. If every ballot scores the finalists equally, the preference shares and majority are unavailable. If two finalists cannot be chosen, there is no runoff.
 
 Under **See the matchups**, **Vanilla beats Chocolate 3–2** means three ballots scored Vanilla higher and two scored Chocolate higher. Equal scores are listed separately. A **Condorcet winner** beats every other candidate one-on-one. Only the two STAR finalists decide the runoff. [Compare the methods on Dessert](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=dessert#compare).
 

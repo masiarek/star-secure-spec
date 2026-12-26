@@ -4,7 +4,8 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
 import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
-import {bvReport, fullReport, glance, headline, ofAll, reportText, tiebreakNote} from './glance.mjs?v=7';
+import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
+import {bvReport, fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=8';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
 
 const el = id => document.getElementById(id);
@@ -123,38 +124,26 @@ function render() {
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
 }
 
-// Plain bars. The chosen voter's stars and vote are outlined at the end of each one.
-function bar({name,size,out,half,mark = 0,caption,note}) {
-  const fill = h('b',{class:choiceColor(example.names,name)}), part = h('i');
-  fill.style.width = (size*100).toFixed(3)+'%';
-  part.style.width = size ? (mark/size*100).toFixed(3)+'%' : '0';
-  if (mark) fill.append(part);
-  return h('div',{class:'bar'+(out ? ' out' : '')},h('p',{},h('strong',{},name),h('span',{},caption)),
-    h('div',{class:'track','aria-hidden':'true'},fill,half ? h('u') : null),note ? h('small',{},note) : null);
-}
+// The bars and the pie from Report à la BV. The text report beside them has the other percentages.
+// The chosen voter's stars and vote are outlined.
 function drawGlance(report, row) {
-  const view = glance(report), {names} = example;
+  const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
   el('key').hidden = !row;
-  if (row) el('key').textContent = 'The yellow outline marks '+(nameAt(picked))+'’s stars'+(view.runoff && runoffVote(report,row) !== 'Equal Support' ? ' and runoff vote.' : '.');
+  if (row) el('key').textContent = 'The yellow outline marks '+(nameAt(picked))+'’s stars'+(vote ? vote === 'Equal Support' ? ' and Equal Support.' : ' and runoff vote.' : '.');
   if (!view) {
     el('scoring').replaceChildren(h('p',{class:'tip'},'The bars appear with the first score.'));
     return el('runoff').replaceChildren();
   }
-  const {scoring,runoff} = view, stars = view.scoring[0].most, cut = scoring.findIndex(({out}) => out);
-  const lines = scoring.map(line => bar({...line,mark:row ? row[names.indexOf(line.name)]/stars : 0,caption:line.n+' of '+plural(stars,'star')+' · '+line.share}));
+  const {scoring,runoff} = view, longest = Math.max(1,...scoring.map(({n}) => n)), cut = scoring.findIndex(({out}) => out);
+  const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name),mark:row ? row[names.indexOf(line.name)]/longest : 0})));
   // Each side of the line says which choices it means.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
-  // Sometimes they do add up to 100%, as with 5, 0 and 0.
-  el('scoring').replaceChildren(...lines,
-    h('p',{class:'tip'},'Percent of the '+plural(stars,'star')+' each choice could get. These don’t have to add up to 100%.'));
+  el('scoring').replaceChildren(...lines);
   if (!runoff) return el('runoff').replaceChildren();
-  const vote = row && runoffVote(report,row), {expressed,votes,equal,majority} = runoff;
+  const {expressed,votes,equal} = runoff, parts = votes.map(line => ({...line,label:line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
-    ...votes.map(line => bar({...line,half:!!expressed,mark:vote === line.name ? 1/expressed : 0,
-      caption:plural(line.n,'vote')+(line.share ? ' · '+line.share : ''),note:line.all && line.all+ofAll(report.counted)+(report.counted === 1 ? ' ballot' : ' ballots')})),
-    equal ? h('p',{class:'equal-line'},h('strong',{},'Equal Support'),h('span',{},plural(equal.n,'ballot')+' · '+equal.share+ofAll(report.counted))) : null,
-    h('p',{class:'tip'},expressed ? 'Percent of the '+plural(expressed,'ballot')+' with a preference. The dashed line is half. '+plural(majority,'vote')+(majority === 1 ? ' is' : ' are')+' more than half.'
-      : 'Every ballot shows Equal Support, so neither finalist gets a vote.')].filter(Boolean));
+    expressed ? h('div',{class:'pie'},pie(parts,{smallest:.2,reach:58}),pieKey(parts)) : h('p',{class:'tip'},'Every ballot shows Equal Support, so neither finalist gets a vote.'),
+    equal ? h('p',{class:'equal-line'+(vote === 'Equal Support' ? ' chosen' : '')},h('strong',{},'Equal Support'),h('span',{},equal.n+' of '+plural(report.counted,'voter')+' · '+equal.share)) : null].filter(Boolean));
 }
 const nameAt = row => state.voters[row] ?? nextVoter(state.voters);
 
