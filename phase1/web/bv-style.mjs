@@ -1,6 +1,6 @@
 // Report à la BV. This Lab counts the ballots and breaks the ties. Only the layout follows
 // BetterVoting.com: whole percentages, the winner first, and three colors that repeat.
-import {runoffStats, scoreOrder} from './tabulation.mjs?v=21';
+import {runoffStats} from './tabulation.mjs?v=21';
 
 const percent = part => part > 0 && part < .01 ? '<1%' : Math.round(100*part)+'%';
 
@@ -16,16 +16,26 @@ export function readBallots(hash) {
   return {title:(link.get('title') ?? '').slice(0,120),names,rows,lotOrder,id:/^[a-z0-9]{4,12}$/.test(id) ? id : null};
 }
 
+// BetterVoting leaves out a ballot that gives every choice the same score. The Lab counts it, so say
+// what differs. The winner is the same either way.
+export function leftOut(rows) {
+  const same = rows.filter(row => row.every(score => score === row[0])).length, left = rows.length-same, them = same === 1 ? 'it' : 'them';
+  return same ? (same === 1 ? '1 ballot gives' : same+' ballots give')+' every choice the same score. The Lab counts '+them+' as Equal Support. BetterVoting leaves '+them+' out, so '
+    +(left ? 'its Total would be '+left+'.' : 'it would show no result.') : '';
+}
+
+// Choices with the same total follow the draw order, as on BetterVoting.
 export function bvStyle(report) {
-  const {scores,winner,finalists,decidedBy,counted,setup:{candidates:names}} = report, total = name => scores[names.indexOf(name)];
+  const {scores,winner,finalists,decidedBy,counted,setup:{candidates:names,tie_policy}} = report, total = name => scores[names.indexOf(name)];
+  const draw = tie_policy?.lot_order ?? names, byStars = [...names].sort((a,b) => total(b)-total(a) || draw.indexOf(a)-draw.indexOf(b));
   const pair = [winner,finalists.find(name => name !== winner)];
-  const order = [...pair,...scoreOrder(scores).map(i => names[i]).filter(name => !pair.includes(name))];
+  const order = [...pair,...byStars.filter(name => !pair.includes(name))];
   const {expressed,equal,rows} = runoffStats(report), most = Math.max(...scores), votes = name => rows.find(([finalist]) => finalist === name)[1];
   return {
     voters:counted, winner, tied:!!decidedBy, reversed:total(pair[1]) > total(winner),
     scoring:order.map((name,i) => ({name,n:total(name),size:most ? total(name)/most : 0,color:i%3})),
-    pie:expressed ? pair.map((name,i) => ({name,part:votes(name)/expressed,label:percent(votes(name)/expressed),color:i})) : null,
-    equalShare:(100*equal/counted).toFixed(1).replace('.0','')+'%',
+    pie:expressed ? pair.map((name,i) => ({name,part:votes(name)/expressed,label:Math.round(100*votes(name)/expressed)+'%',color:i})) : null,
+    equalShare:(100*equal/counted).toFixed(1)+'%',
     runoff:[...pair.map(name => [name,votes(name),percent(votes(name)/counted),expressed ? percent(votes(name)/expressed) : '']),
       ['Equal Support',equal,percent(equal/counted),''],['Total',counted,'100%',expressed ? '100%' : '']]
   };

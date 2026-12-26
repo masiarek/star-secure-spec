@@ -8,7 +8,7 @@ import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
-import {bvStyle, readBallots} from './bv-style.mjs';
+import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -985,6 +985,17 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(bvStyle(record(three,[...three.rows,[3,3,3,3]])).voters,5);
   const even = bvStyle(record(examples.first,[[5,5,0],[3,3,1]]));
   assert.equal(even.pie,null);
+  // The same numbers as a BetterVoting draft with these two ballots, 43w89p, read on 2026-12-26.
+  const two = bvStyle(record(examples.first,[[5,2,0],[5,2,1]]));
+  assert.deepEqual(two.runoff,[['Chocolate',2,'100%','100%'],['Vanilla',0,'0%','0%'],['Equal Support',0,'0%',''],['Total',2,'100%','100%']]);
+  assert.deepEqual([two.equalShare,...two.pie.map(({label}) => label)],['0.0%','100%','0%']);
+  // Choices that tie below the finalists follow the draw order, as in https://bettervoting.com/rkgtpk/results.
+  const below = {names:['A','B','C','D'],lotOrder:['D','B','A','C'],rows:[[5,4,1,1],[4,5,1,1],[5,3,0,0]]};
+  assert.deepEqual(bvStyle(record(below)).scoring.map(({name}) => name),['A','B','D','C']);
+  // BetterVoting's Total leaves out a ballot of equal scores, so the page says so.
+  assert.equal(leftOut(examples.six.rows),'');
+  assert.equal(leftOut([[5,2,0],[3,3,3]]),'1 ballot gives every choice the same score. The Lab counts it as Equal Support. BetterVoting leaves it out, so its Total would be 1.');
+  assert.match(leftOut([[0,0],[3,3]]),/^2 ballots give .* leaves them out, so it would show no result\.$/);
   assert.deepEqual(even.runoff.map(row => row[3]),['','','','']);
   assert.ok(!/NaN|undefined|null/.test(JSON.stringify([even.runoff,even.scoring])));
   assert.equal(bvStyle(record(examples.first,[[0,0,0]])).scoring[0].size,0);

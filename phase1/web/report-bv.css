@@ -34,6 +34,8 @@ svg text{font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:cen
 .c0{background:#5ac7d6;fill:#5ac7d6}
 .c1{background:#87c76a;fill:#87c76a}
 .c2{background:#c4e44c;fill:#c4e44c}
+#left-out{margin-top:.35rem;font-size:.85rem;line-height:1.3}
+#left-out:empty{display:none}
 #equal{font-style:italic;font-size:.9rem;margin-top:.6rem}
 #reversed{margin-top:.8rem;padding:.7rem 1rem;border-radius:.3rem;box-shadow:0 .1rem .5rem #0004;text-align:left;font-size:.92rem}
 #reversed h3{font-size:1rem;padding-bottom:.35rem;margin-bottom:.35rem;border-bottom:1px solid #999}

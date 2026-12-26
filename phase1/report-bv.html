@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Report à la BV · STAR Voting Lab</title>
 <meta name="description" content="The Lab’s ballots and count, laid out like a BetterVoting results page.">
-<link rel="stylesheet" href="web/report-bv.css?v=1">
-<script type="module" src="web/report-bv.mjs?v=2"></script>
+<link rel="stylesheet" href="web/report-bv.css?v=2">
+<script type="module" src="web/report-bv.mjs?v=3"></script>
 </head>
 <body>
 <header>
@@ -38,7 +38,7 @@
   <h2>Race Details</h2>
   <div class="row">
     <section class="card"><h2>Scores Table</h2><div id="scores"></div></section>
-    <section class="card"><h2>Runoff Table</h2><div id="runoff"></div></section>
+    <section class="card"><h2>Runoff Table</h2><div id="runoff"></div><p id="left-out"></p></section>
   </div>
   <p class="quiet">The Lab counts the ballots and breaks the ties. The layout follows BetterVoting. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html" target="_blank" rel="noopener noreferrer">Where the two counts can differ ↗</a></p>
 </main>

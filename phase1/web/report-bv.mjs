@@ -2,7 +2,7 @@ import {counter} from './engine.mjs';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {tiebreakNote} from './glance.mjs?v=7';
 import {why} from './levels.mjs?v=12';
-import {bvStyle, readBallots} from './bv-style.mjs?v=1';
+import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=2';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -28,13 +28,15 @@ function pie(parts) {
   svg.setAttribute('role','img');
   svg.setAttribute('aria-label',parts.map(({name,label}) => name+' '+label).join(', '));
   let from = 0;
-  const shown = parts.filter(({part}) => part).map(slice => ({...slice,from,to:from += slice.part}));
-  for (const {part,from,to,color} of shown) {
+  const shown = parts.map(slice => ({...slice,from,to:from += slice.part}));
+  for (const {part,from,to,color} of shown.filter(({part}) => part)) {
     if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:'c'+color});
     else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:'c'+color});
   }
+  // A finalist with no votes has no slice, only a line at the top and its 0%.
+  if (shown.some(({part}) => part === 1)) draw('path',{d:'M110 110V10'});
   for (const {part,from,label} of shown) {
-    const [x,y] = part === 1 ? [110,110] : at(from+part/2,68).split(' ');
+    const [x,y] = at(from+part/2,68).split(' ');
     draw('text',{x,y},label);
   }
   return svg;
@@ -70,12 +72,13 @@ function render() {
     return h('div',{},h('strong',{},name),h('p',{},bar,size >= .3 ? '' : number));
   }));
   el('advance').textContent = tiebreakNote(report);
-  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,color},i) => h('li',{},h('i',{class:'c'+color}),(i ? '' : '⭐ ')+name)))] : []);
+  el('pie').replaceChildren(...view.pie ? [pie(view.pie),h('ul',{},view.pie.map(({name,color},i) => h('li',{},h('i',{class:'c'+color}),(i ? '' : '⭐ ')+name)).reverse())] : []);
   el('equal').textContent = view.equalShare+' of voters gave equal support to the two finalists.';
   el('reversed').hidden = !view.reversed;
   if (view.reversed) el('reason').textContent = why(report);
   el('scores').replaceChildren(table(['Candidate','Score'],view.scoring.map(({name,n}) => [name,n]),'scores'));
   el('runoff').replaceChildren(table(['Candidate','Runoff Votes','% Runoff Votes','% Between Finalists'],view.runoff,'runoff'));
+  el('left-out').textContent = leftOut(given.rows);
 }
 
 try {
