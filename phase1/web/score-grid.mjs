@@ -138,6 +138,13 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
   addEventListener('pointerdown',({target}) => { pressed = !target.closest?.('select'); },true);
   for (const end of ['pointerup','pointercancel']) addEventListener(end,() => { pressed = false; },true);
 
+  // The next row without a score. After the last one, start again at the top.
+  function nextBlank() {
+    const blank = rowsNow().rows.map((row,r) => row.every(score => score === null) ? r : -1).filter(r => r >= 0);
+    const inGrid = body.contains(document.activeElement), next = (inGrid && blank.find(r => r > at.row)) || blank[0];
+    if (next !== undefined) focus(next,0);
+  }
+
   // The empty last row turns into a voter with its first score, and back again.
   function setScore(row, col, score) {
     if ((state.ballots[row]?.[col] ?? null) === score) return;
@@ -222,9 +229,10 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
     else if (key.toLowerCase() === 'b') onPick(at.row);
+    else if (key.toLowerCase() === 'n') nextBlank();
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
     else if (key.length !== 1) return;
     event.preventDefault();
   });
-  return {draw, paste, refit:() => { fit = 0; }, setScore, end:() => { box.scrollTop = box.scrollHeight; }};
+  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, end:() => { box.scrollTop = box.scrollHeight; }};
 }
