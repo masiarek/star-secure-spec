@@ -1,13 +1,13 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=26';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=27';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=5';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=14';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=15';
 import {irvPick} from './tabulation.mjs?v=22';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=10';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=9';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=10';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);

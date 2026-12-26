@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="web/lab.css?v=38">
 <link rel="stylesheet" href="web/compare.css?v=3">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/lab.mjs?v=46"></script>
+<script type="module" src="web/lab.mjs?v=47"></script>
 </head>
 <body>
 <header>
@@ -370,7 +370,7 @@
     <h2 id="guide-title">Why these scenarios? Why this order?</h2>
     <button>Close</button>
   </form>
-  <p>The first five are the basics, in the order a newcomer needs them. After them, pick what your group asks about. Most examples start with six ballots or fewer so you can check the count by hand.</p>
+  <p>The first six are the basics, in the order a newcomer needs them. After them, pick what your group asks about. Most examples start with six ballots or fewer so you can check the count by hand.</p>
   <p><strong>STAR means Score Then Automatic Runoff.</strong> The two choices with the most stars advance to the runoff. Each ballot gives one vote to the finalist it scored higher. Matching scores show equal support in the runoff. The finalist with more votes wins.</p>
   <p class="hint">Predict each answer before opening it. Scenario links open the original ballots in new tabs, leaving your edits here. Check your reasoning in the text report and the bars.</p>
   <p>Check the <a href="https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/index.html" target="_blank" rel="noopener noreferrer">original counts in the STAR Voting Library ↗</a>. Your practice edits stay in the Lab.</p>
@@ -414,6 +414,15 @@
       <summary>Compare the winners</summary>
       <p>Vanilla wins Plurality with three votes. The four chocolate fans split evenly between Milk and Dark. Their STAR ballots give both chocolates enough stars to advance. Milk wins 4–2 with one equal rating.</p>
       <p>For a bigger split, see <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html" target="_blank" rel="noopener noreferrer">100 voters and three chocolates</a>. In Plurality, 66 chocolate fans split 24–22–20 and Vanilla wins with 34. In STAR, Milk Chocolate wins. <a href="https://masiarek.github.io/star-voting-library/method_comparisons/split_voting/index.html" target="_blank" rel="noopener noreferrer">More about vote splitting</a>.</p>
+    </details>
+  </section>
+  <section>
+    <h3>Who wins after the next ballot?</h3>
+    <p><a href="play.html?scenario=guess" target="_blank" rel="noopener">Guess the winner</a> is a game for a group. Six friends vote one at a time. Read each new ballot aloud and take a show of hands before you add it.</p>
+    <details>
+      <summary>See the five answers</summary>
+      <p>Abby’s ballot puts Chocolate ahead 1–0. Then every ballot changes the winner. Vanilla leads 1–0 after Ben, Chocolate 2–1 after Cara, Mint 2–1 after Dan and Chocolate 3–2 after Ella. After Finn, Mint wins 3–2.</p>
+      <p>Vanilla ends with 21 stars, Mint 19 and Chocolate 18. Vanilla is a finalist after every ballot but wins only once. These ballots were chosen to keep the winner changing. Most elections are calmer.</p>
     </details>
   </section>
   <section>

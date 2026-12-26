@@ -41,6 +41,7 @@ for (const [key, scenario] of Object.entries({
 // Existing records without a policy retain the original stop rule.
 const outcomes = {
   one: ['Chocolate','Chocolate'],
+  guess: ['Chocolate','Strawberry'],
   first: ['Chocolate','Chocolate'],
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
@@ -338,7 +339,7 @@ const [threeMethods,...publicResults] = readme.matchAll(/\[([^\]]+)\]\(https:\/\
 assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
 assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
-  Object.values(examples).filter(item => closedResults(item.betterVotingId) && !item.arrivals).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
+  Object.values(examples).filter(item => closedResults(item.betterVotingId) && item !== examples.one).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
 assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-3);
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
@@ -435,6 +436,22 @@ for (let n = 0; n < 216; n++) {
 assert.deepEqual(guests,{decided:165,equal:33,mint:18});
 // The same score for Chocolate and Vanilla does not always mean a 2–2 tie. Here Mint is a finalist and loses 3–2.
 assert.deepEqual(equalWithMint,[['0/0/4','3–2'],['0/0/5','3–2'],['1/1/5','3–2']]);
+
+// Guess the winner. Every ballot changes the winner, no count needs a tiebreak, and Vanilla is always a finalist.
+{
+  const {names,rows,arrivals,libraryCase} = examples.guess, ballots = [...rows], story = [];
+  for (;;) {
+    const {winner,scores,finalists,preferences,scoring_tiebreak,runoff_tiebreak} = checkPractice('guess',ballots).result;
+    assert.ok(!scoring_tiebreak && !runoff_tiebreak && finalists.includes('Vanilla') && new Set(scores).size === 3);
+    story.push([winner,Math.max(...preferences.slice(0,2)),Math.min(...preferences.slice(0,2)),...scores]);
+    const friend = nextArrival({rows,arrivals},ballots.length);
+    if (!friend) break;
+    ballots.push(friend);
+  }
+  assert.deepEqual(story,[['Chocolate',1,0,5,4,1],['Vanilla',1,0,5,9,6],['Chocolate',2,1,10,11,9],['Mint',2,1,12,15,14],['Chocolate',3,2,17,18,14],['Mint',3,2,18,21,19]]);
+  assert.equal(checkPractice('guess',[...ballots,[4,5,0]]).result.winner,'Vanilla');
+  assert.deepEqual([names.length,libraryCase],[3,'bv2381_y2qtch_lab_guess_the_winner']);
+}
 
 // The training path opens four of these lessons in teaching order, all as charts.
 const path = lab.slice(lab.indexOf('id="training"'),lab.indexOf('</section>',lab.indexOf('id="training"')));

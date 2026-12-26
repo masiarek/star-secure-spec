@@ -2,7 +2,7 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -11,7 +11,7 @@ export function closedResults(id) {
 // The Lab's menu, in teaching order. The basics are enough for a first talk. blank is the empty grid.
 // Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
 export const menu = {
-  'Basics': ['one','first','surprise','chocolate','quiz','blank'],
+  'Basics': ['one','first','surprise','chocolate','guess','quiz','blank'],
   'Go further': ['second','six','party','love','lunch','dessert','empty'],
   'Ties': ['fruit','breakfast','gelato']
 };
@@ -75,6 +75,21 @@ export const examples = {
     more: ['Bigger example · 100 voters, three chocolates ↗','method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html'],
     lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
     add: [0,0,5]
+  },
+  guess: {
+    title: 'Guess the winner · One ballot at a time',
+    betterVotingId: 'y2qtch',
+    lotOrder: ['Vanilla','Mint','Chocolate'],
+    libraryCase: 'bv2381_y2qtch_lab_guess_the_winner',
+    publicNote: 'Both reports use all six ballots.',
+    objective: 'Work out the runoff before the Lab does.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,4,1]],
+    arrivals: [[0,5,5],[5,2,3],[2,4,5],[5,3,0],[1,3,5]],
+    next: 'quiz',
+    tip: 'Who wins after the next ballot?',
+    more: ['Watch the video ↗','01_STAR/01_Learn/video_lessons.html#ice-cream-elections'],
+    lesson: 'Read the scores on the button, guess the winner, then add the ballot. You get five guesses, one star each. Vanilla has the most stars at the end and still loses. Can you type a seventh ballot that makes Vanilla win?'
   },
   quiz: {
     title: 'Your turn · Six friends',
