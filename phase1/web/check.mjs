@@ -818,6 +818,23 @@ assert.deepEqual(overlap.winners,[0,1]);
   const tied = practiceCount(count(['A','B'],[[5,4],[4,5]],{rule:'STAR',lot_order:['A','B']}),[[5,4],[4,5]]);
   assert.match(why(tied),/^The runoff tied, so A wins on /);
 
+  // Each flavor beats one and loses to one, so the draw picks the finalists, and with them the winner.
+  const cycle = [[5,2,0],[0,5,2],[2,0,5]], of = (rows,lot_order) => practiceCount(count(['Chocolate','Vanilla','Mint'],rows,{rule:'STAR',lot_order}),rows);
+  assert.equal(why(of(cycle,['Mint','Vanilla','Chocolate'])),'Mint and Vanilla reached the runoff by lot. More voters scored Vanilla higher.');
+  assert.equal(why(of(cycle,['Vanilla','Chocolate','Mint'])),'Vanilla and Chocolate reached the runoff by lot. More voters scored Chocolate higher.');
+  // A finalist is there by lot exactly when another draw order would leave it out.
+  const flavors = ['Chocolate','Vanilla','Mint'], orders = flavors.flatMap(a => flavors.filter(b => b !== a).map(b => [a,b,flavors.find(c => c !== a && c !== b)]));
+  let draws = 0;
+  for (let n=0; n<400; n++) {
+    const rows = Array.from({length:1+n%4},(_,i) => flavors.map((_,j) => (n*7+i*(3+n%5)+j*(1+n%11)) % 6 % (2+n%5))), all = orders.map(order => of(rows,order));
+    for (const report of all) {
+      const always = report.finalists.filter(name => all.every(({finalists}) => finalists.includes(name)));
+      assert.deepEqual([...(report.drawnFinalists?.names ?? [])].sort(),report.finalists.filter(name => !always.includes(name)).sort(),JSON.stringify(rows));
+      if (report.drawnFinalists) draws++;
+    }
+  }
+  assert.ok(draws > 100);
+
   // Large elections keep every number, in at most five pieces a bar.
   const names = five.names, many = Array.from({length:100},(_,i) => [i*7%6,i*5%6,(i*3+1)%6]);
   const crowd = practiceCount(count(names,many,{rule:'STAR'}),many);

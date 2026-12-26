@@ -3,7 +3,7 @@ import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabula
 import {connectComparison} from './compare-view.mjs?v=12';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=22';
-import {practiceCount} from './tiebreaks.mjs?v=3';
+import {practiceCount} from './tiebreaks.mjs?v=4';
 
 const el = id => document.getElementById(id);
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');

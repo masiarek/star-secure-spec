@@ -244,15 +244,17 @@ export function runoffWords(report, row) {
     : 'In the runoff, this ballot is one vote for '+vote+'.';
 }
 
-// Did the flavor with the most stars win? Say why or why not.
-export function why({winner,finalists,preferences,scores,decidedBy,setup:{candidates:names}}) {
+// Did the flavor with the most stars win? Say why or why not. If a draw picked the finalists,
+// say that first, because another draw could have changed the winner.
+export function why({winner,finalists,preferences,scores,decidedBy,drawnFinalists:drawn,setup:{candidates:names}}) {
   const other = finalists.find(name => name !== winner);
   const lead = scores[names.indexOf(other)]-scores[names.indexOf(winner)];
   const votes = Object.fromEntries(finalists.map((name,i) => [name,preferences[i]]));
   const voters = n => n+(n === 1 ? ' voter' : ' voters');
-  if (decidedBy) return 'The runoff tied, so '+winner+' wins on '+decidedBy+'.';
-  if (lead > 0) return other+' has '+lead+' more '+(lead === 1 ? 'star' : 'stars')+', but '+voters(votes[winner])+' scored '+winner+
+  const lot = drawn ? new Intl.ListFormat('en').format(drawn.names)+' reached the runoff '+drawn.by+'. ' : '';
+  if (decidedBy) return lot+'The runoff tied, so '+winner+' wins on '+decidedBy+'.';
+  if (lead > 0) return lot+other+' has '+lead+' more '+(lead === 1 ? 'star' : 'stars')+', but '+voters(votes[winner])+' scored '+winner+
     ' higher and only '+votes[other]+' scored '+other+' higher.';
-  if (lead === 0) return 'Both finalists have the same number of stars. More voters scored '+winner+' higher.';
-  return winner+' has the most stars and the most runoff votes.';
+  if (lead === 0) return (lot || 'Both finalists have the same number of stars. ')+'More voters scored '+winner+' higher.';
+  return lot+winner+' has the most stars and the most runoff votes.';
 }
