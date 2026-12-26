@@ -20,13 +20,15 @@ button.main:hover{background:#06534b}
 button.main:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5}
 button.small{font-size:.88rem;padding:.2rem .6rem}
 header{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;background:#102d38;color:#cfe0e3;padding:.5rem 1.2rem}
-h1{font-size:1.35rem;letter-spacing:-.02em;color:#fff}
+h1{white-space:nowrap;font-size:1.35rem;letter-spacing:-.02em;color:#fff}
 h1 a{color:inherit;text-decoration:none}
 h1 a:hover{text-decoration:underline;text-underline-offset:.2em}
-.pick{display:flex;align-items:center;gap:.4rem}
+.pick{display:flex;align-items:center;gap:.4rem;flex:1 1 9.5rem;min-width:0;max-width:18.2rem}
+.pick:has(#scenario){flex-basis:22rem;max-width:36rem}
+#size{flex:none}
 .pick label{font-weight:600}
-#method{width:13.6rem}
-#scenario{width:17.5rem}
+/* The two long menus give way first when the page is zoomed in. */
+#method,#scenario{flex:1 1 0;min-width:0}
 header nav{display:flex;align-items:center;gap:.5rem;margin-left:auto}
 #help,summary{color:#fff;background:transparent;border-color:#6d8c96}
 #help:hover,summary:hover{background:#24515c}
@@ -45,13 +47,16 @@ summary::after{content:" ▾"}
 .under{margin:.35rem 0;min-height:2.6em;align-items:start}
 #note{font-size:.92rem;line-height:1.3;white-space:pre-line}
 #note.bad{color:#a02c1c;font-weight:600}
-.scroll{flex:0 1 auto;min-height:7rem;overflow:auto}
+.scroll{flex:0 1 auto;min-height:7rem;overflow:auto;position:relative}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #grid td,#grid th{padding:.14rem .2rem;border-bottom:1px solid #e1e8e7;text-align:center}
 #grid thead th{position:sticky;top:0;z-index:1;background:#fff;font-size:.92rem;padding-bottom:.3rem}
 #grid tr>:first-child{text-align:left}
+.rename{font:inherit;color:inherit;text-align:center;white-space:normal;overflow-wrap:break-word}
+button.rename{border:0;background:none;padding:0 .1rem;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:.22rem}
+input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:1px solid #096c61;border-radius:.3rem;background:#fff;color:#132f39}
 #grid tbody tr{scroll-margin:2.2rem 0}
-#grid tfoot :is(td,th){position:sticky;bottom:0;border:0;box-shadow:inset 0 2px #9fb4b6;padding-block:.3rem;background:#fff;font-weight:700;font-size:1.05rem}
+#grid tfoot :is(td,th){position:sticky;bottom:-1px;border:0;box-shadow:inset 0 2px #9fb4b6;padding-block:.3rem;background:#fff;font-weight:700;font-size:1.05rem}
 #grid tfoot th{font-size:.92rem;color:#132f39;white-space:nowrap}
 #grid tbody tr:focus-within{background:#eef6f4}
 #grid tbody tr.picked{background:#fff1c9}
@@ -71,9 +76,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .who{border:0;background:none;padding:.1rem .3rem;color:#086859;text-decoration:underline;text-underline-offset:.15rem}
 .waiting .who{color:#50616b;font-weight:500;font-style:italic;text-decoration:none}
 .vote{font-weight:700;font-size:.9rem;white-space:nowrap}
+.room::after{content:attr(data-votes);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre;font-size:.9rem}
 .remove{border:0;background:none;color:#50616b;font-size:1.2rem;line-height:1;padding:.1rem .35rem}
 .remove:hover{color:#a02c1c;background:#fbeae7}
 #side{margin-top:auto;padding-top:.7rem}
+#side:empty{display:none}
 #side>div{border-radius:.7rem;padding:.6rem .9rem}
 .lesson{background:#fff5de;color:#5a4420;font-size:.95rem}
 .lesson h3{color:#3f2f12}
@@ -88,46 +95,46 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .tip{font-size:.88rem;color:#50616b;line-height:1.35}
 /* The text report is the main view. */
 #report{background:#242934;color:#e5e8ed}
-#report h2{color:#fff;font-size:1.75rem}
+#report h2{color:#fff;font-size:1.75rem;text-wrap:balance}
 #report a{color:#a7e8dc;font-size:.92rem;font-weight:600;white-space:nowrap}
 #why{margin:.1rem 0 .6rem;color:#cdd5de}
 pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.855rem/1.38 ui-monospace,Menlo,Consolas,monospace}
 pre b{color:#a7e8dc}
 /* The bars and the pie are a second look at the same numbers, drawn like Report à la BV. */
-#glance{overflow:auto;gap:1.5rem}
-#glance > .line{align-items:baseline;margin-bottom:-.8rem}
-#bv-style{font-weight:600;white-space:nowrap}
-/* --n is the number of choices. Many bars get thinner, so that the runoff still fits. */
-#scoring{display:grid;grid-template-columns:fit-content(9rem) minmax(0,1fr);gap:clamp(.3rem,3.5rem/var(--n,3),.5rem) .6rem}
+#glance{position:relative;overflow:auto;gap:1.5rem;container-type:size}
+#glance > h2{margin-bottom:-.8rem}
+/* --n is the number of choices, and --rest is the height of everything but the bars. The bars
+   get thinner when there are many or the page is zoomed in, so that all of them still show. */
+#scoring{--rest:22.5rem;--row:clamp(.95rem,(100cqh - var(--rest))/var(--n,3),2.25rem);display:grid;grid-template-columns:fit-content(9rem) minmax(0,1fr);gap:calc(var(--row)*.22) .6rem}
 #scoring > *{grid-column:1/-1}
 #scoring div{display:grid;grid-template-columns:subgrid;align-items:center}
-#scoring strong{text-align:right;line-height:1.15;overflow-wrap:anywhere}
+#scoring strong{text-align:right;line-height:1;font-size:min(1rem,var(--row)*.75);overflow-wrap:anywhere}
 #scoring .out :is(strong,p > span){color:#50616b}
 #scoring div p{display:flex;align-items:center;gap:.45rem}
-#scoring i{position:relative;display:flex;align-items:center;justify-content:flex-end;height:clamp(1.15rem,12.25rem/var(--n,3),1.75rem);background:currentColor;font-style:normal}
+#scoring i{position:relative;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--row)*.78);background:currentColor;font-style:normal}
 #scoring p > span{color:#132f39}
-#scoring :is(p,i) > span{font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
+#scoring :is(p,i) > span{line-height:1;font-size:min(1.05rem,var(--row)*.72);font-weight:600;font-variant-numeric:tabular-nums}
 #scoring i > span{margin-right:.5rem;-webkit-text-fill-color:#fff}
 #scoring i > span{position:relative;z-index:1}
 #scoring i b{position:absolute;right:0;top:0;bottom:0;min-width:.45rem;border:.18rem solid #ffca47}
 .cut{border-bottom:2px dashed #9fb4b6;padding-bottom:.35rem;font-size:.85rem;font-weight:600;color:#132f39}
 .below{margin-top:-.2rem;font-size:.85rem;font-weight:600;color:#50616b}
 .pie{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.7rem}
-.pie svg{flex:none;width:10rem;height:10rem}
+.pie svg{flex:0 1 10rem;min-width:5.5rem;height:auto}
 .pie svg :is(path,circle){fill:currentColor;stroke:#fff;stroke-width:3}
 .pie svg text{fill:#fff;font-weight:700;font-size:21px;text-anchor:middle;dominant-baseline:central}
-.pie ul{min-width:0;margin:0;padding:0;list-style:none}
+.pie ul{min-width:min-content;margin:0;padding:0;list-style:none}
 .pie li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.4rem;margin:.6rem 0;line-height:1.3}
 .pie li i{width:1rem;height:.75rem;background:currentColor}
 .pie li strong{overflow-wrap:anywhere}
 .pie li span{grid-column:2;color:#132f39;white-space:nowrap}
-.equal-line{display:flex;justify-content:space-between;gap:.6rem;margin-top:.9rem;font-variant-numeric:tabular-nums}
+.equal-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-top:.9rem;font-variant-numeric:tabular-nums}
 .equal-line span{color:#132f39;white-space:nowrap}
 .chosen{outline:.18rem solid #ffca47;outline-offset:.25rem;border-radius:.2rem}
 #key{padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}
 /* The Lab's colors. Each reads at 4.5:1 or better on white. */
-.choice-0{color:#08776b}.choice-1{color:#534cba}.choice-2{color:#ac5611}.choice-3{color:#a03269}.choice-4{color:#384f85}.choice-5{color:#c2410c}
-.choice-6{color:#8f0d1c}.choice-7{color:#2563eb}.choice-8{color:#6d28d9}.choice-9{color:#c026d3}
+.choice-0{color:#08776b}.choice-1{color:#534cba}.choice-2{color:#336000}.choice-3{color:#a03269}.choice-4{color:#384f85}.choice-5{color:#c2410c}
+.choice-6{color:#8f0d1c}.choice-7{color:#2563eb}.choice-8{color:#8a2be2}.choice-9{color:#c026d3}
 .flavor-chocolate{color:#7a4527}.flavor-vanilla{color:#8c6400}.flavor-mint{color:#0b7a57}.flavor-milk{color:#a4511f}.flavor-strawberry{color:#b3205a}.flavor-dark{color:#432719}
 .equal{color:#596975}
 dialog{border:0;border-radius:1rem;padding:1.4rem 1.6rem;width:min(92vw,42rem);color:inherit;box-shadow:0 1rem 4rem #0005}
@@ -140,23 +147,28 @@ dialog th{color:#132f39;font-weight:700;white-space:nowrap}
 /* Seven or more choices. The ballots get the full width, with the reports side by side below. */
 @media (min-width:1101px) and (min-height:561px){
  .many#board{grid-template:minmax(0,.49fr) minmax(0,.51fr) / minmax(0,.8fr) minmax(0,1.2fr)}
- .many #ballots{grid-column:1/-1;display:grid;grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) 27rem;column-gap:1.6rem}
- .many #ballots>*{grid-column:1}
- .many #ballots>#side{grid-column:2;grid-row:1/-1;margin:0;padding:0;overflow:auto}
- .many .under{min-height:0}
+ .many #ballots{grid-column:1/-1;display:grid;grid-template:auto minmax(0,1fr) auto / auto minmax(0,1fr) auto}
+ .many #ballots>:is(.scroll,.marks){grid-column:1/3}
+ .many #ballots>.marks{margin-top:.35rem}
+ .many #ballots>#side{grid-column:3;grid-row:1/-1;width:clamp(21rem,30vw,27rem);margin:0 0 0 1.6rem;padding:0;overflow:auto}
+ .many #ballots>.line:not(.under){justify-content:flex-start;gap:1.2rem}
+ .many .under{flex-direction:row-reverse;justify-content:flex-end;align-items:center;margin:0 0 0 .6rem;min-height:2.6rem}
  .many .scroll{min-height:0;align-self:start;max-height:100%}
  .many #side>.paper{padding:.3rem .9rem}
  .many .paper td button{display:block;margin:auto;line-height:1.35;font-size:.85rem;padding:0;border-width:1px}
  .many .paper :is(td,th){padding:.04rem .1rem;line-height:1.2}
+ .many .paper tr>:first-child{width:36%}
  .many .paper .tip{line-height:1.25}
  .many #glance{display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1.15fr) minmax(0,1fr);gap:.7rem 2rem}
- .many #glance>.line{margin:0}
- .many #scoring{align-content:start}
+ .many #glance>h2{margin:0}
+ .many #scoring{--rest:5.7rem;align-content:start}
  .many #runoff{grid-column:2;grid-row:1/3}
  .many #key{grid-column:2}
 }
 @media (max-width:1100px),(max-height:560px){
  html{font-size:15px}
+ #glance{container-type:normal}
+ #scoring{--row:2.25rem}
  body{height:auto}
  #board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #ballots{grid-row:1/3}

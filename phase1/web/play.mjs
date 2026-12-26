@@ -1,13 +1,13 @@
-import {counter} from './engine.mjs';
+import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=3';
-import {ballotTitle, castBallots, copyTable, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=12';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
-import {bvReport, fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=8';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=6';
-import {choicesFor, fewest, most, readChoices, resize, usual} from './blank-grid.mjs?v=1';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=8';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=7';
+import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, readNames, rename, resize, usual} from './blank-grid.mjs?v=2';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -23,14 +23,14 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 
-// The Lab's scenarios, and an empty grid with two to ten choices.
-const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(readChoices(location.search) ?? usual), rows:[],
-  tip:'Count your own group', lesson:'Ask each person for their scores and type them in. Or paste rows from Google Sheets or Excel.'}};
+// The Lab's scenarios, and an empty grid with two to ten choices of your own.
+const lessons = {...examples, blank:{title:'Blank grid · Your own group', ...choicesFor(readNames(location.hash) ?? flavorNames(readChoices(location.search) ?? usual)), rows:[]}};
 const group = (label,keys) => el('scenario').append(h('optgroup',{label},...keys.map(key => new Option(lessons[key].title,key))));
 for (const [label,keys] of Object.entries(groups)) group(label,keys);
 for (let n = fewest; n <= most; n++) el('choices').append(new Option(n));
 // From seven choices up, the ballots get the full width and the reports move below them.
 const manyChoices = 7;
+let tight = null;
 
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
@@ -51,7 +51,9 @@ function open(name) {
 }
 function showLink() {
   const url = new URL(location.href);
-  url.search = '?scenario='+key+(key === 'blank' && state.names.length !== usual ? '&choices='+state.names.length : '');
+  const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
+  url.search = '?scenario='+key+search;
+  url.hash = hash;
   history.replaceState(null,'',url);
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
@@ -82,18 +84,26 @@ function tell(text, bad = false) {
   showNote();
 }
 function showNote() {
-  el('note').textContent = message?.text ?? '5 is best and 0 is worst. A blank counts as 0.'+(close && '\n'+close);
+  el('note').textContent = message?.text ?? '5 is best and 0 is worst. A blank counts as 0.'+(close ? '\n'+close : key === 'blank' && !state.ballots.length ? '\nClick a choice to type your own name.' : '');
   el('note').classList.toggle('bad',!!message?.bad);
 }
 
 const grid = scoreGrid(el('grid'),{commit, tell, color:choiceColor, onPick:row => { picked = picked === row ? null : row; render(); },
   // An open ballot follows the cursor from row to row.
-  onRow:row => { if (picked !== null && picked !== row) { picked = row; render(); } }});
+  onRow:row => { if (picked !== null && picked !== row) { picked = row; render(); } },
+  onRename:(col,text) => {
+    const {names,error} = rename(state.names,col,text);
+    if (names && names[col] !== state.names[col]) commit(now => { now.names = names; });
+    else render();
+    if (error) tell(error,true);
+    return !error;
+  }});
 
 function render() {
   // The blank grid can change its choices, and Undo can change them back.
-  if (example.names !== state.names) { example = {...example,...choicesFor(state.names.length)}; showLink(); }
-  el('board').className = state.names.length < manyChoices ? '' : 'many';
+  if (example.names !== state.names) { example = {...example,...choicesFor(state.names)}; showLink(); }
+  // So do fewer choices when the grid can't fit them, because of long names or a zoomed page.
+  el('board').className = state.names.length < manyChoices && tight !== state.names ? '' : 'many';
   el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
   // Friends joining in order are part of the lesson, not an edit.
@@ -103,7 +113,11 @@ function render() {
   const votes = [];
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
   close = tiebreakNote(report);
-  grid.draw(state,votes,picked,report.scores,ballots.length ? report.finalists : null);
+  grid.draw(state,votes,picked,report.scores,ballots.length ? report.finalists : null,key === 'blank');
+  if (!el('board').className && grid.tooWide()) {
+    tight = state.names;
+    el('board').className = 'many';
+  }
   el('count').textContent = ballots.length;
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
@@ -124,18 +138,16 @@ function render() {
   el('bettervoting').hidden = !results;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
-  el('bv-style').hidden = !ballots.length;
-  el('bv-style').href = bvReport(results && example.betterVotingId,title,names,example.lotOrder,ballots);
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
   if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
-  el('side').replaceChildren(picked === null ? lesson() : paper(report,mine < 0 ? null : ballots[mine]));
+  el('side').replaceChildren(picked === null ? example.lesson ? lesson() : '' : paper(report,mine < 0 ? null : ballots[mine]));
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
 }
 
-// The bars and the pie from Report à la BV. The text report beside them has the other percentages.
+// The bars and the pie follow BetterVoting's results page. The text report beside them has the other percentages.
 // The chosen voter's stars and vote are outlined.
 function drawGlance(report, row) {
   const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
@@ -245,15 +257,32 @@ el('copy').onclick = async () => {
     tell('Copied '+plural(at.length,'ballot')+'. Paste into Google Sheets or Excel.');
   } catch { tell('This browser did not allow copying.',true); }
 };
+addEventListener('resize',() => {
+  if (!state || document.activeElement?.matches('input.rename')) return;
+  tight = null;
+  render();
+});
 addEventListener('keydown',event => {
   if (document.querySelector('dialog[open]')) return;
   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') { event.preventDefault(); undo(); }
   if (event.key === 'Escape' && picked !== null) { picked = null; render(); }
 });
+// A table with its own heading row names the choices of an empty grid.
+function pasteTable(text) {
+  const found = key === 'blank' ? pastedHeading(text) : null, here = state.names.join('\n').toLowerCase();
+  if (found?.error) return tell(found.error,true);
+  if (!found || found.names.join('\n').toLowerCase() === here) return grid.paste(text);
+  if (state.ballots.length) return tell('That table has other choices. Reset the grid, then paste it again.',true);
+  const {names,table} = found, pasted = table ? readPaste(table,names) : {start:0,rows:[]}, {length} = pasted.rows ?? [];
+  if (pasted.error) return tell(pasted.error,true);
+  if (length > maxBallots) return tell('That would be '+length+' ballots. The limit is '+maxBallots+'. Nothing was pasted.',true);
+  commit(now => Object.assign(now,{names},pasteRows({ballots:[],voters:[]},pasted,0,names)));
+  tell('Pasted '+plural(names.length,'choice')+(length ? ' and '+plural(length,'ballot') : '')+'. Undo takes them back.');
+}
 addEventListener('paste',event => {
   if (document.querySelector('dialog[open]')) return;
   event.preventDefault();
-  grid.paste(event.clipboardData.getData('text/plain'));
+  pasteTable(event.clipboardData.getData('text/plain'));
 });
 
 const instead = earlierLab(location.search,location.hash,matchMedia('(max-width:700px)').matches);

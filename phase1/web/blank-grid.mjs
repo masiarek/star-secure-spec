@@ -1,12 +1,27 @@
-// The blank grid's flavors. The number of choices decides how many of them are in use.
-export const fewest = 2, most = 10, usual = 3;
+// The blank grid. It has two to ten choices, and each one can get another name.
+export const fewest = 2, most = 10, usual = 3, longest = 24;
 const flavors = ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach','Cherry','Blueberry','Grape','Raspberry'];
-// Drawn once by computer. The first three flavors keep the order recorded for Five friends.
-const draw = ['Mint','Raspberry','Blueberry','Coffee','Peach','Cherry','Vanilla','Grape','Chocolate','Strawberry'];
-const sets = new Map();
-export function choicesFor(n) {
-  if (!sets.has(n)) sets.set(n,{names:flavors.slice(0,n),lotOrder:draw.filter(name => flavors.indexOf(name) < n)});
-  return sets.get(n);
+// Column numbers, drawn once by computer. The first three keep the order recorded for Five friends.
+const draw = [2,9,7,4,5,6,1,8,0,3];
+export const choicesFor = names => ({names,lotOrder:draw.filter(i => i < names.length).map(i => names[i])});
+export const flavorNames = n => flavors.slice(0,n);
+
+const same = (a,b) => a.toLowerCase() === b.toLowerCase();
+// The Full report turns down < and >.
+const tidy = text => [...text.replace(/[<>\s\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim()].slice(0,longest).join('').trim();
+// What stops a name from being used, next to the other names.
+function problem(name, others) {
+  if (others.some(other => same(other,name))) return '“'+name+'” is already a choice.';
+  if (/^\d$/.test(name)) return 'A single digit looks like a score. Type a longer name.';
+  return ['Equal Support','Voter','Total'].some(word => same(word,name)) ? 'The report already uses “'+name+'”. Type another name.' : null;
+}
+const allFine = names => names.length >= fewest && names.length <= most && names.every((name,i) => name && !problem(name,names.slice(0,i)));
+
+// An emptied name goes back to a flavor.
+const spare = (i, others) => [flavors[i],...flavors].find(name => !others.some(other => same(other,name)));
+export function rename(names, i, text) {
+  const others = names.filter((_,j) => j !== i), name = tidy(text) || spare(i,others), error = problem(name,others);
+  return error ? {error} : {names:names.map((old,j) => j === i ? name : old)};
 }
 
 // ?choices=8 in a link. A number the grid can't take becomes the nearest one it can.
@@ -16,11 +31,39 @@ export function readChoices(search) {
   const n = Number(asked);
   return asked.trim() && Number.isFinite(n) ? Math.min(Math.max(Math.round(n),fewest),most) : usual;
 }
+// Your own names follow the #, so they stay in the browser: #choice=Pizza&choice=Tacos
+export function readNames(hash) {
+  const names = new URLSearchParams(hash.replace(/^#/,'')).getAll('choice').map(tidy);
+  return allFine(names) ? names : null;
+}
+export function gridLink(names) {
+  const own = names.some((name,i) => name !== flavors[i]);
+  return {search:names.length === usual ? '' : '&choices='+names.length, hash:own ? '#'+new URLSearchParams(names.map(name => ['choice',name])) : ''};
+}
 
-// Scores stay with their flavor. A flavor that leaves takes its scores along, and a voter
+// Scores stay with their choice. A choice that leaves takes its scores along, and a voter
 // at the end with no scores left goes too.
-export function resize({ballots,voters}, n) {
-  const {names} = choicesFor(n), rows = ballots.map(row => names.map((_,i) => row[i] ?? null));
+export function resize({names:old,ballots,voters}, n) {
+  const names = old.slice(0,n);
+  while (names.length < n) names.push(spare(names.length,names));
+  const rows = ballots.map(row => names.map((_,i) => row[i] ?? null));
   while (rows.length && rows.at(-1).every(score => score === null)) rows.pop();
   return {names,ballots:rows,voters:voters.slice(0,rows.length),lost:ballots.some(row => row.slice(n).some(score => score !== null))};
+}
+
+// The heading row of a table from a spreadsheet, with or without a column of voters before it.
+// Returns null if the first row has scores, so that it is pasted the usual way.
+export function pastedHeading(text) {
+  const lines = text.replace(/\r\n?/g,'\n').split('\n').filter(line => line.trim());
+  const by = text.includes('\t') ? '\t' : text.includes(';') ? ';' : text.includes(',') ? ',' : null;
+  if (!lines.length || !by) return null;
+  const [first,...rest] = lines.map(line => line.split(by).map(cell => cell.trim())), score = cell => /^\d?$/.test(cell ?? '');
+  while (first.length && !first.at(-1)) first.pop();
+  if (first.some((cell,i) => i && score(cell)) || /^\d$/.test(first[0])) return null;
+  // The rows may have a column of voters that the heading leaves out.
+  const people = rest.some(row => !score(row[0])), short = people && rest.every(row => row.length > first.length);
+  const voters = !first[0] || same(first[0],'Voter') || people, names = first.slice(voters && !short ? 1 : 0).map(tidy);
+  if (names.length > most) return {error:'That is '+names.length+' choices. The grid takes '+fewest+' to '+most+'. Nothing was pasted.'};
+  if (!allFine(names)) return null;
+  return {names, table:rest.length ? [[...(voters ? ['Voter'] : []),...names].join(by),...lines.slice(1)].join('\n') : null};
 }

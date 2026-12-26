@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
-import {choicesFor, fewest, most, readChoices, resize} from './blank-grid.mjs';
+import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize} from './blank-grid.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
@@ -897,11 +897,11 @@ assert.deepEqual(overlap.winners,[0,1]);
 // play.html · The blank grid takes two to ten choices, from the menu or from a link.
 {
   assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,3,3]);
-  assert.deepEqual(choicesFor(3),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
-  assert.deepEqual(choicesFor(6).names,examples.six.names);
+  assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
+  assert.deepEqual(flavorNames(6),examples.six.names);
   const everyColor = readFileSync(new URL('./play.css',import.meta.url),'utf8');
   for (let n = fewest; n <= most; n++) {
-    const {names,lotOrder} = choicesFor(n), colors = names.map(name => choiceColor(names,name));
+    const {names,lotOrder} = choicesFor(flavorNames(n)), colors = names.map(name => choiceColor(names,name));
     assert.equal(names.length,n);
     assert.deepEqual([...lotOrder].sort(),[...names].sort());
     assert.ok(new Set(colors).size === n && colors.every(color => everyColor.includes('.'+color+'{')),String(n));
@@ -919,11 +919,45 @@ assert.deepEqual(overlap.winners,[0,1]);
       assert.equal(winner,names[votes(a,b) > votes(b,a) ? a : b]);
     }
   }
-  const start = {ballots:[[5,3,0],[null,null,4]],voters:['Abby','Ben']}, more = resize(start,5), fewer = resize(start,2);
+  const start = {names:flavorNames(3),ballots:[[5,3,0],[null,null,4]],voters:['Abby','Ben']}, more = resize(start,5), fewer = resize(start,2);
   assert.deepEqual([more.ballots,more.voters,more.lost],[[[5,3,0,null,null],[null,null,4,null,null]],['Abby','Ben'],false]);
   assert.deepEqual([fewer.names,fewer.ballots,fewer.voters,fewer.lost],[['Chocolate','Vanilla'],[[5,3]],['Abby'],true]);
   assert.deepEqual(start.ballots,[[5,3,0],[null,null,4]]);
-  console.log('Blank grid · '+fewest+' to '+most+' choices');
+  // Your own names. An emptied one goes back to a flavor, and two choices never share a name.
+  const own = ['Rocky Road','Crème brûlée','Ben & Jerry’s'], named = (names,i,text) => rename(names,i,text).names ?? rename(names,i,text).error;
+  assert.deepEqual(named(flavorNames(3),1,'  Chocolate \n Chip '),['Chocolate','Chocolate Chip','Mint']);
+  assert.equal(named(own,0,'<b>Fudge</b>')[0],'b Fudge /b');
+  assert.deepEqual(named(own,1,' '),['Rocky Road','Vanilla','Ben & Jerry’s']);
+  assert.deepEqual(named(['Vanilla','Tea'],1,''),['Vanilla','Chocolate']);
+  assert.equal(named(own,0,'crème BRÛLÉE'),'“crème BRÛLÉE” is already a choice.');
+  for (const word of ['4','equal support','Voter']) assert.equal(typeof named(own,0,word),'string',word);
+  assert.equal(named(own,0,'x'.repeat(60))[0].length,longest);
+  assert.deepEqual(resize({names:own,ballots:[],voters:[]},5).names,[...own,'Strawberry','Coffee']);
+  assert.deepEqual(resize({names:['Tea','Coffee','Strawberry'],ballots:[],voters:[]},5).names,['Tea','Coffee','Strawberry','Chocolate','Vanilla']);
+  // A link keeps them.
+  assert.deepEqual([gridLink(flavorNames(3)),gridLink(flavorNames(8))],[{search:'',hash:''},{search:'&choices=8',hash:''}]);
+  assert.deepEqual(readNames(gridLink(own).hash),own);
+  for (const bad of ['','#compare','#choice=Tea','#choice=Tea&choice=tea','#choice=Tea&choice=','#'+Array.from({length:11},(_,i) => 'choice=C'+i).join('&')]) assert.equal(readNames(bad),null,bad);
+  // A table from a spreadsheet can bring its own names.
+  const read = text => { const found = pastedHeading(text); return found && (found.error ?? [found.names,found.table && readPaste(found.table,found.names).rows]); };
+  const two = [{voter:'Ann',scores:[5,3]},{voter:'Bo',scores:[null,4]}], bare = two.map(({scores}) => ({voter:null,scores}));
+  assert.deepEqual(read('Voter\tRocky Road\tTea\nAnn\t5\t3\nBo\t\t4\n'),[['Rocky Road','Tea'],two]);
+  assert.deepEqual(read('\tRocky Road\tTea\nAnn\t5\t3\nBo\t\t4'),[['Rocky Road','Tea'],two]);
+  assert.deepEqual(read('Rocky Road\tTea\nAnn\t5\t3\nBo\t\t4'),[['Rocky Road','Tea'],two]);
+  assert.deepEqual(read('Rocky Road,Tea\n5,3\n,4'),[['Rocky Road','Tea'],bare]);
+  assert.deepEqual(read('Rocky Road,Tea'),[['Rocky Road','Tea'],null]);
+  for (const scores of ['5\t3','Ann\t5\t3','Ann\t5\t','5','Tea','']) assert.equal(read(scores),null,scores);
+  assert.match(read(Array.from({length:12},(_,i) => 'C'+i).join('\t')),/12 choices/);
+  // The counter gives the same result under any names. A repeated or empty name still stops it.
+  const twin = (names,rows) => { const {setup,finalists,winner,...rest} = practiceCount(count(names,rows,{rule:'STAR',lot_order:choicesFor(names).lotOrder}),rows); return {names:setup.candidates,lots:setup.tie_policy.lot_order,at:finalists.map(name => names.indexOf(name)),won:names.indexOf(winner),scores:rest.scores,by:rest.decidedBy,votes:rest.preferences}; };
+  for (const rows of [[[5,3,0],[0,5,4]],[[5,5,0],[5,5,0]],[[5,0,0],[0,5,0],[0,0,5]],[[1,1,1]]]) {
+    const {names,lots,...ours} = twin(own,rows), {names:_,lots:__,...theirs} = twin(flavorNames(3),rows);
+    assert.deepEqual(ours,theirs);
+    assert.deepEqual([names,lots],[own,choicesFor(own).lotOrder]);
+  }
+  assert.throws(() => count(['A b','A b'],[[5,3]],{rule:'STAR',lot_order:['A b','A b']}),/DUPLICATE_ID/);
+  assert.throws(() => count(['A b',' '],[[5,3]],{rule:'STAR',lot_order:['A b',' ']}),/INVALID_ID/);
+  console.log('Blank grid · '+fewest+' to '+most+' choices, with any names');
 }
 
 // play.html · The text gives every count with its percentage. The bars and the pie show the same counts.

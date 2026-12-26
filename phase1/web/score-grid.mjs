@@ -1,4 +1,5 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
+import {longest} from './blank-grid.mjs?v=2';
 import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=12';
 
 export const maxBallots = 100;
@@ -9,8 +10,8 @@ const node = (tag,props = {},...children) => {
 };
 
 // commit(change) saves the ballots for Undo, runs the change and draws the page again.
-export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
-  let names = [], state, at = {row:0,col:0}, typed = false;
+export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
+  let names = [], state = null, renaming = null, pressed = false, at = {row:0,col:0}, typed = false;
   const head = node('tr'), body = node('tbody'), sums = node('tr'), table = node('table',{},node('thead',{},head),body,node('tfoot',{},sums));
   const sample = (kind,text) => node('b',{className:kind},text);
   const marks = node('p',{className:'tip marks',hidden:true},node('span',{},sample('voted','5'),' Runoff vote'),node('span',{},sample('level','3'),sample('level','3'),' Equal Support'));
@@ -21,20 +22,37 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
   const rowsNow = () => state.ballots.length < maxBallots
     ? {rows:[...state.ballots,names.map(() => null)],who:[...state.voters,nextVoter(state.voters)]} : {rows:state.ballots,who:state.voters};
 
-  function draw(next, votes, picked, totals, finalists) {
+  // Keeps the runoff vote's column wide enough for any vote, so that no vote changes the layout.
+  const room = () => {
+    const cell = node('td',{className:'room'});
+    cell.dataset.votes = [...names,'Equal Support'].join('\n');
+    return cell;
+  };
+  const heading = i => {
+    const button = node('button',{className:'rename',tabIndex:-1,title:'Type your own name'},names[i]);
+    button.dataset.rename = i;
+    return button;
+  };
+
+  // canRename turns the choices in the heading into buttons. Tab still goes straight to the scores,
+  // and the up arrow reaches the heading from the first row.
+  function draw(next, votes, picked, totals, finalists, canRename) {
     const inGrid = body.contains(document.activeElement);
+    if (state !== next) {
+      at = {row:0,col:0};
+      box.scrollTop = 0;
+    }
     state = next;
     if (names !== state.names) {
       names = state.names;
-      at = {row:0,col:0};
-      box.scrollTop = 0;
+      at.col = Math.min(at.col,names.length-1);
       table.className = wide() ? 'wide' : '';
       marks.hidden = !wide();
     }
     // The two finalists keep their colors. The other names and totals turn gray, as they do beside the bars.
     const tone = name => finalists && !finalists.includes(name) ? 'out' : color(names,name);
     head.replaceChildren(node('th',{scope:'col'},'Voter'),
-      ...names.map(name => node('th',{scope:'col',className:tone(name)},name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
+      ...names.map((name,i) => node('th',{scope:'col',className:tone(name)},canRename ? heading(i) : name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
       ...(wide() ? [] : [node('th',{scope:'col'},'Runoff vote')]),node('th',{},node('span',{className:'unseen'},'Remove')));
     const {rows,who} = rowsNow(), counted = castBallots(state).at;
     at.row = Math.min(at.row,rows.length-1);
@@ -57,7 +75,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
       line.append(node('td',{},...(r < state.ballots.length ? [remove] : [])));
       return line;
     }));
-    sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:tone(name)},String(totals[i]))),...(wide() ? [] : [node('td')]),node('td'));
+    sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:tone(name)},String(totals[i]))),...(wide() ? [] : [room()]),node('td'));
     if (inGrid) focus();
   }
   function focus(row = at.row, col = at.col) {
@@ -65,6 +83,53 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
     cell?.focus({preventScroll:true});
     line?.scrollIntoView({block:'nearest'});
   }
+
+  // Save the name being typed. False means the name can't be used.
+  function saveName() {
+    const {field,col} = renaming;
+    renaming = null;
+    return onRename(col,field.value);
+  }
+  function editName(col) {
+    if (renaming) saveName();
+    const cell = head.children[col+1], field = node('input',{className:'rename',type:'text',autocomplete:'off',size:1,maxLength:longest,value:names[col]});
+    field.setAttribute('aria-label','Name of choice '+(col+1));
+    cell.replaceChildren(field);
+    renaming = {field,col};
+    field.focus();
+    field.select();
+    // Drawing the table again would swallow a click, so a click comes first.
+    field.onblur = () => {
+      const save = () => { if (renaming?.field === field) saveName(); };
+      if (pressed) for (const end of ['pointerup','pointercancel']) addEventListener(end,() => setTimeout(save),{once:true});
+      else setTimeout(save);
+    };
+    field.onkeydown = event => {
+      event.stopPropagation();
+      const {key} = event;
+      if (key === 'Escape') {
+        renaming = null;
+        cell.replaceChildren(heading(col));
+        cell.firstChild.focus();
+      }
+      if (key !== 'Enter' && key !== 'Tab') return;
+      event.preventDefault();
+      const typed = field.value;
+      // A name that can't be used stays open, ready for another try.
+      if (!saveName()) {
+        editName(col);
+        renaming.field.value = typed;
+        return renaming.field.select();
+      }
+      const to = col+(event.shiftKey ? -1 : 1);
+      if (to >= names.length) focus(0,0);
+      else if (to < 0) head.children[1].firstChild.focus();
+      else editName(to);
+    };
+    field.onpaste = event => event.stopPropagation();
+  }
+  addEventListener('pointerdown',({target}) => { pressed = !target.closest?.('select'); },true);
+  for (const end of ['pointerup','pointercancel']) addEventListener(end,() => { pressed = false; },true);
 
   // The empty last row turns into a voter with its first score, and back again.
   function setScore(row, col, score) {
@@ -110,12 +175,14 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
   });
   // Keys are handled below. This is for dictation and other ways to fill a box.
   box.addEventListener('input',({target}) => {
+    if (!target.matches('.cell')) return;
     const last = target.value.trim().slice(-1);
     if (last && !/[0-5]/.test(last)) { target.value = state.ballots[at.row]?.[at.col] ?? ''; tell('Scores go from 0 to 5.',true); }
     else enter(last ? Number(last) : null);
   });
   box.addEventListener('click',({target}) => {
-    const {pick,remove} = target.dataset;
+    const {pick,remove,rename} = target.dataset;
+    if (rename !== undefined) return editName(Number(rename));
     if (pick !== undefined) {
       at = {row:Number(pick),col:0};
       onPick(at.row);
@@ -127,7 +194,13 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
     }
   });
   box.addEventListener('keydown',event => {
-    const {key} = event, after = typed;
+    const {key} = event, after = typed, {rename} = event.target.dataset;
+    if (rename !== undefined && /^Arrow(Left|Right|Down)$/.test(key)) {
+      event.preventDefault();
+      const col = Number(rename);
+      if (key === 'ArrowDown') focus(0,col);
+      else head.children[col+(key === 'ArrowLeft' ? 0 : 2)]?.querySelector('.rename')?.focus();
+    }
     if (event.ctrlKey || event.metaKey || event.altKey || !event.target.matches('.cell')) return;
     if (key !== 'Shift') typed = false;
     const last = rowsNow().rows.length-1;
@@ -135,6 +208,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
     // A digit has already moved on, so the Tab or Enter many people press next stays put.
     else if (after && !event.shiftKey && (key === 'Tab' || key === 'Enter' && !at.col)) { /* already there */ }
     else if (key === 'ArrowLeft' || key === 'ArrowRight') step(key === 'ArrowLeft' ? -1 : 1);
+    else if (key === 'ArrowUp' && !at.row && head.querySelector('.rename')) head.children[at.col+1].firstChild.focus();
     else if (key === 'ArrowUp') focus(Math.max(at.row-1,0));
     else if (key === 'ArrowDown') focus(Math.min(at.row+1,last));
     else if (key === 'Enter') focus(Math.min(at.row+1,last),0);
@@ -145,5 +219,5 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
     else if (key.length !== 1) return;
     event.preventDefault();
   });
-  return {draw, paste, setScore, end:() => { box.scrollTop = box.scrollHeight; }};
+  return {draw, paste, tooWide:() => box.scrollWidth > box.clientWidth+1, setScore, end:() => { box.scrollTop = box.scrollHeight; }};
 }

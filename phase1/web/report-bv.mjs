@@ -1,4 +1,4 @@
-import {counter} from './engine.mjs';
+import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {tiebreakNote} from './glance.mjs?v=8';
 import {why} from './levels.mjs?v=12';
