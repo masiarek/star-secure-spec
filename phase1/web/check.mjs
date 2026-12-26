@@ -51,6 +51,7 @@ const outcomes = {
   chocolate: ['Milk','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
   second: ['Vanilla','UNRESOLVED_TIE'],
+  six: ['Vanilla','Vanilla'],
   empty: ['Chocolate','Chocolate']
 };
 for (const [key, {next,add}] of Object.entries(examples)) {
@@ -331,7 +332,7 @@ assert.deepEqual(threeMethods.slice(1),['BetterVoting BV2307','qfd68v']);
 assert.equal(icecream.source,'bv2307_'+threeMethods[2]);
 assert.deepEqual(publicResults.map(([,name,id]) => [name,id]),
   Object.values(examples).filter(item => closedResults(item.betterVotingId) && !item.arrivals).map(item => [item.title.split(' · ')[0],item.betterVotingId]));
-assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-3);
+assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-4);
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
@@ -356,6 +357,17 @@ for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Obje
     assert.deepEqual(advanced(key).table('Candidate').slice(1).map(row=>row[3]),[4,2,3]);
     const more = checkPractice(key,[...rows,examples[key].add]).result;
     assert.deepEqual([more.winner,more.scores,more.preferences],['Vanilla',[31,34,17],[5,5,0]]);
+  } else if (key === 'six') {
+    // Four favorites miss the runoff. Three of those ballots vote for Vanilla and one shows equal support.
+    assert.deepEqual([libraryCase,libraryPath,betterVotingId],[undefined,undefined,undefined]);
+    const {scores,finalists,preferences,winner} = demo(key);
+    assert.deepEqual([scores,finalists,preferences,winner],[[19,24,11,14,12,10],['Vanilla','Chocolate'],[4,2,1],'Vanilla']);
+    const out = rows.filter(row => row.indexOf(Math.max(...row)) > 1);
+    assert.deepEqual([out.length,out.filter(row => row[1] > row[0]).length,out.filter(row => row[1] === row[0]).length],[4,3,1]);
+    assert.match(liveText(key,demo(key),rows),/Mint +— +11 +— +5th[\s\S]*Peach +— +10 +— +6th/);
+    // A ballot with stars for Mint alone gives neither finalist a vote.
+    const {scores:totals,preferences:after} = checkPractice(key,[...rows,examples[key].add]).result;
+    assert.deepEqual([totals,after],[[19,24,16,14,12,10],[4,2,2]]);
   } else if (key !== 'empty') assert.ok(libraryCase.includes('_'+betterVotingId+'_lab_'));
   else assert.deepEqual([libraryCase,betterVotingId,rows.length],['bakery_worked_example',undefined,2]);
 }

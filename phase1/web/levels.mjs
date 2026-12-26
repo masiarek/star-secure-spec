@@ -1,7 +1,7 @@
 // The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
-import {examples} from './scenarios.mjs?v=22';
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=20';
-import {voterNames} from './charts.mjs?v=2';
+import {examples} from './scenarios.mjs?v=23';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=21';
+import {voterNames} from './charts.mjs?v=3';
 
 const flavors = ['Chocolate','Vanilla','Mint'];
 

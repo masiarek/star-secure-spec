@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few plain bars.
-import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=20';
+import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=21';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 // "of all 12", and just "of 1" for a single ballot.

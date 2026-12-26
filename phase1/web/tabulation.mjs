@@ -185,7 +185,7 @@ export function liveText(title, report, ballots, showRankings = false) {
   for (const i of order) {
     const rank = order.findIndex(j => scores[j] === scores[i])+1;
     const tied = scores.filter(n => n === scores[i]).length > 1;
-    lines.push(result(names[i],scores[i],counted ? (tied ? 'Tied for ' : '')+['','1st','2nd','3rd','4th'][rank] : ''));
+    lines.push(result(names[i],scores[i],counted ? (tied ? 'Tied for ' : '')+(['','1st','2nd','3rd'][rank] ?? rank+'th') : ''));
   }
   if (!finalists) {
     const cutoff = scores[order[1]];

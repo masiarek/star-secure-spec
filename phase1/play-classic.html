@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · Earlier STAR Voting Lab</title>
-<link rel="stylesheet" href="web/lab.css?v=35">
+<link rel="stylesheet" href="web/lab.css?v=36">
 <link rel="stylesheet" href="web/compare.css?v=3">
-<script type="module" src="web/lab.mjs?v=40"></script>
+<script type="module" src="web/lab.mjs?v=41"></script>
 </head>
 <body>
 <header>
@@ -431,6 +431,15 @@
       <summary>Compare first choices with stars</summary>
       <p>Vanilla has 31 stars, Chocolate 26 and Mint 17. All three Mint fans scored Vanilla higher than Chocolate, so Vanilla wins the runoff 5–4. Plurality counts only the favorites and elects Chocolate, 4–3–2. RCV-IRV drops Vanilla first and elects Chocolate 6–3.</p>
       <p>One more Chocolate fan ties the runoff 5–5. Vanilla still wins, with 34 stars to 31. <a href="https://masiarek.github.io/star-voting-library/method_comparisons/center_squeeze/index.html" target="_blank" rel="noopener noreferrer">More about the center squeeze ↗</a></p>
+    </details>
+  </section>
+  <section>
+    <h3>What if there are more choices?</h3>
+    <p><a href="play.html?scenario=six" target="_blank" rel="noopener">Six flavors</a> has seven friends. Only the two flavors with the most stars reach the runoff, so more favorites miss it.</p>
+    <p>Ben’s favorite is Mint, Cara’s is Strawberry, Dan’s is Coffee and Ella’s is Peach. All four are out. Which of these ballots still help pick the winner?</p>
+    <details>
+      <summary>Follow the four ballots</summary>
+      <p>Vanilla has 24 stars, Chocolate 19, Strawberry 14, Coffee 12, Mint 11 and Peach 10. Vanilla and Chocolate advance. Ben, Dan and Ella scored Vanilla higher than Chocolate, so Vanilla gets their votes. Cara gave both 3 stars and shows equal support. Vanilla wins 4–2.</p>
     </details>
   </section>
   <section>

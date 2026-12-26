@@ -1,11 +1,11 @@
 import {counter} from './engine.mjs';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=22';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot} from './scenarios.mjs?v=23';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=2';
-import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=8';
+import {choiceColor} from './charts.mjs?v=3';
+import {ballotTitle, castBallots, copyTable, levels, nextVoter, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=11';
 import {earlierLab} from './earlier.mjs?v=1';
-import {fullReport, glance, headline, ofAll, reportText} from './glance.mjs?v=4';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=4';
+import {fullReport, glance, headline, ofAll, reportText} from './glance.mjs?v=5';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=5';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -30,7 +30,7 @@ for (const [label,keys] of Object.entries(groups)) group(label,keys);
 
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
-let tally, key, example, state, picked = null, message = null;
+let tally, key, example, state, close = '', picked = null, message = null;
 function open(name) {
   key = Object.hasOwn(lessons,name) ? name : 'one';
   example = lessons[key];
@@ -74,7 +74,7 @@ function tell(text, bad = false) {
   showNote();
 }
 function showNote() {
-  el('note').textContent = message?.text ?? '5 is best and 0 is worst. A blank counts as 0.';
+  el('note').textContent = message?.text ?? '5 is best and 0 is worst. A blank counts as 0.'+(close && '\n'+close);
   el('note').classList.toggle('bad',!!message?.bad);
 }
 
@@ -90,7 +90,11 @@ function render() {
   const title = original || key === 'blank' ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
   const votes = [];
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
-  grid.draw(state,votes,picked,report.scores);
+  const finalists = ballots.length ? report.finalists : null, total = name => report.scores[names.indexOf(name)];
+  // Two equal totals with only one in color look like a mistake, so say why.
+  const lucky = (finalists ?? []).filter(name => names.some(other => !finalists.includes(other) && total(other) === total(name)));
+  close = lucky.length ? lucky.join(' and ')+(lucky.length === 1 ? ' advances' : ' advance')+' on a tiebreak.' : '';
+  grid.draw(state,votes,picked,report.scores,finalists);
   el('count').textContent = ballots.length;
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
@@ -105,12 +109,13 @@ function render() {
   el('full').hidden = !ballots.length;
   el('full').href = fullReport(title,names,example.lotOrder,ballots);
   // The public reports describe the starting ballots, so they go away after an edit.
-  const same = key !== 'blank' && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
+  const saved = example.libraryPath ?? (example.libraryCase && '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
+  const same = !!saved && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
-  if (same) el('hastings').href = library+(example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase)+'.html#what-the-engine-says';
+  if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
   if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);

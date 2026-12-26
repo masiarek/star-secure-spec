@@ -12,7 +12,7 @@ export function closedResults(id) {
 // Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
 export const menu = {
   'Basics': ['one','first','surprise','chocolate','quiz','blank'],
-  'Go further': ['second','lunch','dessert','empty'],
+  'Go further': ['second','six','lunch','dessert','empty'],
   'Ties': ['fruit','breakfast','gelato']
 };
 
@@ -100,6 +100,17 @@ export const examples = {
     tip: 'Why does Vanilla win?',
     lesson: 'Chocolate is the favorite of four friends, Mint of three and Vanilla of two. Mint misses the runoff. Who gets the votes of Ella, Finn and Gwen? Then add one more Chocolate fan. Is that enough for Chocolate?',
     add: [5,3,0]
+  },
+  // Not on BetterVoting yet, so the page has no public results to link to.
+  six: {
+    title: 'Six flavors · More choices',
+    lotOrder: ['Peach','Mint','Chocolate','Coffee','Strawberry','Vanilla'],
+    objective: 'See that a ballot still counts when its favorite is out.',
+    names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach'],
+    rows: [[5,2,0,1,3,0],[1,4,5,0,2,3],[3,3,0,5,1,2],[2,3,0,1,5,0],[1,4,2,3,0,5],[5,3,1,4,0,0],[2,5,3,0,1,0]],
+    tip: 'Whose favorite is out?',
+    lesson: 'Four friends love a flavor that misses the runoff. Three of them still help pick the winner, because they scored the finalists too. The filled score shows each ballot’s vote. Now add a friend who gives stars only to Mint. What does that ballot do in the runoff?',
+    add: [0,0,5,0,0,0]
   },
   lunch: {
     title: 'Lunch · A one-star lead',

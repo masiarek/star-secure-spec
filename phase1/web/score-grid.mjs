@@ -1,5 +1,5 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
-import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=8';
+import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=11';
 
 export const maxBallots = 100;
 const node = (tag,props = {},...children) => {
@@ -11,22 +11,31 @@ const node = (tag,props = {},...children) => {
 // commit(change) saves the ballots for Undo, runs the change and draws the page again.
 export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
   let names = [], state, at = {row:0,col:0}, typed = false;
-  const head = node('tr'), body = node('tbody'), sums = node('tr');
-  box.append(node('table',{},node('thead',{},head),body,node('tfoot',{},sums)));
+  const head = node('tr'), body = node('tbody'), sums = node('tr'), table = node('table',{},node('thead',{},head),body,node('tfoot',{},sums));
+  const sample = (kind,text) => node('b',{className:kind},text);
+  const marks = node('p',{className:'tip marks',hidden:true},node('span',{},sample('voted','5'),' Runoff vote'),node('span',{},sample('level','3'),sample('level','3'),' Equal Support'));
+  box.append(table);
+  box.after(marks);
+  // From five choices up, the runoff vote is a filled score. The names need the room of its column.
+  const wide = () => names.length > 4;
   const rowsNow = () => state.ballots.length < maxBallots
     ? {rows:[...state.ballots,names.map(() => null)],who:[...state.voters,nextVoter(state.voters)]} : {rows:state.ballots,who:state.voters};
 
-  function draw(next, votes, picked, totals) {
+  function draw(next, votes, picked, totals, finalists) {
     const inGrid = body.contains(document.activeElement);
     state = next;
     if (names !== state.names) {
       names = state.names;
       at = {row:0,col:0};
       box.scrollTop = 0;
-      head.replaceChildren(node('th',{scope:'col'},'Voter'),
-        ...names.map(name => node('th',{scope:'col',className:color(names,name)},name)),
-        node('th',{scope:'col'},'Runoff vote'),node('th',{},node('span',{className:'unseen'},'Remove')));
+      table.className = wide() ? 'wide' : '';
+      marks.hidden = !wide();
     }
+    // The two finalists keep their colors. The other names and totals turn gray, as they do beside the bars.
+    const tone = name => finalists && !finalists.includes(name) ? 'out' : color(names,name);
+    head.replaceChildren(node('th',{scope:'col'},'Voter'),
+      ...names.map(name => node('th',{scope:'col',className:tone(name)},name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
+      ...(wide() ? [] : [node('th',{scope:'col'},'Runoff vote')]),node('th',{},node('span',{className:'unseen'},'Remove')));
     const {rows,who} = rowsNow(), counted = castBallots(state).at;
     at.row = Math.min(at.row,rows.length-1);
     body.replaceChildren(...rows.map((row,r) => {
@@ -35,19 +44,20 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, color}) {
       name.dataset.pick = r;
       name.setAttribute('aria-pressed',String(picked === r));
       row.forEach((score,c) => {
-        const cell = node('input',{className:'cell',type:'text',inputMode:'numeric',autocomplete:'off',value:score ?? ''});
-        cell.setAttribute('aria-label',who[r]+', '+names[c]);
+        const mark = !wide() ? '' : vote === names[c] ? 'voted' : vote === 'Equal Support' && finalists.includes(names[c]) ? 'level' : '';
+        const cell = node('input',{className:('cell '+mark+(mark === 'voted' ? ' '+color(names,vote) : '')).trim(),type:'text',inputMode:'numeric',autocomplete:'off',value:score ?? ''});
+        cell.setAttribute('aria-label',who[r]+', '+names[c]+(mark === 'voted' ? ', runoff vote' : mark ? ', Equal Support' : ''));
         Object.assign(cell.dataset,{r,c});
         line.append(node('td',{},cell));
       });
-      line.append(node('td',{className:'vote '+(vote === 'Equal Support' ? 'equal' : vote && color(names,vote))},vote));
+      if (!wide()) line.append(node('td',{className:'vote '+(vote === 'Equal Support' ? 'equal' : vote && color(names,vote))},vote));
       const remove = node('button',{className:'remove',tabIndex:-1,title:'Remove '+who[r]},'×');
       remove.setAttribute('aria-label','Remove '+who[r]);
       remove.dataset.remove = r;
       line.append(node('td',{},...(r < state.ballots.length ? [remove] : [])));
       return line;
     }));
-    sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:color(names,name)},String(totals[i]))),node('td'),node('td'));
+    sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:tone(name)},String(totals[i]))),...(wide() ? [] : [node('td')]),node('td'));
     if (inGrid) focus();
   }
   function focus(row = at.row, col = at.col) {

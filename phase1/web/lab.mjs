@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs';
-import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=20';
-import {connectComparison} from './compare-view.mjs?v=12';
-import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=22';
+import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=21';
+import {connectComparison} from './compare-view.mjs?v=13';
+import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=3';
+import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=23';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 
 const el = id => document.getElementById(id);

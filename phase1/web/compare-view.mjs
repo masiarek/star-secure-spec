@@ -1,7 +1,7 @@
 import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=4';
-import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=20';
-import {choiceColor} from './charts.mjs?v=2';
-import {closedResults, examples} from './scenarios.mjs?v=22';
+import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=21';
+import {choiceColor} from './charts.mjs?v=3';
+import {closedResults, examples} from './scenarios.mjs?v=23';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
