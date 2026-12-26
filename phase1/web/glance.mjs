@@ -37,7 +37,7 @@ function ballotLink(title, names, lotOrder, ballots) {
 // named only if they aren't the usual ones in the usual order.
 export function fullReport({title,names,lotOrder,cells,voters,id}, usual) {
   const link = ballotLink(title,names,lotOrder,cells.map(row => row.map(score => score ?? '-')));
-  if (voters.some((name,i) => name !== usual(i))) link.set('voters',voters.join('.'));
+  if (voters.some((name,i) => name !== usual(i))) for (const name of voters) link.append('voter',name);
   if (id) link.set('bv',id);
   return 'report.html#'+link;
 }

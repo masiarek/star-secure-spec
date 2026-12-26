@@ -2,7 +2,7 @@
 import {comparisons, irvPick, reversal} from './tabulation.mjs?v=23';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=5';
 import {voterName, why} from './levels.mjs?v=18';
-import {headline, tiebreakNote} from './glance.mjs?v=11';
+import {headline, tiebreakNote} from './glance.mjs?v=12';
 import {readBallots} from './bv-style.mjs?v=6';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=1';
 
@@ -12,7 +12,7 @@ export function readReport(hash) {
   link.set('rows',written.map(row => row.replaceAll('-','0')).join('.'));
   const given = readBallots('#'+link);
   if (!given || given.names.includes('Equal Support')) return null;
-  const people = (link.get('voters') ?? '').split('.').filter(name => /^[\p{L}\p{N}][\p{L}\p{N} '’-]{0,23}$/u.test(name));
+  const people = link.getAll('voter').map(name => name.replace(/\p{C}/gu,'').trim() || 'A voter');
   return {...given,cells:written.map(row => [...row].map(score => score === '-' ? null : Number(score))),
     voters:people.length === written.length ? people : written.map((_,i) => voterName(i))};
 }

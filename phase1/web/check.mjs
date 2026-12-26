@@ -1165,9 +1165,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     // The page only adds color.
     assert.equal(parts(text).map(([part]) => part).join(''),text,key);
   }
-  const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['Ben','Voter 27'],id:null}, given = page(blanks), text = file(given);
+  const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
-  for (const line of ['  5,-,0   # Ben','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
+  for (const line of ['  5,-,0   # J. Lee: "no" #1','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
   assert.deepEqual(['Mint','Dark Chocolate','No','y','2 scoops','a: b','A, B','Côte d’Or'].map(word),['Mint','Dark Chocolate','"No"','"y"','"2 scoops"','"a: b"','"A, B"','Côte d’Or']);
   for (const bad of ['','#rows=5-&choice=A','#rows=5-&choice=A&choice=Equal+Support&draw=0.1','#rows=5x&choice=A&choice=B&draw=0.1']) assert.equal(readReport(bad),null,bad);
   const html = readFileSync(new URL('../report.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-page.mjs',import.meta.url),'utf8');
