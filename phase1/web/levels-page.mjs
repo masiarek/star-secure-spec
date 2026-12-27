@@ -5,7 +5,7 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=22';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=23';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -589,7 +589,7 @@ function go(where, {push = true} = {}) {
   if (voting()) focusCell();
 }
 
-// Everything the keys and the buttons can do. Each level shows only what it can use. H, N, D, C and F must not mean
+// Everything the keys and the buttons can do. Each level shows only what it can use. H, N, D, C, F and A must not mean
 // one thing here and another in the Lab. A quiet key has no button at the bottom. With help: null, the other command
 // for the same letter describes both.
 const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot();
@@ -603,6 +603,7 @@ const commands = [
   {letter:'N',quiet:true,help:'Next blank ballot in the grid (level 6)',when:onGrid,run:nextBlank},
   {letter:'D',quiet:true,help:'Duplicate the previous ballot in the grid (level 6)',when:onGrid,run:duplicate},
   {letter:'C',quiet:true,help:'Copy the scores (level 6)',when:onGrid,run:() => el('copy').click()},
+  {letter:'A',quiet:true,help:'Learn more: why this example, what to ask, which video',when:() => place,run:() => window.open(guideLink(place.level),'_blank','noopener')},
   {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
   {f:'F7',letter:'←',key:'ArrowLeft',hint:() => onGrid() ? 'PgUp' : '←',label:'Back',when:() => place,run:() => go(previousPlace(place))},
   {f:'F8',letter:'L',label:'Levels',when:() => place,run:() => go(null)},

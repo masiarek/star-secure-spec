@@ -150,8 +150,12 @@ export function readPlace(search) {
   return {level, part:parts[part] ? part : 0, step:0};
 }
 // The Library explains each level: why this example, what to ask, and a video. Its headings are 'Level 1: Meet the ballot'.
-export const guide = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html';
+const library = 'https://masiarek.github.io/star-voting-library/01_STAR/';
+export const guide = library+'01_Learn/hands_on/star_levels.html';
 export const guideLink = level => guide+'#level-'+level+'-'+levels[level-1].title.toLowerCase().replaceAll(' ','-');
+// The Library also has a section on each of the Lab's scenarios, with a part for students and a part for teachers.
+// Its heading is the first part of the scenario's title. The blank grid has none.
+export const scenarioLink = key => key === 'blank' ? null : library+'02_Examples/voting_lab/#'+examples[key].title.split(' · ')[0].toLowerCase().replaceAll(' ','-');
 export const placeLink = place => place ? '?level='+place.level+(place.part ? '&part='+(place.part+1) : '') : 'levels.html';
 
 const list = names => new Intl.ListFormat('en').format(names);
