@@ -2,12 +2,12 @@ import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=29';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=22';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=23';
 import {irvPick} from './tabulation.mjs?v=24';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=2';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=13';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=19';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=20';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -153,9 +153,6 @@ function render() {
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
   el('plurality').hidden = !example.plurality;
-  // The Library has a section on each scenario, with a video for some. Its heading is the first part of the title.
-  el('about').hidden = key === 'blank';
-  el('about').href = library+'01_STAR/02_Examples/voting_lab/#'+example.title.split(' · ')[0].toLowerCase().replaceAll(' ','-');
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
   if (example.plurality) el('plurality').href = other('plurality');
@@ -217,14 +214,14 @@ function lesson(report, ballots) {
   const shown = step === null ? stories.push(['You changed the ballots',changed(report,ballots)])-1 : step;
   // The box is as tall as its longest story, so the button stays in place.
   const stack = (part,make) => h('div',{class:'stack'},stories.map((story,i) => make(i === shown ? {} : {class:'spare','aria-hidden':'true'},story[part])));
-  const {rows,arrivals,add,next,more} = example, friend = nextArrival({rows,arrivals},state.voters.length);
+  const about = scenarioLink(key), {rows,arrivals,add,next} = example, friend = nextArrival({rows,arrivals},state.voters.length);
   const join = scores => commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
   const full = state.ballots.length >= maxBallots;
   const action = friend ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
     : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
     : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
   return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
-    stack(1,(props,text) => h('p',props,text,' ',more ? h('a',{href:library+more[1],target:'_blank',rel:'noopener noreferrer'},more[0]) : null)));
+    stack(1,(props,text) => h('p',props,text,' ',about ? h('a',{class:'about',href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗') : null)));
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
@@ -246,13 +243,20 @@ for (const link of document.querySelectorAll('.mine')) link.onclick = () =>
   sessionStorage.setItem('star-lab-ballots',JSON.stringify({names:example.names,lotOrder:example.lotOrder,rows:castBallots(state).ballots}));
 const menu = el('more');
 menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
-addEventListener('pointerdown',({target}) => { if (!menu.contains(target)) menu.open = false; });
+addEventListener('pointerdown',({target}) => { from = null; if (!menu.contains(target)) menu.open = false; });
 menu.onkeydown = event => {
   if (event.key !== 'Escape' || !menu.open) return;
   event.stopPropagation();
-  menu.open = false;
-  menu.querySelector('summary').focus();
+  more();
 };
+// M opens the menu, so Tab reaches its links. Closing it with a key goes back to the box you were in.
+let from = null;
+function more() {
+  const top = menu.querySelector('summary');
+  menu.open = !menu.open;
+  if (menu.open) from = document.activeElement;
+  (!menu.open && from?.isConnected && from.matches('.cell') ? from : top).focus();
+}
 
 const move = by => { const {options,selectedIndex:i} = el('scenario'); open(options[(i+by+options.length)%options.length].value); };
 // The title goes home, to Start here with its first ballot. Other scenarios keep their edits.
@@ -332,7 +336,8 @@ addEventListener('keydown',event => {
     if (!event.repeat) move(by);
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
-  const press = {n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const about = scenarioLink(key);
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();

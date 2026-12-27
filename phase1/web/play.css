@@ -91,6 +91,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 .lesson{background:#fff5de;color:#5a4420;font-size:.95rem}
 .lesson h3{color:#3f2f12}
 .lesson p{margin-top:.25rem}
+.about{white-space:nowrap}
 /* The stories lie on top of each other, and only one shows. */
 .stack{display:grid}
 .stack > *{grid-area:1/1}

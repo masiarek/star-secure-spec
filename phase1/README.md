@@ -16,7 +16,7 @@ Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.
 
 Choose **More → Earlier Lab, same ballots** and then **Compare voting methods** there to compare your current scores. It opens in a new tab. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** there keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
-Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. New to STAR Voting? Start with [Level 1, Meet the ballot](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1). To present, press **H** in the Lab to hide the text report and begin with the ballots and the graph. Press it again to go through the report line by line beside the graph. To compare first choices, open Chocolate and select Plurality.
+Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. New to STAR Voting? Start with [Level 1, Meet the ballot](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1). The guide explains [why there are two tools](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html#the-levels-or-the-lab). To present, press **H** in the Lab to hide the text report and begin with the ballots and the graph. Press it again to go through the report line by line beside the graph. To compare first choices, open Chocolate and select Plurality.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
@@ -38,7 +38,7 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 - **[Level 6](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=6)** counts your own group. Type scores into a grid, paste them from Google Sheets or Excel, or click the ballot beside it. Press D to repeat the previous ballot. A blank counts as 0, and a row with no scores isn’t counted. Scores stay in the open page, so use **Copy scores** to keep them.
 - **Levels 5 and 7–9** open Lab examples and a large BetterVoting poll.
 
-**Learn more** on each level opens its part of the [guide to the levels](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html) in the Library. It explains why we chose the example, what to ask a group, what to try on your own and which video to watch.
+**Learn more** on each level opens its part of the [guide to the levels](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html) in the Library. It explains why we chose the example, what to ask a group, what to try on your own and which video to watch. A opens it too.
 
 Press Space or use a presentation clicker for the next step. Press ? for all the keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
 
@@ -126,6 +126,8 @@ The Lab opens with **Start here**, a single ballot. Add four friends one at a ti
 **More → All scenarios** lists every scenario on one screen, with what it shows and how many choices and ballots it has. Choose one to open it.
 
 **The story follows the ballots.** The text under the ballots changes with each ballot its button adds. It says what that ballot did and asks about the next one. After any other change, it compares the result with the one before your changes. The stories are in `web/scenarios.mjs`, and `web/check.mjs` checks their numbers against the count.
+
+**About this scenario** ends each story. It opens that scenario's section of [Practice scenarios](https://masiarek.github.io/star-voting-library/01_STAR/02_Examples/voting_lab/) in the Library, with questions for students first and the reasons and answers for teachers after them. Press A to open it from anywhere in the Lab. A new title in `web/scenarios.mjs` needs the same heading there.
 
 | Menu | Public BetterVoting results | Why this comes here |
 |---|---|---|

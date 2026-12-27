@@ -13,7 +13,7 @@ import {readReport, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -847,6 +847,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   // Learn more goes to a heading in the Library's guide. A new title here needs the same title there.
   assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
     'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
+  // About this scenario does the same in the Library's page about the Lab.
+  assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','guess-the-winner','your-turn',
+    'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit','breakfast','gelato','snacks','sorbet','pets']);
+  assert.equal(scenarioLink('blank'),null);
   for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
   for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {
     assert.ok(Object.hasOwn(examples,new URL(href,'https://x.test').searchParams.get('scenario')),href);
