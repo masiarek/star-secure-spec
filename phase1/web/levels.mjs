@@ -37,8 +37,9 @@ export const levels = [
   },
   {
     title:'Equal Support', idea:'The same score for both finalists helps them equally.',
-    ask:'What if you like both finalists the same?',
-    href:'play.html?scenario=quiz&report=steps', where:'STAR Voting Lab'
+    ask:'What if you like both finalists the same?', guided:true,
+    // Six ballots come in one at a time. Then each one goes into a box for the runoff.
+    parts:[{example:'quiz', steps:[...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why']}]
   },
   {
     title:'Your turn', idea:'Score it with your own group.',
@@ -187,7 +188,7 @@ export const tries = [
 
 export const voterName = i => voterNames[i] ?? 'Voter '+(i+1);
 
-// Level 5. A row without scores hasn't voted, so it isn't counted. In a row that has, a blank is 0.
+// Level 6. A row without scores hasn't voted, so it isn't counted. In a row that has, a blank is 0.
 export function castBallots({ballots,voters}) {
   const at = ballots.map((_,i) => i).filter(i => ballots[i].some(score => score !== null));
   return {at, ballots:at.map(i => ballots[i].map(score => score ?? 0)), voters:at.map(i => voters[i])};
@@ -267,18 +268,19 @@ export const copyTable = (names,{ballots,voters}) =>
 // Up to eight ballots, a bar has one piece per ballot. Above that, one piece per score,
 // so a bar never has more than five pieces and stays readable with 100 ballots.
 export const smallCount = 8;
-export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots) {
-  const most = 5*ballots.length;
+// While ballots are still coming in, room is how many there will be, so the bars grow instead of changing scale.
+export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots, room = ballots.length) {
+  const most = 5*room;
   const order = scoreOrder(scores).sort((a,b) => finalists.includes(names[b])-finalists.includes(names[a]));
   return order.map(i => {
     const given = ballots.map(row => row[i]);
     const counts = [5,4,3,2,1,0].map(n => [n,given.filter(score => score === n).length]);
-    const small = ballots.length <= smallCount;
+    const small = room <= smallCount;
     return {
       name:names[i], out:!finalists.includes(names[i]), total:scores[i], caption:stars(scores[i]),
       parts:small ? given.map((n,voter) => ({text:String(n),size:n/most,voter})).filter(({size}) => size)
         : counts.filter(([n,count]) => n && count).map(([n,count]) => ({text:n+'★',size:n*count/most})),
-      sum:small ? given.join(' + ')+' = '+scores[i] : null,
+      sum:small ? given.length > 1 ? given.join(' + ')+' = '+scores[i] : '\u00a0' : null,
       counts:small ? null : counts.map(([n,count]) => n+'★ × '+count)
     };
   });
@@ -299,6 +301,26 @@ export const runoffVote = (report,row) => {
   const [a,b] = report.finalists.map(name => row[report.setup.candidates.indexOf(name)]);
   return a === b ? 'Equal Support' : report.finalists[a > b ? 0 : 1];
 };
+
+// Level 5 · What a step shows: how many ballots are in, how many of them are in a box (null before the finalists),
+// whose ballot is open, whose went into a box last, and whose box people guess next. Ballots that people add count from the last step of each kind.
+export function guidedStep({steps}, step, length) {
+  const name = steps[step], every = steps.filter(other => other === name).length;
+  const nth = steps.slice(0,step+1).filter(other => other === name).length, done = nth === every;
+  const dropped = name === 'add' ? null : name === 'finalists' ? 0 : name === 'drop' && !done ? nth : length;
+  return {name, added:name === 'add' && !done ? nth : length, dropped, guess:dropped !== null && dropped < length ? dropped : null,
+    last:name === 'drop' ? nth-1 : null, open:name === 'add' ? nth-1 : name === 'finalists' ? 0 : name === 'drop' ? done ? nth-1 : nth : null};
+}
+// Why a ballot went into its box. A favorite that is out comes first, because people think that vote is lost.
+export function boxWords(report, row, voter) {
+  const names = report.setup.candidates, vote = runoffVote(report,row), best = Math.max(...row);
+  const score = name => row[names.indexOf(name)], [x,y] = report.finalists;
+  const loved = names.filter(name => score(name) === best), lost = loved.every(name => !report.finalists.includes(name));
+  const out = lost ? voter+'’s favorite'+(loved.length > 1 ? 's, ' : ', ')+list(loved)+(loved.length > 1 ? ', are out. ' : ', is out. ') : '';
+  if (vote === 'Equal Support') return out+voter+' gave both finalists '+stars(score(x))+'. That shows Equal Support, so neither gets the vote.';
+  const other = vote === x ? y : x;
+  return out+voter+' gave '+vote+' '+stars(score(vote))+' and '+other+' '+score(other)+', so '+vote+' gets the vote.';
+}
 
 // Level 3 ends with a tie for the last spot in the runoff. The lines come from the Lab's report, so they fit
 // edited ballots too. A check that wasn't needed has no lines. Null means the stars decide on their own.

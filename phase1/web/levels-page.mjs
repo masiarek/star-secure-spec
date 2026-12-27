@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=24';
+import {ballotTitle, ballotWords, blankOrZero, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=25';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -244,22 +244,24 @@ function anotherRow() {
   draw({still:true});
 }
 
-function drawBallots(data, {ballots,voters}, report) {
-  const {names} = data;
-  return h('div',{class:'card'},h('h2',{},ballots.length+(ballots.length === 1 ? ' ballot' : ' ballots')),
+// added is how many ballots are in so far. The columns of the flavors that are out can turn gray.
+function drawBallots(data, {ballots,voters}, report, {added = ballots.length, out = []} = {}) {
+  const {names} = data, gray = i => out.includes(names[i]) ? 'aside' : '';
+  return h('div',{class:'card'},h('h2',{},(added < ballots.length ? added+' of ' : '')+ballots.length+(ballots.length === 1 ? ' ballot' : ' ballots')),
     h('div',{class:'scroll'},h('table',{class:report ? 'votes' : ''},
-      h('thead',{},h('tr',{},h('th',{scope:'col'},'Voter'),names.map(name => h('th',{scope:'col',class:choiceColor(names,name)},name)),report ? h('th',{scope:'col'},'Runoff vote') : null)),
+      h('thead',{},h('tr',{},h('th',{scope:'col'},'Voter'),names.map((name,i) => h('th',{scope:'col',class:gray(i) || choiceColor(names,name)},name)),report ? h('th',{scope:'col'},'Runoff vote') : null)),
       h('tbody',{},ballots.map((row,i) => {
+        if (i >= added) return h('tr',{class:'waiting'},h('td',{},voters[i]),names.map(() => h('td')));
         const vote = report && runoffVote(report,row), here = picked?.at === i;
         return h('tr',{class:here ? 'here' : '',onclick:event => { if (event.detail) document.activeElement.blur(); pick(here ? null : i); }},
-          h('td',{},h('button',{class:'who','aria-expanded':String(here),'aria-label':ballotTitle(voters[i])},voters[i])),row.map(score => h('td',{},String(score))),
+          h('td',{},h('button',{class:'who','aria-expanded':String(here),'aria-label':ballotTitle(voters[i])},voters[i])),row.map((score,c) => h('td',{class:gray(c)},String(score))),
           vote ? h('td',{class:vote === 'Equal Support' ? 'flavor-equal' : choiceColor(names,vote)},vote) : null);
       })))),
     picked ? null : h('p',{class:'tip'},'Click a row to see that person’s ballot.'));
 }
 
 // One person's ballot. Each of its rows is a column in the table, and a new score counts at once.
-function drawPicked(data, {ballots,voters}, report) {
+function drawPicked(data, {ballots,voters}, report, {out = [], tip} = {}) {
   const {at} = picked;
   const {rows,who} = data.grid ? gridRows({ballots,voters}) : {rows:ballots,who:voters};
   picked.paper ??= makeBallot(ballotTitle(who[at]),data.names,rows[at],data.grid ? voteOnPaper : (before,after) => {
@@ -267,8 +269,9 @@ function drawPicked(data, {ballots,voters}, report) {
     draw({still:true});
   },true);
   if (data.grid) picked.paper.fill(rows[at],table().at.col);
+  picked.paper.node.querySelectorAll('.choice').forEach((line,i) => line.classList.toggle('aside',out.includes(data.names[i])));
   return h('div',{class:'picked'},picked.paper.node,
-    h('p',{class:'tip'},rows[at].every(score => score === null) ? 'No scores yet, so this ballot isn’t counted.' : report ? runoffWords(report,rows[at].map(score => score ?? 0)) : 'Each row on this ballot is a column in the table. Click a score to change it.'));
+    tip === '' ? null : h('p',{class:'tip'},rows[at].every(score => score === null) ? 'No scores yet, so this ballot isn’t counted.' : report ? runoffWords(report,rows[at].map(score => score ?? 0)) : 'Each row on this ballot is a column in the table. Click a score to change it.'));
 }
 function pick(at) {
   const row = at ?? picked?.at, inTable = document.activeElement.closest?.('tbody');
@@ -486,11 +489,11 @@ const bar = ({name,caption,parts,note,color,half}) => h('div',{class:'bar '+colo
   h('div',{class:'track','aria-hidden':'true'},parts.map(({text,size,voter}) => h('b',{class:voter === mine() ? 'mine' : null,style:'width:'+(size*100).toFixed(3)+'%'},size > (text.length === 1 ? .02 : .07) ? h('span',{},text) : null)),half ? h('i',{class:'half'}) : null),
   note);
 
-function drawScoring(data, report, ballots, finalists) {
-  const bars = scoringBars(report,ballots), {names} = data;
+function drawScoring(data, report, ballots, finalists, room = ballots.length) {
+  const bars = scoringBars(report,ballots,room), {names} = data;
   const rows = finalists ? bars : [...bars].sort((a,b) => names.indexOf(a.name)-names.indexOf(b.name));
   return h('div',{class:'card'},h('h2',{},h('i',{},'1'),'Scoring round'),
-    h('p',{class:'tip'},'Each '+(data.unit ?? 'flavor')+' can earn up to '+5*ballots.length+' stars from '+ballots.length+(ballots.length === 1 ? ' ballot.' : ' ballots.')),
+    h('p',{class:'tip'},'Each '+(data.unit ?? 'flavor')+' can earn up to '+5*room+' stars from '+room+(room === 1 ? ' ballot.' : ' ballots.')),
     rows.flatMap((item,i) => [
       finalists && item.out && !rows[i-1]?.out ? h('hr',{class:'cut'}) : null,
       bar({...item,color:choiceColor(names,item.name),
@@ -530,7 +533,48 @@ function drawRunoff(data, report, ballots, voters) {
     (report.tiebreaks?.runoff ?? []).map(line => h('p',{class:'note'},line)));
 }
 
+// Level 5 · The ballots come in one at a time. In the runoff, each one goes into a box: one finalist, Equal Support or the other one.
+const guided = () => !!(place && levels[place.level-1].guided);
+const guidedNow = () => guidedStep(levels[place.level-1].parts[place.part],place.step,table().ballots.length);
+// Every ballot is in its box, so people can add their own and change scores.
+const allDropped = () => { const {dropped,guess} = guidedNow(); return dropped !== null && guess === null; };
+
+function drawBoxes(data, report, {ballots,voters}, {dropped,guess,last}, gone) {
+  const {names} = data, [x,y] = report.finalists, votes = ballots.slice(0,dropped).map(row => runoffVote(report,row));
+  const [a,b,equal] = report.preferences;
+  return h('div',{class:'card'},h('h2',{},h('i',{},'2'),'Automatic runoff'),
+    guess === null ? h('p',{class:'result'},'★ '+(report.decidedBy ? winnerLabel(report) : report.winner+' wins '+Math.max(a,b)+'–'+Math.min(a,b)))
+      : h('p',{class:'result'},'Which box gets '+ballotTitle(voters[guess])+'?'),
+    h('div',{class:'drops'},[x,'Equal Support',y].map(box => h('div',{class:box === 'Equal Support' ? 'flavor-equal' : choiceColor(names,box)},
+      h('strong',{},box),h('b',{},String(votes.filter(vote => vote === box).length)),
+      ballots.length > smallCount ? null : h('div',{class:'slips'},votes.map((vote,i) => vote === box ? h('span',{class:i === last ? 'last' : ''},voters[i]) : null))))),
+    last !== null ? h('p',{class:'said'},boxWords(report,ballots[last],voters[last]))
+      : guess !== null && gone.length ? h('p',{class:'said'},new Intl.ListFormat('en').format(gone)+(gone.length === 1 ? ' is' : ' are')+' out. Compare the other two scores.') : null,
+    guess === null ? [equal ? h('p',{class:'tip'},ballots.length+' ballots − '+equal+' with Equal Support = '+(ballots.length-equal)+' with a preference') : null,
+      ...(report.tiebreaks?.runoff ?? []).map(line => h('p',{class:'note'},line))] : null);
+}
+
+function drawGuided(data) {
+  const state = table(), {ballots,voters} = state, {length} = ballots, now = guidedNow(), {name,added,dropped,guess,last} = now;
+  const counted = ballots.slice(0,added), report = count(data.names,counted,data.lotOrder), boxes = dropped !== null;
+  const gone = boxes ? data.names.filter(flavor => !report.finalists.includes(flavor)) : [], at = picked?.at;
+  const link = matchesStartingBallots(data,ballots) && closedResults(data.betterVotingId);
+  say(!boxes ? ballotTitle(voters[added-1])+'. '+scoringBars(report,counted).map(({name,caption}) => name+' '+caption).join(', ')+'.'
+    : [name === 'finalists' ? report.finalists.join(' and ')+' advance.' : '',last === null ? '' : boxWords(report,ballots[last],voters[last]),
+      guess === null ? (report.decidedBy ? winnerLabel(report) : report.winner+' wins the runoff')+'.' : 'Which box gets '+ballotTitle(voters[guess])+'?'].filter(Boolean).join(' '));
+  return h('div',{},heading(data),h('div',{class:'cols count guided'},
+    h('div',{class:'stack'+(picked ? ' open' : '')},drawBallots(data,state,null,{added,out:gone}),
+      picked ? drawPicked(data,state,boxes && at < dropped && report,{out:gone,tip:at === now.open ? '' : undefined})
+        : h('p',{class:'tip'},'Compare · ',h('a',{href:'play.html?scenario='+data.example+'&report=steps',...out},'STAR Voting Lab ↗'),
+          link ? [' · ',h('a',{href:link,...out},'BetterVoting results ↗')] : null)),
+    drawScoring(data,report,counted,boxes,length),
+    h('div',{class:'stack'},boxes ? drawBoxes(data,report,state,now,gone)
+      : h('div',{class:'wait'},added < length ? 'Which two will go through? Press Space for '+ballotTitle(voters[added])+'.' : 'All '+length+' ballots are in. Which two go through?'),
+      name === 'why' ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null)));
+}
+
 function drawCountLevel(data) {
+  if (guided()) return drawGuided(data);
   const state = table(), cast = data.grid ? castBallots(state) : state, {ballots,voters} = cast;
   const step = data.steps[place.step], report = ballots.length ? count(data.names,ballots,data.lotOrder) : null;
   // The checks of a tie come between the totals and the finalists.
@@ -569,10 +613,11 @@ function drawStrip() {
     'aria-current':place?.level === i+1 ? 'page' : null},String(i+1))));
 }
 
-function draw({still = false} = {}) {
+function draw({still = false, arriving = false} = {}) {
   const data = place && partData(place), focus = document.activeElement, inGrid = focus.matches?.('.cell');
   const scrolled = still && document.querySelector('.scroll')?.scrollTop;
   el('stage').classList.toggle('still',still);
+  el('stage').classList.toggle('arriving',arriving);
   if (!onBallot()) ballot = own = null;
   if (data) document.title = 'Level '+place.level+' · '+data.title+' · STAR Voting';
   el('stage').replaceChildren(!place ? drawList() : onBallot() ? drawBallotLevel(data) : drawCountLevel(data));
@@ -587,12 +632,19 @@ function draw({still = false} = {}) {
   if (picked?.paper.node.contains(focus)) focus.focus({preventScroll:true});
 }
 
+// The open ballot is the one that came in, or the one to guess next.
+function follow() {
+  const {open} = guidedNow();
+  picked = open === null ? null : {at:open};
+}
+
 function go(where, {push = true} = {}) {
   const moved = where?.level !== place?.level || where?.part !== place?.part, from = stepName();
   place = where;
   if (moved || onGrid()) picked = null;
   if (moved && push) history.pushState(null,'',placeLink(place));
-  draw();
+  // Only what this step adds moves.
+  if (guided()) { follow(); draw({still:true,arriving:true}); } else draw();
   if (moved) scrollTo(0,0);
   // Only on the way forward. Coming back, the scores are already in their boxes.
   if (from === 'row' && stepName() === 'moved') fly(partData(place).names.map((_,i) => i));
@@ -606,10 +658,10 @@ const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () 
 const commands = [
   {f:'F1',letter:'?',label:'How to play',run:() => el('help').open ? el('help').close() : el('help').showModal()},
   {f:'F2',letter:'S',label:'Voting style',help:'Fill in the next voting style (level 2)',when:() => stepName() === 'styles',run:() => ballot.nextStyle()},
-  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot. On level 6, show the ballot of the voter you are on',when:() => counting() && !onGrid(),run:() => openPaper()},
+  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot. On level 6, show the ballot of the voter you are on',when:() => counting() && !onGrid() && !(guided() && !allDropped()),run:() => openPaper()},
   {f:'F3',letter:'B',label:'Show ballot',help:null,when:() => onGrid() && !voting(),run:() => pick(picked ? null : table().at.row)},
   {f:'F4',letter:'R',label:'Another row',help:null,when:() => stepName() === 'back',run:anotherRow},
-  {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10. On level 2, take another row',when:counting,run:event => addRandom(event?.shiftKey ? 10 : 1)},
+  {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10. On level 2, take another row',when:() => counting() && !(guided() && !allDropped()),run:event => addRandom(event?.shiftKey ? 10 : 1)},
   {letter:'N',quiet:true,help:'Next blank ballot in the grid (level 6)',when:onGrid,run:nextBlank},
   {letter:'D',quiet:true,help:'Duplicate the previous ballot in the grid (level 6)',when:onGrid,run:duplicate},
   {letter:'C',quiet:true,help:'Copy the poll links (level 1) or the scores (level 6)',when:() => onGrid() || stepName() === 'ballot',run:() => el('copy').click()},
@@ -659,7 +711,8 @@ function startOver() {
   } else tables.delete(place.level+'-'+place.part);
   place = {...place,step:0};
   picked = null;
-  draw();
+  if (guided()) follow();
+  draw({still:guided()});
   if (voting()) focusCell();
 }
 function addRandom(times) {
@@ -720,7 +773,7 @@ addEventListener('keydown',event => {
     if (onGrid() && gridKey(event)) return done();
     // Up and down walk through the voters. Escape closes the ballot.
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const {length} = table().ballots, down = event.key === 'ArrowDown';
+      const {length} = guided() ? {length:guidedNow().added} : table().ballots, down = event.key === 'ArrowDown';
       done();
       return pick(picked ? (picked.at+(down ? 1 : length-1))%length : down ? 0 : length-1);
     }

@@ -13,7 +13,7 @@ import {readReport, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, blankOrZero, boxWords, castBallots, copyTable, duplicateBallot, guide, guideLink, guidedStep, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -839,10 +839,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   const walk = [];
   for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
   assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
-    ['ballot','row','moved','back','blank','styles','ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why']);
+    ['ballot','row','moved','back','blank','styles','ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why',
+      ...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why','ballots','totals','finalists','runoff','why']);
   walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
   for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
-  for (const bad of ['','?level=0','?level=5','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
+  for (const bad of ['','?level=0','?level=7','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
   assert.deepEqual(readPlace('?level=4&part=9'),{level:4,part:0,step:0});
   // Learn more goes to a heading in the Library's guide. A new title here needs the same title there.
   assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
@@ -868,11 +869,28 @@ assert.deepEqual(overlap.winners,[0,1]);
     ['adds 0 stars | adds 0 stars','2,2,0 | 2,2,0','2,2, | 2,2,0','"score": null | "score": 0','2,2,- | 2,2,0','in the Abs column | in the 0 column']);
   assert.ok([sampleRow,...practiceRows].every(row => row.length === 3 && row.every(score => score >= 0 && score <= 5)));
 
-  // Level 6 stands between two levels that open other pages, so both ends lead to the list.
-  const turn = [];
-  for (let place = readPlace('?level=6'); place; place = nextPlace(place)) turn.push(place);
-  assert.deepEqual(turn.map(({step}) => levels[5].parts[0].steps[step]),['ballots','totals','finalists','runoff','why']);
-  turn.forEach((place,i) => assert.deepEqual(previousPlace(place),turn[i-1] ?? null));
+  // Level 5 · Six ballots come in one at a time, then go into three boxes one at a time.
+  const six = table({level:5,part:0}), lesson = partData({level:5,part:0});
+  assert.equal(lesson.steps.filter(step => step === 'add').length,six.rows.length);
+  const shown = length => lesson.steps.map((_,step) => { const {added,dropped,last,guess,open} = guidedStep(lesson,step,length); return [added,dropped,last,guess,open].map(n => n ?? '-').join(' '); });
+  assert.deepEqual(shown(6),['1 - - - 0','2 - - - 1','3 - - - 2','4 - - - 3','5 - - - 4','6 - - - 5','6 0 - 0 0','6 1 0 1 1','6 2 1 2 2','6 3 2 3 3','6 4 3 4 4','6 5 4 5 5','6 6 5 - 5','6 6 - - -']);
+  // Ballots that people add count from the last step of each kind, so nobody has to press Space more often.
+  assert.deepEqual([5,6,11,12,13].map(step => shown(9)[step]),['9 - - - 5','9 0 - 0 0','9 5 4 5 5','9 9 5 - 5','9 9 - - -']);
+  assert.deepEqual(six.rows.map(row => runoffVote(six.report,row)),['Chocolate','Chocolate','Strawberry','Strawberry','Strawberry','Equal Support']);
+  assert.deepEqual([0,3,5].map(i => boxWords(six.report,six.rows[i],six.voters[i])),['Abby gave Chocolate 5 stars and Strawberry 1, so Chocolate gets the vote.',
+    'Dan’s favorite, Mint, is out. Dan gave Strawberry 3 stars and Chocolate 2, so Strawberry gets the vote.',
+    'Finn gave both finalists 5 stars. That shows Equal Support, so neither gets the vote.']);
+  assert.equal(boxWords(six.report,[1,5,5,1],'Gwen'),'Gwen’s favorites, Vanilla and Mint, are out. Gwen gave both finalists 1 star. That shows Equal Support, so neither gets the vote.');
+  assert.equal(boxWords(six.report,[0,0,0,0],'Gwen'),'Gwen gave both finalists 0 stars. That shows Equal Support, so neither gets the vote.');
+  assert.equal(why(six.report),'Chocolate has 2 more stars, but 3 voters scored Strawberry higher and only 2 scored Chocolate higher.');
+  // The bars keep their scale while the ballots come in. One ballot has nothing to add up.
+  const one = scoringBars(practiceCount(count(six.names,six.rows.slice(0,1),{rule:'STAR',lot_order:lesson.lotOrder}),six.rows.slice(0,1)),six.rows.slice(0,1),6);
+  assert.deepEqual(one.map(({name,total,sum,parts}) => [name,total,sum,parts.map(({size}) => Math.round(size*30))]),
+    [['Chocolate',5,'\u00a0',[5]],['Vanilla',3,'\u00a0',[3]],['Strawberry',1,'\u00a0',[1]],['Mint',0,'\u00a0',[]]]);
+
+  // Level 6 comes before a level that opens another page, so its last step leads to the list.
+  const turn = walk.filter(({level}) => level === 6);
+  assert.deepEqual([levels[6].parts,nextPlace(turn.at(-1))],[undefined,null]);
 
   // Its grid. A row without scores isn't counted. In a row that has some, a blank is 0.
   const three = partData({level:6,part:0}).names, _ = null;
@@ -987,7 +1005,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(happens([null,3,null],[null,null,null]),'blank');
   assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
   assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
-  console.log('Levels · '+(walk.length+turn.length)+' steps, '+styles.length+' voting styles, five friends, ice cream and 100 ballots');
+  console.log('Levels · '+walk.length+' steps, '+styles.length+' voting styles, five friends, ice cream, six friends and 100 ballots');
 }
 
 // play.html · The blank grid takes two to ten choices, from the menu or from a link.
