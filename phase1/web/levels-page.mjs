@@ -5,7 +5,7 @@ import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
 import {ballotRules, ballotTitle, ballotWords, blankOrZero, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=26';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=27';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -150,14 +150,17 @@ function drawBlank(names, scores, put) {
     h('p',{class:'tip'},'The ballot doesn’t say why. ',
       h('a',{href:'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/properties_and_limits/abstention_vs_zero_vs_nota.html',...out},'More about blanks ↗')));
 }
-// The same ballot in four files.
+// The same ballot in four files. Each number has its flavor's color, and an empty place is drawn as a dashed box.
 function drawFiles(names, scores) {
-  const name = names.at(-1), now = scores.at(-1), mark = here => here ? 'now' : null;
+  const name = names.at(-1), now = scores.at(-1), mark = here => here ? 'now' : null, paint = (text,flavor) => h('b',{class:choiceColor(names,flavor)},text);
+  const code = text => h('code',{},text.startsWith('"') ? [text.split(' ')[0]+' ',paint(text.split(' ')[1],name)]
+    : text.split(',').flatMap((cell,i) => [i ? ',' : '',cell ? paint(cell,names[i]) : h('i',{class:'gap '+choiceColor(names,names[i]),title:names[i]+' is blank'})]));
   return h('div',{class:'card files'},h('h2',{},'The same ballot in four files'),
+    h('p',{},'The numbers are for ',names.flatMap((flavor,i) => [i ? i === names.length-1 ? ' and ' : ', ' : '',paint(flavor,flavor)]),', in that order.'),
     h('table',{},h('thead',{},h('tr',{},h('td',{}),h('th',{scope:'col',class:mark(now === null)},name+' blank'),h('th',{scope:'col',class:mark(now === 0)},name+' 0'))),
-      h('tbody',{},blankOrZero(scores).map(({where,blank,zero,same}) => h('tr',{class:same ? 'same' : ''},h('th',{scope:'row'},where),
-        [[blank,now === null],[zero,now === 0]].map(([text,here]) => h('td',{class:mark(here)},h('code',{},text))))))),
-    h('p',{class:'tip'},'The Lab writes 0 for both. ',h('a',{href:'https://docs.bettervoting.com/help/exporting_your_data.html',...out},'About BetterVoting downloads ↗')));
+      h('tbody',{},blankOrZero(scores).map(({where,blank,zero,means,same}) => h('tr',{class:same ? 'same' : ''},h('th',{scope:'row'},where),
+        [[blank,now === null,means],[zero,now === 0]].map(([text,here,words]) => h('td',{class:mark(here)},code(text),words ? h('small',{},words) : null)))))),
+    h('p',{class:'tip'},h('a',{href:'https://docs.bettervoting.com/help/exporting_your_data.html',...out},'About BetterVoting downloads ↗')));
 }
 
 // Send a score from the ballot to its box. The box fills when the score lands.
