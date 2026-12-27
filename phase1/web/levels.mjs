@@ -11,12 +11,12 @@ export const levels = [
   {
     title:'Meet the ballot', idea:'Give each flavor 0 to 5 stars.',
     ask:'How would you score these?', ballot:true,
-    parts:[{names:flavors, steps:['ballot']}]
+    parts:[{names:flavors, steps:['rules','ballot']}]
   },
   {
     title:'From ballot to row', idea:'One ballot becomes one row of numbers.',
     ask:'Where does each score go?', ballot:true,
-    parts:[{names:flavors, steps:['row','moved','back','blank','styles']}]
+    parts:[{names:flavors, steps:['row','moved','back','blank','files','styles']}]
   },
   {
     title:'Add up the stars', idea:'The two flavors with the most stars advance.',
@@ -63,6 +63,18 @@ export const levels = [
   }
 ];
 
+// The first look at a ballot, laid out like Equal Vote's printed one: how to mark it above, how it counts below.
+export const ballotRules = {
+  mark:['Give your favorite 5 stars.','Give your last choice 0, or leave it blank. A blank counts as 0.','Equal scores are allowed.','Score the other flavors as you like.'],
+  count:['The two flavors with the most stars are the finalists.','Your full vote goes to the finalist you prefer.','The finalist with the most votes wins.']
+};
+// Where level 1 sends anyone who wants more. The page shows these only once the ballot has a score.
+export const moreOn = [
+  {text:'equal scores', level:5},
+  {text:'blank or 0', level:2, step:'blank'},
+  {text:'finalists', level:3}
+];
+
 // Open polls on BetterVoting. Anyone can vote, and each vote is saved there.
 export const realBallots = [
   {title:'Share an ice cream', note:'3 flavors', href:'https://bettervoting.com/b7m6kv'},
@@ -96,18 +108,16 @@ export const rowWords = (names, scores) => new Intl.ListFormat('en').format(scor
 // A ballot for anyone who arrives without scoring one, and rows to turn back into ballots.
 export const sampleRow = [3,1,2];
 export const practiceRows = [[3,1,2],[0,5,5],[4,0,1],[2,5,3],[5,5,0]];
-// The last choice left blank or scored 0, as each count and file records it. BetterVoting's CSV and JSON
-// come from BallotDataExport.tsx in its code, and the dash from the Library's election files.
+// The last choice left blank or scored 0, as each file records it. BetterVoting's CSV and JSON come from
+// BallotDataExport.tsx in its code, and the dash from the Library's election files.
 export function blankOrZero(scores) {
   const rest = scores.slice(0,-1), cells = gap => rest.map(score => score ?? gap);
   return [
-    ['In the count','adds 0 stars','adds 0 stars'],
-    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(','),true],
-    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(','),true],
-    ['BetterVoting JSON','"score": null','"score": 0',true],
-    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(','),true],
-    ['Library score table','in the Abs column','in the 0 column']
-  ].map(([where,blank,zero,code]) => ({where,blank,zero,code:!!code,same:blank === zero}));
+    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(',')],
+    ['BetterVoting JSON','"score": null','"score": 0'],
+    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(',')],
+    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(',')]
+  ].map(([where,blank,zero]) => ({where,blank,zero,same:blank === zero}));
 }
 // What to say about a ballot being marked from a row. A mistake comes first.
 export function rowCheck(names, row, scores) {
