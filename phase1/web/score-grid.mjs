@@ -145,6 +145,23 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     if (next !== undefined) focus(next,0);
   }
 
+  // A copy of the previous ballot fills the blank row with the cursor. From anywhere else it joins at the end.
+  function duplicate() {
+    const isBlank = row => row.every(score => score === null);
+    const here = body.contains(document.activeElement) && isBlank(rowsNow().rows[at.row]), to = here ? at.row : state.ballots.length;
+    const previous = state.ballots.slice(0,to).findLast(row => !isBlank(row));
+    if (!previous) return tell('There is no previous ballot to duplicate.',true);
+    if (to === maxBallots) return tell('The limit is '+maxBallots+' ballots.',true);
+    commit(next => {
+      if (to === next.ballots.length) next.voters.push(nextVoter(next.voters));
+      next.ballots[to] = [...previous];
+    });
+    // Like a typed ballot, the copy leaves the cursor in the next row, ready for another one.
+    if (here) focus(Math.min(to+1,rowsNow().rows.length-1),0);
+    else end();
+  }
+  const end = () => { box.scrollTop = box.scrollHeight; };
+
   // The empty last row turns into a voter with its first score, and back again.
   function setScore(row, col, score) {
     if ((state.ballots[row]?.[col] ?? null) === score) return;
@@ -230,8 +247,8 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Backspace') step(-1);
     else if (key.toLowerCase() === 'b') onPick(at.row);
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1 || /[ncrf?]/i.test(key)) return; // The page's own shortcuts.
+    else if (key.length !== 1 || /[ncdrf?]/i.test(key)) return; // The page's own shortcuts.
     event.preventDefault();
   });
-  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, end:() => { box.scrollTop = box.scrollHeight; }};
+  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end};
 }
