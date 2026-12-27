@@ -5,6 +5,33 @@ import {voterNames} from './charts.mjs?v=7';
 
 const flavors = ['Chocolate','Vanilla','Mint'];
 
+// Voting styles from the Library's gallery. Space shows them one at a time, in this order, starting with what the ballot
+// asks for. A style is good when it follows the ballot's own rules and gives up nothing the voter wants to say. The rest are
+// allowed too, and why says what each one gives up. The last one is a bigger ballot, with the flavors of a real poll.
+export const styles = [
+  {name:'Nuanced', page:'nuanced', scores:[5,2,0], good:true, says:'Chocolate is best, Vanilla is okay, Mint is last.',
+    why:'Your favorite gets all 5 stars, and your ballot has a say between any two finalists.'},
+  {name:'Decent Backup', page:'decent_backup', scores:[5,4,null], good:true, says:'Chocolate. If not, Vanilla is nearly as good.',
+    why:'If Chocolate isn’t a finalist, your ballot still backs Vanilla over Mint.'},
+  {name:'Not Much of a Backup', page:'not_much_of_a_backup', scores:[5,1,null], good:true, says:'Chocolate. Vanilla only if I have to.',
+    why:'1 star helps Vanilla only a little, but it still puts Vanilla ahead of Mint.'},
+  {name:'Anyone But…', page:'anyone_but', scores:[5,5,null], good:true, says:'Anything but Mint.',
+    why:'It works if you like both the same. If you prefer one, score it higher.'},
+  {name:'Traditional', page:'traditional', scores:[5,null,null], says:'Chocolate, and nothing else.',
+    why:'If Chocolate isn’t a finalist, your ballot has no say between the two who are.'},
+  {name:'Ranked', page:'ranked', scores:[5,4,3], says:'First, second and third, each with its own score.',
+    why:'Mint is your last choice, but you still give it 3 stars. That can help it become a finalist.'},
+  {name:'Compressed Middle', page:'compressed_middle', scores:[3,2,3], says:'They’re all roughly fine.',
+    why:'Without a 5 and a 0, your ballot says less about who should be a finalist.'},
+  {name:'Protest Vote', page:'protest_vote', scores:[null,1,null], says:'I dislike them all. Vanilla is the least bad.',
+    why:'Vanilla is your best choice here, but 1 star hardly helps it become a finalist.'},
+  {name:'Null Ballot', page:'null_ballot', scores:[3,3,3], says:'No preference at all.',
+    why:'The same score for every flavor can’t help one beat another.'},
+  {name:'Nuanced, 8 flavors', page:'nuanced', scores:[2,5,4,0,3,1,4,3], good:true, says:'A score for every flavor, from 0 to 5.',
+    names:['Banana','Chocolate','Coffee','Lemon','Mango','Mint','Strawberry','Vanilla'], poll:'https://bettervoting.com/pvqmk9',
+    why:'You can show how much you like each one.'}
+];
+
 // Each level adds one idea. A part is one ready-made election. Its steps appear one at a time.
 // Levels with an href open a page that already teaches the idea.
 export const levels = [
@@ -16,7 +43,7 @@ export const levels = [
   {
     title:'From ballot to row', idea:'One ballot becomes one row of numbers.',
     ask:'Where does each score go?', ballot:true,
-    parts:[{names:flavors, steps:['row','moved','back','blank','files','styles']}]
+    parts:[{names:flavors, steps:['row','moved','back','blank',...styles.map(() => 'style')]}]
   },
   {
     title:'Add up the stars', idea:'The two flavors with the most stars advance.',
@@ -85,19 +112,6 @@ export const realBallots = [
 // For a meeting chat, one poll on each line.
 export const pollLinks = realBallots.map(({title,note,href}) => title+' ('+note+'): '+href).join('\n');
 
-// Nine of the Library's thirteen voting styles, the ones that differ with only three flavors.
-// The names match its gallery, and each links to its own page there.
-export const styles = [
-  {name:'Traditional', page:'traditional', scores:[5,null,null], says:'Chocolate, and nothing else.'},
-  {name:'Decent Backup', page:'decent_backup', scores:[5,4,null], says:'Chocolate. If not, Vanilla is nearly as good.'},
-  {name:'Not Much of a Backup', page:'not_much_of_a_backup', scores:[5,1,null], says:'Chocolate. Vanilla only if I have to.'},
-  {name:'Ranked', page:'ranked', scores:[5,4,3], says:'First, second and third, each with its own score.'},
-  {name:'Nuanced', page:'nuanced', scores:[5,2,2], says:'Chocolate is best. I can’t split the other two.'},
-  {name:'Anyone But…', page:'anyone_but', scores:[5,5,null], says:'Anything but Mint.'},
-  {name:'Compressed Middle', page:'compressed_middle', scores:[3,2,3], says:'They’re all roughly fine.'},
-  {name:'Protest Vote', page:'protest_vote', scores:[null,1,null], says:'I dislike them all. Vanilla is the least bad.'},
-  {name:'Null Ballot', page:'null_ballot', scores:[3,3,3], says:'No preference at all.'}
-];
 export const stylesPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/voting_styles/';
 
 // Level 2 writes a ballot the way a file lists it. The first line has the names. The next line has that
@@ -108,17 +122,6 @@ export const rowWords = (names, scores) => new Intl.ListFormat('en').format(scor
 // A ballot for anyone who arrives without scoring one, and rows to turn back into ballots.
 export const sampleRow = [3,1,2];
 export const practiceRows = [[3,1,2],[0,5,5],[4,0,1],[2,5,3],[5,5,0]];
-// The last choice left blank or scored 0, as each file records it, and what its blank looks like in words. BetterVoting's CSV and JSON come from
-// BallotDataExport.tsx in its code, and the dash from the Library's election files.
-export function blankOrZero(scores) {
-  const rest = scores.slice(0,-1), cells = gap => rest.map(score => score ?? gap);
-  return [
-    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(','),'Empty means blank'],
-    ['BetterVoting JSON','"score": null','"score": 0','“null” means blank'],
-    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(','),'A dash means blank'],
-    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(','),'Looks just like a 0']
-  ].map(([where,blank,zero,means]) => ({where,blank,zero,means,same:blank === zero}));
-}
 // What to say about a ballot being marked from a row. A mistake comes first.
 export function rowCheck(names, row, scores) {
   const wrong = row.findIndex((score,i) => scores[i] !== null && scores[i] !== score);

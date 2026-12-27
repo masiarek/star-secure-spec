@@ -172,7 +172,7 @@ main:has(.turn){padding-bottom:.1rem}
 .still .track b{animation:none}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){.bar .track b{animation:none}}
-@media (max-width:1000px){html{font-size:16px}.first,.count,.two,.turn{grid-template-columns:minmax(0,1fr)}.seat,.seat-wide{grid-column:auto}.scroll{max-height:none}footer{position:static}}
+@media (max-width:1000px){html{font-size:16px}.first,.gallery,.count,.two,.turn{grid-template-columns:minmax(0,1fr)}.seat,.seat-wide{grid-column:auto}.scroll{max-height:none}footer{position:static}}
 @media (forced-colors:active){.ballot input:checked + span{border:4px double Highlight}.bar .track b{border:1px solid}}
 /* Level 2. A name on the ballot and its score in the row share a color. */
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;text-align:center;margin:.6rem 0 1rem}
@@ -186,34 +186,33 @@ main:has(.turn){padding-bottom:.1rem}
 .as-text pre{margin:0;padding:.5rem 1rem;border:1px solid #b9c8c8;border-radius:.6rem;background:#f8faf9;color:#132f39;font:700 1.5rem/1.4 ui-monospace,Menlo,monospace}
 .as-text.waiting{visibility:hidden}
 .as-text p+p{margin-top:.3rem}
-/* Blank or 0. The one on the ballot now is marked, here and in the table of files. */
+/* Blank or 0. The one on the ballot now is marked. */
 .either{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.6rem 0 1rem}
 .either button{display:grid;gap:.4rem;justify-items:center;padding:1.1rem .8rem;font-weight:500;border:2px solid #b9c8c8}
 .either strong{font-size:1.25rem}
 .either b{font-size:2.2rem;line-height:1.1}
 .either span{color:#50616b;font-size:1.05rem}
 .either button[aria-pressed=true]{background:#fff1c9;border-color:#dc8615}
-.files table{margin:.4rem 0 .8rem}
-.files td,.files th{padding:.5rem .6rem}
-.files thead th{font-size:1.1rem}
-.files tbody th{color:#132f39;border-bottom:1px solid #e1e8e7}
-.files code{font:600 1.15rem ui-monospace,Menlo,monospace;color:#132f39;white-space:pre}
-.files code b{font-weight:700}
-.files .gap{display:inline-block;width:.8em;height:.95em;margin-left:.15em;border:2px dashed currentColor;border-radius:.2rem;vertical-align:-.1em}
-.files small{display:block;color:#50616b;font-size:.92rem}
-.files tbody tr{cursor:default}
-.files tbody tr:hover{background:none}
-.files a{white-space:nowrap}
-.files .same td{color:#50616b}
-.files .now{background:#fff1c9}
 .hint{min-height:2.5em;margin:.8rem 0!important}
 .hint.bad{color:#a02c1c}
 .hint.done{color:#0b7a57}
-.styles{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
-.styles button{padding:.35rem .75rem}
+.gallery{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.gallery h3{font-size:1rem}
+.styles{display:flex;flex-wrap:wrap;gap:.35rem;margin:.25rem 0 .7rem}
+.styles button{padding:.35rem .6rem;font-size:.88rem}
+.about{min-height:6.6rem}
+.verdict{margin-bottom:.5rem;font-size:1.1rem}
+.verdict strong{color:#8a4b00}
+.verdict.good strong{color:#0b7a57}
+.big .ballot{padding:.6rem 0}
+.big .ballot .line{padding-block:.14rem}
+.big .ballot .name{font-size:1.15rem}
+.big .ballot label span{height:1.8rem}
+.big .says{display:block}
+.big .about{min-height:0}
+.says code{font:700 1rem ui-monospace,Menlo,monospace;color:#132f39}
 .styles button[aria-pressed=true]{background:#103c3c;border-color:#103c3c;color:#fff}
 .card .result{margin:.3rem 0 .5rem}
-.card .result .more{font-size:.92rem;font-weight:600;white-space:nowrap}
 /* Level 1 starts with the whole ballot: how to mark it, the ballot, then how it counts. */
 .ballot.full{width:min(100%,46rem);margin:0 auto}
 .marks{width:fit-content;margin:0 auto .5rem;padding:0 1.2rem 0 2.2rem;font-size:1.15rem;line-height:1.45}
