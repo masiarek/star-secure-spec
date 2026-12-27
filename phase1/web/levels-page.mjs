@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=23';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=24';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -224,9 +224,10 @@ function drawBallotLevel(data) {
   if (shown === 'moved' || back) say(words.join(' '));
   if (first) return h('div',{},heading(data),
     h('div',{class:'cols first'},h('div',{class:'stack'},ballot.node,says),h('div',{class:'stack'},h('div',{class:'card'},h('h2',{},'Try these'),list),
-      h('section',{class:'card open','aria-labelledby':'real-title'},h('h2',{id:'real-title'},'Vote in a real poll'),
-        h('p',{class:'tip'},'Open on BetterVoting. Votes there are saved and count in public results.'),
-        h('div',{class:'real'},realBallots.map(({title,note,href}) => h('a',{href,...out},h('strong',{},title+' ↗'),h('span',{},note))))))));
+      h('section',{class:'card open','aria-labelledby':'real-title'},h('div',{class:'title'},h('h2',{id:'real-title'},'Vote in a real poll'),
+          h('button',{id:'copy',onclick:copyPolls,title:'Copy all four links for a meeting chat (C key)'},'Copy links')),
+        h('p',{id:'polls',class:'tip'},'Open on BetterVoting. Votes there are saved and count in public results.'),
+        h('div',{class:'real'},realBallots.map(({title,note,href}) => h('a',{href,...out},h('strong',{},title+' ↗'),h('span',{},note),h('span',{},href.replace('https://','')))))))));
   if (back) return h('div',{},heading({...data,idea:'Now turn a row into a ballot.',ask:'Mark '+rowText(target)+' on this ballot.'}),
     h('div',{class:'cols first'},ballot.node,h('div',{class:'stack'},h('div',{class:'card as-row'},h('h2',{},'The row'),
       h('div',{class:'as-text'},asText(names,target)),hint,h('button',{onclick:anotherRow},'Try another row')))));
@@ -435,6 +436,14 @@ function pasteScores(text) {
   focusCell();
   tell('Pasted '+length+(length === 1 ? ' row' : ' rows')+'. Undo takes '+(length === 1 ? 'it' : 'them')+' back.',false);
 }
+// Nobody can click a link on a shared screen, so the presenter pastes them into the chat.
+async function copyPolls() {
+  let text = 'Copied. Paste the links into the meeting chat.';
+  try { await navigator.clipboard.writeText(pollLinks); }
+  catch { text = 'This browser did not allow copying.'; }
+  el('polls').textContent = text;
+  say(text);
+}
 async function copyScores() {
   const state = table(), {at} = castBallots(state), {length} = at;
   try {
@@ -603,7 +612,7 @@ const commands = [
   {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10. On level 2, take another row',when:counting,run:event => addRandom(event?.shiftKey ? 10 : 1)},
   {letter:'N',quiet:true,help:'Next blank ballot in the grid (level 6)',when:onGrid,run:nextBlank},
   {letter:'D',quiet:true,help:'Duplicate the previous ballot in the grid (level 6)',when:onGrid,run:duplicate},
-  {letter:'C',quiet:true,help:'Copy the scores (level 6)',when:onGrid,run:() => el('copy').click()},
+  {letter:'C',quiet:true,help:'Copy the poll links (level 1) or the scores (level 6)',when:() => onGrid() || stepName() === 'ballot',run:() => el('copy').click()},
   {letter:'A',quiet:true,help:'Learn more: why this example, what to ask, which video',when:() => place,run:() => window.open(guideLink(place.level),'_blank','noopener')},
   {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
   {f:'F7',letter:'←',key:'ArrowLeft',hint:() => onGrid() ? 'PgUp' : '←',label:'Back',when:() => place,run:() => go(previousPlace(place))},

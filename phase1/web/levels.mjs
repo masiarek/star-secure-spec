@@ -64,11 +64,13 @@ export const levels = [
 
 // Open polls on BetterVoting. Anyone can vote, and each vote is saved there.
 export const realBallots = [
-  {title:'Share an ice cream', note:'3 flavors. Which one do we get?', href:'https://bettervoting.com/b7m6kv'},
-  {title:'Plan a weekend', note:'5 ideas. What should we do?', href:'https://bettervoting.com/7pbvrg'},
-  {title:'Find the best ice cream', note:'8 flavors to score', href:'https://bettervoting.com/pvqmk9'},
-  {title:'Choose one or give stars', note:'Vote both ways on 6 flavors', href:'https://bettervoting.com/f72x9p'}
+  {title:'Share an ice cream', note:'3 flavors', href:'https://bettervoting.com/b7m6kv'},
+  {title:'Plan a weekend', note:'5 ideas', href:'https://bettervoting.com/7pbvrg'},
+  {title:'Find the best ice cream', note:'8 flavors', href:'https://bettervoting.com/pvqmk9'},
+  {title:'Choose one or give stars', note:'6 flavors', href:'https://bettervoting.com/f72x9p'}
 ];
+// For a meeting chat, one poll on each line.
+export const pollLinks = realBallots.map(({title,note,href}) => title+' ('+note+'): '+href).join('\n');
 
 // Nine of the Library's thirteen voting styles, the ones that differ with only three flavors.
 // The names match its gallery, and each links to its own page there.
