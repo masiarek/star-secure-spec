@@ -186,7 +186,13 @@ main:has(.turn){padding-bottom:.1rem}
 .as-text pre{margin:0;padding:.5rem 1rem;border:1px solid #b9c8c8;border-radius:.6rem;background:#f8faf9;color:#132f39;font:700 1.5rem/1.4 ui-monospace,Menlo,monospace}
 .as-text.waiting{visibility:hidden}
 .as-text p+p{margin-top:.3rem}
-/* Blank or 0. The column for the ballot as it stands is marked. */
+/* Blank or 0. The one on the ballot now is marked, here and in the table of files. */
+.either{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.6rem 0 1rem}
+.either button{display:grid;gap:.4rem;justify-items:center;padding:1.1rem .8rem;font-weight:500;border:2px solid #b9c8c8}
+.either strong{font-size:1.25rem}
+.either b{font-size:2.2rem;line-height:1.1}
+.either span{color:#50616b;font-size:1.05rem}
+.either button[aria-pressed=true]{background:#fff1c9;border-color:#dc8615}
 .files table{margin:.4rem 0 .8rem}
 .files td,.files th{padding:.5rem .6rem}
 .files thead th{font-size:1.1rem}
@@ -205,6 +211,11 @@ main:has(.turn){padding-bottom:.1rem}
 .styles button[aria-pressed=true]{background:#103c3c;border-color:#103c3c;color:#fff}
 .card .result{margin:.3rem 0 .5rem}
 .card .result .more{font-size:.92rem;font-weight:600;white-space:nowrap}
+/* Level 1 starts with the whole ballot: how to mark it, the ballot, then how it counts. */
+.ballot.full{width:min(100%,46rem);margin:0 auto}
+.marks{width:fit-content;margin:0 auto .5rem;padding:0 1.2rem 0 2.2rem;font-size:1.15rem;line-height:1.45}
+.counts-as{padding:.7rem 1.2rem 0;text-align:center;font-size:1.1rem;line-height:1.45}
+.says .more-on{grid-column:1/3;margin-top:.5rem}
 /* Level 5. Each ballot goes into one of three boxes. What is out of the runoff turns gray. */
 .guided td,.guided th{padding-block:.24rem}
 .guided .open .scroll{max-height:calc(100vh - 33.7rem)}
