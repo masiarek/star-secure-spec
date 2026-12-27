@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
-import {ballotRules, ballotTitle, ballotWords, blankOrZero, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=27';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=28';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -79,7 +79,7 @@ function makeBallot(question, names, start, onChange = () => {}, colored = false
 
 // The voter whose ballot is open beside the table.
 let picked = null;
-let tally, place = null, ballot = null, tried = new Set(), styleAt = -1;
+let tally, place = null, ballot = null, tried = new Set();
 let said = '';
 // Edits stay with their election while the page is open.
 const tables = new Map();
@@ -121,6 +121,7 @@ function drawList() {
       item.where ? h('small',{},'Opens '+(item.where === 'BetterVoting' ? 'live results on BetterVoting' : 'the '+item.where)+' ↗') : null)))));
 }
 
+const verdict = ({good}) => good ? 'Recommended' : 'Allowed, but not recommended';
 // Levels 1 and 2 share one ballot, so the scores from level 1 are the ones that turn into a row.
 let own = null, practice = {at:0,scores:null}, gap = [2,2,null];
 // The names, then the scores in the same order. A name and its score share a color.
@@ -129,14 +130,14 @@ const asText = (names,scores) => h('pre',{},...[names,rowText(scores).split(',')
 const stepName = () => place && levels[place.level-1].parts[place.part].steps[place.step];
 
 // The row in boxes, then as text. A box waits for its score until the score has moved in.
-function drawRow(names, scores, {guess = false, short = false} = {}) {
+function drawRow(names, scores, {guess = false} = {}) {
   const blank = names.filter((_,i) => scores[i] === null);
   return h('div',{class:'card as-row'},h('h2',{},'The same ballot as a row'),
-    short ? null : h('div',{class:'boxes'},names.map((name,i) => h('div',{class:choiceColor(names,name)},
+    h('div',{class:'boxes'},names.map((name,i) => h('div',{class:choiceColor(names,name)},
       h('small',{},name),h('b',{class:'box'+(guess ? ' guess' : '')},guess ? '?' : String(scores[i] ?? 0))))),
     guess ? h('div',{class:'wait'},'Guess first. Then press Space to move the scores.') : [
       h('div',{class:'as-text'},asText(names,scores),
-        short ? null : h('div',{},h('p',{},rowWords(names,scores)),h('p',{class:'tip'},'These are stars, not places. 5 is best.'),
+        h('div',{},h('p',{},rowWords(names,scores)),h('p',{class:'tip'},'These are stars, not places. 5 is best.'),
           blank.length ? h('p',{class:'tip'},blank.join(' and ')+(blank.length === 1 ? ' is' : ' are')+' blank on the ballot, so the row says 0.') : null))]);
 }
 
@@ -150,19 +151,6 @@ function drawBlank(names, scores, put) {
     h('p',{class:'tip'},'The ballot doesn’t say why. ',
       h('a',{href:'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/properties_and_limits/abstention_vs_zero_vs_nota.html',...out},'More about blanks ↗')));
 }
-// The same ballot in four files. Each number has its flavor's color, and an empty place is drawn as a dashed box.
-function drawFiles(names, scores) {
-  const name = names.at(-1), now = scores.at(-1), mark = here => here ? 'now' : null, paint = (text,flavor) => h('b',{class:choiceColor(names,flavor)},text);
-  const code = text => h('code',{},text.startsWith('"') ? [text.split(' ')[0]+' ',paint(text.split(' ')[1],name)]
-    : text.split(',').flatMap((cell,i) => [i ? ',' : '',cell ? paint(cell,names[i]) : h('i',{class:'gap '+choiceColor(names,names[i]),title:names[i]+' is blank'})]));
-  return h('div',{class:'card files'},h('h2',{},'The same ballot in four files'),
-    h('p',{},'The numbers are for ',names.flatMap((flavor,i) => [i ? i === names.length-1 ? ' and ' : ', ' : '',paint(flavor,flavor)]),', in that order.'),
-    h('table',{},h('thead',{},h('tr',{},h('td',{}),h('th',{scope:'col',class:mark(now === null)},name+' blank'),h('th',{scope:'col',class:mark(now === 0)},name+' 0'))),
-      h('tbody',{},blankOrZero(scores).map(({where,blank,zero,means,same}) => h('tr',{class:same ? 'same' : ''},h('th',{scope:'row'},where),
-        [[blank,now === null,means],[zero,now === 0]].map(([text,here,words]) => h('td',{class:mark(here)},code(text),words ? h('small',{},words) : null)))))),
-    h('p',{class:'tip'},h('a',{href:'https://docs.bettervoting.com/help/exporting_your_data.html',...out},'About BetterVoting downloads ↗')));
-}
-
 // Send a score from the ballot to its box. The box fills when the score lands.
 function fly(rows) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -184,14 +172,15 @@ function fly(rows) {
 }
 
 function drawBallotLevel(data) {
-  const {names} = data, shown = stepName(), rules = shown === 'rules', first = rules || shown === 'ballot', back = shown === 'back', blank = shown === 'blank', files = shown === 'files';
-  const says = h('div',{class:'card says'}), list = h('ul',{class:'tries'}), quote = h('p',{class:'result'}), row = h('div',{class:'stack'});
+  const shown = stepName(), rules = shown === 'rules', first = rules || shown === 'ballot', back = shown === 'back', blank = shown === 'blank';
+  const at = place.step-data.steps.indexOf('style'), style = shown === 'style' ? styles[at] : null, big = !!style?.names, names = style?.names ?? data.names;
+  const says = h('div',{class:'card says'}), list = h('ul',{class:'tries'}), row = h('div',{class:'stack'});
   const target = practiceRows[practice.at], hint = h('p',{class:'result hint'});
   const describe = () => {
     const scores = ballot.scores, words = ballotWords(names,scores);
-    says.replaceChildren(h('h2',{},'What this ballot says'),
+    says.replaceChildren(h('h2',{},'What this ballot says'),big ? '' :
       h('dl',{},names.flatMap((name,i) => [h('dt',{class:choiceColor(names,name)},name),h('dd',{},scoreWords(scores[i]))])),
-      h('div',{},words.map(text => h('p',{},text))),
+      h('div',{},(big ? words.slice(0,1) : words).map(text => h('p',{},text)),style ? h('p',{class:'tip'},'As a row: ',h('code',{},rowText(scores))) : null),
       shown === 'ballot' && scores.some(score => score !== null) ? h('p',{class:'tip more-on'},'More on ',moreOn.flatMap(({text,level,step},i) => [i ? ' · ' : '',
         h('a',{href:'?level='+level,onclick:goTo({level,part:0,step:step ? levels[level-1].parts[0].steps.indexOf(step) : 0})},text)])) : '');
     list.replaceChildren(...tries.map(({id,text}) => h('li',{class:tried.has(id) ? 'done' : ''},text,tried.has(id) ? h('span',{class:'unseen'},' Done') : null)));
@@ -202,44 +191,31 @@ function drawBallotLevel(data) {
       hint.classList.toggle('done',!!done);
       return [text];
     }
-    if (!first) row.replaceChildren(blank ? drawBlank(names,scores,put) : files ? drawFiles(names,scores) : drawRow(names,scores,{guess:shown === 'row',short:shown === 'styles'}));
-    if (blank || files) return [names.at(-1)+(scores.at(-1) === null ? ' is blank.' : ' has '+scores.at(-1)+'.')];
-    return first || shown === 'styles' ? words : shown === 'moved' ? [rowText(scores)+'. '+rowWords(names,scores)] : [];
+    if (!first && !style) row.replaceChildren(blank ? drawBlank(names,scores,put) : drawRow(names,scores,{guess:shown === 'row'}));
+    if (blank) return [names.at(-1)+(scores.at(-1) === null ? ' is blank.' : ' has '+scores.at(-1)+'.')];
+    return first || style ? words : shown === 'moved' ? [rowText(scores)+'. '+rowWords(names,scores)] : [];
   };
-  const buttons = styles.map((style,i) => h('button',{'aria-pressed':'false',onclick:() => pick(i)},style.name));
-  const pick = i => {
-    styleAt = i;
-    own = [...styles[i].scores];
-    ballot.fill(own);
-    describe();
-    mark();
-    say(styles[i].name+'. '+styles[i].says+' '+rowText(own)+'.');
-  };
-  const mark = () => {
-    const style = styles[styleAt];
-    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === styleAt)));
-    quote.replaceChildren(...(style ? ['“'+style.says+'” ',h('a',{class:'more',href:stylesPage+style.page+'.html',...out},'About this style ↗')] : ['Pick a style. The ballot fills itself in.']));
-  };
+  const about = h('div',{class:'about'},style ? [h('p',{class:'result'},'“'+style.says+'”'),
+    h('p',{class:'verdict'+(style.good ? ' good' : '')},h('strong',{},verdict(style)+'. '),style.why)] : []);
   const none = names.map(() => null), scored = own?.some(score => score !== null);
-  const start = back ? practice.scores ?? none : blank || files ? gap : first ? own ?? none : scored ? own : sampleRow;
+  const start = back ? practice.scores ?? none : style ? style.scores : blank ? gap : first ? own ?? none : scored ? own : sampleRow;
   const put = score => {
     gap = [...gap.slice(0,-1),score];
     ballot.fill(gap,names.length-1);
     say(describe().join(' '));
   };
   ballot = makeBallot('Which ice cream should we share?',names,start,(before,after) => {
-    if (back) practice.scores = after; else if (blank || files) gap = after; else own = after;
+    if (back) practice.scores = after; else if (blank) gap = after; else if (!style) own = after;
     if (first) for (const item of tries) if (item.done({before,after})) tried.add(item.id);
-    styleAt = -1;
-    mark();
+    // A style with other scores isn't that style any more.
+    if (style) about.replaceChildren(h('p',{class:'result'},'Now it’s your own ballot.'));
     say(describe().join(' '));
     if (shown === 'moved') fly(after.flatMap((score,i) => score === before[i] ? [] : [i]));
-  },!first);
-  // These two pages are about the last flavor, so its row is marked and 0 on the keyboard fills it in.
-  if (blank || files) ballot.fill(gap,names.length-1);
-  ballot.nextStyle = () => pick((styleAt+1)%styles.length);
+  },!first && !big);
+  // This page is about the last flavor, so its row is marked and 0 on the keyboard fills it in.
+  if (blank) ballot.fill(gap,names.length-1);
   const words = describe();
-  mark();
+  if (style) say(style.name+'. '+style.says+' '+verdict(style)+'. '+style.why);
   if (shown === 'moved' || back) say(words.join(' '));
   if (rules) {
     ballot.node.classList.add('full');
@@ -256,14 +232,23 @@ function drawBallotLevel(data) {
   if (back) return h('div',{},heading({...data,idea:'Now turn a row into a ballot.',ask:'Mark '+rowText(target)+' on this ballot.'}),
     h('div',{class:'cols first'},ballot.node,h('div',{class:'stack'},h('div',{class:'card as-row'},h('h2',{},'The row'),
       h('div',{class:'as-text'},asText(names,target)),hint,h('button',{onclick:anotherRow},'Try another row')))));
-  if (shown === 'styles') return h('div',{},heading({...data,idea:'Vote the way you like.',ask:'Which style is closest to yours?'}),
-    h('div',{class:'cols first'},h('div',{class:'stack'},ballot.node,says),h('div',{class:'stack'},
-      h('div',{class:'card'},h('h2',{},'Voting styles'),h('div',{class:'styles'},buttons),quote,
-        h('p',{class:'tip'},'Every one is a valid ballot. Three flavors allow 216 different ballots. ',
-          h('a',{href:stylesPage,...out},'See all 13 styles ↗'))),row)));
+  if (style) {
+    // A click opens that style's step, so Space goes on from there.
+    const button = i => h('button',{'aria-pressed':String(i === at),onclick:event => {
+      go({...place,step:place.step-at+i});
+      if (!event.detail) document.querySelector('.styles [aria-pressed=true]').focus();
+    }},styles[i].name);
+    const group = (title,here) => h('div',{},h('h3',{},title),h('div',{class:'styles'},styles.flatMap((other,i) => here(other) ? [button(i)] : [])));
+    return h('div',{},heading({...data,idea:'Vote the way you like.',ask:'All these styles are allowed. Not all are recommended.'}),
+      h('div',{class:'cols first gallery'+(big ? ' big' : '')},h('div',{class:'stack'},ballot.node,big ? null : says),h('div',{class:'stack'},
+        h('div',{class:'card'},h('h2',{},'Voting styles · '+(at+1)+' of '+styles.length),
+          group('Recommended',({good,names}) => good && !names),group('Allowed, but not recommended',({good}) => !good),group('With more flavors',({names}) => names),
+          about,h('p',{class:'tip'},big ? ['Eight flavors allow 1,679,616 different ballots. ',h('a',{href:style.poll,...out},'Vote in this poll ↗')]
+            : [h('a',{href:stylesPage+style.page+'.html',...out},'About this style ↗'),' · ',h('a',{href:stylesPage,...out},'All 13 styles ↗')])),big ? says : null)));
+  }
   return h('div',{},heading(shown === 'moved' ? {...data,ask:'Read down the ballot. Write across the row.'}
     : blank ? {...data,idea:'A blank and a 0 count the same.',ask:'Why would someone leave a blank?'}
-    : files ? {...data,idea:'Some files keep the difference.',ask:'Can you tell a blank from a 0 here?'} : data),h('div',{class:'cols first'},ballot.node,row));
+    : data),h('div',{class:'cols first'},ballot.node,row));
 }
 function anotherRow() {
   practice = {at:(practice.at+1)%practiceRows.length,scores:null};
@@ -670,7 +655,7 @@ function go(where, {push = true} = {}) {
   if (moved || onGrid()) picked = null;
   if (moved && push) history.pushState(null,'',placeLink(place));
   // Only what this step adds moves.
-  if (guided()) { follow(); draw({still:true,arriving:true}); } else draw();
+  if (guided()) { follow(); draw({still:true,arriving:true}); } else draw({still:from === 'style' && stepName() === 'style'});
   if (moved) scrollTo(0,0);
   // Only on the way forward. Coming back, the scores are already in their boxes.
   if (from === 'row' && stepName() === 'moved') fly(partData(place).names.map((_,i) => i));
@@ -683,7 +668,6 @@ function go(where, {push = true} = {}) {
 const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot();
 const commands = [
   {f:'F1',letter:'?',label:'How to play',run:() => el('help').open ? el('help').close() : el('help').showModal()},
-  {f:'F2',letter:'S',label:'Voting style',help:'Fill in the next voting style (level 2)',when:() => stepName() === 'styles',run:() => ballot.nextStyle()},
   {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot. On level 6, show the ballot of the voter you are on',when:() => counting() && !onGrid() && !(guided() && !allDropped()),run:() => openPaper()},
   {f:'F3',letter:'B',label:'Show ballot',help:null,when:() => onGrid() && !voting(),run:() => pick(picked ? null : table().at.row)},
   {f:'F4',letter:'R',label:'Another row',help:null,when:() => stepName() === 'back',run:anotherRow},
@@ -692,7 +676,7 @@ const commands = [
   {letter:'D',quiet:true,help:'Duplicate the previous ballot in the grid (level 6)',when:onGrid,run:duplicate},
   {letter:'C',quiet:true,help:'Copy the poll links (level 1) or the scores (level 6)',when:() => onGrid() || stepName() === 'ballot',run:() => el('copy').click()},
   {letter:'A',quiet:true,help:'Learn more: why this example, what to ask, which video',when:() => place,run:() => window.open(guideLink(place.level),'_blank','noopener')},
-  {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
+  {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,name:() => stepName() === 'style' && levels[place.level-1].parts[place.part].steps[place.step+1] ? 'Next style' : null,run:() => go(nextPlace(place))},
   {f:'F7',letter:'←',key:'ArrowLeft',hint:() => onGrid() ? 'PgUp' : '←',label:'Back',when:() => place,run:() => go(previousPlace(place))},
   {f:'F8',letter:'L',label:'Levels',when:() => place,run:() => go(null)},
   {f:'F9',letter:'U',label:'Undo',help:'Undo. Cmd or Ctrl and Z works too',when:counting,off:() => !table().past.length,run:undo},
@@ -707,7 +691,7 @@ function drawKeys() {
     // After a mouse click, let Space mean Next step again.
     if (event.detail) event.currentTarget.blur();
     command.run(event);
-  }},command.letter ? h('kbd',{},command.hint?.() ?? command.letter) : null,!place && command.main ? 'Start' : command.label)));
+  }},command.letter ? h('kbd',{},command.hint?.() ?? command.letter) : null,!place && command.main ? 'Start' : command.name?.() ?? command.label)));
 }
 el('help-keys').replaceChildren(...commands.filter(({f,letter,help}) => (f || letter) && help !== null).map(({f,letter,label,help}) => h('tr',{},h('td',{},letter ? h('kbd',{},letter) : null,letter && f ? ' or ' : null,f ? h('kbd',{},f) : null),h('td',{},help ?? label))),
   h('tr',{},h('td',{},h('kbd',{},'0'),' to ',h('kbd',{},'5')),h('td',{},'Score the marked row on a ballot, or the marked box in the grid')),
@@ -729,7 +713,7 @@ function undo() {
   draw({still:true});
 }
 function startOver() {
-  if (onBallot()) { own = null; practice = {at:0,scores:null}; gap = [2,2,null]; tried = new Set(); styleAt = -1; }
+  if (onBallot()) { own = null; practice = {at:0,scores:null}; gap = [2,2,null]; tried = new Set(); }
   else if (onGrid()) {
     // These are people's own votes, so Undo can bring them back.
     if (table().ballots.length) Object.assign(remember(),{ballots:[],voters:[]});

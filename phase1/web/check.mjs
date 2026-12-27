@@ -13,7 +13,7 @@ import {readReport, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotRules, ballotTitle, ballotWords, blankOrZero, boxWords, castBallots, copyTable, duplicateBallot, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -839,7 +839,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   const walk = [];
   for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
   assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
-    ['rules','ballot','row','moved','back','blank','files','styles','ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why',
+    ['rules','ballot','row','moved','back','blank',...styles.map(() => 'style'),'ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why',
       ...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why','ballots','totals','finalists','runoff','why']);
   walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
   for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
@@ -864,14 +864,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   for (const {text,level,step} of moreOn) assert.ok(levels[level-1].parts && (!step || levels[level-1].parts[0].steps.includes(step)),text);
 
   const flavor3 = partData({level:2,part:0}).names;
-  // Level 2 turns a ballot into a row and back. A blank counts as 0, and only some files keep it.
+  // Level 2 turns a ballot into a row and back. A blank counts as 0.
   assert.deepEqual([rowText([3,1,2]),rowText([2,2,null]),rowWords(flavor3,[1,5,null])],['3,1,2','2,2,0','Chocolate got 1 star, Vanilla got 5, and Mint got 0.']);
   assert.deepEqual(rowCheck(flavor3,[3,1,2],[null,null,null]),{text:'Which number is for Chocolate?'});
   assert.deepEqual(rowCheck(flavor3,[3,1,2],[3,null,1]),{text:'Mint has 1 on this ballot. The row says 2.',bad:true});
   assert.deepEqual(rowCheck(flavor3,[3,1,2],[3,1,2]),{text:'Yes. Chocolate got 3 stars, Vanilla got 1, and Mint got 2.',done:true});
-  assert.deepEqual(blankOrZero([2,2,null]).map(({blank,zero,same}) => blank+' | '+zero+(same ? ' same' : '')),
-    ['2,2, | 2,2,0','"score": null | "score": 0','2,2,- | 2,2,0','2,2,0 | 2,2,0 same']);
-  assert.ok(blankOrZero([2,2,null]).every(({means}) => means));
   assert.ok([sampleRow,...practiceRows].every(row => row.length === 3 && row.every(score => score >= 0 && score <= 5)));
 
   // Level 5 · Six ballots come in one at a time, then go into three boxes one at a time.
@@ -1009,7 +1006,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(happens([null,3,null],[null,3,3]),'same');
   assert.equal(happens([null,3,null],[null,null,null]),'blank');
   assert.equal(new Set(styles.map(({scores}) => scores.map(Number).join())).size,styles.length);
-  assert.ok(styles.every(({scores,page}) => scores.length === names.length && /^[a-z_]+$/.test(page)));
+  assert.ok(styles.every(({scores,page,says,why,names:own = names}) => scores.length === own.length && /^[a-z_]+$/.test(page) && says && why.endsWith('.')));
+  // A recommended style gives the favorite 5 and the last choice nothing, like the rules on the ballot. The others miss one of these, or have nothing in between.
+  const follows = scores => Math.max(...scores) === 5 && Math.min(...scores.map(Number)) === 0 && scores.filter(Boolean).length > 1;
+  for (const {name,scores,good} of styles) assert.equal(!!good,follows(scores),name);
+  assert.ok(styles[0].good && styles.at(-1).good && new Set(styles.at(-1).scores).size === 6);
   console.log('Levels · '+walk.length+' steps, '+styles.length+' voting styles, five friends, ice cream, six friends and 100 ballots');
 }
 
