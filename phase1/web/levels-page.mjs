@@ -3,6 +3,7 @@ import {closedResults, matchesStartingBallots, randomClearBallot} from './scenar
 import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
+import {star} from './bv-parts.mjs?v=2';
 import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
   runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=19';
 
@@ -21,16 +22,6 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 const out = {target:'_blank', rel:'noopener noreferrer'};
-
-function star() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','-28 -28 56 56');
-  svg.setAttribute('aria-hidden','true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d','M0-26 7.6-8.7 26-7 12 5.4 15.7 24 0 14 -16.2 23.3 -12.4 5.4 -26-7 -7.6-8.7Z');
-  svg.append(path);
-  return svg;
-}
 
 // A STAR ballot to click. Blank rows stay blank until scored, and a second click clears a score.
 let ballotCount = 0;

@@ -1,4 +1,4 @@
-// The bars and the pie that the Lab and Report à la BV share. Each page sets the size in its own CSS.
+// The bars and the pie that the Lab and Report à la BV share, and the star on a ballot. Each page sets the size in its own CSS.
 const svgSpace = 'http://www.w3.org/2000/svg';
 function h(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -57,3 +57,13 @@ export function pie(parts, {smallest = 0, reach = 68} = {}) {
 // BetterVoting's chart has only percentages. The key gives the votes too.
 export const pieKey = parts => h('ul',{},...parts.map(({name,n,label,color,chosen},i) => h('li',{class:chosen && 'chosen'},h('i',{class:color}),
   h('strong',{},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))));
+
+// A star like the ones at the top of a BetterVoting ballot.
+export function star() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'), path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  svg.setAttribute('viewBox','-28 -28 56 56');
+  svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d','M0-26 7.6-8.7 26-7 12 5.4 15.7 24 0 14 -16.2 23.3 -12.4 5.4 -26-7 -7.6-8.7Z');
+  svg.append(path);
+  return svg;
+}

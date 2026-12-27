@@ -5,9 +5,9 @@ import {choiceColor} from './charts.mjs?v=7';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, voterName, why} from './levels.mjs?v=19';
 import {irvPick} from './tabulation.mjs?v=24';
 import {earlierLab} from './earlier.mjs?v=1';
-import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=1';
+import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=2';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=13';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=17';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=18';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -187,13 +187,14 @@ function drawGlance(report, row) {
 }
 const nameAt = row => state.voters[row] ?? nextVoter(state.voters);
 
-// One voter's ballot, laid out like the paper one. A second click clears a score.
+// One voter's ballot, with the stars that head the ballot in level 1 and on BetterVoting. A second click clears a score.
 function paper(report, row) {
   const {names} = example, at = picked, scores = state.ballots[at] ?? names.map(() => null);
   return h('div',{class:'paper'},
     h('div',{class:'line'},h('h3',{},ballotTitle(nameAt(at))),h('button',{class:'small',onclick:() => { picked = null; render(); }},'Close')),
     h('table',{},h('tr',{},h('td'),[0,1,2,3,4,5].map(n => h('th',{},n === 0 ? 'Worst' : n === 5 ? 'Best' : ''))),
-      names.map((name,i) => h('tr',{},h('th',{scope:'row',class:choiceColor(names,name)},name),[0,1,2,3,4,5].map(n =>
+      h('tr',{'aria-hidden':'true'},h('td'),[0,1,2,3,4,5].map(n => h('td',{},h('span',{class:'star'},n ? star() : null,h('b',{},String(n)))))),
+      names.map((name,i) => h('tr',{class:'choice'},h('th',{scope:'row',class:choiceColor(names,name)},name),[0,1,2,3,4,5].map(n =>
         h('td',{},h('button',{'aria-pressed':String(scores[i] === n),'aria-label':name+', '+plural(n,'star'),
           onclick:() => grid.setScore(at,i,scores[i] === n ? null : n)},String(n))))))),
     h('p',{class:'tip'},row && report.finalists ? runoffWords(report,row) : 'Click a score, or type in the row above.'));
@@ -272,6 +273,9 @@ el('choices').onchange = () => {
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
+// Without the text report, the graph gets its room and the ballots stay where they are.
+const toggleText = () => { el('show-text').hidden = !document.body.classList.toggle('no-text'); };
+el('show-text').onclick = toggleText;
 // Every scenario with what it shows. A choice opens here, and the ballots of the others stay as they are.
 el('guide').onclick = () => {
   const ballotsIn = ({rows,arrivals = []}) => arrivals.length ? rows.length+' to '+(rows.length+arrivals.length) : rows.length;
@@ -325,7 +329,7 @@ addEventListener('keydown',event => {
     if (!event.repeat) move(by);
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
-  const press = {n:() => grid.nextBlank(),d:() => grid.duplicate(),r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();
