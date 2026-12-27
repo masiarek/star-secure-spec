@@ -122,6 +122,7 @@ dialog p{margin:.6rem 0}
 .flavor-chocolate{color:#7a4527}
 .flavor-vanilla{color:#8c6400}
 .flavor-mint{color:#0b7a57}
+.flavor-strawberry{color:#b3205a}
 .flavor-equal{color:#596975}
 .choice-0{color:#08776b}
 .choice-1{color:#534cba}
@@ -204,3 +205,27 @@ main:has(.turn){padding-bottom:.1rem}
 .styles button[aria-pressed=true]{background:#103c3c;border-color:#103c3c;color:#fff}
 .card .result{margin:.3rem 0 .5rem}
 .card .result .more{font-size:.92rem;font-weight:600;white-space:nowrap}
+/* Level 5. Each ballot goes into one of three boxes. What is out of the runoff turns gray. */
+.guided td,.guided th{padding-block:.24rem}
+.guided .open .scroll{max-height:calc(100vh - 33.7rem)}
+.guided .bar{margin:.45rem 0}
+.guided .track{height:1.8rem}
+.guided .mine{box-shadow:inset 0 0 0 .15rem #ffca47}
+.guided .cut{margin:.7rem 0 .3rem}
+.guided .cut~.result{font-size:1.2rem}
+.guided .waiting{color:#7c8d92;cursor:default}
+.guided .waiting:hover{background:none}
+td.aside,th.aside{color:#a3b0b3;font-weight:400}
+.ballot .choice.aside{opacity:.35}
+.drops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:0 .7rem;margin:.7rem 0;text-align:center}
+.drops>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;border:2px solid currentColor;border-top-style:dashed;border-radius:0 0 .7rem .7rem;padding:.4rem .4rem .6rem}
+.drops strong{color:inherit;font-size:1.05rem;align-self:center;line-height:1.2}
+.drops b{font-size:2.4rem;line-height:1.1;color:#132f39}
+.slips{display:grid;gap:.35rem;align-content:start;margin-top:.3rem;min-height:6.2rem}
+.slips span{background:#fff;border:1px solid #9fb4b6;border-radius:.3rem;padding:.1rem .3rem;color:#132f39;font-weight:600;box-shadow:0 1px 2px #0002}
+.slips .last{background:#fff1c9;border-color:#dc8615}
+.said{font-size:1.1rem;min-height:4.2em}
+.still.arriving .guided .mine{animation:grow .5s ease-out}
+.arriving .slips .last{animation:drop .45s ease-in}
+@keyframes drop{from{transform:translateY(-6rem);opacity:0}}
+@media (prefers-reduced-motion:reduce){.still.arriving .guided .mine,.arriving .slips .last{animation:none}}
