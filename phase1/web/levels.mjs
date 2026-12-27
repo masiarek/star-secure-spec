@@ -21,7 +21,11 @@ export const levels = [
   {
     title:'Add up the stars', idea:'The two flavors with the most stars advance.',
     ask:'Which two go through?',
-    parts:[{example:'first', steps:['ballots','totals','finalists']}]
+    parts:[
+      {example:'first', steps:['ballots','totals','finalists']},
+      {example:'breakfast', idea:'A tie for the last spot gets up to three checks.', ask:'Who joins Waffles in the runoff?',
+        question:'What should we have for breakfast?', unit:'choice', steps:['ballots','totals','pairs','fives','finalists']}
+    ]
   },
   {
     title:'The automatic runoff', idea:'Each ballot is one vote for the finalist it scored higher.',
@@ -145,6 +149,9 @@ export function readPlace(search) {
   const part = Number(params.get('part') ?? 1)-1;
   return {level, part:parts[part] ? part : 0, step:0};
 }
+// The Library explains each level: why this example, what to ask, and a video. Its headings are 'Level 1: Meet the ballot'.
+export const guide = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html';
+export const guideLink = level => guide+'#level-'+level+'-'+levels[level-1].title.toLowerCase().replaceAll(' ','-');
 export const placeLink = place => place ? '?level='+place.level+(place.part ? '&part='+(place.part+1) : '') : 'levels.html';
 
 const list = names => new Intl.ListFormat('en').format(names);
@@ -269,6 +276,23 @@ export const runoffVote = (report,row) => {
   const [a,b] = report.finalists.map(name => row[report.setup.candidates.indexOf(name)]);
   return a === b ? 'Equal Support' : report.finalists[a > b ? 0 : 1];
 };
+
+// Level 3 ends with a tie for the last spot in the runoff. The lines come from the Lab's report, so they fit
+// edited ballots too. A check that wasn't needed has no lines. Null means the stars decide on their own.
+export function tieChecks({tiebreaks,drawnFinalists:drawn,finalists,setup}) {
+  const lines = tiebreaks?.scoring ?? [];
+  if (!lines.length) return null;
+  const from = start => { const i = lines.findIndex(line => line.startsWith(start)); return i < 0 ? lines.length : i; };
+  const five = from('Five-star ratings'), lot = from('Still tied.'), left = lines[lot]?.replace(/^.* · |\.$/g,'').split(' → ') ?? [];
+  const plain = line => line.replace(/^(Head-to-head|Five-star ratings) · /,'');
+  return {
+    tied:lines[0],
+    checks:[lines.slice(1,five).map(plain),lines.slice(five,lot).map(plain),
+      drawn ? [list(drawn.names)+(drawn.names.length === 1 ? ' was' : ' were')+' drawn before '+list(left.filter(name => !drawn.names.includes(name)))+', so '+list(drawn.names)+(drawn.names.length === 1 ? ' advances.' : ' advance.')] : []],
+    lots:drawn ? setup.tie_policy.lot_order.map(name => ({name, won:drawn.names.includes(name), tied:left.includes(name),
+      note:drawn.names.includes(name) ? 'Advances' : left.includes(name) ? 'Drawn later' : finalists.includes(name) ? 'Already in the runoff' : 'Not in this tie'})) : []
+  };
+}
 
 // The title over one person's ballot, and what it does in the runoff.
 export const ballotTitle = voter => /^You\b/.test(voter) ? 'Your ballot' : voter+'’s ballot';

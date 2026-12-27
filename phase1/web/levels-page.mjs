@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tries, voterName, why} from './levels.mjs?v=19';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, guide, guideLink, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=21';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -96,8 +96,9 @@ function count(names, ballots, lotOrder) {
   return practiceCount(raw,ballots);
 }
 
+const learnMore = level => h('a',{class:'learn',href:guideLink(level),'aria-label':'Learn more about level '+level,...out},'Learn more ↗');
 function heading(data) {
-  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title),
+  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title,learnMore(place.level)),
     h('h1',{},data.idea),h('p',{class:'ask'},data.ask));
 }
 
@@ -112,10 +113,11 @@ function drawList() {
   return h('div',{},
     h('h1',{},'STAR Voting, level by level'),
     h('p',{class:'ask'},'Nine short levels. Pick one, or press Space to start.'),
-    h('div',{class:'levels'},levels.map((item,i) => h('a',item.parts
+    h('p',{class:'tip'},'Learning on your own, or teaching a group? ',h('a',{href:guide,...out},'Read the guide ↗')),
+    h('div',{class:'levels'},levels.map((item,i) => h('div',{},learnMore(i+1),h('a',item.parts
       ? {href:'?level='+(i+1),onclick:goTo({level:i+1,part:0,step:0})} : {href:item.href,...out},
       h('p',{class:'number'},'Level '+(i+1)),h('h2',{},item.title),h('p',{},item.idea),h('em',{},'“'+item.ask+'”'),
-      item.where ? h('small',{},'Opens '+(item.where === 'BetterVoting' ? 'live results on BetterVoting' : 'the '+item.where)+' ↗') : null))));
+      item.where ? h('small',{},'Opens '+(item.where === 'BetterVoting' ? 'live results on BetterVoting' : 'the '+item.where)+' ↗') : null)))));
 }
 
 // Levels 1 and 2 share one ballot, so the scores from level 1 are the ones that turn into a row.
@@ -460,13 +462,28 @@ function drawScoring(data, report, ballots, finalists) {
   const bars = scoringBars(report,ballots), {names} = data;
   const rows = finalists ? bars : [...bars].sort((a,b) => names.indexOf(a.name)-names.indexOf(b.name));
   return h('div',{class:'card'},h('h2',{},h('i',{},'1'),'Scoring round'),
-    h('p',{class:'tip'},'Each flavor can earn up to '+5*ballots.length+' stars from '+ballots.length+(ballots.length === 1 ? ' ballot.' : ' ballots.')),
+    h('p',{class:'tip'},'Each '+(data.unit ?? 'flavor')+' can earn up to '+5*ballots.length+' stars from '+ballots.length+(ballots.length === 1 ? ' ballot.' : ' ballots.')),
     rows.flatMap((item,i) => [
       finalists && item.out && !rows[i-1]?.out ? h('hr',{class:'cut'}) : null,
       bar({...item,color:choiceColor(names,item.name),
         note:item.sum ? h('div',{class:'note'},item.sum) : h('div',{class:'note counts'},item.counts.map(text => h('span',{},text)))})]),
     finalists ? h('p',{class:'result'},report.finalists.join(' and ')+' advance.') : null,
-    finalists ? (report.tiebreaks?.scoring ?? []).map(line => h('p',{class:'note'},line)) : null);
+    // The three checks have their own card.
+    finalists && !data.steps.includes('pairs') ? (report.tiebreaks?.scoring ?? []).map(line => h('p',{class:'note'},line)) : null);
+}
+
+// The checks for a tied spot, one at a time. shown is how many are open.
+const tieTitles = ['Compare them on each ballot','Count the 5s','Use the draw'];
+function drawTie(report, shown) {
+  const tie = tieChecks(report), names = report.setup.candidates;
+  if (!tie) return h('div',{class:'card tie'},h('h2',{},'No tie to break'),h('p',{},'With these ballots, the stars decide both finalists. Undo or Start over brings the tie back.'));
+  return h('div',{class:'card tie'},h('h2',{},'Break the tie'),h('p',{class:'result'},tie.tied),
+    tie.checks.slice(0,shown).map((lines,i) => h('div',{class:'check'},h('h3',{},h('i',{},String(i+1)),tieTitles[i]),
+      lines.length ? lines.map(line => h('p',{},line)) : h('p',{class:'tip'},'Not needed.'),
+      i === 2 && lines.length ? [h('ol',{},tie.lots.map(({name,won,tied,note}) => h('li',{class:won ? 'won' : tied ? '' : 'aside'},h('b',{class:tied ? choiceColor(names,name) : ''},name),h('span',{},note)))),
+        h('p',{class:'tip'},'The order was drawn at random. The smallest lot number in the tie wins.')] : null,
+      tie.checks[i+1]?.length ? h('p',{class:'still'},'Still tied.') : null)),
+    shown < 3 ? h('div',{class:'wait'},shown ? 'Press Space for the next check.' : 'Guess who advances. Then press Space for the first check.') : null);
 }
 
 function drawRunoff(data, report, ballots, voters) {
@@ -488,11 +505,13 @@ function drawRunoff(data, report, ballots, voters) {
 function drawCountLevel(data) {
   const state = table(), cast = data.grid ? castBallots(state) : state, {ballots,voters} = cast;
   const step = data.steps[place.step], report = ballots.length ? count(data.names,ballots,data.lotOrder) : null;
-  const at = ['ballots','totals','finalists','runoff','why'].indexOf(step);
+  // The checks of a tie come between the totals and the finalists.
+  const at = {ballots:0,totals:1,pairs:1,fives:1,finalists:2,runoff:3,why:4}[step], ties = data.steps.includes('pairs');
+  const checks = {pairs:1,fives:2,finalists:3}[step] ?? 0;
   const wait = text => h('div',{class:'wait'},text);
   const last = place.step === data.steps.length-1;
   const link = last && !data.grid && matchesStartingBallots(data,ballots) && closedResults(data.betterVotingId);
-  say(at < 1 || !report ? data.ask : at === 1 ? scoringBars(report,ballots).map(({name,caption}) => name+' '+caption).join(', ')+'.'
+  say(at < 1 || !report ? data.ask : ties && checks ? [...tieChecks(report)?.checks[checks-1] ?? [],...at === 2 ? [report.finalists.join(' and ')+' advance.'] : []].join(' ') || 'Not needed.' : at === 1 ? scoringBars(report,ballots).map(({name,caption}) => name+' '+caption).join(', ')+'.'
     : at === 2 ? report.finalists.join(' and ')+' advance.'
     : at >= 3 ? (report.decidedBy ? winnerLabel(report) : report.winner+' wins the runoff')+'.' : data.ask);
   const runoffLevel = data.steps.includes('runoff');
@@ -503,11 +522,12 @@ function drawCountLevel(data) {
       h('div',{class:'stack'},at >= 3 ? drawRunoff(data,report,ballots,voters) : wait('Guess first. Then press Space for the runoff.'),
         at >= 4 ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null)]));
   return h('div',{},heading(data),
-    h('div',{class:'cols '+(runoffLevel ? 'count' : 'two')},
+    h('div',{class:'cols '+(runoffLevel || ties ? 'count' : 'two')},
       h('div',{class:'stack'+(picked ? ' open' : '')},drawBallots(data,state,at >= 3 && report),picked ? drawPicked(data,state,at >= 3 && report) : null,
         last && !picked ? h('p',{class:'tip'},'Compare · ',h('a',{href:'play.html?scenario='+data.example+'&report=steps',...out},'STAR Voting Lab ↗'),
           link ? [' · ',h('a',{href:link,...out},'BetterVoting results ↗')] : null) : null),
       at >= 1 ? drawScoring(data,report,ballots,at >= 2) : wait('Guess first. Then press Space to add up the stars.'),
+      ties && at ? drawTie(report,checks) : null,
       runoffLevel ? h('div',{class:'stack'},at >= 3 ? drawRunoff(data,report,ballots,voters) : wait('Guess first. Then press Space for the runoff.'),
         at >= 4 ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null) : null));
 }
@@ -631,7 +651,7 @@ let paper = null;
 function openPaper() {
   const data = partData(place), state = table();
   if (state.ballots.length >= maxBallots) return say('That is the limit of '+maxBallots+' ballots.');
-  paper = makeBallot('Which ice cream should we share?',data.names,data.names.map(() => null));
+  paper = makeBallot(data.question ?? 'Which ice cream should we share?',data.names,data.names.map(() => null));
   el('paper-ballot').replaceChildren(paper.node);
   el('paper').showModal();
   el('paper-save').focus();

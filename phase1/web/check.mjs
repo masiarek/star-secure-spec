@@ -13,7 +13,7 @@ import {readReport, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, guide, guideLink, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -839,11 +839,14 @@ assert.deepEqual(overlap.winners,[0,1]);
   const walk = [];
   for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
   assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
-    ['ballot','row','moved','back','blank','styles','ballots','totals','finalists','finalists','runoff','finalists','runoff','why']);
+    ['ballot','row','moved','back','blank','styles','ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why']);
   walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
   for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
   for (const bad of ['','?level=0','?level=5','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
   assert.deepEqual(readPlace('?level=4&part=9'),{level:4,part:0,step:0});
+  // Learn more goes to a heading in the Library's guide. A new title here needs the same title there.
+  assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
+    'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
   for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
   for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {
     assert.ok(Object.hasOwn(examples,new URL(href,'https://x.test').searchParams.get('scenario')),href);
@@ -887,6 +890,19 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(filled,{ballots:[[5,_,1],[_,_,_],[1,2,3],[4,5,0]],voters:['Abby','Ben','Mo','Dan']});
   assert.deepEqual(room.ballots[2],[0,_,_]);
   assert.deepEqual(pasteRows({ballots:[],voters:[]},readPaste(copyTable(three,filled),three),0,three),filled);
+
+  // Level 3 ends with a tie that only the draw can break. After an edit, the checks follow the new ballots.
+  const tieOf = change => {
+    const {names,rows,lotOrder} = partData({level:3,part:1}), ballots = rows.map(row => [...row]);
+    change?.(ballots);
+    return tieChecks(practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots));
+  };
+  assert.deepEqual(tieOf(),{tied:'Toast and Eggs tie at 6 stars for one spot.',
+    checks:[['Toast 1, Eggs 1, equal 1.'],['Toast 0, Eggs 0.'],['Toast was drawn before Eggs, so Toast advances.']],
+    lots:[{name:'Toast',won:true,tied:true,note:'Advances'},{name:'Waffles',won:false,tied:false,note:'Already in the runoff'},{name:'Eggs',won:false,tied:true,note:'Drawn later'}]});
+  assert.equal(tieOf(rows => { rows[2][2] = 3; }),null);
+  assert.deepEqual(tieOf(rows => { rows[0] = [5,5,0]; rows[2] = [3,1,2]; }).checks,[['Toast 1, Eggs 2, equal 0.','Eggs advances on the head-to-head comparison.'],[],[]]);
+  assert.deepEqual(tieOf(rows => { rows[0] = [5,5,1]; rows[2] = [3,1,1]; }).checks,[['Toast 1, Eggs 1, equal 1.'],['Toast 1, Eggs 0.','Toast advances on five-star ratings.'],[]]);
 
   // Level 3 and the first half of level 4 count the same five friends.
   const five = table({level:4,part:0});
