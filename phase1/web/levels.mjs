@@ -192,6 +192,23 @@ export function nextVoter(voters) {
   return voterName(i);
 }
 
+// N and D work the same in the Lab and in the grid of level 6. N finds the next row without a score, and starts again at the top.
+const isBlank = scores => scores.every(score => score === null);
+export function nextBlankRow(rows, after = -1) {
+  const blank = rows.flatMap((row,i) => isBlank(row) ? [i] : []);
+  return blank.find(i => i > after) ?? blank[0] ?? null;
+}
+// D copies the previous ballot into the blank row with the cursor. From any other row the copy joins at the end.
+export function duplicateBallot({ballots,voters}, row = null) {
+  const here = row === ballots.length || !!ballots[row] && isBlank(ballots[row]), to = here ? row : ballots.length;
+  const previous = ballots.slice(0,to).findLast(scores => !isBlank(scores));
+  if (!previous) return null;
+  const next = {ballots:ballots.map(scores => [...scores]),voters:[...voters]};
+  if (to === ballots.length) next.voters.push(nextVoter(voters));
+  next.ballots[to] = [...previous];
+  return {...next,to,here};
+}
+
 // Scores copied from a spreadsheet, or typed with commas or spaces. A heading row with these
 // choices and a first column of names are both optional. One bad cell stops the whole paste.
 export function readPaste(text, names, column = 0) {

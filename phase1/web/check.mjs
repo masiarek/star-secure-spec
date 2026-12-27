@@ -13,7 +13,7 @@ import {readReport, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, guide, guideLink, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -890,6 +890,19 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(filled,{ballots:[[5,_,1],[_,_,_],[1,2,3],[4,5,0]],voters:['Abby','Ben','Mo','Dan']});
   assert.deepEqual(room.ballots[2],[0,_,_]);
   assert.deepEqual(pasteRows({ballots:[],voters:[]},readPaste(copyTable(three,filled),three),0,three),filled);
+
+  // N and D, shared with the Lab's grid.
+  const blank = [_,_,_], rowsOf = (...rows) => rows.map(row => row ?? blank);
+  for (const [rows,after,wanted] of [[rowsOf([5,_,1],null,[1,1,1],null),undefined,1],[rowsOf([5,_,1],null,[1,1,1],null),1,3],[rowsOf([5,_,1],null,[1,1,1],null),3,1],
+    [rowsOf(null,null),0,1],[rowsOf([0,_,_]),0,null]]) assert.equal(nextBlankRow(rows,after),wanted);
+  const copied = row => { const {ballots,voters,to,here} = duplicateBallot(room,row); return [ballots.map(scores => scores.map(n => n ?? '-').join('')).join(' '),voters.join(' '),to,here]; };
+  assert.deepEqual(copied(null),['5-1 --- 0-- 0--','Abby Ben Cara Dan',3,false]);
+  assert.deepEqual(copied(0),copied(null));
+  assert.deepEqual(copied(3),['5-1 --- 0-- 0--','Abby Ben Cara Dan',3,true]);
+  assert.deepEqual(copied(1),['5-1 5-1 0--','Abby Ben Cara',1,true]);
+  assert.equal(duplicateBallot({ballots:[],voters:[]},0),null);
+  assert.equal(duplicateBallot({ballots:[blank,[1,2,3]],voters:['Abby','Ben']},0),null);
+  assert.deepEqual(room.ballots,[[5,_,1],blank,[0,_,_]]);
 
   // Level 3 ends with a tie that only the draw can break. After an edit, the checks follow the new ballots.
   const tieOf = change => {

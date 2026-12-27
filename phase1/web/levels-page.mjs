@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=24';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {choiceColor} from './charts.mjs?v=7';
 import {star} from './bv-parts.mjs?v=2';
-import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, guide, guideLink, levels, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=21';
+import {ballotTitle, ballotWords, blankOrZero, castBallots, copyTable, duplicateBallot, guide, guideLink, levels, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=22';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -394,6 +394,24 @@ function nextRow() {
   if (state.at.row < gridRows(state).rows.length-1) state.at = {row:state.at.row+1,col:0};
   focusCell();
 }
+// While people vote, the cursor's row is the open one. Later it counts only if a box is in use.
+const rowInUse = () => voting() || document.activeElement.matches?.('.cell') ? table().at.row : null;
+function nextBlank() {
+  const row = nextBlankRow(gridRows(table()).rows,rowInUse() ?? undefined);
+  if (row !== null) focusCell(row,0);
+}
+function duplicate() {
+  const copy = duplicateBallot(table(),rowInUse());
+  if (!copy) return tell('There is no previous ballot to duplicate.');
+  const {ballots,voters,to,here} = copy;
+  if (to >= maxBallots) return tell('The limit is '+maxBallots+' ballots.');
+  const state = Object.assign(remember(),{ballots,voters,note:null});
+  // Like a typed ballot, the copy leaves the cursor in the next row, ready for another one.
+  if (here) state.at = {row:Math.min(to+1,gridRows(state).rows.length-1),col:0};
+  draw({still:true});
+  if (here) focusCell();
+  else document.querySelectorAll('.grid tbody tr')[to].scrollIntoView({block:'nearest'});
+}
 function removeRow(row) {
   const state = remember(), [name] = state.voters.splice(row,1);
   state.ballots.splice(row,1);
@@ -571,33 +589,38 @@ function go(where, {push = true} = {}) {
   if (voting()) focusCell();
 }
 
-// Everything the keys and the buttons can do. Each level shows only what it can use.
+// Everything the keys and the buttons can do. Each level shows only what it can use. H, N, D, C and F must not mean
+// one thing here and another in the Lab. A quiet key has no button at the bottom. With help: null, the other command
+// for the same letter describes both.
 const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot();
 const commands = [
-  {f:'F1',letter:'H',label:'How to play',run:() => el('help').open ? el('help').close() : el('help').showModal()},
+  {f:'F1',letter:'?',label:'How to play',run:() => el('help').open ? el('help').close() : el('help').showModal()},
   {f:'F2',letter:'S',label:'Voting style',help:'Fill in the next voting style (level 2)',when:() => stepName() === 'styles',run:() => ballot.nextStyle()},
-  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot',when:() => counting() && !onGrid(),run:() => openPaper()},
-  {f:'F3',letter:'B',label:'Show ballot',help:'Show the ballot of the voter you are on (level 6)',when:() => onGrid() && !voting(),run:() => pick(picked ? null : table().at.row)},
-  {f:'F4',letter:'R',label:'Another row',help:'Turn another row into a ballot (level 2)',when:() => stepName() === 'back',run:anotherRow},
-  {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10.',when:counting,run:event => addRandom(event?.shiftKey ? 10 : 1)},
+  {f:'F3',letter:'B',label:'My ballot',help:'Add your own ballot. On level 6, show the ballot of the voter you are on',when:() => counting() && !onGrid(),run:() => openPaper()},
+  {f:'F3',letter:'B',label:'Show ballot',help:null,when:() => onGrid() && !voting(),run:() => pick(picked ? null : table().at.row)},
+  {f:'F4',letter:'R',label:'Another row',help:null,when:() => stepName() === 'back',run:anotherRow},
+  {f:'F4',letter:'R',label:'Random ballot',help:'Add a random ballot. With Shift, add 10. On level 2, take another row',when:counting,run:event => addRandom(event?.shiftKey ? 10 : 1)},
+  {letter:'N',quiet:true,help:'Next blank ballot in the grid (level 6)',when:onGrid,run:nextBlank},
+  {letter:'D',quiet:true,help:'Duplicate the previous ballot in the grid (level 6)',when:onGrid,run:duplicate},
+  {letter:'C',quiet:true,help:'Copy the scores (level 6)',when:onGrid,run:() => el('copy').click()},
   {f:'F6',letter:'Space',key:' ',label:'Next step',main:true,run:() => go(nextPlace(place))},
   {f:'F7',letter:'←',key:'ArrowLeft',hint:() => onGrid() ? 'PgUp' : '←',label:'Back',when:() => place,run:() => go(previousPlace(place))},
   {f:'F8',letter:'L',label:'Levels',when:() => place,run:() => go(null)},
-  {f:'F9',letter:'U',label:'Undo',when:counting,off:() => !table().past.length,run:undo},
-  {f:'F10',letter:'N',label:'Start over',when:() => place,run:startOver},
-  {letter:'F',label:'Full screen',when:() => document.fullscreenEnabled,
+  {f:'F9',letter:'U',label:'Undo',help:'Undo. Cmd or Ctrl and Z works too',when:counting,off:() => !table().past.length,run:undo},
+  {f:'F10',label:'Start over',when:() => place,run:startOver},
+  {label:'Full screen',when:() => document.fullscreenEnabled,
     run:() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}
 ];
 const allowed = command => !command.when || command.when();
 
 function drawKeys() {
-  el('keys').replaceChildren(...commands.filter(allowed).map(command => h('button',{class:command.main ? 'main' : '',disabled:command.off?.(),onclick:event => {
+  el('keys').replaceChildren(...commands.filter(command => allowed(command) && !command.quiet).map(command => h('button',{class:command.main ? 'main' : '',disabled:command.off?.(),onclick:event => {
     // After a mouse click, let Space mean Next step again.
     if (event.detail) event.currentTarget.blur();
     command.run(event);
-  }},h('kbd',{},command.hint?.() ?? command.letter),!place && command.main ? 'Start' : command.label)));
+  }},command.letter ? h('kbd',{},command.hint?.() ?? command.letter) : null,!place && command.main ? 'Start' : command.label)));
 }
-el('help-keys').replaceChildren(...commands.map(({f,letter,label,help}) => h('tr',{},h('td',{},h('kbd',{},letter),f ? [' or ',h('kbd',{},f)] : null),h('td',{},help ?? label))),
+el('help-keys').replaceChildren(...commands.filter(({f,letter,help}) => (f || letter) && help !== null).map(({f,letter,label,help}) => h('tr',{},h('td',{},letter ? h('kbd',{},letter) : null,letter && f ? ' or ' : null,f ? h('kbd',{},f) : null),h('td',{},help ?? label))),
   h('tr',{},h('td',{},h('kbd',{},'0'),' to ',h('kbd',{},'5')),h('td',{},'Score the marked row on a ballot, or the marked box in the grid')),
   h('tr',{},h('td',{},h('kbd',{},'Enter')),h('td',{},'Next voter in the grid (level 6)')),
   h('tr',{},h('td',{},h('kbd',{},'↑'),h('kbd',{},'↓')),h('td',{},'Move down a ballot, or from voter to voter')));
@@ -669,7 +692,7 @@ el('paper-save').onclick = () => {
 const typing = node => node instanceof HTMLElement && (node.matches('input:not([type=radio],.cell),textarea,select') || node.isContentEditable);
 let swallow = false;
 addEventListener('keydown',event => {
-  if (onGrid() && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z' && !document.querySelector('dialog[open]')) {
+  if (counting() && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z' && !document.querySelector('dialog[open]')) {
     event.preventDefault();
     if (table().past.length) undo();
     return;
@@ -677,7 +700,7 @@ addEventListener('keydown',event => {
   if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
   const done = () => event.preventDefault();
   if (el('paper').open) { if (paper.key(event)) done(); return; }
-  if (el('help').open) { if (event.key === 'F1' || event.key.toLowerCase() === 'h') { done(); el('help').close(); } return; }
+  if (el('help').open) { if (event.key === 'F1' || event.key === '?') { done(); el('help').close(); } return; }
   if (event.key === 'PageDown' || event.key === 'ArrowRight' && !event.target.matches?.('input')) { done(); return go(nextPlace(place)); }
   if (event.key === 'PageUp') { done(); return go(previousPlace(place)); }
   if (ballot && event.key !== ' ' && ballot.key(event)) return done();
