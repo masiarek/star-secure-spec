@@ -113,7 +113,8 @@ function drawList() {
   return h('div',{},
     h('h1',{},'STAR Voting, level by level'),
     h('p',{class:'ask'},'Nine short levels. Pick one, or press Space to start.'),
-    h('p',{class:'tip'},'Learning on your own, or teaching a group? ',h('a',{href:guide,...out},'Read the guide ↗')),
+    h('p',{class:'tip'},'Learning on your own, or teaching a group? ',h('a',{href:guide,...out},'Read the guide ↗'),
+      ' · Know the steps already? ',h('a',{href:'play.html?scenario=one',...out},'Open the STAR Voting Lab ↗')),
     h('div',{class:'levels'},levels.map((item,i) => h('div',{},learnMore(i+1),h('a',item.parts
       ? {href:'?level='+(i+1),onclick:goTo({level:i+1,part:0,step:0})} : {href:item.href,...out},
       h('p',{class:'number'},'Level '+(i+1)),h('h2',{},item.title),h('p',{},item.idea),h('em',{},'“'+item.ask+'”'),

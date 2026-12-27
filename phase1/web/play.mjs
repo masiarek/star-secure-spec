@@ -243,13 +243,20 @@ for (const link of document.querySelectorAll('.mine')) link.onclick = () =>
   sessionStorage.setItem('star-lab-ballots',JSON.stringify({names:example.names,lotOrder:example.lotOrder,rows:castBallots(state).ballots}));
 const menu = el('more');
 menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
-addEventListener('pointerdown',({target}) => { if (!menu.contains(target)) menu.open = false; });
+addEventListener('pointerdown',({target}) => { from = null; if (!menu.contains(target)) menu.open = false; });
 menu.onkeydown = event => {
   if (event.key !== 'Escape' || !menu.open) return;
   event.stopPropagation();
-  menu.open = false;
-  menu.querySelector('summary').focus();
+  more();
 };
+// M opens the menu, so Tab reaches its links. Closing it with a key goes back to the box you were in.
+let from = null;
+function more() {
+  const top = menu.querySelector('summary');
+  menu.open = !menu.open;
+  if (menu.open) from = document.activeElement;
+  (!menu.open && from?.isConnected && from.matches('.cell') ? from : top).focus();
+}
 
 const move = by => { const {options,selectedIndex:i} = el('scenario'); open(options[(i+by+options.length)%options.length].value); };
 // The title goes home, to Start here with its first ballot. Other scenarios keep their edits.
@@ -330,7 +337,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();
