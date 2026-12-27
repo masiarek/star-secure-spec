@@ -108,16 +108,16 @@ export const rowWords = (names, scores) => new Intl.ListFormat('en').format(scor
 // A ballot for anyone who arrives without scoring one, and rows to turn back into ballots.
 export const sampleRow = [3,1,2];
 export const practiceRows = [[3,1,2],[0,5,5],[4,0,1],[2,5,3],[5,5,0]];
-// The last choice left blank or scored 0, as each file records it. BetterVoting's CSV and JSON come from
+// The last choice left blank or scored 0, as each file records it, and what its blank looks like in words. BetterVoting's CSV and JSON come from
 // BallotDataExport.tsx in its code, and the dash from the Library's election files.
 export function blankOrZero(scores) {
   const rest = scores.slice(0,-1), cells = gap => rest.map(score => score ?? gap);
   return [
-    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(',')],
-    ['BetterVoting JSON','"score": null','"score": 0'],
-    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(',')],
-    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(',')]
-  ].map(([where,blank,zero]) => ({where,blank,zero,same:blank === zero}));
+    ['BetterVoting CSV',[...cells(''),''].join(','),[...cells(''),0].join(','),'Empty means blank'],
+    ['BetterVoting JSON','"score": null','"score": 0','“null” means blank'],
+    ['Library election file',[...cells('-'),'-'].join(','),[...cells('-'),0].join(','),'A dash means blank'],
+    ['STAR Voting Lab report',[...cells(0),0].join(','),[...cells(0),0].join(','),'Looks just like a 0']
+  ].map(([where,blank,zero,means]) => ({where,blank,zero,means,same:blank === zero}));
 }
 // What to say about a ballot being marked from a row. A mistake comes first.
 export function rowCheck(names, row, scores) {

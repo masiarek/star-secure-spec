@@ -198,6 +198,9 @@ main:has(.turn){padding-bottom:.1rem}
 .files thead th{font-size:1.1rem}
 .files tbody th{color:#132f39;border-bottom:1px solid #e1e8e7}
 .files code{font:600 1.15rem ui-monospace,Menlo,monospace;color:#132f39;white-space:pre}
+.files code b{font-weight:700}
+.files .gap{display:inline-block;width:.8em;height:.95em;margin-left:.15em;border:2px dashed currentColor;border-radius:.2rem;vertical-align:-.1em}
+.files small{display:block;color:#50616b;font-size:.92rem}
 .files tbody tr{cursor:default}
 .files tbody tr:hover{background:none}
 .files a{white-space:nowrap}

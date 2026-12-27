@@ -871,6 +871,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(rowCheck(flavor3,[3,1,2],[3,1,2]),{text:'Yes. Chocolate got 3 stars, Vanilla got 1, and Mint got 2.',done:true});
   assert.deepEqual(blankOrZero([2,2,null]).map(({blank,zero,same}) => blank+' | '+zero+(same ? ' same' : '')),
     ['2,2, | 2,2,0','"score": null | "score": 0','2,2,- | 2,2,0','2,2,0 | 2,2,0 same']);
+  assert.ok(blankOrZero([2,2,null]).every(({means}) => means));
   assert.ok([sampleRow,...practiceRows].every(row => row.length === 3 && row.every(score => score >= 0 && score <= 5)));
 
   // Level 5 · Six ballots come in one at a time, then go into three boxes one at a time.
