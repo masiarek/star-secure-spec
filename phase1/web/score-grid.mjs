@@ -1,6 +1,6 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=3';
-import {castBallots, nextVoter, pasteRows, readPaste} from './levels.mjs?v=19';
+import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=22';
 
 export const maxBallots = 100;
 const node = (tag,props = {},...children) => {
@@ -138,24 +138,17 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
   addEventListener('pointerdown',({target}) => { pressed = !target.closest?.('select'); },true);
   for (const end of ['pointerup','pointercancel']) addEventListener(end,() => { pressed = false; },true);
 
-  // The next row without a score. After the last one, start again at the top.
+  const rowInUse = () => body.contains(document.activeElement) ? at.row : null;
   function nextBlank() {
-    const blank = rowsNow().rows.map((row,r) => row.every(score => score === null) ? r : -1).filter(r => r >= 0);
-    const inGrid = body.contains(document.activeElement), next = (inGrid && blank.find(r => r > at.row)) || blank[0];
-    if (next !== undefined) focus(next,0);
+    const row = nextBlankRow(rowsNow().rows,rowInUse() ?? undefined);
+    if (row !== null) focus(row,0);
   }
-
-  // A copy of the previous ballot fills the blank row with the cursor. From anywhere else it joins at the end.
   function duplicate() {
-    const isBlank = row => row.every(score => score === null);
-    const here = body.contains(document.activeElement) && isBlank(rowsNow().rows[at.row]), to = here ? at.row : state.ballots.length;
-    const previous = state.ballots.slice(0,to).findLast(row => !isBlank(row));
-    if (!previous) return tell('There is no previous ballot to duplicate.',true);
-    if (to === maxBallots) return tell('The limit is '+maxBallots+' ballots.',true);
-    commit(next => {
-      if (to === next.ballots.length) next.voters.push(nextVoter(next.voters));
-      next.ballots[to] = [...previous];
-    });
+    const copy = duplicateBallot(state,rowInUse());
+    if (!copy) return tell('There is no previous ballot to duplicate.',true);
+    const {ballots,voters,to,here} = copy;
+    if (to >= maxBallots) return tell('The limit is '+maxBallots+' ballots.',true);
+    commit(next => Object.assign(next,{ballots,voters}));
     // Like a typed ballot, the copy leaves the cursor in the next row, ready for another one.
     if (here) focus(Math.min(to+1,rowsNow().rows.length-1),0);
     else end();
