@@ -33,10 +33,12 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 
 - **[Level 1](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1)** is a ballot to click, with links to open BetterVoting polls.
 - **[Level 2](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=2)** turns that ballot into a row of numbers, `Chocolate,Vanilla,Mint` over `3,1,2`, and a row back into a ballot. It then shows which files keep a blank apart from a 0, and fills in nine voting styles.
-- **[Level 3](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3)** adds up the stars. Click a row to see that person’s ballot, then change a score and watch the count.
+- **[Level 3](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3)** adds up the stars. Click a row to see that person’s ballot, then change a score and watch the count. [Its second election](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=3&part=2), Breakfast, has a tie for the last spot. Space opens the checks one at a time, down to the draw.
 - **[Level 4](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=4)** runs the automatic runoff twice. In the second election, the flavor with the most stars loses.
 - **[Level 6](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=6)** counts your own group. Type scores into a grid, paste them from Google Sheets or Excel, or click the ballot beside it. A blank counts as 0, and a row with no scores isn’t counted. Scores stay in the open page, so use **Copy scores** to keep them.
 - **Levels 5 and 7–9** open Lab examples and a large BetterVoting poll.
+
+**Learn more** on each level opens its part of the [guide to the levels](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html) in the Library. It explains why we chose the example, what to ask a group, what to try on your own and which video to watch.
 
 Press Space or use a presentation clicker for the next step. Press H for the other keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
 

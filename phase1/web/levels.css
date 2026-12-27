@@ -25,6 +25,8 @@ button.main:disabled{color:#7c8d92;background:#f1f4f2;border-color:#ccd6d5}
 kbd{font:600 .78rem ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:.3rem;padding:.05rem .35rem;margin-right:.35rem;white-space:nowrap}
 .top{margin-bottom:.8rem}
 .top .level{font-weight:700;color:#086859}
+.learn{font-weight:600;font-size:.95rem;white-space:nowrap}
+.top .learn{margin-left:1.2rem}
 h1{font-size:2.2rem;line-height:1.15;letter-spacing:-.03em}
 .ask{font-size:1.35rem;margin-top:.2rem}
 .cols{display:grid;gap:1.2rem;align-items:start}
@@ -87,10 +89,24 @@ td button{border:0;background:none;padding:.1rem .2rem;color:#086859;text-decora
 .result{font-size:1.5rem;font-weight:750;color:#132f39}
 .note-box{background:#fff5de;border-radius:.8rem;padding:.65rem 1.1rem;color:#5a4420;font-size:1.05rem}
 .note-box strong{display:block;color:#3f2f12}
+/* Level 3. The checks for a tie, and the order that was drawn. */
+.tie .result{font-size:1.25rem}
+.tie .wait{margin-top:.8rem;min-height:5rem}
+.check{margin-top:.6rem;padding-top:.5rem;border-top:1px solid #d3dddc;font-size:1.1rem}
+.check h3{font-size:1.15rem;margin-bottom:.2rem}
+.check h3 i{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#fff1c9;color:#5a4420;font:700 .95rem system-ui;margin-right:.5rem}
+.check .still{color:#a04a00;font-weight:700}
+.check ol{margin:.5rem 0;padding:0;list-style:none;counter-reset:lot}
+.check li{counter-increment:lot;display:grid;grid-template-columns:2.2rem 7rem 1fr;align-items:center;padding:.3rem .5rem;border:2px solid transparent;border-bottom-color:#e1e8e7}
+.check li::before{content:counter(lot);font-weight:700}
+.check .won{border:2px solid #dc8615;border-radius:.5rem;background:#fff5de;font-weight:700}
+.check .aside{color:#50616b}
 .wait{display:grid;place-items:center;min-height:9rem;border:2px dashed #b9c8c8;border-radius:.7rem;color:#50616b;font-size:1.15rem;text-align:center;padding:1rem}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;margin-top:1.2rem}
-.levels a{display:block;height:100%;background:#fff;border:1px solid #d3dddc;border-radius:.9rem;padding:1rem 1.2rem;text-decoration:none;color:inherit}
-.levels a:hover{border-color:#096c61;background:#f3faf8}
+.levels>div{position:relative}
+.levels .learn{position:absolute;top:1rem;right:1.2rem}
+.levels a:not(.learn){display:block;height:100%;background:#fff;border:1px solid #d3dddc;border-radius:.9rem;padding:1rem 1.2rem;text-decoration:none;color:inherit}
+.levels a:not(.learn):hover{border-color:#096c61;background:#f3faf8}
 .levels .number{color:#086859;font-weight:700}
 .levels h2{font-size:1.35rem;text-decoration:underline;text-decoration-color:#91bdb6}
 .levels em{display:block;margin-top:.5rem;font-style:normal;color:#132f39;font-weight:600}
@@ -106,6 +122,9 @@ dialog p{margin:.6rem 0}
 .flavor-vanilla{color:#8c6400}
 .flavor-mint{color:#0b7a57}
 .flavor-equal{color:#596975}
+.choice-0{color:#08776b}
+.choice-1{color:#534cba}
+.choice-2{color:#336000}
 /* One row, one ballot. The open voter is marked in the table and in the bars. */
 tbody tr{cursor:pointer}
 tbody tr:hover{background:#eef6f4}

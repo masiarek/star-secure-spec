@@ -153,6 +153,9 @@ function render() {
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
   el('plurality').hidden = !example.plurality;
+  // The Library has a section on each scenario, with a video for some. Its heading is the first part of the title.
+  el('about').hidden = key === 'blank';
+  el('about').href = library+'01_STAR/02_Examples/voting_lab/#'+example.title.split(' · ')[0].toLowerCase().replaceAll(' ','-');
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
   if (example.plurality) el('plurality').href = other('plurality');
