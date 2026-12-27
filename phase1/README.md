@@ -16,7 +16,7 @@ Next, [try nine voters](https://masiarek.github.io/star-secure-spec/phase1/play.
 
 Choose **More → Earlier Lab, same ballots** and then **Compare voting methods** there to compare your current scores. It opens in a new tab. **Your ballots** returns to those same voters after a worked example. **Back to STAR Voting Lab** there keeps your edits and Undo history. Sharing a link shares the lesson, never your edited scores.
 
-Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. To compare first choices, open Chocolate and select Plurality.
+Use **Method** to switch to another voting method in the same tab. Open **How to play** for the three steps and the keys, and **More** for reports and links. New to STAR Voting? Start with [Level 1, Meet the ballot](https://masiarek.github.io/star-secure-spec/phase1/levels.html?level=1). To present, press **H** in the Lab to hide the text report and begin with the ballots and the graph. Press it again to go through the report line by line beside the graph. To compare first choices, open Chocolate and select Plurality.
 
 - **Single Winner STAR Voting** fills one seat here. The top two by total stars advance to the automatic runoff.
 - **[Bloc STAR Voting](https://masiarek.github.io/star-voting-library/02_STAR_Bloc/02_Examples/voting_lab/play.html)** starts with two winners. Change **Winners** to try other seat counts. Remove each winner and count every ballot again.
