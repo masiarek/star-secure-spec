@@ -133,7 +133,6 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 #scoring > *{grid-column:1/-1}
 #scoring div{display:grid;grid-template-columns:subgrid;align-items:center}
 #scoring strong{text-align:right;line-height:1;font-size:min(1rem,var(--row)*.75);overflow-wrap:anywhere}
-#scoring .out :is(strong,p > span){color:#50616b}
 #scoring div p{display:flex;align-items:center;gap:.45rem}
 #scoring i{position:relative;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--row)*.78);background:var(--fill,currentColor);font-style:normal}
 #scoring p > span{color:#132f39}

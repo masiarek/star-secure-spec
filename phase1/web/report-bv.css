@@ -20,6 +20,7 @@ h2{font-size:1.35rem;margin-bottom:.6rem}
 #bars{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:1rem 0 .3rem}
 #bars div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
 #bars strong{text-align:right;font-size:.88rem}
+#bars strong,#pie strong{color:#132f39}
 #bars p{display:flex;align-items:center;gap:.4rem;font-size:1.05rem}
 #bars i{display:flex;align-items:center;justify-content:flex-end;height:2.05rem;padding-right:.5rem;font-style:normal}
 #bars i:empty{padding:0}

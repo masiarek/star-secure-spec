@@ -9,7 +9,7 @@ function h(tag, props = {}, ...children) {
 
 // One bar per choice, with its stars at the end. size is the bar's length and mark the chosen
 // voter's part of it, both as shares of the longest bar.
-export const scoringBars = choices => choices.map(({name,n,size,color,out,mark = 0}) => {
+export const scoringBars = choices => choices.map(({name,n,size,color,mark = 0}) => {
   const bar = h('i',{class:color}), number = h('span',{},String(n),h('span',{class:'unseen'},n === 1 ? ' star' : ' stars'));
   bar.style.width = (size*100).toFixed(3)+'%';
   // A short bar has no room for its number.
@@ -22,7 +22,7 @@ export const scoringBars = choices => choices.map(({name,n,size,color,out,mark =
     if (inside && mark/size < .6) number.style.marginRight = 'calc(max(.45rem,'+width+') + .35rem)';
     bar.append(part);
   }
-  return h('div',{class:out && 'out'},h('strong',{},name),h('p',{},bar,!inside && number));
+  return h('div',{},h('strong',{class:color},name),h('p',{},bar,!inside && number));
 });
 
 // The winner comes first. Its part starts at the top and goes left, as on BetterVoting.
@@ -56,7 +56,7 @@ export function pie(parts, {smallest = 0, reach = 68} = {}) {
 
 // BetterVoting's chart has only percentages. The key gives the votes too.
 export const pieKey = parts => h('ul',{},...parts.map(({name,n,label,color,chosen},i) => h('li',{class:chosen && 'chosen'},h('i',{class:color}),
-  h('strong',{},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))));
+  h('strong',{class:color},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))));
 
 // A star like the ones at the top of a BetterVoting ballot.
 export function star() {

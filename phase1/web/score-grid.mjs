@@ -52,8 +52,8 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     }
     table.className = (wide() ? 'wide' : '')+(fit > 1 ? ' small' : '');
     marks.hidden = !wide();
-    // The two finalists keep their colors. The other names and totals turn gray, as they do beside the bars.
-    const tone = name => finalists && !finalists.includes(name) ? 'out' : color(names,name);
+    // Every choice has its color. A wide grid has no Runoff vote column, so there only the two finalists keep theirs.
+    const tone = name => wide() && finalists && !finalists.includes(name) ? 'out' : color(names,name);
     head.replaceChildren(node('th',{scope:'col'},'Voter'),
       ...names.map((name,i) => node('th',{scope:'col',className:tone(name)},canRename ? heading(i) : name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
       ...(wide() ? [] : [node('th',{scope:'col'},'Runoff vote')]),node('th',{},node('span',{className:'unseen'},'Remove')));
