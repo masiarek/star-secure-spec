@@ -46,10 +46,10 @@ export function pie(parts, {smallest = 0, reach = 68} = {}) {
     if (part === 1) draw('circle',{cx:110,cy:110,r:100,class:color});
     else draw('path',{d:'M110 110L'+at(from,100)+'A100 100 0 '+(part > .5 ? 1 : 0)+' 0 '+at(to,100)+'Z',class:color});
   }
-  for (const {part,from,label} of shown) {
+  for (const {part,from,label,color} of shown) {
     if (part < smallest) continue;
     const [x,y] = part === 1 ? [110,110] : at(from+part/2,reach).split(' ');
-    draw('text',{x,y},label);
+    draw('text',{x,y,class:color},label);
   }
   return svg;
 }

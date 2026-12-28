@@ -53,8 +53,8 @@ i{margin-right:5px}
 .choice-5{color:#c2410c}
 .choice--1{color:#596975}
 /* Checked at 4.5:1 or better on white, and under the white numbers in the bars. */
-.flavor-chocolate{color:#7a4527}
-.flavor-vanilla{color:#8c6400}
+.flavor-chocolate{color:#5c2f17}
+.flavor-vanilla{color:#8c6400;--fill:#e0a92a;--ink:#132f39}
 .flavor-mint{color:#0b7a57}
 .flavor-milk{color:#a4511f}
 .flavor-strawberry{color:#b3205a}
@@ -62,7 +62,7 @@ i{margin-right:5px}
 .flavor-fudge{color:#8c63ab}
 .bar{display:grid;grid-template-columns:min(103px,38%) 1fr 34px;gap:11px;align-items:center;font-size:18px;font-weight:680;margin:8px 0}
 .bar div{border-radius:8px;height:14px;background:#eff2f2}
-.bar div div{background:currentColor}
+.bar div div{background:var(--fill,currentColor)}
 footer{padding:19px 0;font-size:14px}
 a{color:#086859}
 @media(max-width:960px){
@@ -182,8 +182,8 @@ footer .room{margin-left:auto}
 .stack .reach{position:absolute;inset:0 auto 0 0;background:#e9eeed;border-radius:5px;transition:width .45s ease-in-out}
 /* Mark the middle above and below the bar, so the line never hides a name. */
 .stack.half .reach::after{content:"";position:absolute;z-index:2;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:linear-gradient(#12333d 0 8px,#0000 0 calc(100% - 8px),#12333d 0)}
-.stack .piece{position:relative;flex:none;overflow:hidden;text-align:center;white-space:nowrap;background:currentColor;box-shadow:inset -2px 0 #fff;transition:width .45s ease-in-out,opacity .25s}
-.stack .piece b{font:700 14px/30px system-ui;color:#fff}
+.stack .piece{position:relative;flex:none;overflow:hidden;text-align:center;white-space:nowrap;background:var(--fill,currentColor);box-shadow:inset -2px 0 #fff;transition:width .45s ease-in-out,opacity .25s}
+.stack .piece b{font:700 14px/30px system-ui;color:var(--ink,#fff)}
 .solo #math,.solo #vote-note{display:none}
 .solo .stack.half .reach::after{content:none}
 #point-bars .stack:not(.out)+.out{border-top:2px dashed #b4c6c3;padding-top:14px;margin-top:14px}

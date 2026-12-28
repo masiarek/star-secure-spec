@@ -5,9 +5,9 @@ import {choiceColor} from './charts.mjs?v=9';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=32';
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
-import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=2';
+import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=3';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=15';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=25';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=26';
 import {ballotsHash, linkedBallots} from './lab-link.mjs?v=1';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
@@ -291,9 +291,17 @@ el('choices').onchange = () => {
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
-// Without the text report, the graph gets its room and the ballots stay where they are.
-const toggleText = () => { el('show-text').hidden = !document.body.classList.toggle('no-text'); };
-el('show-text').onclick = toggleText;
+// H hides the text report and G hides the graph. The other one gets the room, and the ballots stay where they are.
+// The buttons that bring them back are in the part that still shows, or in the empty graph panel.
+const flip = part => () => {
+  const hidden = document.body.classList;
+  el('show-'+part).hidden = !hidden.toggle('no-'+part);
+  if (hidden.contains('no-graph') && !hidden.contains('no-text')) el('full').before(el('shows'));
+  else el('glance').prepend(el('shows'));
+};
+const flipText = flip('text'), flipGraph = flip('graph');
+el('show-text').onclick = flipText;
+el('show-graph').onclick = flipGraph;
 // Every scenario with what it shows. A choice opens here, and the ballots of the others stay as they are.
 el('guide').onclick = () => {
   const ballotsIn = ({rows,arrivals = []}) => arrivals.length ? rows.length+' to '+(rows.length+arrivals.length) : rows.length;
@@ -359,7 +367,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();
