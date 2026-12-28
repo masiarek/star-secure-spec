@@ -2,7 +2,7 @@
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
 import {headline, reportText} from './glance.mjs?v=15';
-import {methods} from './full-report.mjs?v=8';
+import {differs, methods} from './full-report.mjs?v=9';
 import {why} from './levels.mjs?v=32';
 
 const width = 72;
@@ -55,7 +55,7 @@ function distribution({names,cells}) {
 
 // Only the methods that clearly elect somebody else, with the numbers behind each one.
 function divergence({names}, report, rows) {
-  const {approval:[yes],plurality,irv,robin,schulze} = methods(report,rows), other = ({winner}) => names.includes(winner) && winner !== report.winner;
+  const {approval:[yes],plurality,irv,robin,schulze} = methods(report,rows), other = differs(report);
   const counts = ({values}) => names.map((name,i) => [name,values[i]]).sort((x,y) => y[1]-x[1]).map(([name,n]) => name+' '+n).join(', ')+'.';
   const seen = [
     other(yes) && ['Approval',yes.winner,'Approval, if 3 or more stars mean yes · '+counts(yes)],

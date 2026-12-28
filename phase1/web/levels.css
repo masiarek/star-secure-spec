@@ -118,11 +118,11 @@ dialog::backdrop{background:#102d38a8}
 dialog h2{margin-bottom:.6rem}
 dialog p{margin:.6rem 0}
 #help-keys td{text-align:left}
-/* The Lab's colors. Each reads at 4.5:1 or better on white, and under white numbers. Vanilla has a lighter gold for bars and pies (--fill), with dark numbers (--ink) and a paler outline (--mark). */
+/* The Lab's colors. Each reads at 4.5:1 or better on white, and under white numbers. Mint has a lighter green for bars and pies (--fill), with dark numbers (--ink) and a paler outline (--mark). */
 .flavor-chocolate{color:#5c2f17}
-.flavor-vanilla{color:#8c6400;--fill:#e0a92a;--ink:#132f39;--mark:#fff3b0}
-.flavor-mint{color:#0b7a57}
-.flavor-strawberry{color:#b3205a}
+.flavor-vanilla{color:#b3205a}
+.flavor-mint{color:#0b7a57;--fill:#2fae84;--ink:#132f39;--mark:#fff3b0}
+.flavor-strawberry{color:#1f66cc}
 .flavor-equal{color:#596975}
 .choice-0{color:#08776b}
 .choice-1{color:#534cba}

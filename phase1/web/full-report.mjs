@@ -48,19 +48,24 @@ export function methods(report, rows) {
   };
 }
 
+// The methods that clearly elect somebody else. The same winner again would only be clutter.
+export const differs = report => ({winner}) => report.setup.candidates.includes(winner) && winner !== report.winner;
+
 function otherMethods(report, rows) {
-  const choices = report.setup.candidates, {score,approval,plurality,irv,robin,schulze} = methods(report,rows);
+  const choices = report.setup.candidates, {score,approval,plurality,irv,robin,schulze} = methods(report,rows), other = differs(report);
   const counted = (key,values,note) => numbers(3,key,choices.map((name,i) => [name,values[i]]),note);
-  return ['  other_methods:','    note: Estimates from the same scores. People might vote differently on another ballot.',
-    '    Score Voting:',say(3,'winner',score.winner),counted('stars',score.values),
-    ...approval.flatMap(({label,values,winner}) => ['    Approval Voting if '+label+' mean yes:',say(3,'winner',winner),counted('approvals',values)]),
-    '    Plurality:',say(3,'winner',plurality.winner),...plurality.values ? [counted('first_choices',plurality.values)] : [],
-    '    RCV-IRV:',say(3,'winner',irv.winner),'      rounds:',
-    ...irv.rounds.map(({votes,out}) => numbers(4,'-',votes,out).replace('-: ','- ')),
-    ...irv.rounds.length ? [] : ['        []'],
-    ...irv.note ? [say(3,'note',irv.note)] : [],...irv.compare ? [say(3,'compare',irv.compare)] : [],
-    '    Ranked Robin:',say(3,'winner',robin.winner),counted('pairs_won',robin.values,'a draw counts as half'),
-    '    Schulze:',say(3,'winner',schulze.winner)].join('\n');
+  const seen = [
+    ...other(score) ? ['    Score Voting:',say(3,'winner',score.winner),counted('stars',score.values)] : [],
+    ...approval.filter(other).flatMap(({label,values,winner}) => ['    Approval Voting if '+label+' mean yes:',say(3,'winner',winner),counted('approvals',values)]),
+    ...other(plurality) ? ['    Plurality:',say(3,'winner',plurality.winner),counted('first_choices',plurality.values)] : [],
+    ...other(irv) ? ['    RCV-IRV:',say(3,'winner',irv.winner),'      rounds:',
+      ...irv.rounds.map(({votes,out}) => numbers(4,'-',votes,out).replace('-: ','- ')),
+      ...irv.rounds.length ? [] : ['        []'],
+      ...irv.note ? [say(3,'note',irv.note)] : [],...irv.compare ? [say(3,'compare',irv.compare)] : []] : [],
+    ...other(robin) ? ['    Ranked Robin:',say(3,'winner',robin.winner),counted('pairs_won',robin.values,'a draw counts as half')] : [],
+    ...other(schulze) ? ['    Schulze:',say(3,'winner',schulze.winner)] : []
+  ];
+  return seen.length ? ['  other_methods:   # only those with a different winner','    note: Estimates from the same scores. People might vote differently on another ballot.',...seen].join('\n') : null;
 }
 
 export function yamlReport({title,names:choices,lotOrder,cells,voters,id}, report) {

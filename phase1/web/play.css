@@ -79,7 +79,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 .marks{display:flex;gap:1.4rem;margin-top:.5rem}
 .marks b{display:inline-block;min-width:1.5rem;margin-right:.25rem;padding:.02rem .3rem;border:2px solid #132f39;border-radius:.3rem;text-align:center;color:#132f39}
 .marks .level{border-color:#596975}
-.who{border:0;background:none;padding:.1rem .3rem;color:#086859;text-decoration:underline;text-underline-offset:.15rem}
+.who{border:0;background:none;padding:.1rem .3rem;color:#132f39;text-decoration:underline;text-underline-offset:.15rem}
 .waiting .who{color:#50616b;font-weight:500;font-style:italic;text-decoration:none}
 .vote{font-weight:700;font-size:.9rem;white-space:nowrap}
 .room::after{content:attr(data-votes);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre;font-size:.9rem}
@@ -160,10 +160,10 @@ pre b{color:#a7e8dc}
 .equal-line span{color:#132f39;white-space:nowrap}
 .chosen{outline:.18rem solid var(--mark,#ffca47);outline-offset:.25rem;border-radius:.2rem}
 #key{padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}
-/* The Lab's colors. Each reads at 4.5:1 or better on white. Vanilla has a lighter gold for bars and pies (--fill), with dark numbers (--ink) and a paler outline (--mark). */
+/* The Lab's colors. Each reads at 4.5:1 or better on white. Mint has a lighter green for bars and pies (--fill), with dark numbers (--ink) and a paler outline (--mark). */
 .choice-0{color:#08776b}.choice-1{color:#534cba}.choice-2{color:#336000}.choice-3{color:#a03269}.choice-4{color:#384f85}.choice-5{color:#c2410c}
 .choice-6{color:#8f0d1c}.choice-7{color:#2563eb}.choice-8{color:#8a2be2}.choice-9{color:#c026d3}
-.flavor-chocolate{color:#5c2f17}.flavor-vanilla{color:#8c6400;--fill:#e0a92a;--ink:#132f39;--mark:#fff3b0}.flavor-mint{color:#0b7a57}.flavor-milk{color:#a4511f}.flavor-strawberry{color:#b3205a}.flavor-dark{color:#432719}.flavor-fudge{color:#8c63ab}
+.flavor-chocolate{color:#5c2f17}.flavor-vanilla{color:#b3205a}.flavor-mint{color:#0b7a57;--fill:#2fae84;--ink:#132f39;--mark:#fff3b0}.flavor-milk{color:#a4511f}.flavor-strawberry{color:#1f66cc}.flavor-dark{color:#432719}.flavor-fudge{color:#8c63ab}
 .equal{color:#596975}
 dialog{border:0;border-radius:1rem;padding:1.5rem 2rem;width:min(94vw,84rem);font-size:1.08rem;color:inherit;box-shadow:0 1rem 4rem #0005}
 dialog::backdrop{background:#102d38a8}

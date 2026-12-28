@@ -1281,7 +1281,12 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.ok(headings(told).some(([part,heading]) => heading && part === '[Automatic runoff]'),key);
     // The page only adds color.
     assert.equal(parts(text).map(([part]) => part).join(''),text,key);
-    for (const heading of ['lab_report','stars','RCV-IRV']) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
+    // The file lists another method only when it elects somebody else.
+    const listed = {'Score Voting':robin.score,...Object.fromEntries(robin.approval.map(row => ['Approval Voting if '+row.label+' mean yes',row])),Plurality:robin.plurality,'RCV-IRV':robin.irv,'Ranked Robin':robin.robin,Schulze:robin.schulze};
+    const elsewhere = Object.keys(listed).filter(method => names.includes(listed[method].winner) && listed[method].winner !== report.winner);
+    assert.deepEqual([...text.matchAll(/\n    ([A-Z][^:\n]*):\n      winner: (.+)/g)].map(([,method,who]) => [method,who]),elsewhere.map(method => [method,listed[method].winner]),key);
+    assert.equal(text.includes('\n  other_methods:'),elsewhere.length > 0,key);
+    for (const heading of ['lab_report','stars',...elsewhere.length ? ['other_methods',elsewhere[0]] : []]) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
   }
   const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
