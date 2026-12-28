@@ -8,6 +8,7 @@ import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
+import {ballotsHash, linkedBallots} from './lab-link.mjs';
 import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
 import {methods, readReport, yamlReport} from './full-report.mjs';
 import {headings, plainText, textReport} from './text-report.mjs';
@@ -1293,6 +1294,40 @@ assert.deepEqual(overlap.winners,[0,1]);
   const html = readFileSync(new URL('../report.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-page.mjs',import.meta.url),'utf8');
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
   console.log('Full report · '+Object.keys(examples).length+' scenarios');
+}
+
+// play.html · The Lab's address keeps changed ballots, so a saved link opens them again.
+{
+  const blank = choicesFor(flavorNames(3)), all = {...examples,blank:{...blank,rows:[]}}, usual = rows => rows.map((_,i) => voterName(i));
+  for (const [key,example] of Object.entries(all)) {
+    const {names,lotOrder,rows} = example, changed = [names.map((_,i) => i ? null : 4),...rows,names.map((_,i) => (i*2)%6)];
+    // The scenario's own ballots need no copy in the address.
+    assert.equal(ballotsHash(example,rows,usual(rows),voterName),'',key);
+    assert.equal(ballotsHash(example,[],[],voterName),'',key);
+    const link = ballotsHash(example,changed,usual(changed),voterName);
+    assert.ok(link.startsWith('#rows=4-') && !/title=|voter=|bv=/.test(link),key);
+    assert.deepEqual(linkedBallots(link,example,100),{names,lotOrder,ballots:changed,voters:usual(changed)},key);
+    // The page sees the same address that it wrote.
+    const url = new URL('https://example.org/play.html?scenario='+key);
+    url.hash = link;
+    assert.equal(new URL(url.href).hash,link,key);
+  }
+  // The scores from the question that asked for this link. Pear wins by the draw order in it.
+  const {fruit} = examples, pear = [[5,4,3],[3,5,4],[4,3,5]], link = ballotsHash(fruit,pear,usual(pear),voterName);
+  assert.equal(link,'#rows=543.354.435&choice=Apple&choice=Mango&choice=Pear&draw=2.0.1');
+  const {ballots} = linkedBallots(link,fruit,100);
+  assert.equal(practiceCount(count(fruit.names,ballots,{rule:'STAR',lot_order:fruit.lotOrder}),ballots).winner,'Pear');
+  // Other voters keep their names, and so do your own choices.
+  const some = ballotsHash(fruit,fruit.rows,['Ann & Bo','#3','J. Lee'].slice(0,fruit.rows.length),voterName);
+  assert.deepEqual(linkedBallots(some,fruit,100).voters,['Ann & Bo','#3','J. Lee'].slice(0,fruit.rows.length));
+  const own = {...choicesFor(['Rocky Road','Tea & milk','C#']),rows:[]}, mine = ballotsHash(own,[[5,null,0]],['Abby'],voterName);
+  assert.deepEqual(readNames(mine),own.names);
+  assert.deepEqual(linkedBallots(mine,own,100).ballots,[[5,null,0]]);
+  // A link that can’t be used says so, also one for other choices or another draw. A link without ballots is an ordinary one.
+  for (const bad of ['#rows=','#rows=54.3','#rows=549&choice=Apple&choice=Mango&choice=Pear&draw=2.0.1',link.replace('Pear','Plum'),link.replace('2.0.1','0.1.2'),link.replace('543','543.'.repeat(100)+'543')]) assert.deepEqual(Object.keys(linkedBallots(bad,fruit,100)),['error'],bad.slice(0,60));
+  assert.ok(linkedBallots(link,undefined,100).error);
+  for (const none of ['','#compare','#choice=Tea&choice=Milk']) assert.equal(linkedBallots(none,fruit,100),null,none);
+  console.log('Lab link · '+Object.keys(all).length+' scenarios');
 }
 
 // The story under the ballots. Every number in it has to match the count it goes with.

@@ -7,7 +7,8 @@ import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=2';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=15';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=24';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=25';
+import {ballotsHash, linkedBallots} from './lab-link.mjs?v=1';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -46,18 +47,22 @@ function open(name) {
   if (!el('scenario').querySelector('[value="'+key+'"]')) group('From a link',[key]);
   el('scenario').value = key;
   el('size').hidden = key !== 'blank';
-  showLink();
   render();
+}
+// The scenario, the names of a blank grid's choices, and the ballots once somebody changes them.
+function address() {
+  const url = new URL(location.href), {at,voters} = castBallots(state);
+  const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
+  url.search = '?scenario='+key+search;
+  url.hash = ballotsHash(example,at.map(row => state.ballots[row]),voters,voterName) || hash;
+  return url.href;
 }
 // Safari refuses a page that changes its address too often, so a refused change waits for a while.
 let later;
 function showLink() {
   clearTimeout(later);
-  const url = new URL(location.href);
-  const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
-  url.search = '?scenario='+key+search;
-  url.hash = hash;
-  if (url.href === location.href) return;
+  const url = address();
+  if (url === location.href) return;
   try { history.replaceState(null,'',url); } catch { later = setTimeout(showLink,3000); }
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
@@ -120,7 +125,8 @@ const grid = scoreGrid(el('grid'),{commit, tell, color:choiceColor, onPick:row =
 
 function render() {
   // The blank grid can change its choices, and Undo can change them back.
-  if (example.names !== state.names) { example = {...example,...choicesFor(state.names)}; showLink(); }
+  if (example.names !== state.names) example = {...example,...choicesFor(state.names)};
+  showLink();
   el('board').className = state.names.length < manyChoices ? '' : 'many';
   el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
@@ -159,7 +165,7 @@ function render() {
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
-  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : '' : paper(report,mine < 0 ? null : ballots[mine]));
+  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : ballots.length ? ownBallots() : '' : paper(report,mine < 0 ? null : ballots[mine]));
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
 }
 
@@ -200,18 +206,23 @@ function paper(report, row) {
     h('p',{class:'tip'},row && report.finalists ? runoffWords(report,row) : 'Click a score, or type in the row above.'));
 }
 
+// Somebody who opens a link hasn't changed anything yet.
+const shared = () => !!state.linked && !state.past.length;
 // Every added ballot gets its own story. After other changes, compare the count with the one before them.
 function changed(report, ballots) {
   if (!ballots.length) return 'Type a score to start, or choose Reset to bring the example back.';
   const {rows,arrivals = []} = example, planned = [...rows,...arrivals].slice(0,Math.max(rows.length,ballots.length));
   const before = headline(count(planned)), now = headline(report), loser = report.finalists?.find(name => name !== report.winner);
   const stars = name => report.scores[example.names.indexOf(name)];
-  return (before === now ? 'The result is the same with your changes. '+now+'.' : 'Before your changes, '+before.replace(' wins ',' won ')+'. Now '+now+'.')
+  const [alike,first,then] = shared() ? ['The result is the same as in the example. ','In the example, ','. Here '] : ['The result is the same with your changes. ','Before your changes, ','. Now '];
+  return (before === now ? alike+now+'.' : first+before.replace(' wins ',' won ')+then+now+'.')
     +(report.winner && stars(loser) > stars(report.winner) ? ' '+loser+' has more stars and still loses.' : '')+' Reset brings the example back.';
 }
+// The blank grid has no story, so its box only offers the link.
+const ownBallots = () => h('div',{class:'lesson'},h('div',{class:'line'},h('h3',{},shared() ? 'Ballots from a link' : 'Your own ballots'),linkButton()),h('p',{},'Save or share them with a link, or bookmark the page.'));
 function lesson(report, ballots) {
   const step = storyStep(example,ballots), stories = [[example.tip,example.lesson],...example.then ?? []];
-  const shown = step === null ? stories.push(['You changed the ballots',changed(report,ballots)])-1 : step;
+  const shown = step === null ? stories.push([shared() ? 'Ballots from a link' : 'You changed the ballots',changed(report,ballots)])-1 : step;
   // The box is as tall as its longest story, so the button stays in place.
   const stack = (part,make) => h('div',{class:'stack'},stories.map((story,i) => make(i === shown ? {} : {class:'spare','aria-hidden':'true'},story[part])));
   const about = scenarioLink(key), {rows,arrivals,add,next} = example, friend = nextArrival({rows,arrivals},state.voters.length);
@@ -221,7 +232,7 @@ function lesson(report, ballots) {
     : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
     : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
   return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
-    stack(1,(props,text) => h('p',props,text,' ',about ? h('a',{class:'about',href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗') : null)));
+    stack(1,(props,text) => h('p',props,text,' ',step === null && !props.class ? [linkButton(),' '] : null,about ? h('a',{class:'about',href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗') : null)));
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
@@ -239,8 +250,8 @@ el('method').onchange = () => {
   if (value !== 'star') location.assign(other(value));
 };
 // The earlier Lab opens in a new tab and counts the ballots that are on the screen here.
-for (const link of document.querySelectorAll('.mine')) link.onclick = () =>
-  sessionStorage.setItem('star-lab-ballots',JSON.stringify({names:example.names,lotOrder:example.lotOrder,rows:castBallots(state).ballots}));
+const keepForEarlier = (names,lotOrder,rows) => sessionStorage.setItem('star-lab-ballots',JSON.stringify({names,lotOrder,rows}));
+for (const link of document.querySelectorAll('.mine')) link.onclick = () => keepForEarlier(example.names,example.lotOrder,castBallots(state).ballots);
 const menu = el('more');
 menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
 addEventListener('pointerdown',({target}) => { from = null; if (!menu.contains(target)) menu.open = false; });
@@ -316,6 +327,17 @@ el('copy').onclick = async () => {
     tell('Copied '+plural(at.length,'ballot')+'. Paste into Google Sheets or Excel.');
   } catch { tell('This browser did not allow copying.',true); }
 };
+const usualVoters = new Set(Array.from({length:2*maxBallots},(_,i) => voterName(i)));
+async function copyLink() {
+  const link = address(), {ballots,voters} = castBallots(state), own = link.includes('rows=');
+  try {
+    await navigator.clipboard.writeText(link);
+    for (const button of document.querySelectorAll('.copy-link')) button.textContent = 'Copied ✓';
+    tell('Copied. The link opens '+(own ? 'the Lab with '+(ballots.length === 1 ? 'this ballot.' : 'these '+ballots.length+' ballots.') : 'this scenario.')
+      +(own && voters.some(name => !usualVoters.has(name)) ? ' It includes the voters’ names.' : ''));
+  } catch { tell('This browser did not allow copying.',true); }
+}
+const linkButton = () => h('button',{class:'copy-link',title:'Copy a link that opens the Lab with these ballots (L key)',onclick:copyLink},'Copy link');
 addEventListener('resize',() => {
   if (!state || document.activeElement?.matches('input.rename')) return;
   grid.refit();
@@ -337,7 +359,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:toggleText,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();
@@ -364,14 +386,23 @@ addEventListener('paste',event => {
   pasteTable(event.clipboardData.getData('text/plain'));
 });
 
+// The ballots in the link, read before the address changes. Another link in the same tab starts again.
+const asked = new URLSearchParams(location.search), sent = linkedBallots(location.hash,lessons[asked.get('scenario')],maxBallots);
+addEventListener('hashchange',() => location.reload());
 const instead = earlierLab(location.search,location.hash,matchMedia('(max-width:700px)').matches);
-if (instead) location.replace(instead);
-else try {
+if (instead) {
+  if (sent?.ballots) keepForEarlier(sent.names,sent.lotOrder,castBallots(sent).ballots);
+  location.replace(sent?.ballots ? 'play-classic.html?ballots=mine' : instead);
+} else try {
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
-  const asked = new URLSearchParams(location.search), many = readChoices(location.search);
+  const many = readChoices(location.search);
   open(asked.get('scenario') ?? (many && 'blank'));
+  if (sent?.ballots) {
+    Object.assign(state,{ballots:sent.ballots,voters:sent.voters,linked:true});
+    render();
+  } else if (sent) tell(sent.error,true);
   if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
   window.started = true;
 } catch (error) {
