@@ -56,7 +56,7 @@ The Lab puts the ballots, the text report and a few bars with a pie side by side
 
 The bars and the pie follow the layout of a BetterVoting results page. The Lab still counts the ballots and breaks the ties, so a tie can end differently on BetterVoting. BetterVoting also leaves out a ballot that gives every choice the same score. Its runoff box opens with bars. The pie is one click away there, and here its key gives the votes as well as the percentages. An earlier version of the Lab linked to a separate page called **Report à la BV**. Links to it still work. [See where the two can differ](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html).
 
-**The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. In the Lab, **More → Earlier Lab, same ballots** opens it in a new tab with the ballots you have on screen.
+**The [earlier Lab](https://masiarek.github.io/star-secure-spec/phase1/play-classic.html) stays online.** It has the method comparison, the tiebreak settings, the tie replays, the practice file check and the teaching guide. Links to those open it directly, and so does a phone, because the new screen is laid out for a computer. A line at the top says so on a small screen. In the Lab, **More → Earlier Lab, same ballots** opens it in a new tab with the ballots you have on screen.
 
 ### Check a practice file
 

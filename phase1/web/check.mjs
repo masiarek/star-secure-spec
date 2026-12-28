@@ -1400,6 +1400,14 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(earlierLab(link,'',false),null,link);
     assert.equal(earlierLab(link,'',true),'play-classic.html'+link,link);
   }
+  // A small screen is told that it gets another version, and a large screen has no such line.
+  for (const [file,sheet] of [['play-classic','lab'],['levels','levels']]) {
+    const css = readFileSync(new URL('./'+sheet+'.css',import.meta.url),'utf8');
+    assert.equal(readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8').match(/<p id="small-screen">[^<]*computer[^<]*<\/p>/g)?.length,1,file);
+    assert.match(css,/#small-screen\{display:none/);
+    assert.match(css,/@media ?\(max-width:700px\)[^{]*\{#small-screen\{display:block\}\}/);
+  }
+  assert.ok(!page.includes('small-screen'));
   // Only the earlier Lab can answer these.
   for (const [search,hash] of [['','#compare'],['','#compare-nine'],['?v=compare-1','#compare-scores'],['?scenario=chocolate','#compare'],['','#practice-file'],
     ['?scenario=surprise&report=steps','#balance'],['?scenario=lunch&example=tie',''],['?guide=scenarios',''],['?report=advanced',''],['?ballots=mine','#tie-settings']]) {
