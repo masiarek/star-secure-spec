@@ -2,7 +2,7 @@ import {comparisons, explainRunoff, irvPick, liveText, patterns, runoffStats, st
 import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {practiceCount} from './tiebreaks.mjs';
-import {choiceColor} from './charts.mjs';
+import {choiceColor, reportParts} from './charts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
@@ -11,7 +11,7 @@ import {earlierLab} from './earlier.mjs';
 import {ballotsHash, linkedBallots} from './lab-link.mjs';
 import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
 import {methods, readReport, yamlReport} from './full-report.mjs';
-import {headings, plainText, textReport} from './text-report.mjs';
+import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
@@ -1215,6 +1215,19 @@ assert.deepEqual(overlap.winners,[0,1]);
     const colors = file => [...readFileSync(new URL(file,import.meta.url),'utf8').matchAll(/\.((?:flavor|choice)-\w+)\{color:(#[^}]+)\}/g)].map(match => match.slice(1).join(' ')).sort();
     assert.ok(colors('./play.css').length > 9);
     assert.deepEqual(colors('./report-bv.css'),colors('./play.css'));
+    assert.deepEqual(colors('./report.css'),colors('./play.css').map(line => line.split(';')[0]));
+    // Every color reads on white and on the light background of the text report.
+    const light = color => [1,3,5].map(i => parseInt(color.slice(i,i+2),16)/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((sum,v,i) => sum+v*[.2126,.7152,.0722][i],0);
+    const back = file => readFileSync(new URL(file,import.meta.url),'utf8').match(/(?:#report|html)\{[^}]*background:(#\w{6})/)[1];
+    assert.equal(back('./report.css'),back('./play.css'));
+    for (const line of colors('./play.css')) assert.ok((light(back('./play.css'))+.05)/(light(line.split(' ')[1])+.05) >= 4.5,line);
+  }
+  // Names have a color only in rows with columns. A name inside another name or word stays whole, and a sentence stays plain.
+  {
+    const names = ['Mint','Mint tea','A+B'], text = '[Scoring round]\nMint has the most stars.\n     Mint  —    9  —  1st\n Mint tea  —    7  —  2nd\n      A+B  —    2  —  3rd\nPeppermint  —  1\n';
+    assert.equal(reportParts(text,names).map(([part]) => part).join(''),text);
+    assert.deepEqual(reportParts(text,names).filter(([,kind]) => kind),[['[Scoring round]','section'],['Mint','flavor-mint'],['Mint tea','choice-1'],['A+B','choice-2']]);
+    assert.deepEqual(reportParts('  Mint  —  2\n',[]),[['  Mint  —  2',''],['\n','']]);
   }
   // The Lab's own rules. Every ballot counts, and three tied choices are compared head to head.
   // BetterVoting leaves out a ballot of equal scores and would send A and B to this runoff, so B would win.
@@ -1277,8 +1290,11 @@ assert.deepEqual(overlap.winners,[0,1]);
     const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = audit.split(/\n\n(?=\[)/).at(-1);
     assert.equal(audit.includes('[Divergence from STAR'),others.length > 0,key);
     if (others.length) assert.ok(last.startsWith('[Divergence from STAR') && others.every(({winner}) => last.includes('  '+winner+'\n')),key);
-    assert.equal(headings(told).map(([part]) => part).join(''),told,key);
-    assert.ok(headings(told).some(([part,heading]) => heading && part === '[Automatic runoff]'),key);
+    const painted = reportParts(told,names), section = painted.findIndex(([part]) => part === '[Automatic runoff]');
+    assert.equal(painted.map(([part]) => part).join(''),told,key);
+    assert.equal(painted[section][1],'section',key);
+    // Each finalist's row has the color of its bar.
+    for (const name of report.finalists) assert.ok(painted.slice(section).some(([part,kind],i,rest) => part === name && kind === choiceColor(names,name) && rest[i+1][0].startsWith('  —  ')),key+' '+name);
     // The page only adds color.
     assert.equal(parts(text).map(([part]) => part).join(''),text,key);
     // The file lists another method only when it elects somebody else.

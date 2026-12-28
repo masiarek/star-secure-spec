@@ -13,6 +13,17 @@ const flavors = {Chocolate:'chocolate',Vanilla:'vanilla',Mint:'mint',Strawberry:
   'Milk Chocolate':'milk','Dark Chocolate':'dark','Chocolate Mint':'mint','Chocolate Fudge':'fudge'};
 export const choiceColor = (names,name) => Object.hasOwn(flavors,name) ? 'flavor-'+flavors[name] : 'choice-'+names.indexOf(name);
 
+// The text report in pieces, each with its class. Section names stand out. In a row with columns a choice's name
+// has the color of its bar, and sentences stay plain. The Library's Labs use the same rule (voting_lab/words.mjs).
+export function reportParts(text, names) {
+  const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
+  const choice = new RegExp('(?<![\\p{L}\\p{N}])('+exact.join('|')+')(?![\\p{L}\\p{N}])','u');
+  return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']]
+    : names.length && line.includes('  —  ') ? line.split(choice).map((part,i) => [part,i%2 ? choiceColor(names,part) : '']) : [[line,'']]).filter(([part]) => part);
+}
+export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).map(([part,kind]) =>
+  kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part));
+
 const smallCount = 24; // Above this, single pieces are too narrow to follow.
 
 // Everything the bars show, without touching the page.

@@ -1,14 +1,14 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=32';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=9';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=32';
+import {choiceColor, paintReport} from './charts.mjs?v=10';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=33';
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=3';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=15';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=28';
-import {ballotsHash, linkedBallots} from './lab-link.mjs?v=2';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=29';
+import {ballotsHash, linkedBallots} from './lab-link.mjs?v=3';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -148,8 +148,7 @@ function render() {
   const irv = ballots.length ? irvPick(report,ballots) : null;
   el('flag').hidden = !irv;
   el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
-  // Section names stand out, as they do in the Lab's report.
-  el('text').replaceChildren(...reportText(report,ballots).split(/^(\[.*\])$/m).map((part,i) => i%2 ? h('b',{},part) : part));
+  paintReport(el('text'),reportText(report,ballots),names);
   el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
   el('full').hidden = !ballots.length;
   // The public reports describe the starting ballots, so they go away after an edit.

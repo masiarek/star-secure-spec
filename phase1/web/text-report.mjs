@@ -2,8 +2,8 @@
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
 import {headline, reportText} from './glance.mjs?v=15';
-import {differs, methods} from './full-report.mjs?v=9';
-import {why} from './levels.mjs?v=32';
+import {differs, methods} from './full-report.mjs?v=10';
+import {why} from './levels.mjs?v=33';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
@@ -89,5 +89,3 @@ export function textReport(given, report) {
     audit:join([matrix(given,rows,report.finalists),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
 }
 export const plainText = ({title,result,why:reason,count,audit}) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit;
-// Section headings get their own color on the page.
-export const headings = text => text.split(/((?:^|(?<=\n))\[[^\]\n]+\](?=\n))/).map((part,i) => [part,i%2 === 1]);
