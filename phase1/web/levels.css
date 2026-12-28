@@ -76,7 +76,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 td,th{padding:.32rem .4rem;border-bottom:1px solid #e1e8e7;text-align:center}
 thead th{position:sticky;top:0;background:#fff;font-size:.92rem}
 th:first-child,td:first-child{text-align:left}
-td button{border:0;background:none;padding:.1rem .2rem;color:#086859;text-decoration:underline;font-size:1rem}
+td button{border:0;background:none;padding:.1rem .2rem;color:#132f39;text-decoration:underline;font-size:1rem}
 .votes td:last-child{font-weight:700}
 .bar{margin:.75rem 0}
 .bar .label{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-size:1.15rem}
