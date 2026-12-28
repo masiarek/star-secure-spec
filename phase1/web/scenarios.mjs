@@ -3,7 +3,7 @@
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
   'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch',
-  'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm'
+  'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm','m3y2xp'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -14,7 +14,7 @@ export function closedResults(id) {
 export const menu = {
   'Basics': ['one','first','surprise','chocolate','guess','quiz','blank'],
   'Go further': ['second','six','party','love','lunch','dessert','empty'],
-  'Ties': ['fruit','place1','place2','place3','runoff1','runoff2','runoff3','three1','three2']
+  'Ties': ['fruit','place1','place2','place3','runoff1','runoff2','runoff3','three1','three2','worst']
 };
 
 // The examples follow the same order. Keep Lunch and Dessert together.
@@ -273,13 +273,14 @@ export const examples = {
     ],
     add: [5,5,0]
   },
-  // The Library's ice cream ties, in the order of the tie rule. Its page has the same eight elections:
+  // The Library's ice cream ties, in the order of the tie rule. Its page has the same nine elections, and tieLesson is the heading there:
   // 01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.md
   place1: {
     title: 'Second place 1 · One on one',
     betterVotingId: 'x23x27',
     lotOrder: ['Vanilla','Chocolate','Mint'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2383_x23x27_ice_cream_one_on_one_second_place',
+    tieLesson: 'one-on-one-picks-second-place',
     publicNote: 'BetterVoting used the same step. Vanilla beat Mint 2–1 and won.',
     objective: 'See the first check when two choices tie for second place.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -297,6 +298,7 @@ export const examples = {
     betterVotingId: 'qbhqy4',
     lotOrder: ['Vanilla','Chocolate','Mint'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2384_qbhqy4_ice_cream_five_star_second_place',
+    tieLesson: 'five-star-ratings-pick-second-place',
     publicNote: 'BetterVoting used the same step. Vanilla joined Chocolate, and Chocolate won.',
     objective: 'See the second check when one on one is a tie too.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -314,6 +316,7 @@ export const examples = {
     betterVotingId: 'tjdb3d',
     lotOrder: ['Chocolate','Mint','Vanilla'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2385_tjdb3d_ice_cream_draw_second_place',
+    tieLesson: 'a-draw-picks-second-place',
     publicNote: 'In the original count, BetterVoting drew Mint for the second spot. Chocolate won 2–0.',
     objective: 'See when only a draw can pick who is second.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -331,6 +334,7 @@ export const examples = {
     betterVotingId: '36k7rd',
     lotOrder: ['Vanilla','Mint','Chocolate'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2386_36k7rd_ice_cream_total_stars_winner',
+    tieLesson: 'total-stars-pick-the-winner',
     publicNote: 'BetterVoting used the same step. Chocolate won with 7 stars to Vanilla’s 6.',
     objective: 'See the first check when the runoff votes are tied.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -348,6 +352,7 @@ export const examples = {
     betterVotingId: 'p679mw',
     lotOrder: ['Mint','Vanilla','Chocolate'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2387_p679mw_ice_cream_five_star_winner',
+    tieLesson: 'five-star-ratings-pick-the-winner',
     publicNote: 'BetterVoting used the same step. Chocolate won with one five-star rating to none.',
     objective: 'See the second check when the finalists’ stars are tied too.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -365,6 +370,7 @@ export const examples = {
     betterVotingId: '32drvg',
     lotOrder: ['Mint','Vanilla','Chocolate'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2388_32drvg_ice_cream_draw_winner',
+    tieLesson: 'a-draw-picks-the-winner',
     publicNote: 'In the original count, BetterVoting drew Vanilla as the winner.',
     objective: 'See when only a draw can pick the winner.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -382,6 +388,7 @@ export const examples = {
     betterVotingId: 'xx2f34',
     lotOrder: ['Mint','Chocolate','Vanilla'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2382_xx2f34_three_way_tie_rules',
+    tieLesson: 'three-ballots-two-winners',
     publicNote: 'BetterVoting has another rule for three tied choices and elected Mint. The Lab follows the Library, which elects Vanilla.',
     objective: 'See two rules for a three-way tie pick two winners.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -399,6 +406,7 @@ export const examples = {
     betterVotingId: 'k47mvm',
     lotOrder: ['Vanilla','Mint','Chocolate'],
     libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2389_k47mvm_ice_cream_three_winners',
+    tieLesson: 'four-ballots-three-winners',
     publicNote: 'BetterVoting has another rule for three tied choices and elected Mint. The Lab follows the Library, which elects Vanilla.',
     objective: 'See three rules for a three-way tie pick three winners.',
     names: ['Chocolate','Vanilla','Mint'],
@@ -410,6 +418,24 @@ export const examples = {
        'Chocolate leads alone with 11 stars. Vanilla beats Mint one on one for the other place, and Chocolate wins the runoff 3–2. What if Ella gives the star to Vanilla or Mint instead?']
     ],
     add: [1,0,0]
+  },
+  worst: {
+    title: 'Worst case · Every step ties',
+    betterVotingId: 'm3y2xp',
+    lotOrder: ['Chocolate','Vanilla','Mint'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2390_m3y2xp_ice_cream_every_step_ties',
+    tieLesson: 'every-step-ties',
+    publicNote: 'In the original count, BetterVoting drew Chocolate as the winner.',
+    objective: 'See what is left when every step ties.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,0,0],[0,5,0],[0,0,5]],
+    tip: 'Nothing on the ballots can help',
+    lesson: 'Each friend loves a different flavor, so every step ties. The draw picks both finalists. The runoff ties at every step too, so the draw also picks the winner. The Lab uses BetterVoting’s order, which puts Chocolate first. Another order could elect any flavor. Now add Dan, who gives Mint one star. Who wins?',
+    then: [
+      ['Mint, whatever the draw says',
+       'Mint leads alone with 6 stars. The draw still picks second place, but Mint wins the runoff 2–1 against either flavor.']
+    ],
+    add: [0,0,1]
   },
   // These two left the menu when the ice cream ties came in. Their links still open them.
   breakfast: {

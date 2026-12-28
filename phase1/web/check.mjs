@@ -57,6 +57,7 @@ const outcomes = {
   runoff3: ['UNRESOLVED_TIE','Chocolate'],
   three1: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
   three2: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
+  worst: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
   gelato: ['UNRESOLVED_TIE','Pistachio'],
   breakfast: ['UNRESOLVED_TIE','Waffles'],
   fruit: ['Apple','Apple'],
@@ -366,18 +367,21 @@ const iceCreamTies = {
   runoff2: ['bv2387','five_star_winner',undefined,'FIVE_STAR_RATINGS','Chocolate',[1,1,0],'Chocolate'],
   runoff3: ['bv2388','draw_winner',undefined,'LOT_ORDER','Vanilla',[1,1,0],'Chocolate'],
   three1: ['bv2382','three_way_tie_rules','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,0],'Vanilla'],
-  three2: ['bv2389','three_winners','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,1],'Chocolate']
+  three2: ['bv2389','three_winners','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,1],'Chocolate'],
+  worst: ['bv2390','every_step_ties','LOT_ORDER','LOT_ORDER','Chocolate',[1,1,1],'Mint']
 };
 assert.deepEqual(menu.Ties,['fruit',...Object.keys(iceCreamTies)]);
 for (const [key,[test,name,second,last,winner,votes,later]] of Object.entries(iceCreamTies)) {
   const {rows,add,names,libraryPath,betterVotingId} = examples[key], {result} = checkPractice(key);
   assert.equal(libraryPath,'01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/'+[test,betterVotingId,...name === 'three_way_tie_rules' ? [] : ['ice_cream'],name].join('_'));
+  assert.match(examples[key].tieLesson,/^[a-z]+(-[a-z]+)+$/,key);
   assert.deepEqual(names,['Chocolate','Vanilla','Mint']);
   assert.deepEqual([result.scoring_tiebreak ?? undefined,result.runoff_tiebreak ?? undefined,result.winner,[...result.preferences].slice(0,2).sort((a,b) => b-a).concat(result.preferences[2])],[second,last,winner,votes],key);
   assert.equal(checkPractice(key,[...rows,add]).result.winner,later,key);
 }
-// In both three-way ties, one more star for a flavor is enough to elect it.
-for (const key of ['three1','three2']) for (const i of [0,1,2]) {
+assert.equal(new Set(Object.values(examples).map(item => item.tieLesson).filter(Boolean)).size,Object.keys(iceCreamTies).length);
+// In every three-way tie, one more star for a flavor is enough to elect it.
+for (const key of ['three1','three2','worst']) for (const i of [0,1,2]) {
   const star = [0,0,0];
   star[i] = 1;
   assert.equal(checkPractice(key,[...examples[key].rows,star]).result.winner,examples[key].names[i],key);
@@ -886,7 +890,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   // About this scenario does the same in the Library's page about the Lab.
   assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','guess-the-winner','your-turn',
     'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit',
-    'second-place-1','second-place-2','second-place-3','runoff-tie-1','runoff-tie-2','runoff-tie-3','three-way-tie-1','three-way-tie-2','breakfast','gelato','snacks','sorbet','pets']);
+    'second-place-1','second-place-2','second-place-3','runoff-tie-1','runoff-tie-2','runoff-tie-3','three-way-tie-1','three-way-tie-2','worst-case','breakfast','gelato','snacks','sorbet','pets']);
   assert.equal(scenarioLink('blank'),null);
   for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
   for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {
@@ -1265,6 +1269,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(/\. Used below\.\n/.test(told),drawn,key);
     assert.equal(/Not needed here/.test(told.replace(/\n/g,' ')),!drawn,key);
     assert.equal(/lot order ·/.test(told),drawn,key);
+    // It says whose tie rule it used, and warns where BetterVoting's rule differs.
+    assert.equal(told.includes('\nTie rule · the STAR Voting Library’s.'),/\[(Scoring|Runoff) tiebreak\]/.test(told),key);
+    if (examples[key]) assert.equal(told.includes('BetterVoting’s is different'),['three1','three2','worst'].includes(key),key);
     for (const step of ['scoring','runoff']) for (const line of report.tiebreaks?.[step] ?? []) assert.ok(told.replace(/\n/g,' ').includes(line),key+' '+line);
     const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = audit.split(/\n\n(?=\[)/).at(-1);
     assert.equal(audit.includes('[Divergence from STAR'),others.length > 0,key);

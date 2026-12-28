@@ -1,7 +1,7 @@
 // The Full report. One count as a YAML file, with every number the Lab has.
 import {comparisons, irvPick, reversal} from './tabulation.mjs?v=26';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=7';
-import {voterName, why} from './levels.mjs?v=31';
+import {voterName, why} from './levels.mjs?v=32';
 import {headline, tiebreakNote} from './glance.mjs?v=15';
 import {readBallots} from './bv-style.mjs?v=9';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';

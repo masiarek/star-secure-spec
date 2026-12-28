@@ -2,8 +2,8 @@
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
 import {headline, reportText} from './glance.mjs?v=15';
-import {methods} from './full-report.mjs?v=7';
-import {why} from './levels.mjs?v=31';
+import {methods} from './full-report.mjs?v=8';
+import {why} from './levels.mjs?v=32';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
@@ -21,13 +21,16 @@ const wrap = line => {
 };
 const join = blocks => blocks.filter(Boolean).map(block => (Array.isArray(block) ? block.join('\n') : block).split('\n').map(wrap).join('\n')).join('\n\n')+'\n';
 
-function ballotTable({names,lotOrder,cells,voters}, {finalists,scores,decidedBy,drawnFinalists}) {
+function ballotTable({names,lotOrder,cells,voters}, {finalists,scores,tiebreaks,decidedBy,drawnFinalists}) {
   const drawn = decidedBy === 'lot order' || drawnFinalists?.by === 'by lot';
   const [a,b] = finalists.map(name => names.indexOf(name)), blank = cells.flat().includes(null);
+  // The two rules part ways only when three or more tie for too few places.
+  const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
   const vote = row => { const gap = (row[a] ?? 0)-(row[b] ?? 0); return gap > 0 ? names[a] : gap < 0 ? names[b] : 'Equal Support'; };
   return ['[Ballots]',plural(cells.length,'ballot')+'. 5 is best and 0 is worst.'+(blank ? ' A dash is a blank and counts as 0.' : ''),'',
     ...table(['Voter',...names,'Runoff vote'],[...cells.map((row,i) => [voters[i],...row.map(score => score ?? '-'),vote(row)]),['Total',...scores,'']],[...'r'.repeat(names.length+1),'l']),
-    ...lotOrder ? ['','Draw order for ties · '+lotOrder.join(', ')+(drawn ? '. Used below.' : '. Not needed here.')] : []];
+    ...lotOrder ? ['','Draw order for ties · '+lotOrder.join(', ')+(drawn ? '. Used below.' : '. Not needed here.')] : [],
+    ...tiebreaks?.scoring.length || tiebreaks?.runoff.length ? ['Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '')] : []];
 }
 
 function matrix({names}, rows, finalists) {

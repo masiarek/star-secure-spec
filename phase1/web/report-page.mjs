@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {readReport, yamlReport} from './full-report.mjs?v=7';
-import {headings, plainText, textReport} from './text-report.mjs?v=2';
-import {examples} from './scenarios.mjs?v=31';
+import {readReport, yamlReport} from './full-report.mjs?v=8';
+import {headings, plainText, textReport} from './text-report.mjs?v=3';
+import {examples} from './scenarios.mjs?v=32';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -21,7 +21,8 @@ function read() {
 function otherCounts(id) {
   const example = id && Object.values(examples).find(({betterVotingId}) => betterVotingId === id);
   const path = example && (example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
-  return [[id && 'https://bettervoting.com/'+id+'/results','BetterVoting results ↗'],[path && library+path+'.html#what-the-engine-says','STAR Library count ↗']]
+  return [[id && 'https://bettervoting.com/'+id+'/results','BetterVoting results ↗'],[path && library+path+'.html#what-the-engine-says','STAR Library count ↗'],
+    [example?.tieLesson && library+'01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#'+example.tieLesson,'This tie explained ↗']]
     .filter(([href]) => href).map(([href,text]) => Object.assign(document.createElement('a'),{href,textContent:text,target:'_blank',rel:'noopener'}));
 }
 function render() {
