@@ -119,7 +119,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #flag{margin:0 0 .7rem;padding:.05rem 0 .05rem .6rem;border-left:3px solid #e9b949;color:#cdd5de}
 pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.855rem/1.38 ui-monospace,Menlo,Consolas,monospace}
 pre b{color:#a7e8dc}
-/* The H and G keys. */
+/* The T and G keys. */
 .no-text #report{display:none}
 .no-text #glance,.no-graph #report{grid-column:2/-1}
 .no-graph:not(.no-text) #glance,.no-graph.no-text #glance > :not(#shows){display:none}

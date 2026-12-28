@@ -7,7 +7,7 @@ import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=3';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=15';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=26';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=27';
 import {ballotsHash, linkedBallots} from './lab-link.mjs?v=1';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
@@ -291,7 +291,8 @@ el('choices').onchange = () => {
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
-// H hides the text report and G hides the graph. The other one gets the room, and the ballots stay where they are.
+// T hides the text report and G hides the graph. T used to be H, and H still works.
+// The other one gets the room, and the ballots stay where they are.
 // The buttons that bring them back are in the part that still shows, or in the empty graph panel.
 const flip = part => () => {
   const hidden = document.body.classList;
@@ -367,7 +368,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();

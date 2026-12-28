@@ -1388,10 +1388,11 @@ assert.deepEqual(overlap.winners,[0,1]);
     const start = readFileSync(new URL('../'+script,import.meta.url),'utf8');
     assert.ok(start.includes('window.started = true;') && start.includes('window.startAgain?.()'),file);
   }
-  // The score boxes pass on only the letters they know, and How to play lists every key of the page.
+  // The score boxes pass on only the letters they know, and How to play lists every key of the page but H,
+  // the old key for T.
   const letters = [...code.match(/const press = \{(.*?)\}\[event/)[1].matchAll(/(?:^|,)'?([a-z?])'?:/g)].map(([,letter]) => letter).sort();
   const passed = readFileSync(new URL('./score-grid.mjs',import.meta.url),'utf8').match(/key\.length !== 1 \|\| \/\[(.+?)\]\/i/)[1];
   assert.deepEqual([...passed].sort(),letters);
-  for (const letter of letters) assert.ok(page.includes('<th>'+letter.toUpperCase()+'</th>'),letter);
+  for (const letter of letters) assert.equal(page.includes('<th>'+letter.toUpperCase()+'</th>'),letter !== 'h',letter);
   for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }
