@@ -186,7 +186,7 @@ export function liveText(title, report, ballots, showRankings = false) {
     const why = reversal(report);
     if (why) lines.push('', '[Runoff reversal]', why);
     const different = differences(report,ballots,ranked.winner);
-    if (different.length) lines.push('', '[Different winners · estimates]', 'STAR · '+winner+' wins.', ...different);
+    if (different.length) lines.push('', '[Divergence from STAR · estimates]', 'STAR · '+winner+' wins.', ...different);
   }
   if (ranked && (showRankings || ranked.schulze.different)) {
     lines.push('', '[Ranked Robin and Schulze]', 'Use the order of each ballot’s scores.', ...explainRankings(names,ranked));

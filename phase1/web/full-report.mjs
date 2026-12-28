@@ -1,9 +1,9 @@
 // The Full report. One count as a YAML file, with every number the Lab has.
-import {comparisons, irvPick, reversal} from './tabulation.mjs?v=25';
+import {comparisons, irvPick, reversal} from './tabulation.mjs?v=26';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=7';
-import {voterName, why} from './levels.mjs?v=30';
-import {headline, tiebreakNote} from './glance.mjs?v=14';
-import {readBallots} from './bv-style.mjs?v=8';
+import {voterName, why} from './levels.mjs?v=31';
+import {headline, tiebreakNote} from './glance.mjs?v=15';
+import {readBallots} from './bv-style.mjs?v=9';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 
 // The ballots after the # in the link. A dash is a blank. The usual voters don't need their names in the link.
@@ -28,25 +28,39 @@ function eliminations(choices, rows) {
   return {...rest,rounds:[...rounds,...rest.rounds]};
 }
 
-function otherMethods(report, rows) {
-  const {setup:{candidates:choices},scores:stars} = report, seen = [['Score Voting','stars',stars]];
-  for (const [least,label] of [[3,'3 or more stars'],[4,'4 or 5 stars'],[5,'5 stars']]) {
-    seen.push(['Approval Voting if '+label+' mean yes','approvals',choices.map((_,i) => rows.filter(row => row[i] >= least).length)]);
-  }
-  const lines = seen.flatMap(([method,unit,values]) => ['    '+method+':',say(3,'winner',most(choices,values)),numbers(3,unit,choices.map((name,i) => [name,values[i]]))]);
+// What other voting methods make of the same scores. The YAML file and the text report both print it.
+export function methods(report, rows) {
+  const {setup:{candidates:choices},scores:stars} = report, list = new Intl.ListFormat('en');
+  const yes = [[3,'3 or more stars'],[4,'4 or 5 stars'],[5,'5 stars']].map(([least,label]) => {
+    const values = choices.map((_,i) => rows.filter(row => row[i] >= least).length);
+    return {label,values,winner:most(choices,values)};
+  });
   const first = comparisons(report,rows).totals.map(row => row[3]), split = first.includes('—');
-  lines.push('    Plurality:',say(3,'winner',split ? 'unknown, because a ballot has two favorites' : most(choices,first)),
-    ...split ? [] : [numbers(3,'first_choices',choices.map((name,i) => [name,first[i]]))]);
-  const irv = eliminations(choices,rows), sure = irv.winner ?? instantWinner(choices,rows), pick = irvPick(report,rows), list = new Intl.ListFormat('en');
-  lines.push('    RCV-IRV:',say(3,'winner',sure ?? 'not decided'),'      rounds:',
-    ...irv.rounds.map(({votes,out}) => numbers(4,'-',votes,out.length ? list.format(out)+(out.length > 1 ? ' are out' : ' is out') : '').replace('-: ','- ')),
-    ...irv.rounds.length ? [] : ['        []'],
-    ...irv.note ? [say(3,'note',irv.winner || !sure ? irv.note : irv.note.replace(' A tiebreak rule is needed to continue.','')+' However that tie is broken, '+sure+' wins.')] : []);
-  if (pick) lines.push(say(3,'compare',pick.words));
+  const irv = eliminations(choices,rows), sure = irv.winner ?? instantWinner(choices,rows);
   const robin = rankedRobin(choices,rows), tie = ids => 'a tie between '+list.format(ids.map(i => choices[i]));
-  lines.push('    Ranked Robin:',say(3,'winner',robin.winner ?? tie(robin.leaders)),numbers(3,'pairs_won',choices.map((name,i) => [name,robin.scores[i]]),'a draw counts as half'),
-    '    Schulze:',say(3,'winner',robin.schulze.winners.length === 1 ? choices[robin.schulze.winners[0]] : tie(robin.schulze.winners)));
-  return ['  other_methods:','    note: Estimates from the same scores. People might vote differently on another ballot.',...lines].join('\n');
+  return {
+    score:{values:stars,winner:most(choices,stars)}, approval:yes,
+    plurality:split ? {winner:'unknown, because a ballot has two favorites'} : {values:first,winner:most(choices,first)},
+    irv:{winner:sure ?? 'not decided',rounds:irv.rounds.map(({votes,out}) => ({votes,out:out.length ? list.format(out)+(out.length > 1 ? ' are out' : ' is out') : ''})),
+      note:!irv.note ? '' : irv.winner || !sure ? irv.note : irv.note.replace(' A tiebreak rule is needed to continue.','')+' However that tie is broken, '+sure+' wins.',compare:irvPick(report,rows)?.words},
+    robin:{values:robin.scores,winner:robin.winner ?? tie(robin.leaders)},
+    schulze:{winner:robin.schulze.winners.length === 1 ? choices[robin.schulze.winners[0]] : tie(robin.schulze.winners)}
+  };
+}
+
+function otherMethods(report, rows) {
+  const choices = report.setup.candidates, {score,approval,plurality,irv,robin,schulze} = methods(report,rows);
+  const counted = (key,values,note) => numbers(3,key,choices.map((name,i) => [name,values[i]]),note);
+  return ['  other_methods:','    note: Estimates from the same scores. People might vote differently on another ballot.',
+    '    Score Voting:',say(3,'winner',score.winner),counted('stars',score.values),
+    ...approval.flatMap(({label,values,winner}) => ['    Approval Voting if '+label+' mean yes:',say(3,'winner',winner),counted('approvals',values)]),
+    '    Plurality:',say(3,'winner',plurality.winner),...plurality.values ? [counted('first_choices',plurality.values)] : [],
+    '    RCV-IRV:',say(3,'winner',irv.winner),'      rounds:',
+    ...irv.rounds.map(({votes,out}) => numbers(4,'-',votes,out).replace('-: ','- ')),
+    ...irv.rounds.length ? [] : ['        []'],
+    ...irv.note ? [say(3,'note',irv.note)] : [],...irv.compare ? [say(3,'compare',irv.compare)] : [],
+    '    Ranked Robin:',say(3,'winner',robin.winner),counted('pairs_won',robin.values,'a draw counts as half'),
+    '    Schulze:',say(3,'winner',schulze.winner)].join('\n');
 }
 
 export function yamlReport({title,names:choices,lotOrder,cells,voters,id}, report) {

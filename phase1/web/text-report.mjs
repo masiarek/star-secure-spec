@@ -1,0 +1,90 @@
+// The Full report as text, for people. It follows the Library's tabulation pages: the ballots, each round,
+// each tie step and the winner, then the tables for checking. Other methods come last, and only
+// if they elect somebody else. The YAML file has the same numbers for software.
+import {headline, reportText} from './glance.mjs?v=15';
+import {methods} from './full-report.mjs?v=7';
+import {why} from './levels.mjs?v=31';
+
+const width = 72;
+const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
+// Names on the left, numbers on the right. A column can ask for left with 'l'.
+function table(head, rows, align = '') {
+  const all = [head,...rows].map(row => row.map(cell => String(cell ?? ''))), size = head.map((_,c) => Math.max(...all.map(row => row[c].length)));
+  return all.map(row => ' '+row.map((cell,c) => !c || align[c] === 'l' ? cell.padEnd(size[c]) : cell.padStart(size[c])).join('  ').trimEnd());
+}
+// Break a long sentence between words and keep its indent. Lines with columns stay whole.
+const wrap = line => {
+  if (line.length <= width || /\S {2,}\S/.test(line)) return line;
+  const [,start,rest] = line.match(/^( *(?:\d+\. )?)(.*)$/), lines = [start], next = ' '.repeat(start.length);
+  for (const word of rest.split(' ')) (lines.at(-1)+' '+word).length > width ? lines.push(next+word) : lines[lines.length-1] += (lines.at(-1).trim() && lines.at(-1) !== start ? ' ' : '')+word;
+  return lines.join('\n');
+};
+const join = blocks => blocks.filter(Boolean).map(block => (Array.isArray(block) ? block.join('\n') : block).split('\n').map(wrap).join('\n')).join('\n\n')+'\n';
+
+function ballotTable({names,lotOrder,cells,voters}, {finalists,scores,decidedBy,drawnFinalists}) {
+  const drawn = decidedBy === 'lot order' || drawnFinalists?.by === 'by lot';
+  const [a,b] = finalists.map(name => names.indexOf(name)), blank = cells.flat().includes(null);
+  const vote = row => { const gap = (row[a] ?? 0)-(row[b] ?? 0); return gap > 0 ? names[a] : gap < 0 ? names[b] : 'Equal Support'; };
+  return ['[Ballots]',plural(cells.length,'ballot')+'. 5 is best and 0 is worst.'+(blank ? ' A dash is a blank and counts as 0.' : ''),'',
+    ...table(['Voter',...names,'Runoff vote'],[...cells.map((row,i) => [voters[i],...row.map(score => score ?? '-'),vote(row)]),['Total',...scores,'']],[...'r'.repeat(names.length+1),'l']),
+    ...lotOrder ? ['','Draw order for ties · '+lotOrder.join(', ')+(drawn ? '. Used below.' : '. Not needed here.')] : []];
+}
+
+function matrix({names}, rows, finalists) {
+  const mark = name => (finalists.includes(name) ? '* ' : '  ')+name, count = (i,j) => rows.filter(row => row[i] > row[j]).length;
+  const beats = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) > count(j,i)).length), loses = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) < count(j,i)).length);
+  const only = wins => names[wins.indexOf(names.length-1)];
+  const unbeaten = names.filter((_,i) => !loses[i]), list = new Intl.ListFormat('en');
+  return ['[Preference matrix]','Every pair, one on one. Read each row from left to right:','ballots for the row – Equal Support – ballots for the column.','* marks a finalist.','',
+    ...table(['',...names.map(mark)],names.map((name,i) => [mark(name),...names.map((_,j) => i === j ? '—' : [count(i,j),rows.length-count(i,j)-count(j,i),count(j,i)].join('–'))])),'',
+    'Condorcet winner (beats every other choice) · '+(only(beats) ?? 'none'+(unbeaten.length > 1 ? '. '+list.format(unbeaten)+' are unbeaten.' : '')),
+    'Condorcet loser (loses to every other choice) · '+(only(loses) ?? 'none')];
+}
+
+function distribution({names,cells}) {
+  const blank = cells.flat().includes(null), middle = values => { const sorted = [...values].sort((x,y) => x-y), half = sorted.length/2; return Number.isInteger(half) ? (sorted[half-1]+sorted[half])/2 : sorted[Math.floor(half)]; };
+  return ['[Score distribution]','How many ballots gave each score.','',
+    ...table(['',5,4,3,2,1,0,...blank ? ['Blank'] : [],'Stars','Average','Median'],names.map((name,c) => {
+      const given = cells.map(row => row[c]), stars = given.reduce((sum,score) => sum+(score ?? 0),0);
+      return [name,...[5,4,3,2,1,0].map(score => given.filter(value => value === score).length),...blank ? [given.filter(value => value === null).length] : [],stars,(stars/cells.length).toFixed(2),middle(given.map(score => score ?? 0))];
+    }))];
+}
+
+// Only the methods that clearly elect somebody else, with the numbers behind each one.
+function divergence({names}, report, rows) {
+  const {approval:[yes],plurality,irv,robin,schulze} = methods(report,rows), other = ({winner}) => names.includes(winner) && winner !== report.winner;
+  const counts = ({values}) => names.map((name,i) => [name,values[i]]).sort((x,y) => y[1]-x[1]).map(([name,n]) => name+' '+n).join(', ')+'.';
+  const seen = [
+    other(yes) && ['Approval',yes.winner,'Approval, if 3 or more stars mean yes · '+counts(yes)],
+    other(plurality) && ['Plurality',plurality.winner,'Plurality, first choices · '+counts(plurality)],
+    other(irv) && ['RCV-IRV',irv.winner,'RCV-IRV, round by round',...irv.rounds.map(({votes,out},i) => ' '+(i+1)+'. '+votes.map(([name,n]) => name+' '+n).join(', ')+'.'+(out ? ' '+out+'.' : '')),...irv.note ? [irv.note] : [],...irv.compare ? [irv.compare] : []],
+    other(robin) && ['Ranked Robin',robin.winner,'Ranked Robin, pairs won, where a tied pair counts as half · '+counts(robin)],
+    other(schulze) && schulze.winner !== robin.winner && ['Schulze',schulze.winner,'Schulze follows chains of wins between the pairs above.']
+  ].filter(Boolean);
+  return seen.length ? ['[Divergence from STAR · estimates]','The same scores, counted with other methods. People might vote differently on another ballot.','',
+    ...table(['Method','Winner'],[['STAR',report.winner],...seen.map(row => row.slice(0,2))],' l'),...seen.flatMap(([,,...lines]) => ['',...lines])] : null;
+}
+
+function repeated({cells}) {
+  const groups = new Map();
+  for (const row of cells) { const key = row.map(score => score ?? '-').join(', '); groups.set(key,(groups.get(key) ?? 0)+1); }
+  const same = [...groups].filter(([,n]) => n > 1).sort((x,y) => y[1]-x[1]);
+  return same.length ? ['[Identical ballots]',...same.map(([row,n]) => ' '+n+' ballots gave '+row+'.')] : null;
+}
+
+function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
+  const [a,b] = finalists.map(name => names.indexOf(name)), votes = (i,j) => rows.filter(row => row[i] > row[j]).length;
+  const same = names.every((_,i) => scores[i] === rows.reduce((sum,row) => sum+row[i],0)) && x === votes(a,b) && y === votes(b,a);
+  return ['[Second count]',same ? 'This page counted the stars and runoff votes twice. The counts agree.' : 'WARNING. A second count gave DIFFERENT numbers. Please report this link.'];
+}
+
+// Two parts: the count itself, then the tables for checking it.
+export function textReport(given, report) {
+  const rows = given.rows, blocks = reportText(report,rows).trimEnd().split(/\n\n(?=\[)/);
+  return {title:given.title || 'Practice ballots',result:headline(report),why:why(report),
+    count:join([ballotTable(given,report),...blocks.filter(block => !/^\[(Divergence|Ranked Robin)/.test(block))]),
+    audit:join([matrix(given,rows,report.finalists),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
+}
+export const plainText = ({title,result,why:reason,count,audit}) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit;
+// Section headings get their own color on the page.
+export const headings = text => text.split(/((?:^|(?<=\n))\[[^\]\n]+\](?=\n))/).map((part,i) => [part,i%2 === 1]);

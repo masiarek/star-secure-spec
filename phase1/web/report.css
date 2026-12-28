@@ -1,4 +1,4 @@
-/* The Full report. One YAML file on the dark background of the Lab's text report. */
+/* The Full report, on the dark background of the Lab's text report. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:clamp(13px,1.1vw,32px);background:#242934}
@@ -13,7 +13,14 @@ h1{margin:0;font-size:1.05rem;color:#cfe0e3}
 button,.button{cursor:pointer;font:600 1rem system-ui;color:#fff;background:transparent;border:1px solid #6d8c96;border-radius:.5rem;padding:.4rem .8rem;text-decoration:none;white-space:nowrap}
 button:hover,.button:hover{background:#24515c}
 #empty{padding:1rem 1.2rem}
-pre{margin:0;padding:1rem 1.2rem 3rem;overflow-x:auto;font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
+main{padding:1rem 1.2rem 3rem}
+main p,h2{margin:0}
+#title{color:#9fb0bd}
+h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em;color:#fff}
+#why{max-width:52rem;color:#c6d0d8}
+#links:not(:empty){display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem}
+/* The count and its tables sit side by side. If they don't fit, the tables go below. */
+#parts{display:flex;flex-wrap:wrap;gap:1.6rem 3.5rem;margin-top:1.4rem}
+pre{margin:0;max-width:100%;overflow-x:auto;font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
 pre b{color:#a7e8dc;font-weight:600}
-pre i{color:#9fb0bd;font-style:normal}
-@media print{html,body,pre{background:#fff;color:#000}header{display:none}pre{white-space:pre-wrap;font-size:9pt}pre b,pre i{color:#000}}
+@media print{html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#links{display:none}#parts{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}

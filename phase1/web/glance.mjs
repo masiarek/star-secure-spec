@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=25';
+import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=26';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
@@ -66,13 +66,13 @@ export function reportText(report, ballots) {
       return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
     // A flag above the report can have the RCV-IRV line.
-    if (block.startsWith('[Different winners') && irvPick(report,ballots)) {
+    if (block.startsWith('[Divergence') && irvPick(report,ballots)) {
       const lines = block.split('\n').filter(line => !line.startsWith('RCV-IRV'));
       return lines.length > 2 ? lines.join('\n') : '';
     }
     return block;
   }).filter(Boolean);
-  const note = block => /^\[(Different winners|Ranked Robin)/.test(block);
+  const note = block => /^\[(Divergence|Ranked Robin)/.test(block);
   const shown = blocks.slice(1).filter(block => !/^(Tabulating|\[Runoff reversal\])/.test(block));
   return [...shown.filter(block => !note(block)),...shown.filter(note)].join('\n\n')+'\n';
 }

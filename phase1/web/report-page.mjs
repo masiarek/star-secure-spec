@@ -1,35 +1,44 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {readReport, yamlReport} from './full-report.mjs?v=6';
-import {parts} from './yaml.mjs?v=3';
+import {readReport, yamlReport} from './full-report.mjs?v=7';
+import {headings, plainText, textReport} from './text-report.mjs?v=2';
+import {examples} from './scenarios.mjs?v=31';
 
 const el = id => document.getElementById(id);
+const library = 'https://masiarek.github.io/star-voting-library/';
 let tally;
 // The counter turns down some names in an edited link. Those get the same message as no ballots.
 function read() {
   const given = readReport(location.hash);
   try {
-    return given && {title:given.title,text:yamlReport(given,practiceCount(tally({setup:{election:'demo',candidates:given.names,tie_policy:{rule:'STAR',lot_order:given.lotOrder}},
-      attempts:given.rows.map((scores,i) => ({id:'B'+i,state:'CAST',scores}))}),given.rows))};
+    if (!given) return null;
+    const report = practiceCount(tally({setup:{election:'demo',candidates:given.names,tie_policy:{rule:'STAR',lot_order:given.lotOrder}},
+      attempts:given.rows.map((scores,i) => ({id:'B'+i,state:'CAST',scores}))}),given.rows);
+    return {given,text:textReport(given,report),yaml:yamlReport(given,report)};
   } catch (error) { console.error(error); return null; }
+}
+// Two other counts of the same ballots. The link has an ID only while nobody has changed them.
+function otherCounts(id) {
+  const example = id && Object.values(examples).find(({betterVotingId}) => betterVotingId === id);
+  const path = example && (example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
+  return [[id && 'https://bettervoting.com/'+id+'/results','BetterVoting results ↗'],[path && library+path+'.html#what-the-engine-says','STAR Library count ↗']]
+    .filter(([href]) => href).map(([href,text]) => Object.assign(document.createElement('a'),{href,textContent:text,target:'_blank',rel:'noopener'}));
 }
 function render() {
   const report = read();
-  for (const id of ['text','copy','save']) el(id).hidden = !report;
+  for (const id of ['report','copy','save']) el(id).hidden = !report;
   el('empty').hidden = !!report;
   el('note').textContent = '';
   if (!report) return;
-  document.title = 'Full report · '+(report.title || 'STAR Voting Lab');
-  el('text').replaceChildren(...parts(report.text).map(([text,kind]) => {
-    if (!kind) return text;
-    const node = document.createElement(kind === 'note' ? 'i' : 'b');
-    node.textContent = text;
-    return node;
-  }));
-  el('save').href = 'data:application/yaml;charset=utf-8,'+encodeURIComponent(report.text);
-  el('save').download = 'star-'+(report.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'') || 'report')+'.yaml';
+  const {given,text,yaml} = report;
+  document.title = 'Full report · '+(given.title || 'STAR Voting Lab');
+  for (const id of ['title','result','why']) el(id).textContent = text[id];
+  el('links').replaceChildren(...otherCounts(given.id));
+  for (const id of ['count','audit']) el(id).replaceChildren(...headings(text[id]).map(([part,heading]) => heading ? Object.assign(document.createElement('b'),{textContent:part}) : part));
+  el('save').href = 'data:application/yaml;charset=utf-8,'+encodeURIComponent(yaml);
+  el('save').download = 'star-'+(given.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'') || 'report')+'.yaml';
   el('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(report.text); el('note').textContent = 'Copied.'; }
+    try { await navigator.clipboard.writeText(plainText(text)); el('note').textContent = 'Copied.'; }
     catch { el('note').textContent = 'This browser did not allow copying.'; }
   };
 }
