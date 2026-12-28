@@ -1,13 +1,13 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=30';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=31';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor} from './charts.mjs?v=7';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=24';
-import {irvPick} from './tabulation.mjs?v=24';
+import {choiceColor} from './charts.mjs?v=8';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=30';
+import {irvPick} from './tabulation.mjs?v=25';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=2';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=13';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=21';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=14';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=22';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);

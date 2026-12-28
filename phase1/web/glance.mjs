@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=24';
+import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=25';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
@@ -59,7 +59,7 @@ export function reportText(report, ballots) {
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
       const {expressed,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
       return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name => share(votes(name),expressed))
-        .replace('it rated higher.','it rated higher.\nPercent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.');
+        .replace('it scored higher.','it scored higher.\nPercent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.');
     }
     // Every ballot shows Equal Support, so there is nothing to give a percentage of.
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {

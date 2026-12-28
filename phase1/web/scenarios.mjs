@@ -91,13 +91,13 @@ export const examples = {
     objective: 'Find out what the first choices leave out.',
     names: ['Milk','Dark','Vanilla'],
     rows: [[5,4,0],[5,3,0],[4,5,0],[3,5,0],[0,0,5],[1,0,5],[2,1,5]],
-    plurality: 'Vanilla wins Plurality 3–2–2. Four voters rate both chocolates above Vanilla.',
+    plurality: 'Vanilla wins Plurality 3–2–2. Four voters score both chocolates above Vanilla.',
     tip: 'Why does Milk Chocolate win?',
     more: ['Bigger example · 100 voters, three chocolates ↗','method_comparisons/split_voting/_main/_main_pages/02_icecream_chocolate_split.html'],
-    lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one rates them equally. Add another Vanilla fan. Who reaches the runoff?',
+    lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one scores them equally. Add another Vanilla fan. Who reaches the runoff?',
     then: [
       ['Vanilla is in, Dark is out',
-       'Vanilla has 20 stars now, the same as Milk, and Dark has 18. The runoff ties 4–4. The stars tie too, so ratings of 5 stars decide. Vanilla has four and Milk has two. What does one more Vanilla fan do?'],
+       'Vanilla has 20 stars now, the same as Milk, and Dark has 18. The runoff ties 4–4. The stars tie too, so scores of 5 stars decide. Vanilla has four and Milk has two. What does one more Vanilla fan do?'],
       ['Vanilla wins without a tiebreak',
        'Vanilla has the most stars, 25, and wins the runoff 5–4. Five friends prefer Vanilla to Milk and four prefer Milk.']
     ],
@@ -455,7 +455,7 @@ export const examples = {
     names: ['Popcorn','Pretzels','Chips'],
     rows: [[5,4,1],[4,3,0],[3,2,2],[2,1,0]],
     tip: 'Different scores, same preference',
-    lesson: 'Every ballot rates Popcorn above Pretzels. If one new ballot gives Pretzels 5 and Popcorn 0, who will have the most stars? Who will win the runoff?',
+    lesson: 'Every ballot scores Popcorn above Pretzels. If one new ballot gives Pretzels 5 and Popcorn 0, who will have the most stars? Who will win the runoff?',
     then: [
       ['Pretzels has more stars and loses',
        'Pretzels has 15 stars and Popcorn 14. Four of the five ballots still prefer Popcorn, so it wins the runoff 4–1.']
@@ -493,7 +493,7 @@ export const examples = {
       ...Array.from({length:7},()=>[0,3,5]),
       ...Array.from({length:6},()=>[0,5,3])
     ],
-    plurality: 'Dog wins Plurality with 9 of 22 votes. All nine Dog voters rate Cat above Fish.',
+    plurality: 'Dog wins Plurality with 9 of 22 votes. All nine Dog voters score Cat above Fish.',
     tip: 'Whose ballots put Cat ahead?',
     lesson: 'The first nine voters like Dog best. Each gives Cat 3 stars and Fish 1, so all nine prefer Cat in the runoff. Add a voter who only gives stars to Dog. Does the runoff change?',
     then: [

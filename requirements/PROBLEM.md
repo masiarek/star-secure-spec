@@ -21,7 +21,7 @@ The score totals tell us who advanced. Can we use those totals and the number of
 
 Consider [two synthetic elections](../RUNOFF.md) with three ballots each. Both give columns A, B and C 10, 11 and 0 points. A and B advance in each contest. In lunch they are Pizza and Tacos. In dessert they are Cake and Pie.
 
-| Election | Prefer A | Prefer B | Rate both equally | Winner |
+| Election | Prefer A | Prefer B | Score both equally | Winner |
 |---|---:|---:|---:|---|
 | X | 2 | 1 | 0 | Pizza |
 | Y | 0 | 1 | 2 | Pie |

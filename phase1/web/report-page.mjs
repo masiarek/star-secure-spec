@@ -1,6 +1,6 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {readReport, yamlReport} from './full-report.mjs?v=5';
+import {readReport, yamlReport} from './full-report.mjs?v=6';
 import {parts} from './yaml.mjs?v=3';
 
 const el = id => document.getElementById(id);

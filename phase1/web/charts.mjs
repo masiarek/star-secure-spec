@@ -1,6 +1,6 @@
 // The Charts view. Each star total is built from one piece per ballot and each
 // runoff bar from one tile per ballot, so a learner can trace a single voter.
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=24';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=25';
 
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
 

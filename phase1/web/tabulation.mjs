@@ -1,4 +1,4 @@
-import {rankedRobin, instantWinner} from './compare.mjs?v=6';
+import {rankedRobin, instantWinner} from './compare.mjs?v=7';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {
@@ -130,16 +130,16 @@ export function explainRunoff({decidedBy, winner, finalists, preferences, setup,
   const [a,b] = finalists.map(name => setup.candidates.indexOf(name));
   const [first,second] = finalists;
   const lines = [
-    'The runoff tied '+x+'–'+y+'. '+(equal ? equal+(equal === 1 ? ' ballot rated' : ' ballots rated')+' the finalists equally. ' : '')+
+    'The runoff tied '+x+'–'+y+'. '+(equal ? equal+(equal === 1 ? ' ballot scored' : ' ballots scored')+' the finalists equally. ' : '')+
       'Each ballot gives one vote to the finalist it scored higher. Equal scores count toward both totals and show equal support in the runoff.',
-    'To break a runoff tie, add up the stars each finalist received on all ballots, including equal ratings. '+
+    'To break a runoff tie, add up the stars each finalist received on all ballots, including equal scores. '+
       first+' received '+stars(scores[a])+' and '+second+' received '+stars(scores[b])+'.'
   ];
   if (decidedBy === 'total stars') {
     lines.push(winner+' wins because it received more stars. The runoff vote count stays '+x+'–'+y+'.');
   } else {
     const fives = i => ballots.filter(row => row[i] === 5).length;
-    lines.push('The star totals tied too. Count only ratings of 5 stars. '+first+' received '+fives(a)+' and '+second+' received '+fives(b)+'.');
+    lines.push('The star totals tied too. Count only scores of 5 stars. '+first+' received '+fives(a)+' and '+second+' received '+fives(b)+'.');
     if (decidedBy === 'lot order') {
       const lotOrder = setup.tie_policy.lot_order;
       lines.push('Even the five-star counts tied. Winning by lot means the first tied name in the recorded draw wins. The Lab uses the order in Tiebreak settings.');
@@ -211,7 +211,7 @@ export function liveText(title, report, ballots, showRankings = false) {
     const {expressed,equal,majority,rows} = runoffStats(report);
     if (tiebreaks?.scoring.length) lines.push('', '[Scoring tiebreak]', ...tiebreaks.scoring);
     lines.push('',finalists.join(' and ')+' advance.', '', '[Automatic runoff]',
-      'Each ballot gives one vote to the finalist it rated higher.');
+      'Each ballot gives one vote to the finalist it scored higher.');
     for (const [name,n] of rows.slice(0,2).sort((a,b) => b[1]-a[1])) {
       lines.push(result(name,n, rows[0][1] === rows[1][1] ? 'Tied for 1st' : name === winner ? '1st' : '2nd'));
     }
@@ -283,7 +283,7 @@ export function tabulation(title, report, ballots) {
   section('Ballot patterns', 'Identical ballots are grouped. Each copy counts once.',
     [['Count ×', ...names], ...patterns(ballots)]);
   const ratings = [5,4,3,2,1,0];
-  section('Score distribution', 'Each rating column counts ballots. The average includes zeros.',
+  section('Score distribution', 'Each score column counts ballots. The average includes zeros.',
     [['Candidate', ...ratings, 'Stars', 'Avg'], ...names.map((name,i) =>
       [name, ...ratings.map(n => ballots.filter(row => row[i] === n).length),
         scores[i], (scores[i] / counted).toFixed(2)])]);

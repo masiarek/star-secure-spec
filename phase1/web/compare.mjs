@@ -42,7 +42,7 @@ export const lessons = {
 };
 
 // BV2225 and BV2226 supply complete rankings, including the last choice.
-// The only difference between the two sets of scores is Blair's second-place rating.
+// The only difference between the two sets of scores is Blair's second-place score.
 export function support(stars) {
   return {
     names:['Alex','Blair','Cole'],
