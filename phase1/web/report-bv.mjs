@@ -1,7 +1,7 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {tiebreakNote} from './glance.mjs?v=13';
-import {why} from './levels.mjs?v=19';
+import {why} from './levels.mjs?v=20';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=2';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=7';
 

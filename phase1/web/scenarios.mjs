@@ -2,7 +2,8 @@
 // Keep open polls out of the Lab even when their current scores happen to match.
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
-  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch'
+  'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch',
+  'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -13,7 +14,7 @@ export function closedResults(id) {
 export const menu = {
   'Basics': ['one','first','surprise','chocolate','guess','quiz','blank'],
   'Go further': ['second','six','party','love','lunch','dessert','empty'],
-  'Ties': ['fruit','breakfast','gelato']
+  'Ties': ['fruit','place1','place2','place3','runoff1','runoff2','runoff3','three1','three2']
 };
 
 // The examples follow the same order. Keep Lunch and Dessert together.
@@ -272,6 +273,145 @@ export const examples = {
     ],
     add: [5,5,0]
   },
+  // The Library's ice cream ties, in the order of the tie rule. Its page has the same eight elections:
+  // 01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.md
+  place1: {
+    title: 'Second place 1 · One on one',
+    betterVotingId: 'x23x27',
+    lotOrder: ['Vanilla','Chocolate','Mint'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2383_x23x27_ice_cream_one_on_one_second_place',
+    publicNote: 'BetterVoting used the same step. Vanilla beat Mint 2–1 and won.',
+    objective: 'See the first check when two choices tie for second place.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,0,2],[2,3,2],[2,3,2]],
+    tip: 'Who joins Chocolate in the runoff?',
+    lesson: 'Vanilla and Mint tie with 6 stars each. The first check compares the two on every ballot. Ben and Cara prefer Vanilla, so Vanilla is in, and it goes on to win. Now add Dan, who gives Mint one star. Who joins Chocolate this time?',
+    then: [
+      ['Mint is in, and Vanilla is out',
+       'Mint has 7 stars to Vanilla’s 6, so second place isn’t tied anymore. The runoff is a 1–1 tie, and Chocolate has more stars than Mint. Chocolate wins. One star changed the winner.']
+    ],
+    add: [0,0,1]
+  },
+  place2: {
+    title: 'Second place 2 · Five-star ratings',
+    betterVotingId: 'qbhqy4',
+    lotOrder: ['Vanilla','Chocolate','Mint'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2384_qbhqy4_ice_cream_five_star_second_place',
+    publicNote: 'BetterVoting used the same step. Vanilla joined Chocolate, and Chocolate won.',
+    objective: 'See the second check when one on one is a tie too.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,5,1],[5,0,4]],
+    tip: 'One on one is a tie too',
+    lesson: 'Vanilla and Mint tie with 5 stars each, and one ballot prefers each of them. The second check counts five-star ratings. Vanilla has one and Mint has none, so Vanilla is in. Now add Cara, who gives Mint one star. Do five-star ratings still matter?',
+    then: [
+      ['No, the stars come first',
+       'Mint has 6 stars and Vanilla 5, so Mint is in. Nobody counts five-star ratings, because nothing is tied. Chocolate wins the runoff 2–1.']
+    ],
+    add: [0,0,1]
+  },
+  place3: {
+    title: 'Second place 3 · A draw',
+    betterVotingId: 'tjdb3d',
+    lotOrder: ['Chocolate','Mint','Vanilla'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2385_tjdb3d_ice_cream_draw_second_place',
+    publicNote: 'In the original count, BetterVoting drew Mint for the second spot. Chocolate won 2–0.',
+    objective: 'See when only a draw can pick who is second.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,3,1],[5,1,3]],
+    tip: 'The ballots can’t settle this',
+    lesson: 'Vanilla and Mint tie on stars, one on one and on five-star ratings, so only a draw is left. The Lab uses BetterVoting’s order, which puts Mint before Vanilla. Chocolate beats either one. Now add Cara, who gives Vanilla one star. Is there still a draw?',
+    then: [
+      ['No draw this time',
+       'Vanilla has 5 stars and Mint 4, so Vanilla is in. One star does what the draw did before. Chocolate wins the runoff 2–1.']
+    ],
+    add: [0,1,0]
+  },
+  runoff1: {
+    title: 'Runoff tie 1 · Total stars',
+    betterVotingId: '36k7rd',
+    lotOrder: ['Vanilla','Mint','Chocolate'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2386_36k7rd_ice_cream_total_stars_winner',
+    publicNote: 'BetterVoting used the same step. Chocolate won with 7 stars to Vanilla’s 6.',
+    objective: 'See the first check when the runoff votes are tied.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,3,0],[2,3,1]],
+    tip: 'One vote each. Now what?',
+    lesson: 'Abby prefers Chocolate and Ben prefers Vanilla, so the runoff is a tie. The first check goes back to the stars. Chocolate has 7 and Vanilla 6, so Chocolate wins. Now add Cara, who gives Vanilla one star. Who wins?',
+    then: [
+      ['Vanilla, and nothing is tied',
+       'Two friends prefer Vanilla now, so Vanilla wins the runoff 2–1. Both have 7 stars, and that doesn’t matter. The stars settle a runoff only when its votes are tied.']
+    ],
+    add: [0,1,0]
+  },
+  runoff2: {
+    title: 'Runoff tie 2 · Five-star ratings',
+    betterVotingId: 'p679mw',
+    lotOrder: ['Mint','Vanilla','Chocolate'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2387_p679mw_ice_cream_five_star_winner',
+    publicNote: 'BetterVoting used the same step. Chocolate won with one five-star rating to none.',
+    objective: 'See the second check when the finalists’ stars are tied too.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,4,0],[1,2,1]],
+    tip: 'The stars are tied too',
+    lesson: 'The finalists tie 1–1, and both have 6 stars. The second check counts five-star ratings. Chocolate has one and Vanilla has none, so Chocolate wins. Now add Cara, who loves both and gives each of them 5. Does that settle anything?',
+    then: [
+      ['No, the votes and stars still tie',
+       'Both have 11 stars now. Cara’s ballot shows Equal Support, so the votes stay 1–1. Chocolate has two five-star ratings and Vanilla one, so Chocolate wins again.']
+    ],
+    add: [5,5,0]
+  },
+  runoff3: {
+    title: 'Runoff tie 3 · A draw',
+    betterVotingId: '32drvg',
+    lotOrder: ['Mint','Vanilla','Chocolate'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2388_32drvg_ice_cream_draw_winner',
+    publicNote: 'In the original count, BetterVoting drew Vanilla as the winner.',
+    objective: 'See when only a draw can pick the winner.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[5,1,0],[1,5,1]],
+    tip: 'Even at every step',
+    lesson: 'The finalists tie on votes, stars and five-star ratings, so only a draw is left. The Lab uses BetterVoting’s order, which puts Vanilla before Chocolate, so Vanilla wins. Another order could elect Chocolate. Now add Cara, who gives Chocolate one star. Who wins?',
+    then: [
+      ['Chocolate, and nobody draws',
+       'Cara prefers Chocolate, so Chocolate wins the runoff 2–1. One voter with one star did what the draw did before.']
+    ],
+    add: [1,0,0]
+  },
+  three1: {
+    title: 'Three-way tie 1 · Two winners',
+    betterVotingId: 'xx2f34',
+    lotOrder: ['Mint','Chocolate','Vanilla'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2382_xx2f34_three_way_tie_rules',
+    publicNote: 'BetterVoting has another rule for three tied choices and elected Mint. The Lab follows the Library, which elects Vanilla.',
+    objective: 'See two rules for a three-way tie pick two winners.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[0,2,1],[1,2,5],[5,2,0]],
+    tip: 'Which two go to the runoff?',
+    lesson: 'All three have 6 stars, and here the rules differ. The Lab follows the Library. Chocolate loses to both others one on one, so it’s out, and Vanilla wins. BetterVoting counts five-star ratings, so Vanilla is out and Mint wins. Now add Dan, who gives Vanilla one star. Do the rules still differ?',
+    then: [
+      ['No, now they agree',
+       'Vanilla leads alone with 7 stars. Only two flavors tie for the other place, and for two the rules are the same. Mint beats Chocolate one on one, and Vanilla wins the runoff 3–1.']
+    ],
+    add: [0,1,0]
+  },
+  three2: {
+    title: 'Three-way tie 2 · Three winners',
+    betterVotingId: 'k47mvm',
+    lotOrder: ['Vanilla','Mint','Chocolate'],
+    libraryPath: '01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/bv2389_k47mvm_ice_cream_three_winners',
+    publicNote: 'BetterVoting has another rule for three tied choices and elected Mint. The Lab follows the Library, which elects Vanilla.',
+    objective: 'See three rules for a three-way tie pick three winners.',
+    names: ['Chocolate','Vanilla','Mint'],
+    rows: [[0,1,1],[0,2,1],[5,4,3],[5,3,5]],
+    tip: 'Three rules, three winners',
+    lesson: 'All three have 10 stars. The Lab follows the Library, and Vanilla wins. BetterVoting picks Mint, and Larry Hastings’ starvote program picks Chocolate. Nobody draws anything. Each has its own rule for a three-way tie. Now add Ella, who gives Chocolate one star. Who wins?',
+    then: [
+      ['Chocolate, under all three rules',
+       'Chocolate leads alone with 11 stars. Vanilla beats Mint one on one for the other place, and Chocolate wins the runoff 3–2. What if Ella gives the star to Vanilla or Mint instead?']
+    ],
+    add: [1,0,0]
+  },
+  // These two left the menu when the ice cream ties came in. Their links still open them.
   breakfast: {
     title: 'Breakfast · Finalist tie',
     betterVotingId: 'g2vym7',

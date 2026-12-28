@@ -48,6 +48,14 @@ const outcomes = {
   surprise: ['Vanilla','UNRESOLVED_TIE'],
   lunch: ['Pizza','Pie'],
   dessert: ['Pie','Pizza'],
+  place1: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
+  place2: ['UNRESOLVED_TIE','Chocolate'],
+  place3: ['UNRESOLVED_TIE','Chocolate'],
+  runoff1: ['UNRESOLVED_TIE','Vanilla'],
+  runoff2: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
+  runoff3: ['UNRESOLVED_TIE','Chocolate'],
+  three1: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
+  three2: ['UNRESOLVED_TIE','UNRESOLVED_TIE'],
   gelato: ['UNRESOLVED_TIE','Pistachio'],
   breakfast: ['UNRESOLVED_TIE','Waffles'],
   fruit: ['Apple','Apple'],
@@ -329,8 +337,8 @@ assert.equal(added.winner,'Popcorn');
 const sequence = [...lab.matchAll(/href="play\.html\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
 assert.deepEqual(sequence.slice(0,2),['one','first']);
-// The Lab's menu follows the same order. Three examples open only from links.
-assert.deepEqual([...Object.values(menu).flat().filter(key => key !== 'blank'),'snacks','sorbet','pets'],sequence);
+// The Lab's menu follows the same order. Five examples open only from links.
+assert.deepEqual([...Object.values(menu).flat().filter(key => key !== 'blank'),'breakfast','gelato','snacks','sorbet','pets'],sequence);
 assert.deepEqual(Object.keys(menu),['Basics','Go further','Ties']);
 assert.ok(Object.values(examples).every(item => item.objective.trim()));
 // The only links to BetterVoting lead to closed, matching examples.
@@ -348,7 +356,33 @@ const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
   pets: ['method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star',[9,6,7],[45,78,62],[15,7,0]]
 };
+// The ice cream ties. Each starts with the step in its title, and the Lab picks the same winner as the Library's page.
+const iceCreamTies = {
+  place1: ['bv2383','one_on_one_second_place','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,0],'Chocolate'],
+  place2: ['bv2384','five_star_second_place','FIVE_STAR_RATINGS',undefined,'Chocolate',[1,0,1],'Chocolate'],
+  place3: ['bv2385','draw_second_place','LOT_ORDER',undefined,'Chocolate',[2,0,0],'Chocolate'],
+  runoff1: ['bv2386','total_stars_winner',undefined,'TOTAL_STARS','Chocolate',[1,1,0],'Vanilla'],
+  runoff2: ['bv2387','five_star_winner',undefined,'FIVE_STAR_RATINGS','Chocolate',[1,1,0],'Chocolate'],
+  runoff3: ['bv2388','draw_winner',undefined,'LOT_ORDER','Vanilla',[1,1,0],'Chocolate'],
+  three1: ['bv2382','three_way_tie_rules','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,0],'Vanilla'],
+  three2: ['bv2389','three_winners','HEAD_TO_HEAD',undefined,'Vanilla',[2,1,1],'Chocolate']
+};
+assert.deepEqual(menu.Ties,['fruit',...Object.keys(iceCreamTies)]);
+for (const [key,[test,name,second,last,winner,votes,later]] of Object.entries(iceCreamTies)) {
+  const {rows,add,names,libraryPath,betterVotingId} = examples[key], {result} = checkPractice(key);
+  assert.equal(libraryPath,'01_STAR/03_Criteria/tie_break_ladder/cases/cases_pages/'+[test,betterVotingId,...name === 'three_way_tie_rules' ? [] : ['ice_cream'],name].join('_'));
+  assert.deepEqual(names,['Chocolate','Vanilla','Mint']);
+  assert.deepEqual([result.scoring_tiebreak ?? undefined,result.runoff_tiebreak ?? undefined,result.winner,[...result.preferences].slice(0,2).sort((a,b) => b-a).concat(result.preferences[2])],[second,last,winner,votes],key);
+  assert.equal(checkPractice(key,[...rows,add]).result.winner,later,key);
+}
+// In both three-way ties, one more star for a flavor is enough to elect it.
+for (const key of ['three1','three2']) for (const i of [0,1,2]) {
+  const star = [0,0,0];
+  star[i] = 1;
+  assert.equal(checkPractice(key,[...examples[key].rows,star]).result.winner,examples[key].names[i],key);
+}
 for (const [key,{rows,libraryCase,betterVotingId,libraryPath,plurality}] of Object.entries(examples)) {
+  if (Object.hasOwn(iceCreamTies,key)) continue;
   assert.equal(Boolean(plurality),Object.hasOwn(pairs,key));
   if (plurality) {
     const [path,first,scores,preferences] = pairs[key];
@@ -850,7 +884,8 @@ assert.deepEqual(overlap.winners,[0,1]);
     'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
   // About this scenario does the same in the Library's page about the Lab.
   assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','guess-the-winner','your-turn',
-    'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit','breakfast','gelato','snacks','sorbet','pets']);
+    'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit',
+    'second-place-1','second-place-2','second-place-3','runoff-tie-1','runoff-tie-2','runoff-tie-3','three-way-tie-1','three-way-tie-2','breakfast','gelato','snacks','sorbet','pets']);
   assert.equal(scenarioLink('blank'),null);
   for (const {title,idea,ask,parts,href,where} of levels) assert.ok(title && idea && ask && !!parts !== !!href && !!href === !!where,title);
   for (const {href} of levels.filter(level => level.href?.startsWith('play.html'))) {

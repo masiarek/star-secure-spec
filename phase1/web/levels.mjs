@@ -1,5 +1,5 @@
 // The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
-import {examples} from './scenarios.mjs?v=29';
+import {examples} from './scenarios.mjs?v=30';
 import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=24';
 import {voterNames} from './charts.mjs?v=7';
 
@@ -80,8 +80,8 @@ export const levels = [
   },
   {
     title:'Ties', idea:'A tied runoff goes to the finalist with more stars.',
-    ask:'Two votes each. Now what?',
-    href:'play.html?scenario=gelato&report=steps', where:'STAR Voting Lab'
+    ask:'One vote each. Now what?',
+    href:'play.html?scenario=runoff1', where:'STAR Voting Lab'
   },
   {
     title:'Other voting methods', idea:'The same voters can get a different winner.',

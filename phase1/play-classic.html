@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="web/lab.css?v=38">
 <link rel="stylesheet" href="web/compare.css?v=3">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/lab.mjs?v=51"></script>
+<script type="module" src="web/lab.mjs?v=52"></script>
 </head>
 <body>
 <header>
@@ -500,20 +500,30 @@
   </section>
   <section>
     <h3>How does each tie get resolved?</h3>
-    <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="play.html?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. <a href="play.html?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second. <a href="play.html?scenario=gelato" target="_blank" rel="noopener">Gelato</a> has a tied runoff.</p>
+    <p>Once you can count both rounds, look for the exact step where a tie matters. <a href="play.html?scenario=fruit" target="_blank" rel="noopener">Fruit</a> has two tied leaders. Then eight tiny ice cream elections show one step each.</p>
+    <table aria-label="Eight ice cream ties">
+      <thead><tr><th>What is tied</th><th>First check</th><th>Second check</th><th>Third check</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Second place</th><td><a href="play.html?scenario=place1" target="_blank" rel="noopener">One on one</a></td><td><a href="play.html?scenario=place2" target="_blank" rel="noopener">Five-star ratings</a></td><td><a href="play.html?scenario=place3" target="_blank" rel="noopener">A draw</a></td></tr>
+        <tr><th scope="row">The runoff</th><td><a href="play.html?scenario=runoff1" target="_blank" rel="noopener">Total stars</a></td><td><a href="play.html?scenario=runoff2" target="_blank" rel="noopener">Five-star ratings</a></td><td><a href="play.html?scenario=runoff3" target="_blank" rel="noopener">A draw</a></td></tr>
+      </tbody>
+    </table>
+    <p>What if three tie for two places? Then it matters whose rule you use. <a href="play.html?scenario=three1" target="_blank" rel="noopener">Three ballots</a> have two winners, and <a href="play.html?scenario=three2" target="_blank" rel="noopener">four ballots</a> have three.</p>
     <p>Which tie needs no extra step? Where does a draw matter? When do total stars decide?</p>
     <details>
       <summary>Locate each tie</summary>
       <p><strong>Fruit.</strong> Apple and Mango each earn 10 stars. Both fit into the two finalist spots, and Apple wins 2–1.</p>
-      <p><strong>Breakfast.</strong> Toast and Eggs each earn 6 stars. One ballot favors each and one scores them equally. Neither gets a 5. The recorded draw gives Toast the second spot. Waffles beats Toast 3–0.</p>
-      <p><strong>Gelato.</strong> The finalists split the runoff 2–2. Coffee wins the tiebreak with 15 stars to Pistachio’s 12.</p>
+      <p><strong>Second place.</strong> Compare the two on each ballot. If that ties, count five-star ratings. If that ties too, use the recorded draw.</p>
+      <p><strong>The runoff.</strong> Each finalist already has the same number of votes, so start with total stars. Then count five-star ratings, then use the draw.</p>
+      <p><strong>Three tie.</strong> This Lab follows the Library and drops whoever loses the most matchups. BetterVoting counts five-star ratings, and Larry Hastings’ starvote adds up preferences. The Library’s <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html" target="_blank" rel="noopener noreferrer">Ice Cream Ties ↗</a> has all three counts.</p>
       <p><strong>Try a perfect tie.</strong> In <a href="play.html?scenario=lunch&amp;example=tie" target="_blank" rel="noopener">Lunch with two ballots</a>, Pizza and Tacos each get one vote, 9 stars and one five-star rating. The recorded draw puts Pizza ahead of Tacos. Lower Pizza’s second score by one star. Does the draw still matter?</p>
       <p><strong>Extra challenge.</strong> In <a href="play.html?scenario=snacks&amp;example=tie" target="_blank" rel="noopener">Snacks with 16 ballots</a>, two choices earn 37 stars apiece and tie head-to-head. Which ballots give Chips 5 stars?</p>
     </details>
   </section>
   <section>
     <h3>More practice</h3>
-    <p>These three left the Lab’s menu. The links still open them.</p>
+    <p>These five left the Lab’s menu. The links still open them.</p>
+    <p><a href="play.html?scenario=breakfast" target="_blank" rel="noopener">Breakfast</a> has a tie for second that only a draw can break. In <a href="play.html?scenario=gelato" target="_blank" rel="noopener">Gelato</a> the runoff ties 2–2, and Coffee wins with 15 stars to Pistachio’s 12.</p>
     <p>In <a href="play.html?scenario=snacks" target="_blank" rel="noopener">Snacks</a> everyone prefers Popcorn, so you can follow both steps without a close finish.</p>
     <p><a href="play.html?scenario=sorbet" target="_blank" rel="noopener">Sorbet</a> adds a fourth choice. Now you have to check which pair to compare before counting votes.</p>
     <p>Imagine adding one ballot with 5 for Peach and 0 for everyone else. Who leaves the runoff? Which earlier ballots now count for Peach?</p>
