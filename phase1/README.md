@@ -184,7 +184,7 @@ The [Rust counter](https://github.com/masiarek/star-secure-spec/blob/main/phase1
 
 ### Reading the reports
 
-In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The Lab explains it only when a lower scorer wins. The text report also flags different winners under other methods when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
+In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=surprise), Chocolate leads Vanilla 18–15 in stars. Three voters prefer Vanilla to Chocolate and two prefer Chocolate, so Vanilla wins. That is a **runoff reversal**. The Lab explains it only when a lower scorer wins. The **Full report** also lists other methods that would elect somebody else, when the estimates give a clear result. For example, treating 3 or more stars as approval gives Chocolate four approvals and Vanilla three. Real approval ballots let voters check boxes directly.
 
 The text report is the main view, with the ballots on its left and the bars and pie on its right. Change a score and all three update. The winner and the reason stand above the report. The **Total** row under the ballots adds each column.
 

@@ -1154,10 +1154,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.ok(text.includes('Equal Support — '+(equal?.n ?? 0)),key);
     assert.ok(text.includes('Percent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'),key);
     assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
-    // The text starts with the count, and the result comes before notes about other methods.
+    // The text starts with the count and ends with the result. Other methods are in the Full report only.
     assert.equal(text[0],'[Scoring round]',key);
-    const at = heading => text.findIndex(line => line.startsWith(heading));
-    if (at('[Divergence') >= 0) assert.ok(at('[Result]') < at('[Divergence'),key);
+    assert.equal(text.filter(line => line.startsWith('[')).at(-1),'[Result]',key);
     assert.ok(!text.some(line => /^Tabulating|^\[Runoff reversal/.test(line)) && !text.includes(names.join(', ')),key);
   }
   assert.equal(headline(record(examples.surprise)),'Vanilla wins 3 to 2');

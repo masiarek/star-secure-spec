@@ -6,9 +6,9 @@ import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, ru
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=4';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=15';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=16';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=30';
-import {ballotsHash, linkedBallots} from './lab-link.mjs?v=3';
+import {ballotsHash, linkedBallots} from './lab-link.mjs?v=4';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);

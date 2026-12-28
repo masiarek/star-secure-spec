@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {irvPick, liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=26';
+import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=26';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
@@ -49,9 +49,9 @@ export function bvReport(id, ...ballots) {
 }
 
 // The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
-// star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The count comes first and side notes,
-// such as other methods, come last. The screen already shows the method, the scenario, the ballots
-// and why the result reversed, so the text leaves those out. A tie lists the draw order.
+// star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The screen already
+// shows the method, the scenario, the ballots and why the result reversed, so the text leaves those out.
+// Other methods are in the Full report only. A tie lists the draw order.
 export function reportText(report, ballots) {
   const {finalists} = report, stats = runoffStats(report);
   const blocks = liveText('',report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
@@ -65,16 +65,9 @@ export function reportText(report, ballots) {
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {
       return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
-    // A flag above the report can have the RCV-IRV line.
-    if (block.startsWith('[Divergence') && irvPick(report,ballots)) {
-      const lines = block.split('\n').filter(line => !line.startsWith('RCV-IRV'));
-      return lines.length > 2 ? lines.join('\n') : '';
-    }
     return block;
-  }).filter(Boolean);
-  const note = block => /^\[(Divergence|Ranked Robin)/.test(block);
-  const shown = blocks.slice(1).filter(block => !/^(Tabulating|\[Runoff reversal\])/.test(block));
-  return [...shown.filter(block => !note(block)),...shown.filter(note)].join('\n\n')+'\n';
+  });
+  return blocks.slice(1).filter(block => !/^(Tabulating|\[(Runoff reversal|Divergence|Ranked Robin))/.test(block)).join('\n\n')+'\n';
 }
 
 // What the bars and the pie show. A bar's size is its share of the longest one.

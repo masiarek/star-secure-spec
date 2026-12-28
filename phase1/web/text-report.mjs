@@ -1,8 +1,8 @@
 // The Full report as text, for people. It follows the Library's tabulation pages: the ballots, each round,
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
-import {headline, reportText} from './glance.mjs?v=15';
-import {differs, methods} from './full-report.mjs?v=10';
+import {headline, reportText} from './glance.mjs?v=16';
+import {differs, methods} from './full-report.mjs?v=11';
 import {why} from './levels.mjs?v=33';
 
 const width = 72;
@@ -85,7 +85,7 @@ function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
 export function textReport(given, report) {
   const rows = given.rows, blocks = reportText(report,rows).trimEnd().split(/\n\n(?=\[)/);
   return {title:given.title || 'Practice ballots',result:headline(report),why:why(report),
-    count:join([ballotTable(given,report),...blocks.filter(block => !/^\[(Divergence|Ranked Robin)/.test(block))]),
+    count:join([ballotTable(given,report),...blocks]),
     audit:join([matrix(given,rows,report.finalists),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
 }
 export const plainText = ({title,result,why:reason,count,audit}) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit;
