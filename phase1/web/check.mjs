@@ -1279,7 +1279,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
   for (const line of ['  5,-,0   # J. Lee: "no" #1','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
   const people = plainText(textReport(given,practiceCount(count(given.names,given.rows,{rule:'STAR',lot_order:given.lotOrder}),given.rows)));
-  for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5          -',' Voter 27          -          3']) assert.ok(people.includes('\n'+line),line+'\n'+people);
+  for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5         -',' Voter 27          -         3']) assert.ok(people.includes('\n'+line),line+'\n'+people);
   assert.match(people,/  Blank  Stars  Average  Median\n/);
   assert.deepEqual(['Mint','Dark Chocolate','No','y','2 scoops','a: b','A, B','Côte d’Or'].map(word),['Mint','Dark Chocolate','"No"','"y"','"2 scoops"','"a: b"','"A, B"','Côte d’Or']);
   for (const bad of ['','#rows=5-&choice=A','#rows=5-&choice=A&choice=Equal+Support&draw=0.1','#rows=5x&choice=A&choice=B&draw=0.1']) assert.equal(readReport(bad),null,bad);
