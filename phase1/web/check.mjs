@@ -1381,6 +1381,10 @@ assert.deepEqual(overlap.winners,[0,1]);
 // play.html · The links people need are one click away, and old links keep working.
 {
   const page = readFileSync(new URL('../play.html',import.meta.url),'utf8'), code = readFileSync(new URL('./play.mjs',import.meta.url),'utf8');
+  // Without the text report the graph gives the rule of each round, in the words of that report.
+  const rules = [...code.matchAll(/\brule\('([^']+)'/g)].map(([,text]) => text.trim());
+  assert.equal(rules.length,2);
+  for (const text of rules) assert.ok(reportText(practiceCount(count(examples.first.names,examples.first.rows,{rule:'STAR',lot_order:examples.first.lotOrder}),examples.first.rows),examples.first.rows).includes('\n'+text+'\n'),text);
   const ids = [...page.matchAll(/ id="([\w-]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size,ids.length);
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(ids.includes(id),id);

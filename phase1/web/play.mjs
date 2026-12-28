@@ -169,6 +169,8 @@ function render() {
 }
 
 // The bars and the pie follow BetterVoting's results page. The text report beside them has the other percentages.
+// What happens in each round, in the words of the text report. It shows only while that report is hidden.
+const rule = text => h('p',{class:'rule'},text);
 // The chosen voter's stars and vote are outlined.
 function drawGlance(report, row) {
   const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
@@ -183,10 +185,12 @@ function drawGlance(report, row) {
   // Each side of the line says which choices it means.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
   el('scoring').style.setProperty('--n',names.length);
-  el('scoring').replaceChildren(...lines);
+  el('scoring').replaceChildren(rule('The two choices with the most stars advance.'),...lines);
   if (!runoff) return el('runoff').replaceChildren();
   const {expressed,votes,equal} = runoff, parts = votes.map(line => ({...line,label:line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
+  const tied = votes[0].n === votes[1].n;
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
+    rule('Each ballot gives one vote to the finalist it scored higher. '+(tied ? 'The votes tie, so a tiebreak decides.' : 'The finalist with more votes wins.')),
     expressed ? h('div',{class:'pie'},pie(parts,{smallest:.2,reach:58}),pieKey(parts)) : h('p',{class:'tip'},'Every ballot shows Equal Support, so neither finalist gets a vote.'),
     equal ? h('p',{class:'equal-line'+(vote === 'Equal Support' ? ' chosen' : '')},h('strong',{},'Equal Support'),h('span',{},equal.n+' of '+plural(report.counted,'voter')+' · '+equal.share)) : null].filter(Boolean));
 }

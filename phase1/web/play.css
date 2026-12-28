@@ -147,7 +147,11 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 .pie svg{flex:0 1 10rem;min-width:5.5rem;height:auto}
 /* Without the text report there is room for a bigger pie. --rest grows by the same amount. */
 .no-text #board:not(.many) .pie svg{flex-basis:16rem}
-.no-text #board:not(.many) #scoring{--rest:28.5rem}
+.no-text #board:not(.many) #scoring{--rest:33rem}
+/* The rule of each round is in the text report. The graph shows it only without that report. */
+.rule{margin:.2rem 0 .5rem;font-size:1.25rem;line-height:1.35}
+body:not(.no-text) .rule{display:none}
+#scoring .rule{margin-top:-.45rem}
 .pie svg :is(path,circle){fill:var(--fill,currentColor);stroke:#fff;stroke-width:3}
 .pie svg text{fill:var(--ink,#fff);font-weight:700;font-size:21px;text-anchor:middle;dominant-baseline:central}
 .pie ul{min-width:min-content;margin:0;padding:0;list-style:none}
@@ -203,6 +207,7 @@ dialog tr:first-child .part{padding-top:0}
  .no-text .many #glance,.no-graph .many #report{grid-column:1/-1}
  .many #glance>h2{margin:0}
  .many #scoring{--rest:5.95rem;align-content:start}
+ .no-text .many #scoring{--rest:8.6rem}
  .many #runoff{grid-column:2;grid-row:1/3}
  .many #key{grid-column:2}
 }
