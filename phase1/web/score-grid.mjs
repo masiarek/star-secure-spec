@@ -72,7 +72,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
         line.append(node('td',{},cell));
       });
       if (!wide()) line.append(node('td',{className:'vote '+(vote === 'Equal Support' ? 'equal' : vote && color(names,vote))},vote));
-      const remove = node('button',{className:'remove',tabIndex:-1,title:'Remove '+who[r]},'×');
+      const remove = node('button',{className:'remove',tabIndex:-1,title:'Remove '+who[r]+' (Shift and Delete in the row)'},'×');
       remove.setAttribute('aria-label','Remove '+who[r]);
       remove.dataset.remove = r;
       line.append(node('td',{},...(r < state.ballots.length ? [remove] : [])));
@@ -191,6 +191,13 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     tell('Pasted '+length+(length === 1 ? ' row' : ' rows')+'. Undo takes '+(length === 1 ? 'it' : 'them')+' back.');
   }
 
+  function removeBallot(row) {
+    if (row >= state.ballots.length) return tell('This row has no ballot yet.');
+    const name = state.voters[row];
+    commit(next => { next.ballots.splice(row,1); next.voters.splice(row,1); },row);
+    tell(name+' is removed. Undo brings the ballot back.');
+  }
+
   box.addEventListener('focusin',({target}) => {
     if (!target.matches('.cell')) return;
     at = {row:Number(target.dataset.r),col:Number(target.dataset.c)};
@@ -211,11 +218,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
       at = {row:Number(pick),col:0};
       onPick(at.row);
     }
-    if (remove !== undefined) {
-      const row = Number(remove), name = state.voters[row];
-      commit(next => { next.ballots.splice(row,1); next.voters.splice(row,1); },row);
-      tell(name+' is removed. Undo brings the ballot back.');
-    }
+    if (remove !== undefined) removeBallot(Number(remove));
   });
   box.addEventListener('keydown',event => {
     const {key} = event, after = typed, {rename} = event.target.dataset;
@@ -228,7 +231,11 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     if (event.ctrlKey || event.metaKey || event.altKey || !event.target.matches('.cell')) return;
     if (key !== 'Shift') typed = false;
     const last = rowsNow().rows.length-1;
-    if (/^[0-5]$/.test(key)) enter(Number(key));
+    if (event.shiftKey && (key === 'Delete' || key === 'Backspace')) {
+      // The next ballot moves up into this row, and the cursor stays. A held key removes only one.
+      if (!event.repeat) removeBallot(at.row);
+      focus(Math.min(at.row,rowsNow().rows.length-1));
+    } else if (/^[0-5]$/.test(key)) enter(Number(key));
     // A digit has already moved on, so the Tab or Enter many people press next stays put.
     else if (after && !event.shiftKey && (key === 'Tab' || key === 'Enter' && !at.col)) { /* already there */ }
     else if (key === 'ArrowLeft' || key === 'ArrowRight') step(key === 'ArrowLeft' ? -1 : 1);
