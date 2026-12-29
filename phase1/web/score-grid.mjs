@@ -1,8 +1,10 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=3';
+import {pickList} from './pick-list.mjs?v=1';
 import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=34';
 
 export const maxBallots = 100;
+const options = [...[5,4,3,2,1,0].map(n => ({value:n,text:String(n),stars:n,note:{0:'Worst',5:'Best'}[n],label:n+(n === 1 ? ' star' : ' stars')})),{value:null,text:'Blank',note:'counts as 0'}];
 const node = (tag,props = {},...children) => {
   const made = Object.assign(document.createElement(tag),props);
   made.append(...children);
@@ -58,9 +60,11 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
       ...names.map((name,i) => node('th',{scope:'col',className:tone(name)},canRename ? heading(i) : name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
       ...(wide() ? [] : [node('th',{scope:'col'},'Runoff vote')]),node('th',{},node('span',{className:'unseen'},'Remove')));
     const {rows,who} = rowsNow(), counted = castBallots(state).at;
+    // An open ballot is the row in use, also when it came from a link.
+    if (picked !== null && !inGrid) at = {row:picked,col:0};
     at.row = Math.min(at.row,rows.length-1);
     body.replaceChildren(...rows.map((row,r) => {
-      const vote = votes[r] ?? '', name = node('button',{className:'who',tabIndex:-1,title:'Show this ballot'},who[r]);
+      const vote = votes[r] ?? '', name = node('button',{className:'who',tabIndex:-1,title:'Show this ballot (B key)'},who[r]);
       const line = node('tr',{className:(counted.includes(r) ? '' : 'waiting')+(picked === r ? ' picked' : '')},node('td',{},name));
       name.dataset.pick = r;
       name.setAttribute('aria-pressed',String(picked === r));
@@ -220,6 +224,16 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     }
     if (remove !== undefined) removeBallot(Number(remove));
   });
+  // A right click lists what the box can hold. With Shift, the browser shows its own menu.
+  box.addEventListener('contextmenu',event => {
+    if (!event.target.matches('.cell') || event.shiftKey) return;
+    event.preventDefault();
+    const row = Number(event.target.dataset.r), col = Number(event.target.dataset.c);
+    focus(row,col);
+    const {rows,who} = rowsNow();
+    pickList(body.children[row].querySelectorAll('.cell')[col],{label:who[row]+', '+names[col],now:rows[row][col] ?? null,options:options,
+      pick:score => setScore(row,col,score),leave:() => focus(row,col)});
+  });
   box.addEventListener('keydown',event => {
     const {key} = event, after = typed, {rename} = event.target.dataset;
     if (rename !== undefined && /^Arrow(Left|Right|Down)$/.test(key)) {
@@ -245,10 +259,9 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Enter') focus(Math.min(at.row+1,last),0);
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
-    else if (key.toLowerCase() === 'b') onPick(at.row);
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1 || /[ancdrfghlmt?]/i.test(key)) return; // The page's own shortcuts.
+    else if (key.length !== 1 || /[abncdrfghlmt?]/i.test(key)) return; // The page's own shortcuts.
     event.preventDefault();
   });
-  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end};
+  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end, row:() => at.row};
 }

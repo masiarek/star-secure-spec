@@ -5,9 +5,9 @@ import {choiceColor, paintReport} from './charts.mjs?v=11';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=34';
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
-import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=5';
+import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=6';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=16';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=31';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=32';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=5';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
@@ -171,17 +171,17 @@ function render() {
 // The bars and the pie follow BetterVoting's results page. The text report beside them has the other percentages.
 // What happens in each round, in the words of the text report. It shows only while that report is hidden.
 const rule = text => h('p',{class:'rule'},text);
-// The chosen voter's stars and vote are outlined.
+// The chosen voter's runoff vote is outlined.
 function drawGlance(report, row) {
   const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
-  el('key').hidden = !row;
-  if (row) el('key').textContent = 'Outlined: '+nameAt(picked)+'’s part of each total'+(vote ? ', and '+nameAt(picked)+'’s '+(vote === 'Equal Support' ? vote : 'runoff vote') : '')+'.';
+  el('key').hidden = !vote;
+  if (vote) el('key').textContent = 'Outlined: '+nameAt(picked)+'’s '+(vote === 'Equal Support' ? vote : 'runoff vote')+'.';
   if (!view) {
     el('scoring').replaceChildren(h('p',{class:'tip'},'The bars appear with the first score.'));
     return el('runoff').replaceChildren();
   }
   const {scoring,runoff} = view, cut = scoring.findIndex(({out}) => out);
-  const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name),own:row ? row[names.indexOf(line.name)] : 0})),row ? nameAt(picked) : '');
+  const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name)})),true);
   // Each side of the line says which choices it means.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
   el('scoring').style.setProperty('--n',names.length);
@@ -194,13 +194,15 @@ function drawGlance(report, row) {
     expressed ? h('div',{class:'pie'},pie(parts,{smallest:.2,reach:58}),pieKey(parts)) : h('p',{class:'tip'},'Every ballot shows Equal Support, so neither finalist gets a vote.'),
     equal ? h('p',{class:'equal-line'+(vote === 'Equal Support' ? ' chosen' : '')},h('strong',{},'Equal Support'),h('span',{},equal.n+' of '+plural(report.counted,'voter')+' · '+equal.share)) : null].filter(Boolean));
 }
+// B shows the ballot of the row in use, or hides the open one.
+const flipBallot = () => { picked = picked === null ? grid.row() : null; render(); };
 const nameAt = row => state.voters[row] ?? nextVoter(state.voters);
 
 // One voter's ballot, with the stars that head the ballot in level 1 and on BetterVoting. A second click clears a score.
 function paper(report, row) {
   const {names} = example, at = picked, scores = state.ballots[at] ?? names.map(() => null);
   return h('div',{class:'paper'},
-    h('div',{class:'line'},h('h3',{},ballotTitle(nameAt(at))),h('button',{class:'small',onclick:() => { picked = null; render(); }},'Close')),
+    h('div',{class:'line'},h('h3',{},ballotTitle(nameAt(at))),h('button',{class:'small',title:'Hide this ballot (B key)',onclick:() => { picked = null; render(); }},'Close')),
     h('table',{},h('tr',{},h('td'),[0,1,2,3,4,5].map(n => h('th',{},n === 0 ? 'Worst' : n === 5 ? 'Best' : ''))),
       h('tr',{'aria-hidden':'true'},h('td'),[0,1,2,3,4,5].map(n => h('td',{},h('span',{class:'star'},n ? star() : null,h('b',{},String(n)))))),
       names.map((name,i) => h('tr',{class:'choice'},h('th',{scope:'row',class:choiceColor(names,name)},name),[0,1,2,3,4,5].map(n =>
@@ -372,7 +374,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();

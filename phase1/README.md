@@ -188,9 +188,9 @@ In [Ice cream](https://masiarek.github.io/star-secure-spec/phase1/play.html?scen
 
 The text report is the main view, with the ballots on its left and the bars and pie on its right. Change a score and all three update. The winner and the reason stand above the report. The **Total** row under the ballots adds each column.
 
-**Follow one voter.** Each practice ballot has an invented name. Choose a name, or press B in that row, to open the ballot. A box at the end of each bar shows that voter’s part of the total, such as Cara 5, and the finalist who gets the vote has an outline. Press Escape to close it. Remove a ballot with ×.
+**Follow one voter.** Each practice ballot has an invented name. Click a name, or press B, to open the ballot of the voter you’re on. B hides it again. The finalist who gets that voter’s runoff vote has a yellow outline. Press Escape to close it. Remove a ballot with ×.
 
-**Enter your own scores.** Type 0 to 5 in the grid and the cursor moves on. A blank counts as 0, and a row with no scores isn’t counted. You can paste rows from Google Sheets or Excel, with or without a heading row and a column of names. One bad score stops the whole paste and the Lab names it. **Copy scores** gives you the same table back.
+**Enter your own scores.** Type 0 to 5 in the grid and the cursor moves on, or right-click a box to pick the stars from a list. A blank counts as 0, and a row with no scores isn’t counted. You can paste rows from Google Sheets or Excel, with or without a heading row and a column of names. One bad score stops the whole paste and the Lab names it. **Copy scores** gives you the same table back.
 
 **When RCV-IRV picks someone else.** A short note above the report says who RCV-IRV would pick from the same order of choices. It appears only when that is not the STAR winner and one choice beats every other one on one. That choice is the Condorcet winner, and the Schulze method always picks it too. The note gives the count, such as 6 to 2, and names that choice whichever method picked it. It leaves the judgment to the reader. If two choices tie for last place, RCV-IRV counts here only when every order of dropping them gives the same winner.
 

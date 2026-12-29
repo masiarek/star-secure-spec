@@ -66,7 +66,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #grid tr.picked td:first-child{box-shadow:inset .25rem 0 #dc8615}
 .cell{display:block;width:100%;max-width:3.8rem;height:1.8rem;margin:0 auto;padding:0;border:1px solid #9fb4b6;border-radius:.35rem;background:#fff;color:#132f39;font:700 1.1rem system-ui;text-align:center;caret-color:transparent}
 .cell::selection{background:transparent}
-.cell:focus{outline:0;border-color:#096c61;box-shadow:0 0 0 .13rem #096c61}
+.cell:is(:focus,.listed){outline:0;border-color:#096c61;box-shadow:0 0 0 .13rem #096c61}
 #grid .out{color:#50616b;font-weight:600}
 /* Five or more choices. The filled score is the runoff vote. */
 .voted{background:var(--fill,currentColor)!important;border-color:currentColor;-webkit-text-fill-color:var(--ink,#fff)}
@@ -98,6 +98,19 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 .spare{visibility:hidden}
 .lesson button{border-color:#deb979;background:#fffcf6;color:#614212;font-size:.92rem;padding:.25rem .7rem}
 .lesson p button{font-size:inherit;padding:0 .5rem;border-radius:.4rem}
+/* The list a right click opens on a score box. */
+.picks{position:fixed;z-index:5;display:grid;min-width:12rem;padding:.3rem;border:1px solid #9fb4b6;border-radius:.6rem;background:#fff;box-shadow:0 .4rem 1.4rem #102d3840;outline:0}
+.picks button{display:grid;grid-template-columns:1.1rem auto 1fr auto;align-items:center;gap:.45rem;width:100%;padding:.22rem .6rem .22rem .35rem;border:0;border-radius:.35rem;background:none;color:#132f39;text-align:left}
+.picks button::before{content:""}
+.picks button[aria-checked=true]::before{content:"✓";font-weight:700}
+.picks button:last-child{margin-top:.3rem}
+.picks button:focus{background:#103c3c;color:#fff;outline:0}
+.picks b{font-variant-numeric:tabular-nums}
+.picks span{display:flex;gap:.05rem}
+.picks svg{height:1.05rem;fill:#ffca47;stroke:#103c3c;stroke-width:2.4;stroke-linejoin:round}
+.picks small{color:#50616b}
+.picks button:focus small{color:inherit}
+@media (forced-colors:active){.picks button:focus{outline:2px solid Highlight}}
 .paper{border:2px solid #dc8615}
 .paper table{table-layout:fixed}
 .paper td,.paper th{padding:.1rem;text-align:center;font-size:.85rem}
@@ -137,17 +150,13 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 #scoring i{position:relative;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--row)*.78);background:var(--fill,currentColor);font-style:normal}
 #scoring p > span{color:#132f39}
 #scoring :is(p,i) > span{line-height:1;font-size:min(1.05rem,var(--row)*.72);font-weight:600;font-variant-numeric:tabular-nums}
-#scoring i b{position:absolute;right:0;top:0;bottom:0;min-width:.45rem;border:.18rem solid var(--mark,#ffca47);box-shadow:0 0 0 1px #132f39,inset 0 0 0 1px #132f39;container-type:inline-size;display:grid;place-items:center;overflow:hidden}
-#scoring b > span{display:none;white-space:nowrap;line-height:1;font-size:min(1.05rem,var(--row)*.62);font-weight:700;-webkit-text-fill-color:var(--ink,#fff)}
-@container (min-width:.9rem){#scoring b > span{display:block}}
-.whose{display:none}
-@container (min-width:6rem){.whose{display:inline}}
 .cut{border-bottom:2px dashed #9fb4b6;padding-bottom:.35rem;font-size:.85rem;font-weight:600;color:#132f39}
 .below{margin-top:-.2rem;font-size:.85rem;font-weight:600;color:#50616b}
 .pie{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.7rem}
-.pie svg{flex:0 1 10rem;min-width:5.5rem;height:auto}
+/* A width, not a flex size: from a flex size Safari makes the pie as small as min-width. */
+.pie svg{width:10rem;min-width:5.5rem;height:auto}
 /* Without the text report there is room for a bigger pie. --rest grows by the same amount. */
-.no-text #board:not(.many) .pie svg{flex-basis:13.75rem}
+.no-text #board:not(.many) .pie svg{width:13.75rem}
 .no-text #board:not(.many) #scoring{--rest:33rem}
 /* The rule of each round is in the text report. The graph shows it only without that report. */
 .rule{margin:.2rem 0 .5rem;font-size:1.25rem;line-height:1.35}

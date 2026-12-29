@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=4';
 import {tiebreakNote} from './glance.mjs?v=16';
 import {why} from './levels.mjs?v=34';
-import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=5';
+import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=6';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs?v=11';
 
 const el = id => document.getElementById(id);
