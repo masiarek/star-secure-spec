@@ -5,10 +5,10 @@ import {choiceColor, paintReport} from './charts.mjs?v=11';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=34';
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
-import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=6';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=16';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=32';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=5';
+import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=17';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=33';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=6';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -187,13 +187,31 @@ function drawGlance(report, row) {
   el('scoring').style.setProperty('--n',names.length);
   el('scoring').replaceChildren(rule('The two choices with the most stars advance.'),...lines);
   if (!runoff) return el('runoff').replaceChildren();
-  const {expressed,votes,equal} = runoff, parts = votes.map(line => ({...line,label:line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
-  const tied = votes[0].n === votes[1].n;
+  // The pie counts every ballot, with Equal Support as its own slice, so no ballot seems to be left out.
+  // The switch keeps only the ballots with a preference. Their percentages are the ones in the text report.
+  const {expressed,votes,equal} = runoff, whole = equal && !(expressed && document.body.classList.contains('equal-out'));
+  const parts = votes.map(line => ({...line,part:whole ? line.all.part : line.part,label:whole ? line.all.share : line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
+  const even = equal && {name:'Equal Support',text:equal.n+' of '+plural(report.counted,'voter'),part:equal.part,label:equal.share,color:whole && 'equal',chosen:vote === 'Equal Support'};
+  const every = report.counted < 3 ? ['the one ballot','both ballots'][report.counted-1] : 'all '+report.counted+' ballots';
+  const tied = votes[0].n === votes[1].n, used = !!equalSwitch() && document.activeElement === equalSwitch();
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
     rule('Each ballot gives one vote to the finalist it scored higher. '+(tied ? 'The votes tie, so a tiebreak decides.' : 'The finalist with more votes wins.')),
-    expressed ? h('div',{class:'pie'},pie(parts,{smallest:.2,reach:58}),pieKey(parts)) : h('p',{class:'tip'},'Every ballot shows Equal Support, so neither finalist gets a vote.'),
-    equal ? h('p',{class:'equal-line'+(vote === 'Equal Support' ? ' chosen' : '')},h('strong',{},'Equal Support'),h('span',{},equal.n+' of '+plural(report.counted,'voter')+' · '+equal.share)) : null].filter(Boolean));
+    !expressed && h('p',{class:'tip'},'Every ballot shows Equal Support, so neither finalist gets a vote.'),
+    // Both finalists start at the top, and Equal Support lies between them at the bottom.
+    h('div',{class:'pie'},pie(whole ? [parts[0],even,parts[1]] : parts,{smallest:.16,reach:58}),pieKey([...parts,even].filter(Boolean))),
+    even && h('p',{class:'counts'},h('span',{},'The pie counts '+(whole ? every : 'the '+plural(expressed,'ballot')+' with a preference')+'.'),
+      expressed > 0 && h('button',{class:'small',title:(whole ? 'Take Equal Support out of the pie' : 'Put Equal Support back in the pie')+' (E key)',onclick:flipEqual},
+        whole ? 'Only the '+expressed+' with a preference' : every[0].toUpperCase()+every.slice(1)))].filter(Boolean));
+  if (used) equalSwitch()?.focus();
 }
+const equalSwitch = () => el('runoff').querySelector('.counts button');
+// E takes Equal Support out of the pie, or puts it back. The choice stays for every scenario, and in the address.
+const flipEqual = () => {
+  if (document.body.classList.contains('no-graph')) return tell('The graph is hidden. G brings it back.');
+  if (!equalSwitch()) return tell('There is no Equal Support to take out of the pie.');
+  document.body.classList.toggle('equal-out');
+  render();
+};
 // B shows the ballot of the row in use, or hides the open one.
 const flipBallot = () => { picked = picked === null ? grid.row() : null; render(); };
 const nameAt = row => state.voters[row] ?? nextVoter(state.voters);
@@ -344,7 +362,7 @@ el('copy').onclick = async () => {
 };
 const usualVoters = new Set(Array.from({length:2*maxBallots},(_,i) => voterName(i)));
 async function copyLink() {
-  const link = address(), {ballots,voters} = castBallots(state), own = link.includes('rows='), laid = /[?&](hide|ballot)=/.test(link);
+  const link = address(), {ballots,voters} = castBallots(state), own = link.includes('rows='), laid = /[?&](hide|equal|ballot)=/.test(link);
   try {
     await navigator.clipboard.writeText(link);
     for (const button of document.querySelectorAll('.copy-link')) button.textContent = 'Copied ✓';
@@ -374,7 +392,7 @@ addEventListener('keydown',event => {
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
+  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
   if (press && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
     if (!event.repeat) press();
@@ -410,6 +428,7 @@ if (instead) {
   location.replace(sent?.ballots ? 'play-classic.html?ballots=mine' : instead);
 } else try {
   for (const part of layout.hide) flips[part]();
+  document.body.classList.toggle('equal-out',layout.noEqual);
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());

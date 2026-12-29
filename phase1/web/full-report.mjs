@@ -2,7 +2,7 @@
 import {comparisons, irvPick, reversal} from './tabulation.mjs?v=26';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=7';
 import {voterName, why} from './levels.mjs?v=34';
-import {headline, tiebreakNote} from './glance.mjs?v=16';
+import {headline, tiebreakNote} from './glance.mjs?v=17';
 import {readBallots} from './bv-style.mjs?v=11';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 

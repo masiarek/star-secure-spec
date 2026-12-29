@@ -1,7 +1,7 @@
 // A right click on a score box opens a list of everything the box can hold, best at the top. A click picks.
 // So do a digit, and the arrows with Enter. Esc or a click anywhere else closes the list.
 // The Library’s Labs have the same list (voting_lab/pick-list.mjs). Keep the two in step.
-import {star} from './bv-parts.mjs?v=5';
+import {star} from './bv-parts.mjs?v=6';
 
 const node = (tag,props = {},...children) => {
   const made = Object.assign(document.createElement(tag),props);

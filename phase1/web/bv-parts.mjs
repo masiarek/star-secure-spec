@@ -41,15 +41,17 @@ export function pie(parts, {smallest = 0, reach = 68} = {}) {
   }
   for (const {part,from,label,color} of shown) {
     if (part < smallest) continue;
-    const [x,y] = part === 1 ? [110,110] : at(from+part/2,reach).split(' ');
-    draw('text',{x,y,class:color},label);
+    // A narrow slice has more room near its edge, for smaller numbers.
+    const narrow = part < .2, [x,y] = part === 1 ? [110,110] : at(from+part/2,narrow ? 68 : reach).split(' ');
+    draw('text',{x,y,class:color+(narrow ? ' narrow' : '')},label);
   }
   return svg;
 }
 
-// BetterVoting's chart has only percentages. The key gives the votes too.
-export const pieKey = parts => h('ul',{},...parts.map(({name,n,label,color,chosen},i) => h('li',{class:chosen && 'chosen'},h('i',{class:color}),
-  h('strong',{class:color},(i ? '' : '⭐ ')+name),h('span',{},n+(n === 1 ? ' vote' : ' votes')+' · '+label))));
+// BetterVoting's chart has only percentages. The key gives the votes too. text says something else than votes,
+// and a line without a color has no slice.
+export const pieKey = parts => h('ul',{},...parts.map(({name,n,label,color,chosen,text},i) => h('li',{class:chosen && 'chosen'},h('i',{class:color || 'none'}),
+  h('strong',{class:color},(i || text ? '' : '⭐ ')+name),h('span',{},(text ?? n+(n === 1 ? ' vote' : ' votes'))+' · '+label))));
 
 // A star like the ones at the top of a BetterVoting ballot.
 export function star() {

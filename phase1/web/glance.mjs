@@ -81,6 +81,6 @@ export function glance(report) {
   if (!stats) return {scoring,runoff:null};
   const {expressed,equal,rows} = stats;
   return {scoring,runoff:{expressed,
-    votes:rows.slice(0,2).map(([name,n]) => ({name,n,share:expressed ? share(n,expressed) : null,part:expressed ? n/expressed : 0})).sort((a,b) => (b.name === winner)-(a.name === winner) || b.n-a.n),
-    equal:equal ? {n:equal,share:share(equal,counted)} : null}};
+    votes:rows.slice(0,2).map(([name,n]) => ({name,n,share:expressed ? share(n,expressed) : null,part:expressed ? n/expressed : 0,all:{share:share(n,counted),part:n/counted}})).sort((a,b) => (b.name === winner)-(a.name === winner) || b.n-a.n),
+    equal:equal ? {n:equal,share:share(equal,counted),part:equal/counted} : null}};
 }

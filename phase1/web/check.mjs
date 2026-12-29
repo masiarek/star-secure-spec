@@ -1147,6 +1147,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(votes[0].name,report.winner,key);
     assert.ok(votes[0].n >= votes[1].n && votes[0].n+votes[1].n === expressed && expressed+(equal?.n ?? 0) === rows.length,key);
     assert.equal(votes[0].part+votes[1].part,1,key);
+    // With Equal Support as a slice, the pie holds every ballot.
+    assert.ok(Math.abs(votes[0].all.part+votes[1].all.part+(equal?.part ?? 0)-1) < 1e-9,key);
+    for (const {n,all} of votes) assert.equal(all.part,n/rows.length,key);
     // The text has the pie's percentages, and Equal Support is a plain count.
     for (const {name,n,share} of votes) {
       assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share) && line.split('%').length === 2),key+' '+name);
@@ -1343,12 +1346,12 @@ assert.deepEqual(overlap.winners,[0,1]);
   }
   // The scores from the question that asked for this link. Pear wins by the draw order in it.
   // The layout comes back: what was hidden, and the open ballot by its place.
-  for (const hide of [[],['text'],['graph'],['text','graph']]) for (const ballot of [-1,0,6]) {
-    const search = '?scenario=one'+layoutLink({contains:name => hide.includes(name.slice(3))},ballot);
-    assert.deepEqual(linkedLayout(search),{hide,ballot},search);
-    if (!hide.length && ballot < 0) assert.equal(search,'?scenario=one');
+  for (const hide of [[],['text'],['graph'],['text','graph']]) for (const ballot of [-1,0,6]) for (const noEqual of [false,true]) {
+    const search = '?scenario=one'+layoutLink({contains:name => name === 'equal-out' ? noEqual : hide.includes(name.slice(3))},ballot);
+    assert.deepEqual(linkedLayout(search),{hide,noEqual,ballot},search);
+    if (!hide.length && ballot < 0 && !noEqual) assert.equal(search,'?scenario=one');
   }
-  assert.deepEqual(linkedLayout('?scenario=one&hide=all,text&ballot=x'),{hide:['text'],ballot:-1});
+  assert.deepEqual(linkedLayout('?scenario=one&hide=all,text&ballot=x'),{hide:['text'],noEqual:false,ballot:-1});
   const {fruit} = examples, pear = [[5,4,3],[3,5,4],[4,3,5]], link = ballotsHash(fruit,pear,usual(pear),voterName);
   assert.equal(link,'#rows=543.354.435&choice=Apple&choice=Mango&choice=Pear&draw=2.0.1');
   const {ballots} = linkedBallots(link,fruit,100);

@@ -1,7 +1,7 @@
 // The Lab's own address. The ballots follow the # in it, so a saved link, a bookmark or a reload brings
 // them back, and they stay in the browser. It reads like a Full report link, with the choices and the draw order.
-import {fullReport} from './glance.mjs?v=16';
-import {readReport} from './full-report.mjs?v=12';
+import {fullReport} from './glance.mjs?v=17';
+import {readReport} from './full-report.mjs?v=13';
 
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 // Empty while the ballots are the scenario's own, or when there are none.
@@ -20,14 +20,15 @@ export function linkedBallots(hash, scenario, most) {
   return {names,lotOrder,ballots:given.cells,voters:given.voters};
 }
 
-// The address keeps the layout too: what somebody hid with T or G, and which ballot is open. The ballot goes by its
+// The address keeps the layout too: what somebody hid with T or G, a pie without
+// Equal Support, and which ballot is open. The ballot goes by its
 // place among the counted ones, so no name gets into this part of the address.
 const parts = ['text','graph'];
 export function layoutLink(hidden, ballot) {
   const hide = parts.filter(part => hidden.contains('no-'+part));
-  return (hide.length ? '&hide='+hide.join() : '')+(ballot >= 0 ? '&ballot='+(ballot+1) : '');
+  return (hide.length ? '&hide='+hide.join() : '')+(hidden.contains('equal-out') ? '&equal=out' : '')+(ballot >= 0 ? '&ballot='+(ballot+1) : '');
 }
 export function linkedLayout(search) {
   const asks = new URLSearchParams(search), hide = (asks.get('hide') ?? '').split(','), n = Number(asks.get('ballot'));
-  return {hide:parts.filter(part => hide.includes(part)),ballot:Number.isInteger(n) && n > 0 ? n-1 : -1};
+  return {hide:parts.filter(part => hide.includes(part)),noEqual:asks.get('equal') === 'out',ballot:Number.isInteger(n) && n > 0 ? n-1 : -1};
 }

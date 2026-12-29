@@ -1,6 +1,6 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=3';
-import {pickList} from './pick-list.mjs?v=1';
+import {pickList} from './pick-list.mjs?v=2';
 import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=34';
 
 export const maxBallots = 100;
@@ -260,7 +260,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1 || /[abncdrfghlmt?]/i.test(key)) return; // The page's own shortcuts.
+    else if (key.length !== 1 || /[abncderfghlmt?]/i.test(key)) return; // The page's own shortcuts.
     event.preventDefault();
   });
   return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end, row:() => at.row};
