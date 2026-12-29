@@ -206,6 +206,12 @@ export function castBallots({ballots,voters}) {
   const at = ballots.map((_,i) => i).filter(i => ballots[i].some(score => score !== null));
   return {at, ballots:at.map(i => ballots[i].map(score => score ?? 0)), voters:at.map(i => voters[i])};
 }
+// Name the next action while the presenter can still pause on the current answer.
+export function groupAction(step, size) {
+  if (step === 'ballots') return size ? 'Count '+size+(size === 1 ? ' ballot' : ' ballots') : 'Count ballots';
+  return {totals:'Show finalists',finalists:'Show runoff',runoff:'Explain result',why:'Return to levels'}[step];
+}
+
 export function nextVoter(voters) {
   let i = voters.length;
   while (voters.includes(voterName(i))) i++;

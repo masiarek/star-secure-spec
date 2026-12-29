@@ -16,7 +16,7 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -972,6 +972,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   const three = partData({level:6,part:0}).names, _ = null;
   const room = {ballots:[[5,_,1],[_,_,_],[0,_,_]],voters:['Abby','Ben','Cara']};
   assert.deepEqual(castBallots(room),{at:[0,2],ballots:[[5,0,1],[0,0,0]],voters:['Abby','Cara']});
+  assert.deepEqual(turn.map(where => groupAction(partData(where).steps[where.step],castBallots(room).ballots.length)),
+    ['Count 2 ballots','Show finalists','Show runoff','Explain result','Return to levels']);
+  assert.equal(groupAction('ballots',0),'Count ballots');
+  assert.equal(groupAction('ballots',1),'Count 1 ballot');
+  assert.equal(groupAction('ballots',21),'Count 21 ballots');
   assert.deepEqual([nextVoter([]),nextVoter(['Abby','Cara']),nextVoter(['Abby','Dan','Cara'])],['Abby','Dan','Ella']);
   const pasted = (text,at) => { const {start,rows,error} = readPaste(text,three,at); return error ?? [start,...rows.map(({voter,scores}) => (voter ? voter+' ' : '')+scores.map(n => n ?? '-').join(''))]; };
   for (const [text,at,wanted] of [
