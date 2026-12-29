@@ -961,8 +961,8 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(why(six.report),'Chocolate has 2 more stars, but 3 voters scored Strawberry higher and only 2 scored Chocolate higher.');
   // The bars keep their scale while the ballots come in. One ballot has nothing to add up.
   const one = scoringBars(practiceCount(count(six.names,six.rows.slice(0,1),{rule:'STAR',lot_order:lesson.lotOrder}),six.rows.slice(0,1)),six.rows.slice(0,1),6);
-  assert.deepEqual(one.map(({name,total,sum,parts}) => [name,total,sum,parts.map(({size}) => Math.round(size*30))]),
-    [['Chocolate',5,'\u00a0',[5]],['Vanilla',3,'\u00a0',[3]],['Strawberry',1,'\u00a0',[1]],['Mint',0,'\u00a0',[]]]);
+  assert.deepEqual(one.map(({name,total,given,parts}) => [name,total,given,parts.map(({size}) => Math.round(size*30))]),
+    [['Chocolate',5,[],[5]],['Vanilla',3,[],[3]],['Strawberry',1,[],[1]],['Mint',0,[],[]]]);
 
   // Level 6 comes before a level that opens another page, so its last step leads to the list.
   const turn = walk.filter(({level}) => level === 6);
@@ -1018,15 +1018,18 @@ assert.deepEqual(overlap.winners,[0,1]);
 
   // Level 3 and the first half of level 4 count the same five friends.
   const five = table({level:4,part:0});
-  assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,sum}) => [name,total,out,sum]), [
-    ['Chocolate',17,false,'5 + 5 + 1 + 4 + 2 = 17'],['Vanilla',15,false,'2 + 2 + 5 + 1 + 5 = 15'],['Mint',8,true,'0 + 1 + 2 + 5 + 0 = 8']]);
+  assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,given}) => [name,total,out,given.join(' + ')]), [
+    ['Chocolate',17,false,'5 + 5 + 1 + 4 + 2'],['Vanilla',15,false,'2 + 2 + 5 + 1 + 5'],['Mint',8,true,'0 + 1 + 2 + 5 + 0']]);
   assert.deepEqual(runoffRows(five.report,five.rows,five.voters).map(({name,votes,ofPreference,who}) => [name,votes,ofPreference,who.join(' ')]),
     [['Chocolate',3,'60.0%','Abby Ben Dan'],['Vanilla',2,'40.0%','Cara Ella']]);
   assert.equal(why(five.report),'Chocolate has the most stars and the most runoff votes.');
   const ice = table({level:4,part:1});
   assert.equal(why(ice.report),'Chocolate has 3 more stars, but 3 voters scored Vanilla higher and only 2 scored Chocolate higher.');
   // A marked piece belongs to the voter whose ballot is open. A score of 0 has no piece.
-  assert.deepEqual(scoringBars(five.report,five.rows)[2].parts.map(({voter,text}) => [voter,text]),[[1,'1'],[2,'2'],[3,'5']]);
+  // A bar is solid until somebody opens a ballot. Then that voter's stars stand apart, in the voter's place in the sum.
+  const pieces = who => scoringBars(five.report,five.rows,5,who).map(({parts}) => parts.map(({size,mine}) => (mine ? '*' : '')+Math.round(size*25)).join(' '));
+  assert.deepEqual([null,0,2,4].map(pieces),[['17','15','8'],['*5 12','*2 13','8'],['10 *1 6','4 *5 6','1 *2 5'],['15 *2','10 *5','8']]);
+  assert.deepEqual(pieces(-1),pieces(null)); // a row without scores isn't counted
   assert.deepEqual([five.voters[0],'You','You 2'].map(ballotTitle),['Abby’s ballot','Your ballot','Your ballot']);
   assert.equal(runoffWords(five.report,five.rows[3]),'In the runoff, this ballot is one vote for Chocolate.');
   assert.match(runoffWords(five.report,[4,4,0]),/shows Equal Support\.$/);

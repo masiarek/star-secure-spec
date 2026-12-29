@@ -80,11 +80,13 @@ td button{border:0;background:none;padding:.1rem .2rem;color:#132f39;text-decora
 .votes td:last-child{font-weight:700}
 .bar{margin:.75rem 0}
 .bar .label{display:flex;justify-content:space-between;gap:1rem;font-weight:700;font-size:1.15rem}
-.bar .track{position:relative;display:flex;gap:2px;height:2.2rem;background:#e8edec;border-radius:.3rem;overflow:hidden}
+.bar .track{position:relative;display:flex;height:2.2rem;background:#e8edec;border-radius:.3rem;overflow:hidden}
 .bar .track b{flex:none;display:grid;place-items:center;overflow:hidden;background:var(--fill,currentColor);animation:grow .5s ease-out}
 .bar .track b span{color:var(--ink,#fff);font-size:1rem}
 .bar .half{position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #132f39}
 .bar .note{color:#50616b;font-size:.95rem;font-variant-numeric:tabular-nums}
+.bar .sum{margin-top:.3rem;color:#132f39;font-size:1.1rem;line-height:1.25;word-spacing:.12em}
+.bar .sum mark{display:inline-block;line-height:1.05;background:#ffca47;color:inherit;font-weight:700;border-radius:.05rem;box-shadow:0 0 0 .13rem #ffca47}
 .bar .counts{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;font-size:.84rem;white-space:nowrap}
 .cut{border:0;border-top:3px dashed #9fb4b6;margin:1rem 0 .4rem}
 .result{font-size:1.5rem;font-weight:750;color:#132f39}
@@ -120,8 +122,8 @@ dialog p{margin:.6rem 0}
 #help-keys td{text-align:left}
 /* The Lab's colors: brown, blue, green, raspberry, violet and orange, then four more. Any two of the first six can be told apart with every
    kind of color blindness. Each reads at 4.5:1 or better on white and on the text report. Green, violet and orange are lighter in bars and
-   pies (--fill), with dark numbers (--ink) and a paler outline (--mark). charts.mjs gives each choice its color. */
-.choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39;--mark:#fff3b0}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39;--mark:#fff3b0}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39;--mark:#fff3b0}
+   pies (--fill), with dark numbers (--ink). charts.mjs gives each choice its color. */
+.choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
 .flavor-equal{color:#596975}
 /* One row, one ballot. The open voter is marked in the table and in the bars. */
@@ -129,7 +131,7 @@ tbody tr{cursor:pointer}
 tbody tr:hover{background:#eef6f4}
 tbody tr.here{background:#fff1c9}
 tbody tr.here td:first-child{box-shadow:inset .3rem 0 #dc8615}
-.bar .mine{box-shadow:inset 0 0 0 1px #132f39,inset 0 0 0 .22rem var(--mark,#ffca47),inset 0 0 0 calc(.22rem + 1px) #132f39}
+.bar .mine{box-shadow:inset 0 0 0 .15rem #ffca47}
 .open .scroll{max-height:calc(100vh - 34.6rem);min-height:7rem}
 .picked .ballot{position:relative;border-color:#dc8615;padding:.5rem 0}
 /* The name sits in the corner, as the question does on a printed ballot. */
@@ -220,7 +222,6 @@ main:has(.turn){padding-bottom:.1rem}
 .guided .open .scroll{max-height:calc(100vh - 33.7rem)}
 .guided .bar{margin:.45rem 0}
 .guided .track{height:1.8rem}
-.guided .mine{box-shadow:inset 0 0 0 .15rem #ffca47}
 .guided .cut{margin:.7rem 0 .3rem}
 .guided .cut~.result{font-size:1.2rem}
 .guided .waiting{color:#7c8d92;cursor:default}

@@ -278,22 +278,24 @@ export function pasteRows({ballots,voters}, {start,rows}, first, names) {
 export const copyTable = (names,{ballots,voters}) =>
   [['Voter',...names],...ballots.map((row,i) => [voters[i],...row.map(score => score ?? '')])].map(row => row.join('\t')).join('\n');
 
-// Up to eight ballots, a bar has one piece per ballot. Above that, one piece per score,
-// so a bar never has more than five pieces and stays readable with 100 ballots.
+// Up to eight ballots, the sum of the scores stands under the bar. Above that, how many 5s, 4s and so on,
+// so the line stays readable with 100 ballots.
 export const smallCount = 8;
 // While ballots are still coming in, room is how many there will be, so the bars grow instead of changing scale.
-export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots, room = ballots.length) {
+// A bar is solid. With mine, the place of one voter, that voter's part stands apart and has its number.
+export function scoringBars({scores,finalists,setup:{candidates:names}}, ballots, room = ballots.length, mine = null) {
   const most = 5*room;
   const order = scoreOrder(scores).sort((a,b) => finalists.includes(names[b])-finalists.includes(names[a]));
   return order.map(i => {
     const given = ballots.map(row => row[i]);
     const counts = [5,4,3,2,1,0].map(n => [n,given.filter(score => score === n).length]);
-    const small = room <= smallCount;
+    const small = room <= smallCount, own = small && given[mine] || 0;
+    const before = own ? given.slice(0,mine).reduce((sum,n) => sum+n,0) : scores[i];
     return {
       name:names[i], out:!finalists.includes(names[i]), total:scores[i], caption:stars(scores[i]),
-      parts:small ? given.map((n,voter) => ({text:String(n),size:n/most,voter})).filter(({size}) => size)
-        : counts.filter(([n,count]) => n && count).map(([n,count]) => ({text:n+'★',size:n*count/most})),
-      sum:small ? given.length > 1 ? given.join(' + ')+' = '+scores[i] : '\u00a0' : null,
+      parts:[{size:before/most},{size:own/most,text:String(own),mine:true},{size:(scores[i]-before-own)/most}].filter(({size}) => size),
+      // One ballot has nothing to add up.
+      given:small ? given.length > 1 ? given : [] : null,
       counts:small ? null : counts.map(([n,count]) => n+'★ × '+count)
     };
   });

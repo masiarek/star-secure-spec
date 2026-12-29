@@ -5,7 +5,7 @@ import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor} from './charts.mjs?v=14';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=41';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=42';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -497,18 +497,20 @@ const mine = () => !picked ? null : onGrid() ? castBallots(table()).at.indexOf(p
 
 const bar = ({name,caption,parts,note,color,half}) => h('div',{class:'bar '+color},
   h('div',{class:'label'},h('span',{},name),h('span',{},caption)),
-  h('div',{class:'track','aria-hidden':'true'},parts.map(({text,size,voter}) => h('b',{class:voter === mine() ? 'mine' : null,style:'width:'+(size*100).toFixed(3)+'%'},size > (text.length === 1 ? .02 : .07) ? h('span',{},text) : null)),half ? h('i',{class:'half'}) : null),
+  h('div',{class:'track','aria-hidden':'true'},parts.map(({text,size,mine}) => h('b',{class:mine ? 'mine' : null,style:'width:'+(size*100).toFixed(3)+'%'},text && size > .02 ? h('span',{},text) : null)),half ? h('i',{class:'half'}) : null),
   note);
 
 function drawScoring(data, report, ballots, finalists, room = ballots.length) {
-  const bars = scoringBars(report,ballots,room), {names} = data;
+  const who = mine(), bars = scoringBars(report,ballots,room,who), {names} = data;
+  // The open ballot's score is marked in the sum, also a 0, which has no part in the bar.
+  const sum = ({given,total}) => given.length ? [given.map((n,i) => [i ? ' + ' : '',i === who ? h('mark',{},String(n)) : String(n)]),' = '+total].flat(2) : '\u00a0';
   const rows = finalists ? bars : [...bars].sort((a,b) => names.indexOf(a.name)-names.indexOf(b.name));
   return h('div',{class:'card'},h('h2',{},h('i',{},'1'),'Scoring round'),
     h('p',{class:'tip'},'Each '+(data.unit ?? 'flavor')+' can earn up to '+5*room+' stars from '+room+(room === 1 ? ' ballot.' : ' ballots.')),
     rows.flatMap((item,i) => [
       finalists && item.out && !rows[i-1]?.out ? h('hr',{class:'cut'}) : null,
       bar({...item,color:choiceColor(names,item.name),
-        note:item.sum ? h('div',{class:'note'},item.sum) : h('div',{class:'note counts'},item.counts.map(text => h('span',{},text)))})]),
+        note:item.given ? h('div',{class:'note sum'},sum(item)) : h('div',{class:'note counts'},item.counts.map(text => h('span',{},text)))})]),
     finalists ? h('p',{class:'result'},report.finalists.join(' and ')+' advance.') : null,
     // The three checks have their own card.
     finalists && !data.steps.includes('pairs') ? (report.tiebreaks?.scoring ?? []).map(line => h('p',{class:'note'},line)) : null);
@@ -537,7 +539,7 @@ function drawRunoff(data, report, ballots, voters) {
       ? h('div',{class:'bar flavor-equal'},h('div',{class:'label'},h('span',{},'Equal Support'),h('span',{},row.votes+(row.votes === 1 ? ' ballot' : ' ballots'))),
         row.who ? h('div',{class:'note'},row.who.join(', ')) : null)
       : bar({name:(row.name === report.winner ? '★ ' : '')+row.name,caption:row.votes+(row.votes === 1 ? ' vote' : ' votes')+(some ? ' · '+row.ofPreference.replace('.0%','%') : ''),
-        parts:row.votes ? [{text:'',size:row.size}] : [],half:some > 0,color:choiceColor(data.names,row.name),
+        parts:row.votes ? [{size:row.size}] : [],half:some > 0,color:choiceColor(data.names,row.name),
         note:h('div',{class:'note'},row.who ? row.who.join(', ') || 'No votes' : row.ofAll+' of all ballots')})),
     h('p',{class:'tip'},some ? 'Dashed line · half of the '+some+(some === 1 ? ' ballot' : ' ballots')+' with a preference' : 'No ballot prefers one finalist.'),
     equal ? h('p',{class:'tip'},cast+(cast === 1 ? ' ballot' : ' ballots')+' − '+equal+' with Equal Support = '+some+' with a preference') : null,

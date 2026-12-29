@@ -1,7 +1,7 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=6';
 import {pickList} from './pick-list.mjs?v=2';
-import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=41';
+import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=42';
 
 export const maxBallots = 100;
 const options = [...[5,4,3,2,1,0].map(n => ({value:n,text:String(n),stars:n,note:{0:'Worst',5:'Best'}[n],label:n+(n === 1 ? ' star' : ' stars')})),{value:null,text:'Blank',note:'counts as 0'}];

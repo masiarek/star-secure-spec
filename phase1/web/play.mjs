@@ -2,15 +2,15 @@ import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=34';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor, paintReport} from './charts.mjs?v=14';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=41';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=42';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
 import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=18';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=41';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=13';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=42';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=14';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=6';
 
 const el = id => document.getElementById(id);

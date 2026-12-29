@@ -41,7 +41,7 @@ The Library hosts the other five labs as teaching examples. The [Phase 1 counter
 
 **Learn more** on each level opens its part of the [guide to the levels](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/hands_on/star_levels.html) in the Library. It explains why we chose the example, what to ask a group, what to try on your own and which video to watch. A opens it too.
 
-Press Space or use a presentation clicker for the next step. Press ? for all the keys. With more than eight ballots, each bar has one piece per score, so it stays readable with 100.
+Press Space or use a presentation clicker for the next step. Press ? for all the keys. The star bars are solid, with the sum under each one. Open a ballot, and that voter’s part lights up in the bar and in the sum. With more than eight ballots, the line under a bar counts the 5s, the 4s and so on, so it stays readable with 100.
 
 ### What the Lab’s screen is for
 
