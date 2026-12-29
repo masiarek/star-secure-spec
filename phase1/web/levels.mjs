@@ -25,8 +25,8 @@ export const styles = [
     why:'Without a 5 and a 0, your ballot says less about who should be a finalist.'},
   {name:'Protest Vote', page:'protest_vote', scores:[null,1,null], says:'I dislike them all. Vanilla is the least bad.',
     why:'Vanilla is your best choice here, but 1 star hardly helps it become a finalist.'},
-  {name:'Null Ballot', page:'null_ballot', scores:[3,3,3], says:'No preference at all.',
-    why:'The same score for every flavor can’t help one beat another.'},
+  {name:'Same Score for All', page:'same_score_for_all', scores:[3,3,3], says:'I like all three the same.',
+    why:'Every flavor gains 3 stars, so your ballot can’t help one beat another.'},
   {name:'Nuanced, 8 flavors', page:'nuanced', scores:[2,5,4,0,3,1,4,3], good:true, says:'A score for every flavor, from 0 to 5.',
     names:['Banana','Chocolate','Coffee','Lemon','Mango','Mint','Strawberry','Vanilla'], poll:'https://bettervoting.com/pvqmk9',
     why:'You can show how much you like each one.'}
@@ -185,7 +185,7 @@ export function ballotWords(names, scores) {
   return [
     // Only the order. A 0 doesn't tell us whether the voter dislikes a flavor.
     'Your order: '+list(first)+' first'+rest.map(group => ', then '+list(group)).join('')+'.',
-    ...groups.filter(group => group.length > 1).map(group => list(group)+' have the same score. That shows Equal Support.')
+    ...groups.filter(group => group.length > 1).map(group => list(group)+' have the same score. If '+(group.length === 2 ? 'both' : 'two of them')+' are finalists, that’s Equal Support.')
   ];
 }
 

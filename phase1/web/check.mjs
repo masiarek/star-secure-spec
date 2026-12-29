@@ -86,11 +86,11 @@ for (const [key, {next,add}] of Object.entries(examples)) {
   for (const {name,scores} of styles) assert.equal(ballotStyle(scores).name,name.split(', ')[0],scores.join());
   const {names,rows,reading} = examples.styles;
   assert.ok(reading);
-  assert.deepEqual(rows.map(row => ballotStyle(row).name),['Nuanced','Decent Backup','Not Much of a Backup','Anyone But…','Traditional','Ranked','Compressed Middle','Null Ballot']);
+  assert.deepEqual(rows.map(row => ballotStyle(row).name),['Nuanced','Decent Backup','Not Much of a Backup','Anyone But…','Traditional','Ranked','Compressed Middle','Same Score for All']);
   // A blank counts as 0, a row of blanks isn't a ballot yet, and scores that fit no style say what is different.
   const named = (...scores) => ballotStyle(scores)?.name;
   assert.deepEqual([named(null,null),named(0,0),named(5,5,0,0),named(5,null,3),named(1,0,0),named(3,0,0),named(4,3,0),named(5,3,1),named(5,3,0,2)],
-    [undefined,'Null Ballot','Approval-style','Partial Ballot','Protest Vote','Traditional','Close to Nuanced','Close to Nuanced','Nuanced']);
+    [undefined,'Same Score for All','Approval-style','Partial Ballot','Protest Vote','Traditional','Close to Nuanced','Close to Nuanced','Nuanced']);
   assert.match(ballotStyle([4,3,0]).text,/no choice gets 5 stars/);
   assert.match(ballotStyle([5,3,1]).text,/every choice gets some stars/);
   // Every possible ballot gets a style, and each choice shows up once.
@@ -1069,7 +1069,8 @@ assert.deepEqual(overlap.winners,[0,1]);
   // The first ballot in words, its four things to try and the voting styles.
   assert.deepEqual(ballotWords(names,[null,null,null]),['Click a score to start.']);
   assert.deepEqual(ballotWords(names,[5,2,0]),['Your order: Chocolate first, then Vanilla, then Mint.']);
-  assert.deepEqual(ballotWords(names,[5,null,0]),['Your order: Chocolate first, then Vanilla and Mint.','Vanilla and Mint have the same score. That shows Equal Support.']);
+  assert.deepEqual(ballotWords(names,[5,null,0]),['Your order: Chocolate first, then Vanilla and Mint.','Vanilla and Mint have the same score. If both are finalists, that’s Equal Support.']);
+  assert.match(ballotWords(['A','B','C','D'],[5,2,2,2])[1],/^B, C, and D have the same score\. If two of them are finalists, /);
   assert.match(ballotWords(names,[3,3,3])[0],/^Every flavor has the same score/);
   assert.equal(scoreWords(1),'1 star.');
   assert.equal(scoreWords(null),'Blank. Counts as 0.');

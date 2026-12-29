@@ -55,7 +55,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Submit ballot, review screen, approval, plurality, 0 or 1 | Example | [Review or receipt?](RELATED.md#review-or-receipt) |
 | Email, receipt, confirmation code, hash, CSV export, verification | Draft | [Receipt checks](ROADMAP.md#receipt-exports) · [SEC-002](FSD.md#sec-002) |
 | Edit after cast, replacement, challenge, spoiled ballot | Draft | [Attempt rules](FSD.md#fr-03) · [AT-21](TESTS.md#at-21) |
-| Blank, explicit zero, null ballot | Draft | [Q-04 · Alternatives](QUESTIONS.md#q-04) · [FT-30](TESTS.md#ft-30) |
+| Blank, explicit zero, same score for all | Draft | [Q-04 · Alternatives](QUESTIONS.md#q-04) · [FT-30](TESTS.md#ft-30) |
 | Budget approval, Yes / No / Abstain, majority | Deferred | [Did the budget pass?](ROADMAP.md#budget-vote) |
 | Abstain, abstention, no opinion, NOTA, multiple races | Deferred | [Three-contest report](ROADMAP.md#abstention) |
 | Quorum, turnout, threshold, participation | Deferred | [Ten-member example](ROADMAP.md#abstention-quorum) |
