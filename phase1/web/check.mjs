@@ -1057,7 +1057,7 @@ assert.deepEqual(overlap.winners,[0,1]);
 
 // play.html · The blank grid takes two to ten choices, from the menu or from a link.
 {
-  assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,3,3]);
+  assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,5,5]);
   assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
   assert.deepEqual(flavorNames(6),examples.six.names);
   const everyColor = readFileSync(new URL('./play.css',import.meta.url),'utf8');
@@ -1096,12 +1096,12 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(resize({names:own,ballots:[],voters:[]},5).names,[...own,'Strawberry','Coffee']);
   assert.deepEqual(resize({names:['Tea','Coffee','Strawberry'],ballots:[],voters:[]},5).names,['Tea','Coffee','Strawberry','Chocolate','Vanilla']);
   // A link keeps them.
-  assert.deepEqual([gridLink(flavorNames(3)),gridLink(flavorNames(8))],[{search:'',hash:''},{search:'&choices=8',hash:''}]);
+  assert.deepEqual([3,5,8].map(n => gridLink(flavorNames(n))),[{search:'&choices=3',hash:''},{search:'',hash:''},{search:'&choices=8',hash:''}]);
   assert.deepEqual(readNames(gridLink(own).hash),own);
   // The number in the link wins over the number of names in it.
   const opened = (search,names = own) => startingNames(search,gridLink(names).hash);
   assert.deepEqual([opened(''),opened('?choices=3'),opened('?choices=2'),opened('?choices=5')],[own,own,own.slice(0,2),[...own,'Strawberry','Coffee']]);
-  assert.deepEqual([startingNames('',''),startingNames('?choices=8','')],[flavorNames(3),flavorNames(8)]);
+  assert.deepEqual([startingNames('',''),startingNames('?choices=8','')],[flavorNames(5),flavorNames(8)]);
   for (const bad of ['','#compare','#choice=Tea','#choice=Tea&choice=tea','#choice=Tea&choice=','#'+Array.from({length:11},(_,i) => 'choice=C'+i).join('&')]) assert.equal(readNames(bad),null,bad);
   // A table from a spreadsheet can bring its own names.
   const read = text => { const found = pastedHeading(text); return found && (found.error ?? [found.names,found.table && readPaste(found.table,found.names).rows]); };

@@ -7,9 +7,9 @@ import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=17';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=33';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=34';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=6';
-import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
+import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=4';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';

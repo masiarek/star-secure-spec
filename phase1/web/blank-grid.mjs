@@ -1,5 +1,5 @@
 // The blank grid. It has two to ten choices, and each one can get another name.
-export const fewest = 2, most = 10, usual = 3, longest = 24;
+export const fewest = 2, most = 10, usual = 5, longest = 24;
 const flavors = ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach','Cherry','Blueberry','Grape','Raspberry'];
 // Column numbers, drawn once by computer. The first three keep the order recorded for Five friends.
 const draw = [2,9,7,4,5,6,1,8,0,3];
