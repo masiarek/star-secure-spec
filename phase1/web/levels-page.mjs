@@ -5,7 +5,7 @@ import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor} from './charts.mjs?v=14';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=40';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=41';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -580,7 +580,7 @@ function drawGuided(data) {
           link ? [' · ',h('a',{href:link,...out},'BetterVoting results ↗')] : null)),
     drawScoring(data,report,counted,boxes,length),
     h('div',{class:'stack'},boxes ? drawBoxes(data,report,state,now,gone)
-      : h('div',{class:'wait'},added < length ? 'Which two will go through? Press Space for '+ballotTitle(voters[added])+'.' : 'All '+length+' ballots are in. Which two go through?'),
+      : h('div',{class:'wait'},added < length ? 'Which two will advance? Press Space for '+ballotTitle(voters[added])+'.' : 'All '+length+' ballots are in. Which two advance?'),
       name === 'why' ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null)));
 }
 

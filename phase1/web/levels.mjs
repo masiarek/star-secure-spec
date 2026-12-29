@@ -47,7 +47,7 @@ export const levels = [
   },
   {
     title:'Add up the stars', idea:'The two flavors with the most stars advance.',
-    ask:'Which two go through?',
+    ask:'Which two will advance to the runoff?',
     parts:[
       {example:'first', steps:['ballots','totals','finalists']},
       {example:'breakfast', idea:'A tie for the last spot gets up to three checks.', ask:'Who joins Waffles in the runoff?',
