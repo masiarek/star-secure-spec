@@ -4,7 +4,7 @@ const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
   'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch',
   'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm','m3y2xp',
-  'r4pryf'
+  'r4pryf','khdkhp'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -13,7 +13,7 @@ export function closedResults(id) {
 // The Lab's menu, in teaching order. The basics are enough for a first talk. blank is the empty grid.
 // Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
 export const menu = {
-  'Basics': ['one','first','surprise','chocolate','rest','guess','quiz','blank'],
+  'Basics': ['one','styles','first','surprise','chocolate','rest','guess','quiz','blank'],
   'Go further': ['second','six','party','love','lunch','dessert','empty'],
   'Ties': ['fruit','place1','place2','place3','runoff1','runoff2','runoff3','three1','three2','worst']
 };
@@ -35,7 +35,7 @@ export const examples = {
     names: ['Chocolate','Vanilla','Mint'],
     rows: friends.slice(0,1),
     arrivals: friends.slice(1),
-    next: 'first',
+    next: 'styles',
     tip: 'One ballot does two jobs',
     lesson: 'Abby’s stars go into the total for each flavor. Abby’s one runoff vote goes to the finalist with the higher score. Four friends are next. Guess the leader before you add each one.',
     then: [
@@ -48,6 +48,20 @@ export const examples = {
       ['One vote decides it',
        'Ella votes for Vanilla, so Chocolate wins 3–2. The stars are close too, 17 to 15. Now change Abby’s scores to your own. Can you change the winner?']
     ]
+  },
+  styles: {
+    title: 'Voting styles · Read a ballot',
+    betterVotingId: 'khdkhp',
+    libraryCase: 'bv2392_khdkhp_lab_voting_styles',
+    publicNote: 'BetterVoting leaves out Hugo’s ballot, so its totals are 3 stars lower. Vanilla wins in both.',
+    objective: 'Read a ballot. What does this voter like, dislike and support equally?',
+    names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee'],
+    lotOrder: ['Vanilla','Strawberry','Chocolate','Mint','Coffee'],
+    rows: [[5,4,0,4,1],[4,5,0,0,0],[0,1,5,0,0],[5,5,0,5,5],[0,0,0,5,0],[3,4,1,2,5],[2,3,3,2,3],[3,3,3,3,3]],
+    reading: true,
+    next: 'first',
+    tip: 'Eight friends, eight voting styles',
+    lesson: 'All eight ballots are allowed. Choose a voter’s name to read a ballot. What does this friend like best and least? Which flavors does this friend support equally?'
   },
   first: {
     title: 'Five friends · Full count',

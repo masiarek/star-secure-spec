@@ -1,6 +1,7 @@
 import {comparisons, explainRunoff, irvPick, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
+import {ballotGroups, ballotStyle} from './ballot-words.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import {choiceColor, reportParts} from './charts.mjs';
 import assert from 'node:assert/strict';
@@ -44,7 +45,8 @@ for (const [key, scenario] of Object.entries({
 
 // Existing records without a policy retain the original stop rule.
 const outcomes = {
-  one: ['Chocolate','Chocolate'],
+  one: ['Chocolate','Vanilla'],
+  styles: ['Vanilla','Chocolate'],
   guess: ['Chocolate','Strawberry'],
   first: ['Chocolate','Chocolate'],
   surprise: ['Vanilla','UNRESOLVED_TIE'],
@@ -78,6 +80,27 @@ for (const [key, {next,add}] of Object.entries(examples)) {
   const before = demo(key);
   const after = next ? demo(next) : demo(key,[add]);
   assert.deepEqual([before.winner ?? before.status, after.winner ?? after.status], outcomes[key], key);
+}
+// Voting styles. The explanation names every style as level 2 does, and the eight ballots show eight styles.
+{
+  for (const {name,scores} of styles) assert.equal(ballotStyle(scores).name,name.split(', ')[0],scores.join());
+  const {names,rows,reading} = examples.styles;
+  assert.ok(reading);
+  assert.deepEqual(rows.map(row => ballotStyle(row).name),['Nuanced','Decent Backup','Not Much of a Backup','Anyone But…','Traditional','Ranked','Compressed Middle','Null Ballot']);
+  // A blank counts as 0, a row of blanks isn't a ballot yet, and scores that fit no style say what is different.
+  const named = (...scores) => ballotStyle(scores)?.name;
+  assert.deepEqual([named(null,null),named(0,0),named(5,5,0,0),named(5,null,3),named(1,0,0),named(3,0,0),named(4,3,0),named(5,3,1),named(5,3,0,2)],
+    [undefined,'Null Ballot','Approval-style','Partial Ballot','Protest Vote','Traditional','Close to Nuanced','Close to Nuanced','Nuanced']);
+  assert.match(ballotStyle([4,3,0]).text,/no choice gets 5 stars/);
+  assert.match(ballotStyle([5,3,1]).text,/every choice gets some stars/);
+  // Every possible ballot gets a style, and each choice shows up once.
+  for (let n = 0; n < 6**4; n++) {
+    const scores = [0,1,2,3].map(i => Math.floor(n/6**i)%6), {best,between,least,equal} = ballotGroups(names.slice(0,4),scores);
+    assert.ok(ballotStyle(scores).name);
+    const listed = best ? [best,...between,least].flatMap(group => group.names) : equal[0].names;
+    assert.deepEqual([...listed].sort(),names.slice(0,4).sort());
+    if (best) assert.deepEqual([best.score,least.score],[Math.max(...scores),Math.min(...scores)]);
+  }
 }
 // Chocolate against the rest. Two more fans change the winner. If the other four score only their favorites, their votes split again.
 {
@@ -348,7 +371,7 @@ assert.deepEqual(added.preferences,[1,4,0]);
 assert.equal(added.winner,'Popcorn');
 const sequence = [...lab.matchAll(/href="play\.html\?scenario=(\w+)"/g)].map(match => match[1]);
 assert.deepEqual(sequence,Object.keys(examples));
-assert.deepEqual(sequence.slice(0,2),['one','first']);
+assert.deepEqual(sequence.slice(0,3),['one','styles','first']);
 // The Lab's menu follows the same order. Five examples open only from links.
 assert.deepEqual([...Object.values(menu).flat().filter(key => key !== 'blank'),'breakfast','gelato','snacks','sorbet','pets'],sequence);
 assert.deepEqual(Object.keys(menu),['Basics','Go further','Ties']);
@@ -459,7 +482,7 @@ const {one:start,first} = examples;
 assert.deepEqual(publishedBallots(start).rows,first.rows);
 assert.deepEqual(publishedBallots(first).rows,first.rows);
 for (const key of ['names','lotOrder','betterVotingId','libraryCase']) assert.deepEqual(start[key],first[key]);
-assert.equal(start.next,'first');
+assert.equal(start.next,'styles');
 const joined = structuredClone(start.rows), runoffs = [];
 for (let friend = true; friend; friend = nextArrival(start,joined.length)) {
   if (friend !== true) joined.push(friend);
@@ -899,7 +922,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
     'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
   // About this scenario does the same in the Library's page about the Lab.
-  assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','chocolate-against-the-rest','guess-the-winner','your-turn',
+  assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','voting-styles','five-friends','ice-cream','chocolate','chocolate-against-the-rest','guess-the-winner','your-turn',
     'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit',
     'second-place-1','second-place-2','second-place-3','runoff-tie-1','runoff-tie-2','runoff-tie-3','three-way-tie-1','three-way-tie-2','worst-case','breakfast','gelato','snacks','sorbet','pets']);
   assert.equal(scenarioLink('blank'),null);

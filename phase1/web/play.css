@@ -135,7 +135,20 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 /* The T and G keys. */
 .no-text #report{display:none}
 .no-text #glance,.no-graph #report{grid-column:2/-1}
-.no-graph:not(.no-text) #glance,.no-graph.no-text #glance > :not(#shows){display:none}
+.no-graph:not(.no-text) #glance,.no-graph.no-text #glance > :not(#shows,#words),body:not(.no-graph.no-text) #words{display:none}
+/* One ballot in plain words, when nothing else uses the room. It repeats what the line under the ballot says. */
+#words{grid-column:1/-1;padding-top:2.6rem;font-size:1.25rem;line-height:1.4}
+#words h2{font-size:1.75rem}
+#words dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.8rem 1.4rem;margin:1.3rem 0}
+#words dt{color:#50616b}
+#words dd{margin:0}
+#words dd p{margin:.15rem 0 0;font-size:1.1rem;color:#445660}
+#words a{color:#086859;font-size:1rem}
+.no-graph.no-text .paper .tip{display:none}
+/* Seven choices or more leave less height, and the whole width. */
+.many #words{padding-top:0;font-size:1.1rem}
+.many #words dl{gap:.35rem 1.4rem;margin:.7rem 0}
+.many #words dd p{display:inline;margin-left:.5rem}
 #shows{display:flex;gap:.5rem}
 #glance #shows{position:absolute;right:1.1rem;top:.8rem;z-index:1}
 /* The bars and the pie are a second look at the same numbers, drawn like Report à la BV. */

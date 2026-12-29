@@ -1,7 +1,7 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=4';
 import {pickList} from './pick-list.mjs?v=2';
-import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=36';
+import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=37';
 
 export const maxBallots = 100;
 const options = [...[5,4,3,2,1,0].map(n => ({value:n,text:String(n),stars:n,note:{0:'Worst',5:'Best'}[n],label:n+(n === 1 ? ' star' : ' stars')})),{value:null,text:'Blank',note:'counts as 0'}];
@@ -263,5 +263,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key.length !== 1 || /[abncderfghlmt?]/i.test(key) || event.shiftKey && /^Digit/.test(event.code)) return; // The page's own shortcuts.
     event.preventDefault();
   });
-  return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end, row:() => at.row};
+  // Another voter's row is chosen without the cursor.
+  const show = row => body.children[row]?.scrollIntoView({block:'nearest'});
+  return {draw, show, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end, row:() => at.row};
 }

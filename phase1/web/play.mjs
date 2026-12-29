@@ -1,14 +1,15 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=33';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=34';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor, paintReport} from './charts.mjs?v=12';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=36';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=37';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
+import {ballotInWords} from './ballot-words.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=18';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=36';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=8';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=37';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=9';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=4';
 
 const el = id => document.getElementById(id);
@@ -37,12 +38,19 @@ const manyChoices = 7;
 // Edits stay with their scenario while the page is open.
 const tables = new Map();
 let tally, key, example, state, close = '', picked = null, message = null;
+const hiddenParts = () => ['text','graph'].filter(part => document.body.classList.contains('no-'+part));
+const lay = hide => { for (const part of ['text','graph']) if (hiddenParts().includes(part) !== hide.includes(part)) flips[part](); };
+let before = null;
 function open(name) {
   key = Object.hasOwn(lessons,name) ? name : 'one';
   example = lessons[key];
   if (!tables.has(key)) tables.set(key,{names:example.names,...fresh(),past:[],undone:[]});
   state = tables.get(key);
-  picked = message = null;
+  message = null;
+  picked = example.reading ? 0 : null;
+  // Voting styles opens with one ballot in words. The next scenario gets the text and the graph back.
+  if (example.reading && !before) { before = hiddenParts(); lay(['text','graph']); }
+  if (!example.reading && before) { lay(before); before = null; }
   // An example that left the menu still opens from a link.
   if (!el('scenario').querySelector('[value="'+key+'"]')) group('From a link',[key]);
   el('scenario').value = key;
@@ -53,7 +61,10 @@ function open(name) {
 function address() {
   const url = new URL(location.href), {at,voters} = castBallots(state);
   const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
-  url.search = '?scenario='+key+search+layoutLink(document.body.classList,at.indexOf(picked));
+  let layout = layoutLink(document.body.classList,at.indexOf(picked));
+  // Voting styles hides both on its own, so its address says when they show.
+  if (example.reading) layout = inWords() ? layout.replace('&hide=text,graph','') : (hiddenParts().length ? '' : '&hide=none')+layout;
+  url.search = '?scenario='+key+search+layout;
   url.hash = ballotsHash(example,at.map(row => state.ballots[row]),voters,voterName) || hash;
   return url.href;
 }
@@ -166,7 +177,30 @@ function render() {
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
   el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : ballots.length ? ownBallots() : '' : paper(report,mine < 0 ? null : ballots[mine]));
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
+  drawWords(report,mine < 0 ? null : ballots[mine]);
 }
+
+// With the text and the graph hidden, the open ballot is explained in plain words in the empty space.
+const inWords = () => hiddenParts().length === 2;
+function drawWords(report, row) {
+  const {names} = example, inUse = el('words').contains(document.activeElement);
+  if (picked === null) return el('words').replaceChildren(h('p',{},state.ballots.length ? 'Choose a voter’s name to read that ballot in plain words.' : 'Score a ballot to read it in plain words.'));
+  // Voting styles is about reading the ballot. The runoff comes with the full count in the next scenario.
+  const votes = row && report.finalists && !example.reading ? [{label:'Runoff vote',pair:report.finalists}] : [];
+  const next = picked < state.ballots.length && h('button',{id:'next-voter',title:'Read the next ballot (down arrow key)',onclick:() => read(1)},'Next voter · '+nameAt(picked+1));
+  el('words').replaceChildren(...ballotInWords({h, color:choiceColor, names, votes, scores:state.ballots[picked] ?? names.map(() => null), who:nameAt(picked)}),...next ? [next] : []);
+  if (inUse) el('words').querySelector('#next-voter')?.focus();
+}
+// The next or the previous voter, up to the blank row for one more.
+function read(by) {
+  const to = picked+by;
+  if (to < 0 || to > Math.min(state.ballots.length,maxBallots-1)) return false;
+  picked = to;
+  render();
+  grid.show(to);
+  return true;
+}
+const reading = () => inWords() && picked !== null;
 
 // The bars and the pie follow BetterVoting's results page. The text report beside them has the other percentages.
 // What happens in each round, in the words of the text report. It shows only while that report is hidden.
@@ -321,7 +355,7 @@ function setChoices(n) {
   commit(now => Object.assign(now,next));
   if (lost) tell('The grid has '+n+' choices now. Undo brings the others and their scores back.');
 }
-el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
+el('reset').onclick = () => { picked = example.reading ? 0 : null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
 // T hides the text report and G hides the graph. T used to be H, and H still works.
@@ -332,7 +366,7 @@ const flip = part => () => {
   el('show-'+part).hidden = !hidden.toggle('no-'+part);
   if (hidden.contains('no-graph') && !hidden.contains('no-text')) el('full').before(el('shows'));
   else el('glance').prepend(el('shows'));
-  if (state) showLink();
+  if (state) render();
 };
 const flipText = flip('text'), flipGraph = flip('graph'), flips = {text:flipText,graph:flipGraph};
 el('show-text').onclick = flipText;
@@ -395,7 +429,7 @@ addEventListener('keydown',event => {
   }
   // The grid has already used the arrows that move between score boxes.
   if (!state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey && event.key.length > 1) return;
-  const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:undo,ArrowDown:forward}[event.key], {target} = event, text = el('text');
+  const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:reading() ? () => read(-1) : undo,ArrowDown:reading() ? () => read(1) : forward}[event.key], {target} = event, text = el('text');
   if (by && !target.closest('input,select:not(#scenario)')) {
     event.preventDefault();
     if (!event.repeat) move(by);
@@ -445,7 +479,7 @@ if (instead) {
   if (sent?.ballots) keepForEarlier(sent.names,sent.lotOrder,castBallots(sent).ballots);
   location.replace(sent?.ballots ? 'play-classic.html?ballots=mine' : instead);
 } else try {
-  for (const part of layout.hide) flips[part]();
+  if (!lessons[asked.get('scenario')]?.reading) lay(layout.hide);
   document.body.classList.toggle('equal-out',layout.noEqual);
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
@@ -456,7 +490,8 @@ if (instead) {
     Object.assign(state,{ballots:sent.ballots,voters:sent.voters,linked:true});
     render();
   } else if (sent) tell(sent.error,true);
-  picked = sent?.error ? null : castBallots(state).at[layout.ballot] ?? null;
+  if (example.reading && asked.has('hide')) lay(layout.hide);
+  picked = sent?.error ? null : castBallots(state).at[layout.ballot] ?? (example.reading ? 0 : null);
   if (picked !== null) render();
   if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
   window.started = true;
