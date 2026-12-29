@@ -1,5 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=26';
+import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=27';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 

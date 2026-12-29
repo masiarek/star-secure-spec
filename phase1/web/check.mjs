@@ -623,7 +623,7 @@ const perfect = checkPractice('lunch',tieExamples.lunch.rows);
 assert.deepEqual(perfect.result.scores,[9,9,3]);
 assert.deepEqual(perfect.result.preferences,[1,1,0]);
 assert.equal(perfect.result.winner,'Pizza');
-assert.match(perfect.text,/Five-star ratings · Pizza 1, Tacos 1.*\n.*Pizza → Tacos/);
+assert.match(perfect.text,/Five-star ratings · Pizza 1, Tacos 1.*\nStill tied\. The order drawn in advance decides\.\nPizza comes before Tacos\./);
 assert.doesNotMatch(perfect.text,/Scoring tiebreak/);
 const lower = checkPractice('lunch',[[5,4,0],[3,5,3]]);
 assert.deepEqual(lower.result.preferences,[1,1,0]);
@@ -633,7 +633,7 @@ assert.doesNotMatch(lower.text,/lot order/);
 const breakfast = checkPractice('breakfast');
 assert.deepEqual(breakfast.result.finalists,['Waffles','Toast']);
 assert.deepEqual(breakfast.result.preferences,[3,0,0]);
-assert.match(breakfast.text,/Five-star ratings · Toast 0, Eggs 0.*\n.*Toast → Eggs/);
+assert.match(breakfast.text,/Five-star ratings · Toast 0, Eggs 0.*\nStill tied\. The order drawn in advance decides\.\nToast comes before Eggs\./);
 const gelato = checkPractice('gelato');
 assert.deepEqual(gelato.result.preferences,[2,2,0]);
 assert.equal(gelato.result.winner,'Coffee');
@@ -650,7 +650,7 @@ assert.match(explainRunoff(five.result,[[5,1,0],[0,4,0]]).join(' '),/Chocolate r
 const draw = checkPractice('empty',tieExamples.empty.rows);
 assert.deepEqual(draw.result.scores,[8,8,2]);
 assert.deepEqual(draw.result.preferences,[1,1,0]);
-assert.match(draw.text,/Recorded lot order · Chocolate → Vanilla\.[\s\S]*Chocolate wins by lot/);
+assert.match(draw.text,/The order drawn in advance decides\.\nChocolate comes before Vanilla\.[\s\S]*Chocolate wins by lot/);
 assert.match(draw.text,/\n    Chocolate  1 of 2 \(50%\)\n      Vanilla  1 of 2 \(50%\)/);
 assert.match(explainRunoff(draw.result,tieExamples.empty.rows).join(' '),/Mint → Chocolate → Vanilla.*Skip Mint \(2 stars\).*Chocolate comes first/);
 const mintTie = [[0,0,5],[0,3,1]];
@@ -813,7 +813,7 @@ const fallback = practiceCount(count(puzzleNames,puzzleRows,{rule:'STAR'}),puzzl
 assert.equal(fallback.runoff_tiebreak,'COLUMN_ORDER');
 assert.equal(fallback.winner,'Chocolate');
 assert.match(liveText('Puzzle',fallback,puzzleRows),/Chocolate wins by ballot column order/);
-assert.doesNotMatch(liveText('Puzzle',fallback,puzzleRows),/by lot|Recorded lot/);
+assert.doesNotMatch(liveText('Puzzle',fallback,puzzleRows),/by lot|drawn in advance/);
 assert.equal(count(puzzleNames,puzzleRows,{rule:'STOP'}).status,'UNRESOLVED_TIE');
 for (const policy of [null,{rule:'STAR',lot_order:null},{rule:'STAR',lot_order:['Chocolate','Mint','Mint']},{rule:'STOP',lot_order:puzzleNames}]) {
   assert.throws(()=>count(puzzleNames,puzzleRows,policy));
@@ -998,7 +998,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(runoffWords(five.report,five.rows[3]),'In the runoff, this ballot is one vote for Chocolate.');
   assert.match(runoffWords(five.report,[4,4,0]),/shows Equal Support\.$/);
   const tied = practiceCount(count(['A','B'],[[5,4],[4,5]],{rule:'STAR',lot_order:['A','B']}),[[5,4],[4,5]]);
-  assert.match(why(tied),/^The runoff tied, so A wins on /);
+  assert.equal(why(tied),'Tied on every count. The order drawn in advance decides.');
 
   // Each flavor beats one and loses to one, so the draw picks the finalists, and with them the winner.
   const cycle = [[5,2,0],[0,5,2],[2,0,5]], of = (rows,lot_order) => practiceCount(count(['Chocolate','Vanilla','Mint'],rows,{rule:'STAR',lot_order}),rows);
@@ -1293,7 +1293,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     const drawn = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
     assert.equal(/\. Used below\.\n/.test(told),drawn,key);
     assert.equal(/Not needed here/.test(told.replace(/\n/g,' ')),!drawn,key);
-    assert.equal(/lot order ·/.test(told),drawn,key);
+    assert.equal(/The order drawn in advance decides\./.test(told),drawn,key);
     // It says whose tie rule it used, and warns where BetterVoting's rule differs.
     assert.equal(told.includes('\nTie rule · the STAR Voting Library’s.'),/\[(Scoring|Runoff) tiebreak\]/.test(told),key);
     if (examples[key]) assert.equal(told.includes('BetterVoting’s is different'),['three1','three2','worst'].includes(key),key);

@@ -1,7 +1,7 @@
 // The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
 import {examples} from './scenarios.mjs?v=32';
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=26';
-import {voterNames} from './charts.mjs?v=11';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=27';
+import {voterNames} from './charts.mjs?v=12';
 
 const flavors = ['Chocolate','Vanilla','Mint'];
 
@@ -341,7 +341,7 @@ export function tieChecks({tiebreaks,drawnFinalists:drawn,finalists,setup}) {
   const lines = tiebreaks?.scoring ?? [];
   if (!lines.length) return null;
   const from = start => { const i = lines.findIndex(line => line.startsWith(start)); return i < 0 ? lines.length : i; };
-  const five = from('Five-star ratings'), lot = from('Still tied.'), left = lines[lot]?.replace(/^.* · |\.$/g,'').split(' → ') ?? [];
+  const five = from('Five-star ratings'), lot = from('Still tied.'), left = drawn?.tied ?? [];
   const plain = line => line.replace(/^(Head-to-head|Five-star ratings) · /,'');
   return {
     tied:lines[0],
@@ -368,6 +368,7 @@ export function why({winner,finalists,preferences,scores,decidedBy,drawnFinalist
   const votes = Object.fromEntries(finalists.map((name,i) => [name,preferences[i]]));
   const voters = n => n+(n === 1 ? ' voter' : ' voters');
   const lot = drawn ? new Intl.ListFormat('en').format(drawn.names)+' reached the runoff '+drawn.by+'. ' : '';
+  if (decidedBy === 'lot order') return lot+'Tied on every count. The order drawn in advance decides.';
   if (decidedBy) return lot+'The runoff tied, so '+winner+' wins on '+decidedBy+'.';
   if (lead > 0) return lot+other+' has '+lead+' more '+(lead === 1 ? 'star' : 'stars')+', but '+voters(votes[winner])+' scored '+winner+
     ' higher and only '+votes[other]+' scored '+other+' higher.';

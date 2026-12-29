@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
-import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=26';
-import {connectComparison} from './compare-view.mjs?v=27';
-import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=11';
+import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=27';
+import {connectComparison} from './compare-view.mjs?v=28';
+import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=12';
 import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=32';
-import {practiceCount} from './tiebreaks.mjs?v=4';
+import {practiceCount} from './tiebreaks.mjs?v=5';
 
 const el = id => document.getElementById(id);
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
@@ -426,7 +426,7 @@ function showView(kind) {
 
 // Leave the text download identical to what the reader sees.
 function showReportText(node, text) {
-  const parts = text.split(/(Recorded lot order · [^\n]+|RCV-IRV|\[Ranked Robin and Schulze\])/g);
+  const parts = text.split(/(The order drawn in advance decides\.\n[^\n]+|RCV-IRV|\[Ranked Robin and Schulze\])/g);
   node.replaceChildren(...parts.map((part,i) => {
     if (i % 2 === 0) return part;
     if (part === '[Ranked Robin and Schulze]') {

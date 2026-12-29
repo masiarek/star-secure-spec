@@ -1,9 +1,9 @@
 // The Full report. One count as a YAML file, with every number the Lab has.
-import {comparisons, irvPick, reversal} from './tabulation.mjs?v=26';
-import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=7';
-import {voterName, why} from './levels.mjs?v=34';
-import {headline, tiebreakNote} from './glance.mjs?v=17';
-import {readBallots} from './bv-style.mjs?v=11';
+import {comparisons, irvPick, reversal} from './tabulation.mjs?v=27';
+import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=8';
+import {voterName, why} from './levels.mjs?v=35';
+import {headline, tiebreakNote} from './glance.mjs?v=18';
+import {readBallots} from './bv-style.mjs?v=12';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 
 // The ballots after the # in the link. A dash is a blank. The usual voters don't need their names in the link.

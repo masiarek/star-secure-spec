@@ -1,14 +1,14 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=32';
-import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor, paintReport} from './charts.mjs?v=11';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=34';
-import {irvPick} from './tabulation.mjs?v=26';
+import {practiceCount} from './tiebreaks.mjs?v=5';
+import {choiceColor, paintReport} from './charts.mjs?v=12';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=35';
+import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=17';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=34';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=6';
+import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=18';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=35';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=7';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=4';
 
 const el = id => document.getElementById(id);
@@ -208,7 +208,7 @@ const equalSwitch = () => el('runoff').querySelector('.counts button');
 // E takes Equal Support out of the pie, or puts it back. The choice stays for every scenario, and in the address.
 const flipEqual = () => {
   if (document.body.classList.contains('no-graph')) return tell('The graph is hidden. G brings it back.');
-  if (!equalSwitch()) return tell('There is no Equal Support to take out of the pie.');
+  if (!equalSwitch()) return tell(el('runoff').querySelector('.pie .equal') ? 'Every ballot shows Equal Support, so the pie has nothing else to show.' : 'No ballot shows Equal Support, so the pie stays as it is.');
   document.body.classList.toggle('equal-out');
   render();
 };
@@ -278,6 +278,10 @@ for (const link of document.querySelectorAll('.mine')) link.onclick = () => keep
 const menu = el('more');
 menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
 addEventListener('pointerdown',({target}) => { from = null; if (!menu.contains(target)) menu.open = false; });
+// A menu used with the mouse lets go of the keyboard after a choice, so that the one-letter keys work at once.
+let clicked = null;
+addEventListener('pointerdown',({target}) => { clicked = target.closest?.('select') ?? null; });
+addEventListener('change',({target}) => { if (target === clicked) target.blur(); });
 menu.onkeydown = event => {
   if (event.key !== 'Escape' || !menu.open) return;
   event.stopPropagation();

@@ -19,7 +19,7 @@ export function practiceCount(raw, ballots) {
   if (!scoreStep && !voteStep) return raw;
   const names = setup.candidates;
   const scoring = [], runoff = [];
-  let drawn = [];
+  let drawn = [], tiedForDraw = [];
   const list = ids => new Intl.ListFormat('en').format(ids.map(i => names[i]));
   const values = (ids, totals) => ids.map(i => names[i]+' '+totals[i]).join(', ');
   const fives = names.map((_,i) => ballots.filter(row => row[i] === 5).length);
@@ -31,16 +31,17 @@ export function practiceCount(raw, ballots) {
     return {ids:ids.filter(i=>totals[i]===cutoff),places:places-chosen.length};
   }
 
-  // Returns whoever got a place only from the draw or the column order.
+  // Returns whoever got a place only from the draw or the column order, and everyone who was still tied then.
   function explainFurther(ids, places, step, lines) {
     lines.push('Five-star ratings · '+values(ids,fives)+'.');
-    if (step === 'FIVE_STAR_RATINGS') return [];
+    if (step === 'FIVE_STAR_RATINGS') return {first:[],tied:[]};
     const remaining = atCutoff(ids,places,fives,'five-star ratings',lines);
     const order = setup.tie_policy.lot_order ?? names;
     const tied = order.filter(name=>remaining.ids.includes(names.indexOf(name)));
-    const label = step === 'LOT_ORDER' ? 'Recorded lot order' : 'Ballot column order';
-    lines.push('Still tied. '+label+' · '+tied.join(' → ')+'.');
-    return tied.slice(0,remaining.places);
+    const first = tied.slice(0,remaining.places), and = names => new Intl.ListFormat('en').format(names);
+    if (step === 'LOT_ORDER') lines.push('Still tied. The order drawn in advance decides.',and(first)+(first.length === 1 ? ' comes' : ' come')+' before '+and(tied.slice(first.length))+'.');
+    else lines.push('Still tied. Ballot column order · '+tied.join(' → ')+'.');
+    return {first,tied};
   }
 
   if (scoreStep) {
@@ -65,7 +66,7 @@ export function practiceCount(raw, ballots) {
       const most = Math.max(...group.map(i => losses[i]));
       const better = group.filter(i => losses[i] < most);
       if (!better.length) {
-        drawn = explainFurther(group,remaining,scoreStep,scoring);
+        ({first:drawn,tied:tiedForDraw} = explainFurther(group,remaining,scoreStep,scoring));
         break;
       }
       if (better.length >= remaining) {
@@ -90,6 +91,6 @@ export function practiceCount(raw, ballots) {
     runoff.push('Runoff tied '+x+'–'+y+'.', 'Total stars · '+values(pair,scores)+'.');
     if (voteStep !== 'TOTAL_STARS') explainFurther(pair,1,voteStep,runoff);
   }
-  const drawnFinalists = drawn.length ? {names:drawn,by:scoreStep === 'LOT_ORDER' ? 'by lot' : 'by ballot column order'} : undefined;
+  const drawnFinalists = drawn.length ? {names:drawn,tied:tiedForDraw,by:scoreStep === 'LOT_ORDER' ? 'by lot' : 'by ballot column order'} : undefined;
   return {...raw,drawnFinalists,decidedBy:reasons[voteStep],tiebreaks:{scoring,runoff}};
 }
