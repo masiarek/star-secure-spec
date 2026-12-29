@@ -75,7 +75,7 @@ export const examples = {
     lesson: 'Dan’s favorite, Mint, misses the runoff. Choose Dan’s name to follow the ballot. Who gets Dan’s vote? Then add a voter who gives Chocolate and Vanilla 5 stars each. Which numbers change?',
     then: [
       ['The totals grow. The votes don’t',
-       'The new ballot gives Chocolate and Vanilla 5 stars each, so they have 22 and 20. It shows Equal Support, and the runoff stays 3–2. What if this voter gave Vanilla only 4?']
+       'Finn gives both finalists 5 stars. Chocolate now has 22 stars and Vanilla 20. Finn likes them equally, so neither gets Finn’s runoff vote. Chocolate still wins 3–2.']
     ],
     add: [5,5,0]
   },
@@ -87,13 +87,13 @@ export const examples = {
     objective: 'Find out how a choice can earn the most stars and still lose.',
     names: ['Vanilla','Chocolate','Mint'],
     rows: [[5,0,0],[5,4,1],[5,4,1],[0,5,2],[0,5,2]],
-    tip: 'Can Chocolate catch Vanilla?',
-    lesson: 'Vanilla wins 3–2. Add one Chocolate ballot to tie the runoff. What breaks the tie? Add a second and compare how Chocolate wins.',
+    tip: 'Chocolate leads on stars. Can it win the runoff?',
+    lesson: 'Vanilla wins 3–2. Finn gives Chocolate 5 stars and the other flavors 0. Who wins if Finn joins the group?',
     then: [
       ['The stars break the tie',
-       'The runoff ties 3–3. The tied finalist with more stars wins, so Chocolate wins with 23 stars to Vanilla’s 15. Add one more Chocolate ballot. Is there still a tie to break?'],
+       'Finn ties the runoff 3–3. Chocolate wins with 23 stars to Vanilla’s 15. Gwen votes the same way as Finn. Will the stars still have to break a tie?'],
       ['No tie to break this time',
-       'The first new ballot tied the runoff and the second one won it, 4–3. Chocolate no longer needs its lead in stars.']
+       'Finn tied the runoff. Gwen gives Chocolate its fourth vote. Chocolate wins 4–3 without a tiebreak.']
     ],
     add: [0,5,0]
   },
@@ -112,7 +112,7 @@ export const examples = {
     lesson: 'The chocolate fans split their first choices, but all four give stars to both Milk and Dark. Look at ballots 5–7. Two Vanilla fans prefer Milk to Dark and one scores them equally. Add another Vanilla fan. Who reaches the runoff?',
     then: [
       ['Vanilla is in, Dark is out',
-       'Vanilla has 20 stars now, the same as Milk, and Dark has 18. The runoff ties 4–4. The stars tie too, so scores of 5 stars decide. Vanilla has four and Milk has two. What does one more Vanilla fan do?'],
+       'Vanilla has 20 stars now, the same as Milk, and Dark has 18. The runoff ties 4–4. The stars tie too, so scores of 5 stars decide. Vanilla has four and Milk has two. Vanilla wins. What does one more Vanilla fan do?'],
       ['Vanilla wins without a tiebreak',
        'Vanilla has the most stars, 25, and wins the runoff 5–4. Five friends prefer Vanilla to Milk and four prefer Milk.']
     ],
@@ -151,7 +151,7 @@ export const examples = {
     next: 'quiz',
     tip: 'Who wins after the next ballot?',
     more: ['Watch the video ↗','01_STAR/01_Learn/video_lessons.html#ice-cream-elections'],
-    lesson: 'Abby’s ballot puts Chocolate ahead 1–0. Read the scores on the button, guess the winner, then add the ballot. You get five guesses, one star each.',
+    lesson: 'Abby’s ballot puts Chocolate ahead 1–0. Read the scores on the button, guess the winner, then add the ballot. Give yourself one point for each correct guess. You get five guesses.',
     then: [
       ['Vanilla takes over',
        'Chocolate is last with 5 stars and misses the runoff. Vanilla beats Mint 1–0. That vote is Abby’s, because Ben gave both 5 stars. Who wins after Cara?'],
@@ -177,7 +177,7 @@ export const examples = {
     lesson: 'Chocolate has more stars. Who prefers Strawberry in the runoff? Which ballot shows equal support? Now add one more Chocolate fan. What decides the winner?',
     then: [
       ['The runoff ties, so the stars decide',
-       'The runoff is 3–3 now. Chocolate has 27 stars to Strawberry’s 20, so Chocolate wins. Before this ballot, Chocolate also had more stars and lost. What changed?']
+       'Gwen’s vote ties the runoff 3–3. Only now do the star totals decide the winner. Chocolate wins with 27 stars to Strawberry’s 20.']
     ],
     add: [5,0,0,0]
   },
@@ -209,12 +209,12 @@ export const examples = {
     names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach'],
     rows: [[5,2,0,1,3,0],[1,4,5,0,2,3],[3,3,0,5,1,2],[2,3,0,1,5,0],[1,4,2,3,0,5],[5,3,1,4,0,0],[2,5,3,0,1,0]],
     tip: 'Whose favorite is out?',
-    lesson: 'Four friends love a flavor that misses the runoff. Three of them still help pick the winner, because they scored the finalists too. The last column shows each ballot’s vote. Now add a friend who gives stars only to Mint. What does that ballot do in the runoff?',
+    lesson: 'Vanilla and Chocolate advance. Four friends like another flavor best. Three still get a runoff vote because they scored one finalist higher. Cara gave both 3, so she shows Equal Support. Hugo gives stars only to Mint. Where will his runoff vote go?',
     then: [
-      ['It helps Mint and nobody else',
-       'Mint has 16 stars now and still misses the runoff. The new ballot gives both finalists 0, so it shows Equal Support. Vanilla wins 4–2, as before. What if this friend had also scored Chocolate?'],
+      ['Hugo’s ballot shows Equal Support',
+       'Hugo gave both finalists 0, so neither gets his vote. Vanilla still wins 4–2. Mint has 16 stars and Chocolate has 19. Iris gives Mint 5 stars too. Can Mint reach the runoff now?'],
       ['Mint is in, Chocolate is out',
-       'The second Mint fan takes Mint past Chocolate, 21 stars to 19. Mint reaches the runoff and loses to Vanilla 6–3.']
+       'Iris puts Mint ahead of Chocolate, 21 stars to 19. Hugo’s and Iris’s runoff votes now go to Mint. Vanilla still wins 6–3.']
     ],
     add: [0,0,5,0,0,0]
   },
@@ -242,7 +242,7 @@ export const examples = {
     objective: 'See that STAR can miss the choice that beats every other one on one.',
     names: ['Chocolate','Vanilla','Mint'],
     rows: [[5,4,3],[5,4,2],[5,4,3],[5,4,3],[5,4,3],[0,5,4],[0,5,4],[0,5,3],[0,5,4]],
-    tip: 'Which winner is fairer?',
+    tip: 'Can one more Chocolate fan change the winner?',
     more: ['What is later-no-harm? ↗','07_Concepts/topics/favorite_betrayal_and_later_no_harm.html'],
     lesson: 'Five of nine friends love Chocolate, and four can’t stand it. RCV-IRV picks Chocolate, the favorite of the five. STAR picks Vanilla, which everyone gave 4 or 5 stars. The Chocolate fans’ stars for Mint kept Chocolate out of the runoff. Now add a friend who gives stars only to Chocolate. Who wins?',
     then: [
@@ -259,8 +259,8 @@ export const examples = {
     objective: 'See why a one-star lead on a ballot earns a full runoff vote.',
     names: ['Pizza','Tacos','Soup'],
     rows: [[5,4,0],[5,4,0],[0,3,0]],
-    tip: 'What stays the same in Dessert?',
-    lesson: 'Add each column. Pizza gets 10 stars, Tacos 11 and Soup 0. Dessert has those same totals for Cake, Pie and Flan. Here two ballots favor Pizza 5–4. What changes in Dessert?',
+    tip: 'Tacos has more stars. Why does Pizza win?',
+    lesson: 'Add each column. Pizza gets 10 stars, Tacos 11 and Soup 0. Dessert has those same totals for Cake, Pie and Flan. Two friends scored Pizza higher, so it wins the runoff 2–1. What changes in Dessert?',
     next: 'dessert'
   },
   dessert: {
@@ -273,7 +273,7 @@ export const examples = {
     rows: [[5,5,0],[5,5,0],[0,1,0]],
     tip: 'Same star totals as Lunch. Who wins now?',
     lesson: 'Cake matches Pizza at 10 stars, Pie matches Tacos at 11 and Flan matches Soup at 0. The first two ballots now give both finalists 5. Only the third ballot favors a finalist, so Pie wins 1–0.',
-    next: 'lunch'
+    compare: 'lunch'
   },
   // Shared links use this key. The puzzle once started with no ballots, so BetterVoting has no matching count.
   empty: {
@@ -285,10 +285,10 @@ export const examples = {
     names: ['Chocolate','Vanilla','Mint'],
     rows: [[5,3,0],[5,3,0]],
     tip: 'Can Chocolate win with fewer stars?',
-    lesson: 'Abby and Ben both like Chocolate best. Add Cara’s ballot so that Vanilla has the most stars and Chocolate still wins. The button gets close. Which score has to change?',
+    lesson: 'Abby and Ben like Chocolate best. Can Cara give Vanilla the most stars while Chocolate wins the runoff? Try her ballot. Is it enough?',
     then: [
       ['Close. Chocolate still has more stars',
-       'Chocolate has 12 stars and Vanilla 11. Chocolate wins the runoff 2–1, and that part is right. Now change one of Cara’s scores. Which one?']
+       'Chocolate wins 2–1, but still leads on stars, 12 to 11. Cara already prefers Vanilla. Can you lower her Chocolate score enough to put Vanilla ahead on stars?']
     ],
     add: [2,5,0]
   },
@@ -301,10 +301,10 @@ export const examples = {
     names: ['Apple','Mango','Pear'],
     rows: [[5,4,1],[5,4,2],[0,2,0]],
     tip: 'A tie at the top can still give a winner',
-    lesson: 'Apple and Mango both have 10 stars. Both advance, and two ballots prefer Apple. Add a ballot that likes both equally.',
+    lesson: 'Apple and Mango both have 10 stars. Apple wins the runoff 2–1. Dan gives each finalist 5 stars. Can Dan change the winner?',
     then: [
       ['Both totals grow, and Apple still wins',
-       'Apple and Mango have 15 stars each now. The new ballot shows Equal Support, so Apple still wins the runoff 2–1. Can more ballots like this change the winner?']
+       'Apple and Mango now have 15 stars each. Dan likes them equally, so neither gets Dan’s runoff vote. Apple still wins 2–1.']
     ],
     add: [5,5,0]
   },
@@ -360,7 +360,7 @@ export const examples = {
     lesson: 'Vanilla and Mint tie on stars, one on one and on five-star ratings, so only a draw is left. The Lab uses BetterVoting’s order, which puts Mint before Vanilla. Chocolate beats either one. Now add Cara, who gives Vanilla one star. Is there still a draw?',
     then: [
       ['No draw this time',
-       'Vanilla has 5 stars and Mint 4, so Vanilla is in. One star does what the draw did before. Chocolate wins the runoff 2–1.']
+       'Cara’s star puts Vanilla ahead of Mint, 5 stars to 4. Vanilla reaches the runoff without a draw. Chocolate wins the runoff 2–1.']
     ],
     add: [0,1,0]
   },
@@ -374,11 +374,11 @@ export const examples = {
     objective: 'See the first check when the runoff votes are tied.',
     names: ['Chocolate','Vanilla','Mint'],
     rows: [[5,3,0],[2,3,1]],
-    tip: 'One vote each. Now what?',
-    lesson: 'Abby prefers Chocolate and Ben prefers Vanilla, so the runoff is a tie. The first check goes back to the stars. Chocolate has 7 and Vanilla 6, so Chocolate wins. Now add Cara, who gives Vanilla one star. Who wins?',
+    tip: 'Can one star change the winner?',
+    lesson: 'Abby prefers Chocolate and Ben prefers Vanilla. The runoff ties 1–1, so Chocolate wins on stars, 7 to 6. Cara gives Vanilla 1 star and both other flavors 0. Who wins when she joins?',
     then: [
-      ['Vanilla, and nothing is tied',
-       'Two friends prefer Vanilla now, so Vanilla wins the runoff 2–1. Both have 7 stars, and that doesn’t matter. The stars settle a runoff only when its votes are tied.']
+      ['Seven stars each. Vanilla wins.',
+       'Both finalists have 7 stars. Cara gave Vanilla 1 and Chocolate 0, so her full runoff vote goes to Vanilla. Vanilla wins 2–1. What if the votes and the stars both tie?']
     ],
     add: [0,1,0]
   },
@@ -396,7 +396,7 @@ export const examples = {
     lesson: 'The finalists tie 1–1, and both have 6 stars. The second check counts five-star ratings. Chocolate has one and Vanilla has none, so Chocolate wins. Now add Cara, who loves both and gives each of them 5. Does that settle anything?',
     then: [
       ['No, the votes and stars still tie',
-       'Both have 11 stars now. Cara’s ballot shows Equal Support, so the votes stay 1–1. Chocolate has two five-star ratings and Vanilla one, so Chocolate wins again.']
+       'Both have 11 stars. Cara likes them equally, so the runoff stays 1–1. Chocolate wins again with two five-star ratings to Vanilla’s one. What if those tie too?']
     ],
     add: [5,5,0]
   },
@@ -414,7 +414,7 @@ export const examples = {
     lesson: 'The finalists tie on votes, stars and five-star ratings, so only a draw is left. The Lab uses BetterVoting’s order, which puts Vanilla before Chocolate, so Vanilla wins. Another order could elect Chocolate. Now add Cara, who gives Chocolate one star. Who wins?',
     then: [
       ['Chocolate, and nobody draws',
-       'Cara prefers Chocolate, so Chocolate wins the runoff 2–1. One voter with one star did what the draw did before.']
+       'Cara’s one star gives Chocolate her runoff vote. Chocolate wins 2–1. The draw had picked Vanilla.']
     ],
     add: [1,0,0]
   },
@@ -468,7 +468,7 @@ export const examples = {
     lesson: 'Each friend loves a different flavor, so every step ties. The draw picks both finalists. The runoff ties at every step too, so the draw also picks the winner. The Lab uses BetterVoting’s order, which puts Chocolate first. Another order could elect any flavor. Now add Dan, who gives Mint one star. Who wins?',
     then: [
       ['Mint, whatever the draw says',
-       'Mint leads alone with 6 stars. The draw still picks second place, but Mint wins the runoff 2–1 against either flavor.']
+       'Mint leads alone with 6 stars. The draw still picks second place, but Mint wins the runoff 2–1 against either flavor. That’s the last tie. You’ve finished the guided examples.']
     ],
     add: [0,0,1]
   },
@@ -532,7 +532,7 @@ export const examples = {
     names: ['Peach','Berry','Lime','Coconut'],
     rows: [[5,4,0,2],[5,4,0,1],[0,3,5,2],[0,3,5,1],[1,3,2,5]],
     tip: 'Can a single ballot change the finalists?',
-    lesson: 'Peach trails Lime by one star. Give Peach 5 stars and watch which two flavors reach the runoff.',
+    lesson: 'Peach trails Lime by one star. If the next friend gives Peach 5 stars, which two flavors reach the runoff?',
     then: [
       ['Peach is in, Lime is out',
        'Peach has 16 stars now and Lime 12. The runoff between Berry and Peach ties 3–3, so the stars decide. Berry wins with 17. What does one more Peach fan do?'],
@@ -615,15 +615,44 @@ export function publishedBallots({rows,arrivals = []}) {
   return {rows:[...rows,...arrivals]};
 }
 
-// The next friend to join, matched to the voter names already handed out.
 // The story follows the ballots. This counts the ones the button has added, from 0 at the start to the last
 // story in then. It's null when the ballots are different, because then no story fits them.
 export function storyStep({rows,arrivals,add,then = []}, ballots) {
   const coming = arrivals ?? then.map(() => add), n = ballots.length-rows.length;
   return n >= 0 && n <= coming.length && JSON.stringify([...rows,...coming.slice(0,n)]) === JSON.stringify(ballots) ? n : null;
 }
+// Keep the helper used by older versions of the Lab. The current layouts only ask
+// for the next arrival after matching the preceding ballots to a story.
 export function nextArrival({rows,arrivals = []}, seen) {
   return arrivals[seen-rows.length] ?? null;
+}
+
+// Both Lab layouts use the same step for the explanation and the button. A fixed
+// ballot can appear twice when the story explains two different consequences.
+const sequence = Object.values(menu).flat();
+export function storyTurn(key, ballots) {
+  const example = examples[key], step = storyStep(example,ballots);
+  // Cara can change her mind as many times as she likes. Only coach this
+  // puzzle while the first two voters and the three-row setup are intact.
+  if (key === 'empty' && ballots.length === 3 && matchesStartingBallots(example,ballots.slice(0,2))) {
+    const [chocolate,vanilla] = ballots[2];
+    if (chocolate === 0 && vanilla === 5) return {
+      tip:'Solved! Chocolate wins with fewer stars',
+      lesson:'Vanilla has 11 stars and Chocolate has 10. Abby and Ben both prefer Chocolate, so Chocolate wins the runoff 2–1.',
+      next:'fruit'
+    };
+    const [tip,lesson] = example.then[0];
+    if (chocolate === 2 && vanilla === 5) return {step:1,tip,lesson,pending:true};
+    return {tip:'Can Vanilla get more stars?',pending:true,
+      lesson:'Chocolate has '+(10+chocolate)+' stars and Vanilla has '+(6+vanilla)+'. Try changing Cara’s scores. Abby and Ben will still vote for Chocolate in the runoff.'};
+  }
+  if (step === null) return null;
+  const [tip,lesson] = step ? example.then[step-1] : [example.tip,example.lesson];
+  if (step < (example.then?.length ?? 0)) {
+    return {step,tip,lesson,scores:nextArrival(example,ballots.length) ?? example.add};
+  }
+  const i = sequence.indexOf(key);
+  return {step,tip,lesson,next:example.next ?? (i < 0 ? undefined : sequence[i+1]),compare:example.compare};
 }
 
 // Every ballot that scores each choice differently. From seven choices up there are none, because only six scores exist.

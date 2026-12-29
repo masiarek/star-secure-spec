@@ -1,5 +1,5 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=34';
+import {closedResults, examples, matchesStartingBallots, menu as groups, publishedBallots, randomClearBallot, storyTurn} from './scenarios.mjs?v=36';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor, paintReport} from './charts.mjs?v=14';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=43';
@@ -78,9 +78,14 @@ function showLink() {
   try { history.replaceState(null,'',url); } catch { later = setTimeout(showLink,3000); }
 }
 const fresh = () => ({ballots:example.rows.map(row => [...row]),voters:example.rows.map((_,i) => voterName(i))});
-const saved = () => ({names:state.names,...structuredClone({ballots:state.ballots,voters:state.voters})});
+const saved = () => ({names:state.names,baseline:state.baseline,...structuredClone({ballots:state.ballots,voters:state.voters})});
 function commit(change, removed) {
   state.past.push(saved());
+  // Keep the last guided result across subsequent free edits, Undo and redo.
+  if (example.lesson) {
+    const {ballots} = castBallots(state);
+    if (guidedTurn(ballots) || shared()) state.baseline = ballots;
+  }
   if (state.past.length > 200) state.past.shift();
   state.undone = [];
   message = null;
@@ -149,10 +154,8 @@ function render() {
   el('board').className = state.names.length < 5 ? '' : state.names.length < manyChoices ? 'some' : 'many';
   el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
-  // Friends joining in order are part of the lesson, not an edit.
-  const planned = example.arrivals ? {rows:publishedBallots(example).rows.slice(0,ballots.length)} : example;
-  const original = ballots.length >= example.rows.length && matchesStartingBallots(planned,ballots);
-  const title = original || key === 'blank' ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
+  const turn = example.lesson && guidedTurn(ballots);
+  const title = turn || key === 'blank' ? example.title : example.title.split(' · ')[0]+' · Edited ballots';
   const votes = [];
   if (report.finalists && ballots.length) cast.at.forEach((row,i) => { votes[row] = runoffVote(report,ballots[i]); });
   close = tiebreakNote(report);
@@ -183,8 +186,10 @@ function render() {
   if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
+  const onTry = document.activeElement?.id === 'try';
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
-  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : ballots.length ? ownBallots() : '' : paper(report,mine < 0 ? null : ballots[mine]));
+  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots,turn) : ownBallots(ballots.length) : paper(report,mine < 0 ? null : ballots[mine]));
+  if (onTry) (el('side').querySelector('#try') ?? el('side').querySelector('h3:not(.spare)'))?.focus({preventScroll:true});
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
   drawWords(report,mine < 0 ? null : ballots[mine]);
 }
@@ -196,14 +201,19 @@ function drawWords(report, row) {
   if (picked === null) return el('words').replaceChildren(h('p',{},state.ballots.length ? 'Choose a voter’s name to read that ballot in plain words.' : 'Score a ballot to read it in plain words.'));
   // Voting styles is about reading the ballot. The runoff comes with the full count in the next scenario.
   const votes = row && report.finalists && !example.reading ? [{label:'Runoff vote',pair:report.finalists}] : [];
-  const next = picked < state.ballots.length && h('button',{id:'next-voter',title:'Read the next ballot (down arrow key)',onclick:() => read(1)},'Next voter · '+nameAt(picked+1));
-  el('words').replaceChildren(...ballotInWords({h, color:choiceColor, names, votes, scores:state.ballots[picked] ?? names.map(() => null), who:nameAt(picked)}),...next ? [next] : []);
-  if (inUse) el('words').querySelector('#next-voter')?.focus();
+  const next = picked < lastReader() && h('button',{id:'next-voter',title:'Read the next ballot (down arrow key)',onclick:() => read(1)},'Next voter · '+nameAt(picked+1));
+  const words = ballotInWords({h, color:choiceColor, names, votes, scores:state.ballots[picked] ?? names.map(() => null), who:nameAt(picked)});
+  if (example.reading) words.push(h('p',{},next ? 'Which flavors does this voter like equally?' : 'You’ve reached the last ballot. How do the scores pick a winner?'));
+  if (next) words.push(next);
+  if (example.reading) words.push(nextLesson(example.next));
+  el('words').replaceChildren(...words);
+  if (inUse) el('words').querySelector('button')?.focus();
 }
-// The next or the previous voter, up to the blank row for one more.
+// Voting styles ends with the last voter. Free entry elsewhere includes a blank row.
+const lastReader = () => Math.min(state.ballots.length-(example.reading ? 1 : 0),maxBallots-1);
 function read(by) {
   const to = picked+by;
-  if (to < 0 || to > Math.min(state.ballots.length,maxBallots-1)) return false;
+  if (to < 0 || to > lastReader()) return false;
   picked = to;
   render();
   grid.show(to);
@@ -282,29 +292,44 @@ const shared = () => !!state.linked && !state.past.length;
 // Every added ballot gets its own story. After other changes, compare the count with the one before them.
 function changed(report, ballots) {
   if (!ballots.length) return 'Type a score to start, or choose Reset to bring the example back.';
-  const {rows,arrivals = []} = example, planned = [...rows,...arrivals].slice(0,Math.max(rows.length,ballots.length));
+  const planned = state.baseline ?? example.rows;
   const before = headline(count(planned)), now = headline(report), loser = report.finalists?.find(name => name !== report.winner);
   const stars = name => report.scores[example.names.indexOf(name)];
   const [alike,first,then] = shared() ? ['The result is the same as in the example. ','In the example, ','. Here '] : ['The result is the same with your changes. ','Before your changes, ','. Now '];
   return (before === now ? alike+now+'.' : first+before.replace(' wins ',' won ')+then+now+'.')
     +(report.winner && stars(loser) > stars(report.winner) ? ' '+loser+' has more stars and still loses.' : '')+' Reset brings the example back.';
 }
-// The blank grid has no story, so its box only offers the link.
-const ownBallots = () => h('div',{class:'lesson'},h('div',{class:'line'},h('h3',{},shared() ? 'Ballots from a link' : 'Your own ballots'),linkButton()),h('p',{},'Save or share them with a link, or bookmark the page.'));
-function lesson(report, ballots) {
-  const step = storyStep(example,ballots), stories = [[example.tip,example.lesson],...example.then ?? []];
-  const shown = step === null ? stories.push([shared() ? 'Ballots from a link' : 'You changed the ballots',changed(report,ballots)])-1 : step;
+const nextLesson = (name,label = 'Next · ') => h('button',{onclick:() => open(name)},label+lessons[name].title.split(' · ')[0]+' →');
+const ownBallots = size => h('div',{class:'lesson'},
+  h('div',{class:'line'},h('h3',{},size ? shared() ? 'Ballots from a link' : 'Your own ballots' : 'End of the basics'),size ? linkButton() : null),
+  h('p',{},size ? 'Save or share these ballots with a link, or try the next example.' : 'Type your own scores here, or go on to Nine friends to see how second choices count.'),
+  nextLesson('second'));
+function guidedTurn(ballots) {
+  // Scores alone can’t identify a story about Cara if the names or rows have changed.
+  const usual = state.voters.length === ballots.length && state.voters.every((name,i) => name === voterName(i));
+  return usual ? storyTurn(key,ballots) : null;
+}
+function lesson(report, ballots, turn) {
+  const stories = [[example.tip,example.lesson],...example.then ?? []];
+  const shown = turn?.step ?? stories.push(turn ? [turn.tip,turn.lesson]
+    : [shared() ? 'Ballots from a link' : 'You changed the ballots',changed(report,ballots)])-1;
   // The box is as tall as its longest story, so the button stays in place.
   const stack = (part,make) => h('div',{class:'stack'},stories.map((story,i) => make(i === shown ? {} : {class:'spare','aria-hidden':'true'},story[part])));
-  const about = scenarioLink(key), {rows,arrivals,add,next} = example, friend = nextArrival({rows,arrivals},state.voters.length);
-  const join = scores => commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
-  const full = state.ballots.length >= maxBallots;
-  const action = friend ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
-    : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
-    : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
-  return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
-    stack(1,(props,text) => h('p',props,text,' ',step === null && !props.class ? [linkButton(),' '] : null,about ? h('span',{class:'about'},h('a',{href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗'),
-      example.plurality ? [' · ',h('a',{href:other('plurality'),title:'The same voters, with one vote each',target:'_blank',rel:'noopener noreferrer'},'Same voters in Plurality ↗')] : null) : null)));
+  const about = scenarioLink(key), {scores,next} = turn ?? {};
+  const add = scores && h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',
+    disabled:state.ballots.length >= maxBallots,onclick:() => {
+      commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
+      grid.end();
+    }},'＋ Add '+nextVoter(state.voters)+' · '+scores.join(' · '));
+  // Put the next question below the answer. A second click in the old spot or ↓
+  // should never take the learner away from the result.
+  const finish = scores || turn?.pending ? null : !turn ? h('button',{onclick:() => el('reset').click()},'Restart lesson')
+    : next ? nextLesson(next)
+    : h('button',{onclick:() => el('guide').click()},'All scenarios');
+  return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',{...props,tabindex:-1},text)),add),
+    stack(1,(props,text) => h('p',props,text,' ',!turn && !props.class ? [linkButton(),' '] : null,about ? h('span',{class:'about'},h('a',{href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗'),
+      example.plurality ? [' · ',h('a',{href:other('plurality'),title:'The same voters, with one vote each',target:'_blank',rel:'noopener noreferrer'},'Same voters in Plurality ↗')] : null) : null)),
+    finish,turn?.compare ? nextLesson(turn.compare,'Compare with ') : null);
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
@@ -322,7 +347,7 @@ el('method').onchange = () => {
   if (value !== 'star') location.assign(other(value));
 };
 // The earlier Lab opens in a new tab and counts the ballots that are on the screen here.
-const keepForEarlier = (names,lotOrder,rows) => sessionStorage.setItem('star-lab-ballots',JSON.stringify({names,lotOrder,rows}));
+const keepForEarlier = (names,lotOrder,rows,ballot) => sessionStorage.setItem('star-lab-ballots',JSON.stringify({names,lotOrder,rows,ballot}));
 for (const link of document.querySelectorAll('.mine')) link.onclick = () => keepForEarlier(example.names,example.lotOrder,castBallots(state).ballots);
 const menu = el('more');
 menu.onclick = ({target}) => { if (target.matches('a')) menu.open = false; };
@@ -515,7 +540,7 @@ const asked = new URLSearchParams(location.search), sent = linkedBallots(locatio
 addEventListener('hashchange',() => location.reload());
 const instead = earlierLab(location.search,location.hash,matchMedia('(max-width:700px)').matches);
 if (instead) {
-  if (sent?.ballots) keepForEarlier(sent.names,sent.lotOrder,castBallots(sent).ballots);
+  if (sent?.ballots) keepForEarlier(sent.names,sent.lotOrder,castBallots(sent).ballots,layout.ballot);
   location.replace(sent?.ballots ? 'play-classic.html?ballots=mine' : instead);
 } else try {
   if (!lessons[asked.get('scenario')]?.reading) lay(layout.hide);
