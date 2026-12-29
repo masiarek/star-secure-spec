@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=27';
 import {connectComparison} from './compare-view.mjs?v=32';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=14';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomClearBallot, tieExamples} from './scenarios.mjs?v=34';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomClearBallot, storyTurn, tieExamples} from './scenarios.mjs?v=35';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 
 const el = id => document.getElementById(id);
@@ -238,12 +238,30 @@ function isClear(scores) {
   return winner && !scoring_tiebreak && !runoff_tiebreak;
 }
 
-// Start here brings in one named friend at a time, then leads on to Five friends.
-function tryLabel() {
-  const friend = nextArrival(example,seen);
-  if (friend) return '＋ Add '+voterNames[seen]+' · '+friend.join(' · ');
-  if (example.next) return (example.arrivals ? 'Next · ' : 'Compare with ')+examples[example.next].title.split(' · ')[0];
-  return '＋ Add '+example.add.join(' · ');
+// Phones use this layout. Use the same questions, answers and stopping points
+// as the main Lab, but leave practice files and alternate tie replays independent.
+function drawLesson(originalRule, full) {
+  const button = el('try'), key = scenario.value;
+  const guided = example === examples[key];
+  const usual = seen === ballots.length && voters.every(({id},i) => i === id);
+  const turn = guided && originalRule && usual ? storyTurn(key,ballots) : null;
+  el('tip').textContent = turn ? turn.tip : guided ? 'Your own count' : example.tip;
+  el('lesson').textContent = turn ? turn.lesson : guided
+    ? 'Explore your result. Use Undo to go back one change or Reset to start the example again.' : example.lesson;
+  button.hidden = guided && !turn;
+  if (button.hidden) return;
+  const scores = guided ? turn.scores : example.add;
+  button.disabled = !!scores && full;
+  if (scores) {
+    button.textContent = '＋ Add '+(guided ? voterNames[seen]+' · ' : '')+scores.join(' · ');
+    button.onclick = () => addBallot([...scores]);
+  } else if (turn?.next && examples[turn.next]) {
+    button.textContent = (example.next && !example.arrivals ? 'Compare with ' : 'Next · ')+examples[turn.next].title.split(' · ')[0];
+    button.onclick = () => { scenario.value = turn.next; reset(); };
+  } else {
+    button.textContent = 'Why these scenarios?';
+    button.onclick = () => el('guide').click();
+  }
 }
 
 function restoreDraw() {
@@ -322,8 +340,6 @@ function render() {
   scenario.selectedOptions[0].text = title;
   el('paired').hidden = !original || !example.plurality;
   el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(publishedBallots(examples[scenario.value]),ballots);
-  el('tip').textContent = (original || example.arrivals ? '' : 'Original example · ') + example.tip;
-  el('lesson').textContent = example.lesson;
   const [moreText,morePath] = example.more ?? [];
   el('more').hidden = !morePath;
   el('more').textContent = moreText ?? '';
@@ -334,8 +350,7 @@ function render() {
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
   el('add-random').disabled = full;
-  el('try').textContent = tryLabel();
-  el('try').disabled = full && (!example.next || !!nextArrival(example,seen));
+  drawLesson(originalRule,full);
   const focus = document.activeElement.id;
   el('rows').replaceChildren();
   ballots.forEach((row,i) => {
@@ -577,14 +592,6 @@ try {
   el('tie-mode').onchange = () => edit(() => tieMode = el('tie-mode').value);
   el('restore-draw').onclick = () => edit(restoreDraw);
   el('add-random').onclick = () => addBallot(randomClearBallot(names,seen,isClear));
-  el('try').onclick = () => {
-    const friend = nextArrival(example,seen);
-    if (friend) addBallot([...friend]);
-    else if (example.next) {
-      scenario.value = example.next;
-      reset();
-    } else addBallot([...example.add]);
-  };
   // A first visit starts with the picture. Older scenario links keep the text report.
   showView(initialReport === 'steps' || (!initialReport && scenario.value === 'one') ? 'steps' : 'text');
   reset(params.get('example') === 'tie');

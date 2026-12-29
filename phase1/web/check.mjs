@@ -1,6 +1,6 @@
 import {comparisons, explainRunoff, irvPick, liveText, patterns, runoffStats, stars, tabulation, tabulatedText} from './tabulation.mjs';
 import {icecream, otherCounts} from './compare-view.mjs';
-import {closedResults, examples, matchesStartingBallots, nextArrival, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, storyTurn, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {ballotGroups, ballotStyle} from './ballot-words.mjs';
 import {practiceCount} from './tiebreaks.mjs';
 import {choiceColor, reportParts} from './charts.mjs';
@@ -484,16 +484,18 @@ assert.deepEqual(publishedBallots(first).rows,first.rows);
 for (const key of ['names','lotOrder','betterVotingId','libraryCase']) assert.deepEqual(start[key],first[key]);
 assert.equal(start.next,'styles');
 const joined = structuredClone(start.rows), runoffs = [];
-for (let friend = true; friend; friend = nextArrival(start,joined.length)) {
-  if (friend !== true) joined.push(friend);
+for (;;) {
   const {result} = checkPractice('one',joined);
   assert.equal(result.tiebreaks,undefined);
   assert.equal(result.winner,'Chocolate');
   runoffs.push(result.preferences.slice(0,2).join('–'));
+  const {scores} = storyTurn('one',joined);
+  if (!scores) break;
+  joined.push(scores);
 }
 assert.deepEqual(joined,first.rows);
 assert.deepEqual(runoffs,['1–0','2–0','2–1','3–1','3–2']);
-assert.equal(nextArrival(first,5),null);
+assert.equal(storyTurn('one',joined).next,'styles');
 // A guest who takes Abby's place decides between Chocolate and Vanilla.
 const guests = {decided:0, equal:0, mint:0}, equalWithMint = [];
 for (let n = 0; n < 216; n++) {
@@ -514,12 +516,12 @@ assert.deepEqual(equalWithMint,[['0/0/4','3–2'],['0/0/5','3–2'],['1/1/5','3�
 
 // Guess the winner. Every ballot changes the winner, no count needs a tiebreak, and Vanilla is always a finalist.
 {
-  const {names,rows,arrivals,libraryCase} = examples.guess, ballots = [...rows], story = [];
+  const {names,rows,libraryCase} = examples.guess, ballots = [...rows], story = [];
   for (;;) {
     const {winner,scores,finalists,preferences,scoring_tiebreak,runoff_tiebreak} = checkPractice('guess',ballots).result;
     assert.ok(!scoring_tiebreak && !runoff_tiebreak && finalists.includes('Vanilla') && new Set(scores).size === 3);
     story.push([winner,Math.max(...preferences.slice(0,2)),Math.min(...preferences.slice(0,2)),...scores]);
-    const friend = nextArrival({rows,arrivals},ballots.length);
+    const friend = storyTurn('guess',ballots).scores;
     if (!friend) break;
     ballots.push(friend);
   }
@@ -1426,7 +1428,14 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(then.length,arrivals?.length ?? (add ? Math.max(1,then.length) : 0),key);
     const record = ballots => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
     const planned = n => [...rows,...arrivals ? arrivals.slice(0,n) : Array(n).fill(add)];
+    // Each click answers the prompt that preceded it. No Add survives the last answer.
     for (const [i,[tip,text]] of then.entries()) {
+      const turn = storyTurn(key,planned(i));
+      assert.equal(turn.step,i,key);
+      assert.equal(turn.next,undefined,key);
+      assert.deepEqual(turn.scores,arrivals ? arrivals[i] : add,key);
+      const answer = storyTurn(key,[...planned(i),turn.scores]);
+      assert.deepEqual([answer.tip,answer.lesson],[tip,text],key);
       const ballots = planned(i+1), now = record(ballots), before = record(planned(i)), [x,y] = now.preferences;
       assert.equal(storyStep(examples[key],ballots),i+1,key);
       assert.ok(tip.length <= 42 && text.length <= Math.max(lesson.length,215),key+' '+(i+1));
@@ -1441,8 +1450,18 @@ assert.deepEqual(overlap.winners,[0,1]);
     }
     assert.equal(storyStep(examples[key],rows),0);
     assert.equal(storyStep(examples[key],[...rows,names.map(() => 3)]),null);
-    if (then.length) assert.equal(storyStep(examples[key],[...planned(then.length),names.map(() => 3)]),null);
+    const last = planned(then.length);
+    assert.equal(storyTurn(key,last).scores,undefined,key);
+    assert.equal(storyTurn(key,[...last,add ?? names.map(() => 3)]),null,key);
+    assert.equal(storyTurn(key,rows.slice(1)),null,key);
   }
+  const {rows,add} = examples.runoff1;
+  const cara = [...rows,add];
+  assert.equal(storyTurn('runoff1',cara).next,'runoff2');
+  assert.equal(storyTurn('runoff1',[...rows,...Array(9).fill(add)]),null);
+  assert.equal(storyTurn('worst',[...examples.worst.rows,examples.worst.add]).next,undefined);
+  assert.equal(storyTurn('lunch',examples.lunch.rows).next,'dessert');
+  assert.equal(storyTurn('dessert',examples.dessert.rows).next,'lunch');
   console.log('Stories · '+told+' added ballots');
 }
 

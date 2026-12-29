@@ -91,6 +91,9 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #side>div{border-radius:.7rem;padding:.6rem .9rem}
 .lesson{background:#fff5de;color:#5a4420;font-size:.95rem}
 .lesson h3{color:#3f2f12}
+.lesson .line{flex-wrap:wrap}
+.lesson .line .stack{flex:1 1 9rem}
+.lesson>button{margin-top:.45rem;white-space:normal}
 .lesson p{margin-top:.25rem}
 .about{white-space:nowrap}
 /* The stories lie on top of each other, and only one shows. */

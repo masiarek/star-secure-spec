@@ -1,5 +1,5 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=34';
+import {closedResults, examples, matchesStartingBallots, menu as groups, publishedBallots, randomClearBallot, storyTurn} from './scenarios.mjs?v=35';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor, paintReport} from './charts.mjs?v=14';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=43';
@@ -183,8 +183,10 @@ function render() {
   if (example.plurality) el('plurality').href = other('plurality');
   const mine = picked === null ? -1 : cast.at.indexOf(picked);
   drawGlance(report,mine < 0 ? null : ballots[mine]);
+  const onTry = document.activeElement?.id === 'try';
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
   el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots) : ballots.length ? ownBallots() : '' : paper(report,mine < 0 ? null : ballots[mine]));
+  if (onTry) (el('side').querySelector('#try') ?? el('side').querySelector('h3:not(.spare)'))?.focus({preventScroll:true});
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
   drawWords(report,mine < 0 ? null : ballots[mine]);
 }
@@ -292,19 +294,28 @@ function changed(report, ballots) {
 // The blank grid has no story, so its box only offers the link.
 const ownBallots = () => h('div',{class:'lesson'},h('div',{class:'line'},h('h3',{},shared() ? 'Ballots from a link' : 'Your own ballots'),linkButton()),h('p',{},'Save or share them with a link, or bookmark the page.'));
 function lesson(report, ballots) {
-  const step = storyStep(example,ballots), stories = [[example.tip,example.lesson],...example.then ?? []];
-  const shown = step === null ? stories.push([shared() ? 'Ballots from a link' : 'You changed the ballots',changed(report,ballots)])-1 : step;
+  // Scores alone can't identify a story about Cara if the names or rows have changed.
+  const usual = state.voters.length === ballots.length && state.voters.every((name,i) => name === voterName(i));
+  const turn = usual ? storyTurn(key,ballots) : null;
+  const stories = [[example.tip,example.lesson],...example.then ?? []];
+  const shown = turn?.step ?? stories.push([shared() ? 'Ballots from a link' : 'You changed the ballots',changed(report,ballots)])-1;
   // The box is as tall as its longest story, so the button stays in place.
   const stack = (part,make) => h('div',{class:'stack'},stories.map((story,i) => make(i === shown ? {} : {class:'spare','aria-hidden':'true'},story[part])));
-  const about = scenarioLink(key), {rows,arrivals,add,next} = example, friend = nextArrival({rows,arrivals},state.voters.length);
-  const join = scores => commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
-  const full = state.ballots.length >= maxBallots;
-  const action = friend ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => join(friend)},'＋ Add '+nextVoter(state.voters)+' · '+friend.join(' · '))
-    : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
-    : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
-  return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
-    stack(1,(props,text) => h('p',props,text,' ',step === null && !props.class ? [linkButton(),' '] : null,about ? h('span',{class:'about'},h('a',{href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗'),
-      example.plurality ? [' · ',h('a',{href:other('plurality'),title:'The same voters, with one vote each',target:'_blank',rel:'noopener noreferrer'},'Same voters in Plurality ↗')] : null) : null)));
+  const about = scenarioLink(key), {scores,next} = turn ?? {};
+  const add = scores && h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',
+    disabled:state.ballots.length >= maxBallots,onclick:() => {
+      commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push([...scores]); });
+      grid.end();
+    }},'＋ Add '+nextVoter(state.voters)+' · '+scores.join(' · '));
+  // Put the next question below the answer. A second click in the old spot or ↓
+  // should never take the learner away from the result.
+  const finish = scores ? null : !turn ? h('button',{onclick:() => el('reset').click()},'Restart lesson')
+    : next ? h('button',{onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0]+' →')
+    : h('button',{onclick:() => el('guide').click()},'All scenarios');
+  return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',{...props,tabindex:-1},text)),add),
+    stack(1,(props,text) => h('p',props,text,' ',!turn && !props.class ? [linkButton(),' '] : null,about ? h('span',{class:'about'},h('a',{href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗'),
+      example.plurality ? [' · ',h('a',{href:other('plurality'),title:'The same voters, with one vote each',target:'_blank',rel:'noopener noreferrer'},'Same voters in Plurality ↗')] : null) : null)),
+    finish);
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
