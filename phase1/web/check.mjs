@@ -76,9 +76,9 @@ const outcomes = {
   love: ['Vanilla','Chocolate'],
   empty: ['Chocolate','Chocolate']
 };
-for (const [key, {next,add}] of Object.entries(examples)) {
+for (const [key, {next,compare,add}] of Object.entries(examples)) {
   const before = demo(key);
-  const after = next ? demo(next) : demo(key,[add]);
+  const after = add ? demo(key,[add]) : demo(compare ?? next);
   assert.deepEqual([before.winner ?? before.status, after.winner ?? after.status], outcomes[key], key);
 }
 // Voting styles. The explanation names every style as level 2 does, and the eight ballots show eight styles.
@@ -1426,6 +1426,21 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Lab link · '+Object.keys(all).length+' scenarios');
 }
 
+// The Library Hub opens the Five friends example with the learner in row 6.
+// This is a public link. Keep its scores, choice order and draw compatible.
+{
+  const link = new URL('https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=first&ballot=6#rows=520.521.152.415.250.154&choice=Chocolate&choice=Vanilla&choice=Mint&draw=2.1.0');
+  const example = examples[link.searchParams.get('scenario')];
+  const {ballots,names,lotOrder} = linkedBallots(link.hash,example,100);
+  assert.deepEqual(ballots,[...example.rows,[1,5,4]]);
+  assert.equal(linkedLayout(link.search).ballot,5);
+  const report = practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
+  assert.deepEqual(report.scores,[18,20,12]);
+  assert.deepEqual(report.preferences,[3,3,0]);
+  assert.equal(report.winner,'Vanilla');
+  assert.equal(report.decidedBy,'total stars');
+}
+
 // The story under the ballots. Every number in it has to match the count it goes with.
 {
   let told = 0;
@@ -1466,7 +1481,19 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(storyTurn('runoff1',[...rows,...Array(9).fill(add)]),null);
   assert.equal(storyTurn('worst',[...examples.worst.rows,examples.worst.add]).next,undefined);
   assert.equal(storyTurn('lunch',examples.lunch.rows).next,'dessert');
-  assert.equal(storyTurn('dessert',examples.dessert.rows).next,'lunch');
+  const dessert = storyTurn('dessert',examples.dessert.rows);
+  assert.deepEqual([dessert.next,dessert.compare],['empty','lunch']);
+  const puzzle = scores => storyTurn('empty',[...examples.empty.rows,scores]);
+  for (const chocolate of [2,1]) {
+    const attempt = puzzle([chocolate,5,0]);
+    assert.ok(attempt.pending && !attempt.next && !attempt.scores);
+  }
+  const solved = puzzle([0,5,0]);
+  assert.match(solved.tip,/Solved/);
+  assert.equal(solved.next,'fruit');
+  assert.equal(storyTurn('empty',[[4,3,0],[5,3,0],[0,5,0]]),null);
+  assert.equal(storyTurn('quiz',[...examples.quiz.rows,examples.quiz.add]).next,'blank');
+  assert.match(storyTurn('worst',[...examples.worst.rows,examples.worst.add]).lesson,/last tie/);
   console.log('Stories · '+told+' added ballots');
 }
 

@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {explainRunoff, liveText, runoffStats, stars, winnerLabel} from './tabulation.mjs?v=27';
 import {connectComparison} from './compare-view.mjs?v=32';
 import {chartLines, choiceColor, drawBars, followBallot, voterNames} from './charts.mjs?v=14';
-import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomClearBallot, storyTurn, tieExamples} from './scenarios.mjs?v=35';
+import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomClearBallot, storyTurn, tieExamples} from './scenarios.mjs?v=36';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 
 const el = id => document.getElementById(id);
@@ -177,8 +177,9 @@ function reset(replay = false) {
   ballots = structuredClone(example.rows);
   voters = [];
   seen = 0;
-  followed = drawn = null;
+  drawn = null;
   nameVoters();
+  followed = voters[example.follow]?.id ?? null;
   el('tie-settings').open = false;
   restoreDraw();
   el('draw-positions').replaceChildren(...names.map((_,i) => {
@@ -240,24 +241,38 @@ function isClear(scores) {
 
 // Phones use this layout. Use the same questions, answers and stopping points
 // as the main Lab, but leave practice files and alternate tie replays independent.
-function drawLesson(originalRule, full) {
-  const button = el('try'), key = scenario.value;
-  const guided = example === examples[key];
-  const usual = seen === ballots.length && voters.every(({id},i) => i === id);
-  const turn = guided && originalRule && usual ? storyTurn(key,ballots) : null;
+function drawLesson(turn, full) {
+  const button = el('try'), guided = example === examples[scenario.value];
+  const openLesson = key => { scenario.value = key; reset(); scenario.scrollIntoView({block:'nearest'}); };
+  const compare = el('compare-lesson');
+  compare.hidden = !turn?.compare;
+  if (turn?.compare) {
+    compare.textContent = 'Compare with '+examples[turn.compare].title.split(' · ')[0];
+    compare.onclick = () => openLesson(turn.compare);
+  }
+  const arrival = el('arrival');
+  arrival.hidden = !turn?.step;
+  arrival.textContent = turn?.step ? voterNames[seen-1]+'’s ballot is in the table above.' : '';
   el('tip').textContent = turn ? turn.tip : guided ? 'Your own count' : example.tip;
   el('lesson').textContent = turn ? turn.lesson : guided
     ? 'Explore your result. Use Undo to go back one change or Reset to start the example again.' : example.lesson;
-  button.hidden = guided && !turn;
-  if (button.hidden) return;
+  button.hidden = guided ? !turn || !!turn.pending : example.follow !== undefined;
+  // The phone layout has no blank grid. Continue with the first advanced lesson.
+  const next = turn?.next === 'blank' ? 'second' : turn?.next;
+  if (turn?.next === 'blank') arrival.textContent += ' You’ve finished the basics.';
+  if (button.hidden) {
+    button.textContent = '';
+    button.onclick = null;
+    return;
+  }
   const scores = guided ? turn.scores : example.add;
   button.disabled = !!scores && full;
   if (scores) {
     button.textContent = '＋ Add '+(guided ? voterNames[seen]+' · ' : '')+scores.join(' · ');
     button.onclick = () => addBallot([...scores]);
-  } else if (turn?.next && examples[turn.next]) {
-    button.textContent = (example.next && !example.arrivals ? 'Compare with ' : 'Next · ')+examples[turn.next].title.split(' · ')[0];
-    button.onclick = () => { scenario.value = turn.next; reset(); };
+  } else if (next && examples[next]) {
+    button.textContent = 'Next · '+examples[next].title.split(' · ')[0];
+    button.onclick = () => openLesson(next);
   } else {
     button.textContent = 'Why these scenarios?';
     button.onclick = () => el('guide').click();
@@ -333,10 +348,10 @@ function render() {
   el('draw-settings').hidden = tieMode !== 'draw';
   el('draw-positions').querySelectorAll('select').forEach((select,i) => select.value = draw[i]);
   el('restore-draw').disabled = originalRule;
-  // Friends joining in order are part of the lesson, not an edit.
-  const planned = example.arrivals ? {rows:publishedBallots(example).rows.slice(0,ballots.length)} : example;
-  const original = originalRule && ballots.length >= example.rows.length && matchesStartingBallots(planned,ballots);
-  const title = original ? example.title : example.title.split(' · ')[0]+(originalRule ? ' · Edited ballots' : ' · Custom tie rule');
+  const usual = seen === ballots.length && voters.every(({id},i) => i === id);
+  const turn = example === examples[scenario.value] && originalRule && usual ? storyTurn(scenario.value,ballots) : null;
+  const original = originalRule && matchesStartingBallots(example,ballots);
+  const title = original || turn ? example.title : example.title.split(' · ')[0]+(originalRule ? ' · Edited ballots' : ' · Custom tie rule');
   scenario.selectedOptions[0].text = title;
   el('paired').hidden = !original || !example.plurality;
   el('references').hidden = example === localExample || !originalRule || !matchesStartingBallots(publishedBallots(examples[scenario.value]),ballots);
@@ -350,7 +365,7 @@ function render() {
   el('undo').disabled = !undoHistory.length;
   const full = counted >= 100;
   el('add-random').disabled = full;
-  drawLesson(originalRule,full);
+  drawLesson(turn,full);
   const focus = document.activeElement.id;
   el('rows').replaceChildren();
   ballots.forEach((row,i) => {
@@ -572,10 +587,14 @@ try {
   // The new Lab sends the ballots on its screen here for the comparison and the tie rules.
   const sent = params.get('ballots') === 'mine' && JSON.parse(sessionStorage.getItem('star-lab-ballots'));
   if (sent) {
+    // A small screen opens the same ballot as the desktop link. This layout
+    // numbers the rows, so don't rely on a particular name being present.
+    const follow = Number.isInteger(sent.ballot) && sent.rows[sent.ballot] ? sent.ballot : undefined;
     localExample = {
-      title:'Your ballots · From the Lab', names:sent.names, rows:sent.rows, lotOrder:sent.lotOrder,
+      title:'Your ballots · From the Lab', names:sent.names, rows:sent.rows, lotOrder:sent.lotOrder, follow,
       objective:'Compare methods or tie rules with the ballots you had on screen.',
-      tip:'Your ballots from the Lab', lesson:'Changes here stay in this tab. Your other tab keeps its own ballots.',
+      tip:'Your ballots from the Lab', lesson:follow === undefined ? 'Changes here stay in this tab. Your other tab keeps its own ballots.'
+        : 'Select a row number to follow that ballot through both rounds. Edit a score to see what changes.',
       add:sent.names.map((_,i) => i === 0 ? 5 : 0)
     };
     scenario.add(new Option(localExample.title,'file'));
