@@ -63,7 +63,7 @@ export const levels = [
     ]
   },
   {
-    title:'Equal Support', idea:'The same score for both finalists helps them equally.',
+    title:'Equal Support', idea:'Equal scores mean no preference in the runoff.',
     ask:'What if you like both finalists the same?', guided:true,
     // Six ballots come in one at a time. Then each one goes into a box for the runoff.
     parts:[{example:'quiz', steps:[...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why']}]
@@ -332,7 +332,7 @@ export function boxWords(report, row, voter) {
   const score = name => row[names.indexOf(name)], [x,y] = report.finalists;
   const loved = names.filter(name => score(name) === best), lost = loved.every(name => !report.finalists.includes(name));
   const out = lost ? voter+'’s favorite'+(loved.length > 1 ? 's, ' : ', ')+list(loved)+(loved.length > 1 ? ', are out. ' : ', is out. ') : '';
-  if (vote === 'Equal Support') return out+voter+' gave both finalists '+stars(score(x))+'. That shows Equal Support, so neither gets the vote.';
+  if (vote === 'Equal Support') return out+voter+' gave both finalists '+stars(score(x))+'. Both scores counted in the scoring round. In the runoff, that shows Equal Support, so neither gets the vote.';
   const other = vote === x ? y : x;
   return out+voter+' gave '+vote+' '+stars(score(vote))+' and '+other+' '+score(other)+', so '+vote+' gets the vote.';
 }

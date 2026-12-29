@@ -236,6 +236,8 @@ td.aside,th.aside{color:#a3b0b3;font-weight:400}
 .slips span{background:#fff;border:1px solid #9fb4b6;border-radius:.3rem;padding:.1rem .3rem;color:#132f39;font-weight:600;box-shadow:0 1px 2px #0002}
 .slips .last{background:#fff1c9;border-color:#dc8615}
 .said{font-size:1.1rem;min-height:4.2em}
+.said.equal{background:#fff5de;border-radius:.8rem;padding:.65rem 1rem;color:#5a4420}
+.bar.aside{opacity:.4}
 .still.arriving .guided .mine{animation:grow .5s ease-out}
 .arriving .slips .last{animation:drop .45s ease-in}
 @keyframes drop{from{transform:translateY(-6rem);opacity:0}}

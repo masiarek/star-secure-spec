@@ -5,7 +5,7 @@ import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor} from './charts.mjs?v=14';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=42';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=43';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -501,15 +501,16 @@ const bar = ({name,caption,parts,note,color,half}) => h('div',{class:'bar '+colo
   note);
 
 function drawScoring(data, report, ballots, finalists, room = ballots.length) {
-  const who = mine(), bars = scoringBars(report,ballots,room,who), {names} = data;
+  // On level 5, the runoff has the attention. The bars are plain then, and only the finalists' scores are marked.
+  const quiet = finalists && guided(), who = mine(), bars = scoringBars(report,ballots,room,quiet ? null : who), {names} = data;
   // The open ballot's score is marked in the sum, also a 0, which has no part in the bar.
-  const sum = ({given,total}) => given.length ? [given.map((n,i) => [i ? ' + ' : '',i === who ? h('mark',{},String(n)) : String(n)]),' = '+total].flat(2) : '\u00a0';
+  const sum = ({given,total,out}) => given.length ? [given.map((n,i) => [i ? ' + ' : '',i === who && !(quiet && out) ? h('mark',{},String(n)) : String(n)]),' = '+total].flat(2) : '\u00a0';
   const rows = finalists ? bars : [...bars].sort((a,b) => names.indexOf(a.name)-names.indexOf(b.name));
   return h('div',{class:'card'},h('h2',{},h('i',{},'1'),'Scoring round'),
     h('p',{class:'tip'},'Each '+(data.unit ?? 'flavor')+' can earn up to '+5*room+' stars from '+room+(room === 1 ? ' ballot.' : ' ballots.')),
     rows.flatMap((item,i) => [
       finalists && item.out && !rows[i-1]?.out ? h('hr',{class:'cut'}) : null,
-      bar({...item,color:choiceColor(names,item.name),
+      bar({...item,color:choiceColor(names,item.name)+(quiet && item.out ? ' aside' : ''),
         note:item.given ? h('div',{class:'note sum'},sum(item)) : h('div',{class:'note counts'},item.counts.map(text => h('span',{},text)))})]),
     finalists ? h('p',{class:'result'},report.finalists.join(' and ')+' advance.') : null,
     // The three checks have their own card.
@@ -552,18 +553,20 @@ const guidedNow = () => guidedStep(levels[place.level-1].parts[place.part],place
 // Every ballot is in its box, so people can add their own and change scores.
 const allDropped = () => { const {dropped,guess} = guidedNow(); return dropped !== null && guess === null; };
 
-function drawBoxes(data, report, {ballots,voters}, {dropped,guess,last}, gone) {
+// The last ballot has a step of its own. The winner comes on the next one.
+const allIn = n => 'All '+n+' ballots are in. Who wins?';
+function drawBoxes(data, report, {ballots,voters}, {name,dropped,guess,last}, gone) {
   const {names} = data, [x,y] = report.finalists, votes = ballots.slice(0,dropped).map(row => runoffVote(report,row));
   const [a,b,equal] = report.preferences;
   return h('div',{class:'card'},h('h2',{},h('i',{},'2'),'Automatic runoff'),
-    guess === null ? h('p',{class:'result'},'★ '+(report.decidedBy ? winnerLabel(report) : report.winner+' wins '+Math.max(a,b)+'–'+Math.min(a,b)))
-      : h('p',{class:'result'},'Which box gets '+ballotTitle(voters[guess])+'?'),
+    h('p',{class:'result'},guess !== null ? 'Which box gets '+ballotTitle(voters[guess])+'?' : name === 'drop' ? allIn(ballots.length)
+      : '★ '+(report.decidedBy ? winnerLabel(report) : report.winner+' wins '+Math.max(a,b)+'–'+Math.min(a,b))),
     h('div',{class:'drops'},[x,'Equal Support',y].map(box => h('div',{class:box === 'Equal Support' ? 'flavor-equal' : choiceColor(names,box)},
       h('strong',{},box),h('b',{},String(votes.filter(vote => vote === box).length)),
       ballots.length > smallCount ? null : h('div',{class:'slips'},votes.map((vote,i) => vote === box ? h('span',{class:i === last ? 'last' : ''},voters[i]) : null))))),
-    last !== null ? h('p',{class:'said'},boxWords(report,ballots[last],voters[last]))
+    last !== null ? h('p',{class:votes[last] === 'Equal Support' ? 'said equal' : 'said'},boxWords(report,ballots[last],voters[last]))
       : guess !== null && gone.length ? h('p',{class:'said'},new Intl.ListFormat('en').format(gone)+(gone.length === 1 ? ' is' : ' are')+' out. Compare the other two scores.') : null,
-    guess === null ? [equal ? h('p',{class:'tip'},ballots.length+' ballots − '+equal+' with Equal Support = '+(ballots.length-equal)+' with a preference') : null,
+    name === 'why' ? [equal ? h('p',{class:'tip'},ballots.length+' ballots − '+equal+' with Equal Support = '+(ballots.length-equal)+' with a preference') : null,
       ...(report.tiebreaks?.runoff ?? []).map(line => h('p',{class:'note'},line))] : null);
 }
 
@@ -574,7 +577,7 @@ function drawGuided(data) {
   const link = matchesStartingBallots(data,ballots) && closedResults(data.betterVotingId);
   say(!boxes ? ballotTitle(voters[added-1])+'. '+scoringBars(report,counted).map(({name,caption}) => name+' '+caption).join(', ')+'.'
     : [name === 'finalists' ? report.finalists.join(' and ')+' advance.' : '',last === null ? '' : boxWords(report,ballots[last],voters[last]),
-      guess === null ? (report.decidedBy ? winnerLabel(report) : report.winner+' wins the runoff')+'.' : 'Which box gets '+ballotTitle(voters[guess])+'?'].filter(Boolean).join(' '));
+      guess !== null ? 'Which box gets '+ballotTitle(voters[guess])+'?' : name === 'drop' ? allIn(length) : (report.decidedBy ? winnerLabel(report) : report.winner+' wins the runoff')+'.'].filter(Boolean).join(' '));
   return h('div',{},heading(data),h('div',{class:'cols count guided'},
     h('div',{class:'stack'+(picked ? ' open' : '')},drawBallots(data,state,null,{added,out:gone}),
       picked ? drawPicked(data,state,boxes && at < dropped && report,{out:gone,tip:at === now.open ? '' : undefined})

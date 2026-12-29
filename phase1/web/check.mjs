@@ -955,9 +955,9 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(six.rows.map(row => runoffVote(six.report,row)),['Chocolate','Chocolate','Strawberry','Strawberry','Strawberry','Equal Support']);
   assert.deepEqual([0,3,5].map(i => boxWords(six.report,six.rows[i],six.voters[i])),['Abby gave Chocolate 5 stars and Strawberry 1, so Chocolate gets the vote.',
     'Dan’s favorite, Mint, is out. Dan gave Strawberry 3 stars and Chocolate 2, so Strawberry gets the vote.',
-    'Finn gave both finalists 5 stars. That shows Equal Support, so neither gets the vote.']);
-  assert.equal(boxWords(six.report,[1,5,5,1],'Gwen'),'Gwen’s favorites, Vanilla and Mint, are out. Gwen gave both finalists 1 star. That shows Equal Support, so neither gets the vote.');
-  assert.equal(boxWords(six.report,[0,0,0,0],'Gwen'),'Gwen gave both finalists 0 stars. That shows Equal Support, so neither gets the vote.');
+    'Finn gave both finalists 5 stars. Both scores counted in the scoring round. In the runoff, that shows Equal Support, so neither gets the vote.']);
+  assert.equal(boxWords(six.report,[1,5,5,1],'Gwen'),'Gwen’s favorites, Vanilla and Mint, are out. Gwen gave both finalists 1 star. Both scores counted in the scoring round. In the runoff, that shows Equal Support, so neither gets the vote.');
+  assert.equal(boxWords(six.report,[0,0,0,0],'Gwen'),'Gwen gave both finalists 0 stars. Both scores counted in the scoring round. In the runoff, that shows Equal Support, so neither gets the vote.');
   assert.equal(why(six.report),'Chocolate has 2 more stars, but 3 voters scored Strawberry higher and only 2 scored Chocolate higher.');
   // The bars keep their scale while the ballots come in. One ballot has nothing to add up.
   const one = scoringBars(practiceCount(count(six.names,six.rows.slice(0,1),{rule:'STAR',lot_order:lesson.lotOrder}),six.rows.slice(0,1)),six.rows.slice(0,1),6);
