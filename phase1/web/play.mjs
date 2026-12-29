@@ -1,16 +1,17 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=34';
 import {practiceCount} from './tiebreaks.mjs?v=5';
-import {choiceColor, paintReport} from './charts.mjs?v=12';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=37';
+import {choiceColor, paintReport} from './charts.mjs?v=13';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=38';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
 import {ballotInWords} from './ballot-words.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
+import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=18';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=37';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=9';
-import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=4';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=38';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=10';
+import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=5';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -118,9 +119,16 @@ function tell(text, bad = false) {
   message = {text,bad};
   showNote();
 }
+// A key that can't change anything says so beside what it would have changed.
+function nothing(name, why, box = 'note') {
+  message = {name,why,box};
+  showNote();
+}
 function showNote() {
-  el('note').textContent = message?.text ?? '5 is best and 0 is worst. A blank counts as 0.'+(close ? '\n'+close : key === 'blank' && !state.ballots.length ? '\nClick a choice to type your own name.' : '');
+  el('runoff').querySelector('.nothing')?.remove();
+  el('note').textContent = message?.box === 'note' ? '' : message?.text ?? '5 is best and 0 is worst. A blank counts as 0.'+(close ? '\n'+close : key === 'blank' && !state.ballots.length ? '\nClick a choice to type your own name.' : '');
   el('note').classList.toggle('bad',!!message?.bad);
+  if (message?.box) notice(el(message.box),message.name,message.why);
 }
 
 const grid = scoreGrid(el('grid'),{commit, tell, color:choiceColor, onPick:row => { picked = picked === row ? null : row; render(); },
@@ -153,6 +161,7 @@ function render() {
   el('undo').disabled = !state.past.length;
   el('add-random').disabled = state.ballots.length >= maxBallots;
   el('copy').disabled = !ballots.length;
+  if (message?.box) message = null;
   showNote();
   el('result').textContent = headline(report);
   el('why').textContent = !ballots.length ? 'Type a score to start.' : report.winner ? why(report) : '';
@@ -206,8 +215,9 @@ const reading = () => inWords() && picked !== null;
 // What happens in each round, in the words of the text report. It shows only while that report is hidden.
 const rule = text => h('p',{class:'rule'},text);
 // The chosen voter's runoff vote is outlined.
+let shown = null;
 function drawGlance(report, row) {
-  const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
+  const view = shown = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
   el('key').hidden = !vote;
   if (vote) el('key').textContent = 'Outlined: '+nameAt(picked)+'’s '+(vote === 'Equal Support' ? vote : 'runoff vote')+'.';
   if (!view) {
@@ -241,8 +251,12 @@ function drawGlance(report, row) {
 const equalSwitch = () => el('runoff').querySelector('.counts button');
 // E takes Equal Support out of the pie, or puts it back. The choice stays for every scenario, and in the address.
 const flipEqual = () => {
-  if (document.body.classList.contains('no-graph')) return tell('The graph is hidden. G brings it back.');
-  if (!equalSwitch()) return tell(el('runoff').querySelector('.pie .equal') ? 'Every ballot shows Equal Support, so the pie has nothing else to show.' : 'No ballot shows Equal Support, so the pie stays as it is.');
+  if (document.body.classList.contains('no-graph')) return nothing('E','The graph is hidden. G brings it back.');
+  if (!equalSwitch()) {
+    const [a,b] = shown?.runoff?.votes ?? [];
+    return nothing('E',!a ? 'There’s no runoff to show yet.' : shown.runoff.equal ? 'Every ballot shows Equal Support, so the pie has nothing else to show.'
+      : 'No ballot gives '+a.name+' and '+b.name+' the same score, so there’s no Equal Support to take out.','runoff');
+  }
   document.body.classList.toggle('equal-out');
   render();
 };
@@ -420,6 +434,26 @@ addEventListener('resize',() => {
   grid.refit();
   render();
 });
+// Up and down go through the changes. With a ballot in plain words, they go from voter to voter.
+const up = () => reading() ? read(-1) : undo(), down = () => reading() ? read(1) : forward();
+// The one-letter keys. A key without anything to do says so.
+const press = {a:about,b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),c:copy,l:copyLink,f:report,'?':() => el('help').click()};
+function about() {
+  const page = scenarioLink(key);
+  if (page) window.open(page,'_blank','noopener');
+  else nothing('A','This scenario doesn’t have its own page.');
+}
+function copy() {
+  if (el('copy').disabled) nothing('C','There are no ballots to copy yet.');
+  else el('copy').click();
+}
+function report() {
+  if (el('full').hidden) nothing('F','There are no ballots to report yet.');
+  else el('full').click();
+}
+keyButtons(el('how'),{...press,'←':() => move(-1),'→':() => move(1),
+  '↑':() => up() || nothing('↑',reading() ? 'This is the first voter.' : 'There’s nothing to undo.'),
+  '↓':() => down() || nothing('↓',reading() ? 'This is the last voter.' : 'There’s nothing to bring back, and no ballot to add.')});
 addEventListener('keydown',event => {
   if (document.querySelector('dialog[open]')) return;
   if (state && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z') { event.preventDefault(); (event.shiftKey ? redo : undo)(); }
@@ -429,7 +463,7 @@ addEventListener('keydown',event => {
   }
   // The grid has already used the arrows that move between score boxes.
   if (!state || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey && event.key.length > 1) return;
-  const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:reading() ? () => read(-1) : undo,ArrowDown:reading() ? () => read(1) : forward}[event.key], {target} = event, text = el('text');
+  const by = {ArrowLeft:-1,ArrowRight:1}[event.key], back = {ArrowUp:up,ArrowDown:down}[event.key], {target} = event, text = el('text');
   if (by && !target.closest('input,select:not(#scenario)')) {
     event.preventDefault();
     if (!event.repeat) move(by);
@@ -443,11 +477,10 @@ addEventListener('keydown',event => {
     return;
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
-  const about = scenarioLink(key);
-  const press = {a:() => { if (about) window.open(about,'_blank','noopener'); },b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),c:() => el('copy').click(),l:copyLink,f:() => { if (!el('full').hidden) el('full').click(); },'?':() => el('help').click()}[event.key.toLowerCase()];
-  if (press && (target.matches('.cell') || !target.closest('input,select'))) {
+  const run = press[event.key.toLowerCase()];
+  if (run && (target.matches('.cell') || !target.closest('input,select'))) {
     event.preventDefault();
-    if (!event.repeat) press();
+    if (!event.repeat) run();
   }
   // Up and down keep scrolling the text report after a click in it, and the page in a window too small for the whole Lab.
   const long = box => box.scrollHeight > box.clientHeight+1, scrolls = long(document.documentElement) || target === text && long(text);

@@ -1090,9 +1090,15 @@ assert.deepEqual(overlap.winners,[0,1]);
 
 // play.html · The blank grid takes two to ten choices, from the menu or from a link.
 {
-  assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,5,5]);
+  assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,6,6]);
   assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
-  assert.deepEqual(flavorNames(6),examples.six.names);
+  // It starts with three chocolates and three other flavors. Three choices or fewer have only one chocolate.
+  assert.deepEqual(startingNames('',''),['Dark','Rocky','Milk','Vanilla','Mint','Strawberry']);
+  assert.deepEqual([flavorNames(4),flavorNames(2)],[['Dark','Rocky','Milk','Vanilla'],['Chocolate','Vanilla']]);
+  const empty = n => ({names:flavorNames(n),ballots:[],voters:[]});
+  for (const [from,to] of [[6,3],[3,6],[6,8],[4,2]]) assert.deepEqual(resize(empty(from),to).names,flavorNames(to));
+  assert.deepEqual(resize({...empty(6),ballots:[[5,4,3,0,0,0]],voters:['Abby']},3).names,['Dark','Rocky','Milk']);
+  assert.equal(rename(flavorNames(6),1,'').names[1],'Rocky');
   const everyColor = readFileSync(new URL('./play.css',import.meta.url),'utf8');
   for (let n = fewest; n <= most; n++) {
     const {names,lotOrder} = choicesFor(flavorNames(n)), colors = names.map(name => choiceColor(names,name));
@@ -1126,15 +1132,18 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(named(own,0,'crème BRÛLÉE'),'“crème BRÛLÉE” is already a choice.');
   for (const word of ['4','equal support','Voter']) assert.equal(typeof named(own,0,word),'string',word);
   assert.equal(named(own,0,'x'.repeat(60))[0].length,longest);
-  assert.deepEqual(resize({names:own,ballots:[],voters:[]},5).names,[...own,'Strawberry','Coffee']);
-  assert.deepEqual(resize({names:['Tea','Coffee','Strawberry'],ballots:[],voters:[]},5).names,['Tea','Coffee','Strawberry','Chocolate','Vanilla']);
+  assert.deepEqual(resize({names:own,ballots:[],voters:[]},5).names,[...own,'Vanilla','Mint']);
+  assert.deepEqual(resize({names:['Tea','Coffee','Strawberry'],ballots:[],voters:[]},5).names,['Tea','Coffee','Strawberry','Vanilla','Mint']);
   // A link keeps them.
-  assert.deepEqual([3,5,8].map(n => gridLink(flavorNames(n))),[{search:'&choices=3',hash:''},{search:'',hash:''},{search:'&choices=8',hash:''}]);
+  assert.deepEqual([3,6,8].map(n => gridLink(flavorNames(n))),[{search:'&choices=3',hash:''},{search:'',hash:''},{search:'&choices=8',hash:''}]);
   assert.deepEqual(readNames(gridLink(own).hash),own);
   // The number in the link wins over the number of names in it.
   const opened = (search,names = own) => startingNames(search,gridLink(names).hash);
-  assert.deepEqual([opened(''),opened('?choices=3'),opened('?choices=2'),opened('?choices=5')],[own,own,own.slice(0,2),[...own,'Strawberry','Coffee']]);
-  assert.deepEqual([startingNames('',''),startingNames('?choices=8','')],[flavorNames(5),flavorNames(8)]);
+  assert.deepEqual([opened(''),opened('?choices=3'),opened('?choices=2'),opened('?choices=5')],[own,own,own.slice(0,2),[...own,'Vanilla','Mint']]);
+  assert.deepEqual([startingNames('',''),startingNames('?choices=8','')],[flavorNames(6),flavorNames(8)]);
+  // A link from before still opens with the choices it was made with.
+  const before = ['Chocolate','Vanilla','Mint','Strawberry','Coffee'];
+  assert.deepEqual(startingNames('?scenario=blank','#rows=54321&'+new URLSearchParams(before.map(name => ['choice',name]))),before);
   for (const bad of ['','#compare','#choice=Tea','#choice=Tea&choice=tea','#choice=Tea&choice=','#'+Array.from({length:11},(_,i) => 'choice=C'+i).join('&')]) assert.equal(readNames(bad),null,bad);
   // A table from a spreadsheet can bring its own names.
   const read = text => { const found = pastedHeading(text); return found && (found.error ?? [found.names,found.table && readPaste(found.table,found.names).rows]); };
@@ -1474,11 +1483,14 @@ assert.deepEqual(overlap.winners,[0,1]);
   }
   // The score boxes pass on only the letters they know, and How to play lists every key of the page but H,
   // the old key for T.
-  const letters = [...code.match(/const press = \{(.*?)\}\[event/)[1].matchAll(/(?:^|,)'?([a-z?])'?:/g)].map(([,letter]) => letter).sort();
+  const letters = [...code.match(/const press = \{(.*?)\};\n/)[1].matchAll(/(?:^|,)'?([a-z?])'?:/g)].map(([,letter]) => letter).sort();
   const passed = readFileSync(new URL('./score-grid.mjs',import.meta.url),'utf8').match(/key\.length !== 1 \|\| \/\[(.+?)\]\/i/)[1];
   assert.deepEqual([...passed].sort(),letters);
   assert.match(readFileSync(new URL('./score-grid.mjs',import.meta.url),'utf8'),/event\.shiftKey && \/\^Digit\/\.test\(event\.code\)\) return;/);
   assert.ok(page.includes('<th>Shift and a number</th>'));
+  // A click on a key in that list does what the key does. A key without anything to do says why.
+  assert.ok(code.includes("keyButtons(el('how'),{...press,"));
+  for (const name of 'ACEF↑↓') assert.ok(code.includes("nothing('"+name+"',"),name);
   for (const letter of letters) assert.equal(page.includes('<th>'+letter.toUpperCase()+'</th>'),letter !== 'h',letter);
   for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }

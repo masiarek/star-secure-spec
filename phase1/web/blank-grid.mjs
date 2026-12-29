@@ -1,10 +1,14 @@
 // The blank grid. It has two to ten choices, and each one can get another name.
-export const fewest = 2, most = 10, usual = 5, longest = 24;
-const flavors = ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach','Cherry','Blueberry','Grape','Raspberry'];
+export const fewest = 2, most = 10, usual = 6, longest = 24;
+// Three chocolates and three other flavors, so that a group can see whether the chocolates split the vote.
+// A grid too small for the chocolates and another flavor has the usual three.
+const flavors = ['Dark','Rocky','Milk','Vanilla','Mint','Strawberry','Coffee','Peach','Cherry','Blueberry'];
+const few = ['Chocolate','Vanilla','Mint'], spares = [...few,'Strawberry','Coffee','Peach','Cherry','Blueberry','Grape','Raspberry'];
 // Column numbers, drawn once by computer. The first three keep the order recorded for Five friends.
 const draw = [2,9,7,4,5,6,1,8,0,3];
 export const choicesFor = names => ({names,lotOrder:draw.filter(i => i < names.length).map(i => names[i])});
-export const flavorNames = n => flavors.slice(0,n);
+export const flavorNames = n => n > few.length ? flavors.slice(0,n) : few.slice(0,n);
+const untouched = names => names.every((name,i) => name === flavorNames(names.length)[i]);
 
 const same = (a,b) => a.toLowerCase() === b.toLowerCase();
 // The Full report turns down < and >.
@@ -18,9 +22,9 @@ function problem(name, others) {
 const allFine = names => names.length >= fewest && names.length <= most && names.every((name,i) => name && !problem(name,names.slice(0,i)));
 
 // An emptied name goes back to a flavor.
-const spare = (i, others) => [flavors[i],...flavors].find(name => !others.some(other => same(other,name)));
+const spare = (i, n, others) => [flavorNames(n)[i],...spares].find(name => !others.some(other => same(other,name)));
 export function rename(names, i, text) {
-  const others = names.filter((_,j) => j !== i), name = tidy(text) || spare(i,others), error = problem(name,others);
+  const others = names.filter((_,j) => j !== i), name = tidy(text) || spare(i,names.length,others), error = problem(name,others);
   return error ? {error} : {names:names.map((old,j) => j === i ? name : old)};
 }
 
@@ -42,15 +46,14 @@ export function startingNames(search, hash) {
   return names ? resize({names,ballots:[],voters:[]},n).names : flavorNames(n);
 }
 export function gridLink(names) {
-  const own = names.some((name,i) => name !== flavors[i]);
-  return {search:names.length === usual ? '' : '&choices='+names.length, hash:own ? '#'+new URLSearchParams(names.map(name => ['choice',name])) : ''};
+  return {search:names.length === usual ? '' : '&choices='+names.length, hash:!untouched(names) ? '#'+new URLSearchParams(names.map(name => ['choice',name])) : ''};
 }
 
 // Scores stay with their choice. A choice that leaves takes its scores along, and a voter
-// at the end with no scores left goes too.
+// at the end with no scores left goes too. An empty grid with its own flavors gets the flavors of its new size.
 export function resize({names:old,ballots,voters}, n) {
-  const names = old.slice(0,n);
-  while (names.length < n) names.push(spare(names.length,names));
+  const names = !ballots.length && untouched(old) ? flavorNames(n) : old.slice(0,n);
+  while (names.length < n) names.push(spare(names.length,n,names));
   const rows = ballots.map(row => names.map((_,i) => row[i] ?? null));
   while (rows.length && rows.at(-1).every(score => score === null)) rows.pop();
   return {names,ballots:rows,voters:voters.slice(0,rows.length),lost:ballots.some(row => row.slice(n).some(score => score !== null))};
