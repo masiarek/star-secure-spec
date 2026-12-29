@@ -1,14 +1,14 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=32';
 import {practiceCount} from './tiebreaks.mjs?v=4';
-import {choiceColor, paintReport} from './charts.mjs?v=10';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=33';
+import {choiceColor, paintReport} from './charts.mjs?v=11';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=34';
 import {irvPick} from './tabulation.mjs?v=26';
 import {earlierLab} from './earlier.mjs?v=1';
-import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=4';
+import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=5';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=16';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=30';
-import {ballotsHash, linkedBallots} from './lab-link.mjs?v=4';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=31';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=5';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -49,11 +49,11 @@ function open(name) {
   el('size').hidden = key !== 'blank';
   render();
 }
-// The scenario, the names of a blank grid's choices, and the ballots once somebody changes them.
+// The scenario, the names of a blank grid's choices, the layout, and the ballots once somebody changes them.
 function address() {
   const url = new URL(location.href), {at,voters} = castBallots(state);
   const {search,hash} = key === 'blank' ? gridLink(state.names) : {search:'',hash:''};
-  url.search = '?scenario='+key+search;
+  url.search = '?scenario='+key+search+layoutLink(document.body.classList,at.indexOf(picked));
   url.hash = ballotsHash(example,at.map(row => state.ballots[row]),voters,voterName) || hash;
   return url.href;
 }
@@ -175,13 +175,13 @@ const rule = text => h('p',{class:'rule'},text);
 function drawGlance(report, row) {
   const view = glance(report), {names} = example, vote = row && view?.runoff ? runoffVote(report,row) : null;
   el('key').hidden = !row;
-  if (row) el('key').textContent = 'The yellow outline marks '+(nameAt(picked))+'’s stars'+(vote ? vote === 'Equal Support' ? ' and Equal Support.' : ' and runoff vote.' : '.');
+  if (row) el('key').textContent = 'Outlined: '+nameAt(picked)+'’s part of each total'+(vote ? ', and '+nameAt(picked)+'’s '+(vote === 'Equal Support' ? vote : 'runoff vote') : '')+'.';
   if (!view) {
     el('scoring').replaceChildren(h('p',{class:'tip'},'The bars appear with the first score.'));
     return el('runoff').replaceChildren();
   }
-  const {scoring,runoff} = view, longest = Math.max(1,...scoring.map(({n}) => n)), cut = scoring.findIndex(({out}) => out);
-  const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name),mark:row ? row[names.indexOf(line.name)]/longest : 0})));
+  const {scoring,runoff} = view, cut = scoring.findIndex(({out}) => out);
+  const lines = scoringBars(scoring.map(line => ({...line,color:choiceColor(names,line.name),own:row ? row[names.indexOf(line.name)] : 0})),row ? nameAt(picked) : '');
   // Each side of the line says which choices it means.
   if (cut > 0) lines.splice(cut,0,h('p',{class:'cut'},'↑ These two advance'),h('p',{class:'below'},'↓ Out after the scoring round'));
   el('scoring').style.setProperty('--n',names.length);
@@ -302,8 +302,9 @@ const flip = part => () => {
   el('show-'+part).hidden = !hidden.toggle('no-'+part);
   if (hidden.contains('no-graph') && !hidden.contains('no-text')) el('full').before(el('shows'));
   else el('glance').prepend(el('shows'));
+  if (state) showLink();
 };
-const flipText = flip('text'), flipGraph = flip('graph');
+const flipText = flip('text'), flipGraph = flip('graph'), flips = {text:flipText,graph:flipGraph};
 el('show-text').onclick = flipText;
 el('show-graph').onclick = flipGraph;
 // Every scenario with what it shows. A choice opens here, and the ballots of the others stay as they are.
@@ -341,15 +342,15 @@ el('copy').onclick = async () => {
 };
 const usualVoters = new Set(Array.from({length:2*maxBallots},(_,i) => voterName(i)));
 async function copyLink() {
-  const link = address(), {ballots,voters} = castBallots(state), own = link.includes('rows=');
+  const link = address(), {ballots,voters} = castBallots(state), own = link.includes('rows='), laid = /[?&](hide|ballot)=/.test(link);
   try {
     await navigator.clipboard.writeText(link);
     for (const button of document.querySelectorAll('.copy-link')) button.textContent = 'Copied ✓';
-    tell('Copied. The link opens '+(own ? 'the Lab with '+(ballots.length === 1 ? 'this ballot.' : 'these '+ballots.length+' ballots.') : 'this scenario.')
+    tell('Copied. The link opens '+(laid ? 'the Lab just as you see it.' : own ? 'the Lab with '+(ballots.length === 1 ? 'this ballot.' : 'these '+ballots.length+' ballots.') : 'this scenario.')
       +(own && voters.some(name => !usualVoters.has(name)) ? ' It includes the voters’ names.' : ''));
   } catch { tell('This browser did not allow copying.',true); }
 }
-const linkButton = () => h('button',{class:'copy-link',title:'Copy a link that opens the Lab with these ballots (L key)',onclick:copyLink},'Copy link');
+const linkButton = () => h('button',{class:'copy-link',title:'Copy a link that opens the Lab just as you see it (L key)',onclick:copyLink},'Copy link');
 addEventListener('resize',() => {
   if (!state || document.activeElement?.matches('input.rename')) return;
   grid.refit();
@@ -399,13 +400,14 @@ addEventListener('paste',event => {
 });
 
 // The ballots in the link, read before the address changes. Another link in the same tab starts again.
-const asked = new URLSearchParams(location.search), sent = linkedBallots(location.hash,lessons[asked.get('scenario')],maxBallots);
+const asked = new URLSearchParams(location.search), sent = linkedBallots(location.hash,lessons[asked.get('scenario')],maxBallots), layout = linkedLayout(location.search);
 addEventListener('hashchange',() => location.reload());
 const instead = earlierLab(location.search,location.hash,matchMedia('(max-width:700px)').matches);
 if (instead) {
   if (sent?.ballots) keepForEarlier(sent.names,sent.lotOrder,castBallots(sent).ballots);
   location.replace(sent?.ballots ? 'play-classic.html?ballots=mine' : instead);
 } else try {
+  for (const part of layout.hide) flips[part]();
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
@@ -415,6 +417,8 @@ if (instead) {
     Object.assign(state,{ballots:sent.ballots,voters:sent.voters,linked:true});
     render();
   } else if (sent) tell(sent.error,true);
+  picked = sent?.error ? null : castBallots(state).at[layout.ballot] ?? null;
+  if (picked !== null) render();
   if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
   window.started = true;
 } catch (error) {

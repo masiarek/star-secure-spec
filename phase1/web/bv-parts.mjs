@@ -7,19 +7,23 @@ function h(tag, props = {}, ...children) {
   return node;
 }
 
-// One bar per choice, with its stars at the end. size is the bar's length and mark the chosen
-// voter's part of it, both as shares of the longest bar.
-export const scoringBars = choices => choices.map(({name,n,size,color,mark = 0}) => {
+// What an outlined box says, such as "Cara 5". CSS leaves out the name, or both, when the box is too small.
+const boxed = (voter,n) => h('span',{},voter.length < 9 && h('span',{class:'whose'},voter+' '),String(n));
+
+// One bar per choice, with its stars at the end. size is the bar's length as a share of the longest bar.
+// Report à la BV puts the total in the bar. In the Lab it follows the bar, because the end of the bar can have
+// a box: the open ballot's part of the total, with the voter's name and stars. own is that voter's stars,
+// and the Lab gives an empty name while no ballot is open.
+export const scoringBars = (choices, voter = null) => choices.map(({name,n,size,color,own = 0}) => {
+  const lab = voter !== null;
   const bar = h('i',{class:color}), number = h('span',{},String(n),h('span',{class:'unseen'},n === 1 ? ' star' : ' stars'));
-  bar.style.width = (size*100).toFixed(3)+'%';
+  bar.style.width = lab ? 'calc((100% - 2.6rem)*'+size.toFixed(5)+')' : (size*100).toFixed(3)+'%';
   // A short bar has no room for its number.
-  const inside = size >= .3;
+  const inside = !lab && size >= .3;
   if (inside) bar.append(number);
-  if (mark) {
-    const part = h('b'), width = (mark/size*100).toFixed(3)+'%';
-    part.style.width = width;
-    // The number moves left of a small outline and stays inside a big one.
-    if (inside && mark/size < .6) number.style.marginRight = 'calc(max(.45rem,'+width+') + .35rem)';
+  if (own) {
+    const part = h('b',{'aria-hidden':'true'},boxed(voter,own));
+    part.style.width = (own/n*100).toFixed(3)+'%';
     bar.append(part);
   }
   return h('div',{},h('strong',{class:color},name),h('p',{},bar,!inside && number));

@@ -137,15 +137,17 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 #scoring i{position:relative;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--row)*.78);background:var(--fill,currentColor);font-style:normal}
 #scoring p > span{color:#132f39}
 #scoring :is(p,i) > span{line-height:1;font-size:min(1.05rem,var(--row)*.72);font-weight:600;font-variant-numeric:tabular-nums}
-#scoring i > span{margin-right:.5rem;-webkit-text-fill-color:var(--ink,#fff)}
-#scoring i > span{position:relative;z-index:1}
-#scoring i b{position:absolute;right:0;top:0;bottom:0;min-width:.45rem;border:.18rem solid var(--mark,#ffca47);box-shadow:0 0 0 1px #132f39,inset 0 0 0 1px #132f39}
+#scoring i b{position:absolute;right:0;top:0;bottom:0;min-width:.45rem;border:.18rem solid var(--mark,#ffca47);box-shadow:0 0 0 1px #132f39,inset 0 0 0 1px #132f39;container-type:inline-size;display:grid;place-items:center;overflow:hidden}
+#scoring b > span{display:none;white-space:nowrap;line-height:1;font-size:min(1.05rem,var(--row)*.62);font-weight:700;-webkit-text-fill-color:var(--ink,#fff)}
+@container (min-width:.9rem){#scoring b > span{display:block}}
+.whose{display:none}
+@container (min-width:6rem){.whose{display:inline}}
 .cut{border-bottom:2px dashed #9fb4b6;padding-bottom:.35rem;font-size:.85rem;font-weight:600;color:#132f39}
 .below{margin-top:-.2rem;font-size:.85rem;font-weight:600;color:#50616b}
 .pie{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.7rem}
 .pie svg{flex:0 1 10rem;min-width:5.5rem;height:auto}
 /* Without the text report there is room for a bigger pie. --rest grows by the same amount. */
-.no-text #board:not(.many) .pie svg{flex-basis:16rem}
+.no-text #board:not(.many) .pie svg{flex-basis:13.75rem}
 .no-text #board:not(.many) #scoring{--rest:33rem}
 /* The rule of each round is in the text report. The graph shows it only without that report. */
 .rule{margin:.2rem 0 .5rem;font-size:1.25rem;line-height:1.35}
@@ -162,10 +164,11 @@ body:not(.no-text) .rule{display:none}
 .equal-line span{color:#132f39;white-space:nowrap}
 .chosen{outline:.18rem solid var(--mark,#ffca47);outline-offset:.25rem;border-radius:.2rem}
 #key{padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}
-/* The Lab's colors. Each reads at 4.5:1 or better on white and on the text report. Mint has a lighter green for bars and pies (--fill), with dark numbers (--ink) and a paler outline (--mark). */
-.choice-0{color:#08776b}.choice-1{color:#534cba}.choice-2{color:#336000}.choice-3{color:#a03269}.choice-4{color:#384f85}.choice-5{color:#c2410c}
-.choice-6{color:#8f0d1c}.choice-7{color:#2563eb}.choice-8{color:#8a2be2}.choice-9{color:#ae21c0}
-.flavor-chocolate{color:#5c2f17}.flavor-vanilla{color:#b3205a}.flavor-mint{color:#0b7a57;--fill:#2fae84;--ink:#132f39;--mark:#fff3b0}.flavor-milk{color:#a4511f}.flavor-strawberry{color:#1f66cc}.flavor-dark{color:#432719}.flavor-fudge{color:#7d549b}
+/* The Lab's colors: brown, blue, green, raspberry, violet and orange, then four more. Any two of the first six can be told apart with every
+   kind of color blindness. Each reads at 4.5:1 or better on white and on the text report. Green, violet and orange are lighter in bars and
+   pies (--fill), with dark numbers (--ink) and a paler outline (--mark). charts.mjs gives each choice its color. */
+.choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39;--mark:#fff3b0}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39;--mark:#fff3b0}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39;--mark:#fff3b0}
+.choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
 .equal{color:#596975}
 dialog{border:0;border-radius:1rem;padding:1.5rem 2rem;width:min(94vw,84rem);font-size:1.08rem;color:inherit;box-shadow:0 1rem 4rem #0005}
 dialog::backdrop{background:#102d38a8}

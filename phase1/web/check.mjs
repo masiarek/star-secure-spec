@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
 import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
-import {ballotsHash, linkedBallots} from './lab-link.mjs';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs';
 import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
 import {methods, readReport, yamlReport} from './full-report.mjs';
 import {plainText, textReport} from './text-report.mjs';
@@ -1209,12 +1209,21 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(six.equalShare,'1 of 7 voters (14.3%)');
   assert.deepEqual(six.pie.map(({name,n,label}) => name+' '+n+' '+label),['Vanilla 4 67%','Chocolate 2 33%']);
   // A flavor has one color, on this page and in the Lab, wherever it finishes.
-  assert.deepEqual(six.pie.map(({color}) => color),['flavor-vanilla','flavor-chocolate']);
+  assert.deepEqual(six.pie.map(({color}) => color),['choice-1','choice-0']);
   {
-    const colors = file => [...readFileSync(new URL(file,import.meta.url),'utf8').matchAll(/\.((?:flavor|choice)-\w+)\{color:(#[^}]+)\}/g)].map(match => match.slice(1).join(' ')).sort();
+    const colors = file => [...readFileSync(new URL(file,import.meta.url),'utf8').matchAll(/\.(choice-\w+)\{color:(#[^}]+)\}/g)].map(match => match.slice(1).join(' ')).sort();
     assert.ok(colors('./play.css').length > 9);
     assert.deepEqual(colors('./report-bv.css'),colors('./play.css'));
     assert.deepEqual(colors('./report.css'),colors('./play.css').map(line => line.split(';')[0]));
+    assert.deepEqual(colors('./levels.css'),colors('./play.css'));
+    assert.deepEqual(colors('./lab.css'),colors('./play.css'));
+    // A flavor keeps its color in every scenario, and no two choices in a scenario share one.
+    assert.deepEqual(['Chocolate','Vanilla','Mint','Strawberry'].map(name => choiceColor([name],name)),['choice-0','choice-1','choice-2','choice-3']);
+    for (const {names} of [...Object.values(examples),{names:flavorNames(10)},{names:['Mint','Tea','Lime']}]) {
+      const given = names.map(name => choiceColor(names,name));
+      assert.equal(new Set(given).size,names.length,given.join());
+      for (const color of given) assert.ok(colors('./play.css').some(line => line.startsWith(color+' ')),color);
+    }
     // Every color reads on white and on the light background of the text report.
     const light = color => [1,3,5].map(i => parseInt(color.slice(i,i+2),16)/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((sum,v,i) => sum+v*[.2126,.7152,.0722][i],0);
     const back = file => readFileSync(new URL(file,import.meta.url),'utf8').match(/(?:#report|html)\{[^}]*background:(#\w{6})/)[1];
@@ -1225,7 +1234,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   {
     const names = ['Mint','Mint tea','A+B'], text = '[Scoring round]\nMint has the most stars.\n     Mint  —    9  —  1st\n Mint tea  —    7  —  2nd\n      A+B  —    2  —  3rd\nPeppermint  —  1\n';
     assert.equal(reportParts(text,names).map(([part]) => part).join(''),text);
-    assert.deepEqual(reportParts(text,names).filter(([,kind]) => kind),[['[Scoring round]','section'],['Mint','flavor-mint'],['Mint tea','choice-1'],['A+B','choice-2']]);
+    assert.deepEqual(reportParts(text,names).filter(([,kind]) => kind),[['[Scoring round]','section'],['Mint','choice-2'],['Mint tea','choice-1'],['A+B','choice-0']]);
     assert.deepEqual(reportParts('  Mint  —  2\n',[]),[['  Mint  —  2',''],['\n','']]);
   }
   // The Lab's own rules. Every ballot counts, and three tied choices are compared head to head.
@@ -1333,6 +1342,13 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(new URL(url.href).hash,link,key);
   }
   // The scores from the question that asked for this link. Pear wins by the draw order in it.
+  // The layout comes back: what was hidden, and the open ballot by its place.
+  for (const hide of [[],['text'],['graph'],['text','graph']]) for (const ballot of [-1,0,6]) {
+    const search = '?scenario=one'+layoutLink({contains:name => hide.includes(name.slice(3))},ballot);
+    assert.deepEqual(linkedLayout(search),{hide,ballot},search);
+    if (!hide.length && ballot < 0) assert.equal(search,'?scenario=one');
+  }
+  assert.deepEqual(linkedLayout('?scenario=one&hide=all,text&ballot=x'),{hide:['text'],ballot:-1});
   const {fruit} = examples, pear = [[5,4,3],[3,5,4],[4,3,5]], link = ballotsHash(fruit,pear,usual(pear),voterName);
   assert.equal(link,'#rows=543.354.435&choice=Apple&choice=Mango&choice=Pear&draw=2.0.1');
   const {ballots} = linkedBallots(link,fruit,100);
