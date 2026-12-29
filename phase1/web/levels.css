@@ -122,8 +122,8 @@ dialog p{margin:.6rem 0}
 #help-keys td{text-align:left}
 /* The Lab's colors: brown, blue, green, raspberry, violet and orange, then four more. Any two of the first six can be told apart with every
    kind of color blindness. Each reads at 4.5:1 or better on white and on the text report. Green, violet and orange are lighter in bars and
-   pies (--fill), with dark numbers (--ink). charts.mjs gives each choice its color. */
-.choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39}
+   pies (--fill), with dark numbers (--ink). The Lab also uses --mark, and the list is the same on every page. charts.mjs gives each choice its color. */
+.choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39;--mark:#fff3b0}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39;--mark:#fff3b0}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39;--mark:#fff3b0}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
 .flavor-equal{color:#596975}
 /* One row, one ballot. The open voter is marked in the table and in the bars. */
