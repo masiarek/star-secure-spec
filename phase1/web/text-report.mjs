@@ -50,7 +50,10 @@ function distribution({names,cells}) {
     ...table(['',5,4,3,2,1,0,...blank ? ['Blank'] : [],'Stars','Average','Median'],names.map((name,c) => {
       const given = cells.map(row => row[c]), stars = given.reduce((sum,score) => sum+(score ?? 0),0);
       return [name,...[5,4,3,2,1,0].map(score => given.filter(value => value === score).length),...blank ? [given.filter(value => value === null).length] : [],stars,(stars/cells.length).toFixed(2),middle(given.map(score => score ?? 0))];
-    }))];
+    })),'',
+    'Average · the stars divided by the number of ballots.',
+    'Median · '+(cells.length % 2 ? 'the middle score' : 'halfway between the two middle scores')+' when all are in order.',
+    'STAR Voting doesn’t use the median to pick the winner.'];
 }
 
 // Only the methods that clearly elect somebody else, with the numbers behind each one.
