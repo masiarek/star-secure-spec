@@ -1,7 +1,7 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
 import {longest} from './blank-grid.mjs?v=4';
 import {pickList} from './pick-list.mjs?v=2';
-import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=35';
+import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=36';
 
 export const maxBallots = 100;
 const options = [...[5,4,3,2,1,0].map(n => ({value:n,text:String(n),stars:n,note:{0:'Worst',5:'Best'}[n],label:n+(n === 1 ? ' star' : ' stars')})),{value:null,text:'Blank',note:'counts as 0'}];
@@ -19,10 +19,10 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
   const marks = node('p',{className:'tip marks',hidden:true},node('span',{},sample('voted','5'),' Runoff vote'),node('span',{},sample('level','3'),sample('level','3'),' Equal Support'));
   box.append(table);
   box.after(marks);
-  // From five choices up, the runoff vote is a filled score. The names need the room of its column.
-  // Long names or a zoomed page can need it sooner, and after that the headings get smaller.
+  // The runoff vote has a column of its own, however many choices there are. If the table is too wide, the space between
+  // the columns shrinks, then the headings do, and then a name can break. The column goes last, and from then on a filled score is the runoff vote.
   let fit = 0;
-  const wide = () => names.length > 4 || fit > 0, tooWide = () => box.scrollWidth > box.clientWidth+1;
+  const sizes = ['','snug','snug small','snug small cut','snug','snug small cut'], wide = () => fit > 3, tooWide = () => box.scrollWidth > box.clientWidth+1;
   const rowsNow = () => state.ballots.length < maxBallots
     ? {rows:[...state.ballots,names.map(() => null)],who:[...state.voters,nextVoter(state.voters)]} : {rows:state.ballots,who:state.voters};
 
@@ -52,9 +52,9 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
       at.col = Math.min(at.col,names.length-1);
       fit = 0;
     }
-    table.className = (wide() ? 'wide' : '')+(fit > 1 ? ' small' : '');
+    table.className = sizes[fit];
     marks.hidden = !wide();
-    // Every choice has its color. A wide grid has no Runoff vote column, so there only the two finalists keep theirs.
+    // Every choice has its color. Without the Runoff vote column, only the two finalists keep theirs.
     const tone = name => wide() && finalists && !finalists.includes(name) ? 'out' : color(names,name);
     head.replaceChildren(node('th',{scope:'col'},'Voter'),
       ...names.map((name,i) => node('th',{scope:'col',className:tone(name)},canRename ? heading(i) : name,...(finalists?.includes(name) ? [node('span',{className:'unseen'},', finalist')] : []))),
@@ -84,8 +84,8 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     }));
     sums.replaceChildren(node('th',{scope:'row'},'Total'),...names.map((name,i) => node('td',{className:tone(name)},String(totals[i]))),...(wide() ? [] : [room()]),node('td'));
     if (inGrid) focus();
-    if (fit < 2 && tooWide()) {
-      fit = wide() ? 2 : 1;
+    if (fit < sizes.length-1 && tooWide()) {
+      fit++;
       draw(next,votes,picked,totals,finalists,canRename);
     }
   }
@@ -260,7 +260,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1 || /[abncderfghlmt?]/i.test(key)) return; // The page's own shortcuts.
+    else if (key.length !== 1 || /[abncderfghlmt?]/i.test(key) || event.shiftKey && /^Digit/.test(event.code)) return; // The page's own shortcuts.
     event.preventDefault();
   });
   return {draw, paste, refit:() => { fit = 0; }, setScore, nextBlank, duplicate, end, row:() => at.row};

@@ -1,14 +1,14 @@
 import {counter} from './engine.mjs?v=2';
-import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=32';
+import {closedResults, examples, matchesStartingBallots, menu as groups, nextArrival, publishedBallots, randomClearBallot, storyStep} from './scenarios.mjs?v=33';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor, paintReport} from './charts.mjs?v=12';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=35';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=36';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=18';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=35';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=7';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=36';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=8';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=4';
 
 const el = id => document.getElementById(id);
@@ -127,7 +127,7 @@ function render() {
   // The blank grid can change its choices, and Undo can change them back.
   if (example.names !== state.names) example = {...example,...choicesFor(state.names)};
   showLink();
-  el('board').className = state.names.length < manyChoices ? '' : 'many';
+  el('board').className = state.names.length < 5 ? '' : state.names.length < manyChoices ? 'some' : 'many';
   el('choices').value = state.names.length;
   const cast = castBallots(state), {ballots} = cast, {names} = example, report = count(ballots);
   // Friends joining in order are part of the lesson, not an edit.
@@ -255,7 +255,8 @@ function lesson(report, ballots) {
     : next ? h('button',{id:'try',onclick:() => open(next)},'Next · '+lessons[next].title.split(' · ')[0])
     : add ? h('button',{id:'try',class:'adds',title:'Add this ballot (down arrow key)','aria-keyshortcuts':'ArrowDown',disabled:full,onclick:() => { join(add); grid.end(); }},'＋ Add '+add.join(' · ')) : null;
   return h('div',{class:'lesson'},h('div',{class:'line'},stack(0,(props,text) => h('h3',props,text)),action),
-    stack(1,(props,text) => h('p',props,text,' ',step === null && !props.class ? [linkButton(),' '] : null,about ? h('a',{class:'about',href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗') : null)));
+    stack(1,(props,text) => h('p',props,text,' ',step === null && !props.class ? [linkButton(),' '] : null,about ? h('span',{class:'about'},h('a',{href:about,title:'For students and teachers (A key)',target:'_blank',rel:'noopener noreferrer'},'About this scenario ↗'),
+      example.plurality ? [' · ',h('a',{href:other('plurality'),title:'The same voters, with one vote each',target:'_blank',rel:'noopener noreferrer'},'Same voters in Plurality ↗')] : null) : null)));
 }
 
 // Another voting method. A few examples have a twin there with the same voters.
@@ -309,12 +310,17 @@ el('home').onclick = event => {
 el('scenario').onchange = () => open(el('scenario').value);
 el('previous').onclick = () => move(-1);
 el('next').onclick = () => move(1);
-el('choices').onchange = () => {
-  const n = Number(el('choices').value), {lost,...next} = resize(state,n);
+el('choices').onchange = () => setChoices(Number(el('choices').value));
+function setChoices(n) {
+  // Shift and a number works everywhere, so it says why nothing happens.
+  if (key !== 'blank') return tell('This scenario keeps its choices. In the Blank grid you can have 2 to 10.');
+  if (n < 2) return tell('The grid can have 2 to 10 choices.');
+  if (n === state.names.length) return;
+  const {lost,...next} = resize(state,n);
   picked = null;
   commit(now => Object.assign(now,next));
   if (lost) tell('The grid has '+n+' choices now. Undo brings the others and their scores back.');
-};
+}
 el('reset').onclick = () => { picked = null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
@@ -393,6 +399,14 @@ addEventListener('keydown',event => {
   if (by && !target.closest('input,select:not(#scenario)')) {
     event.preventDefault();
     if (!event.repeat) move(by);
+  }
+  // Shift and a number sets how many choices the blank grid has, with 0 for 10. On a keyboard that needs Shift
+  // to type a number, the number stays a score.
+  const digit = event.shiftKey && !/^\d$/.test(event.key) && /^Digit(\d)$/.exec(event.code)?.[1];
+  if (digit && (target.matches('.cell') || !target.closest('input,select'))) {
+    event.preventDefault();
+    if (!event.repeat) setChoices(Number(digit) || 10);
+    return;
   }
   // One-letter keys also work in the score boxes. A menu or a name being typed keeps its letters.
   const about = scenarioLink(key);

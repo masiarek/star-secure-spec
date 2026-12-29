@@ -3,7 +3,8 @@
 const closed = new Set([
   'xwr4m3','77qq74','qdpg77','w4jf67','3wffgk','g2vym7',
   'cbkjwv','rrt23b','9cff2d','qfd68v','37w3yf','9wrtc2','7223mh','8wbwxg','2j69cf','2gv4by','y2qtch',
-  'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm','m3y2xp'
+  'x23x27','qbhqy4','tjdb3d','36k7rd','p679mw','32drvg','xx2f34','k47mvm','m3y2xp',
+  'r4pryf'
 ]);
 export function closedResults(id) {
   return closed.has(id) ? 'https://bettervoting.com/'+id+'/results' : null;
@@ -12,7 +13,7 @@ export function closedResults(id) {
 // The Lab's menu, in teaching order. The basics are enough for a first talk. blank is the empty grid.
 // Snacks, Sorbet and Pets left the menu. Links to them still open, and the earlier Lab lists them.
 export const menu = {
-  'Basics': ['one','first','surprise','chocolate','guess','quiz','blank'],
+  'Basics': ['one','first','surprise','chocolate','rest','guess','quiz','blank'],
   'Go further': ['second','six','party','love','lunch','dessert','empty'],
   'Ties': ['fruit','place1','place2','place3','runoff1','runoff2','runoff3','three1','three2','worst']
 };
@@ -103,6 +104,26 @@ export const examples = {
     ],
     add: [0,0,5]
   },
+  rest: {
+    title: 'Chocolate against the rest',
+    betterVotingId: 'r4pryf',
+    lotOrder: ['Mint','Vanilla','Strawberry','Chocolate','Coffee'],
+    libraryPath: '01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2391_r4pryf_lab_chocolate_rest_star',
+    publicNote: 'See race 2 for STAR on BetterVoting.',
+    objective: 'See one group beat a majority that splits its votes, and what stars change.',
+    names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee'],
+    rows: [[5,1,0,2,0],[5,2,1,0,0],[5,0,1,0,2],[0,5,4,3,1],[0,4,5,1,2],[1,4,2,5,0],[0,4,1,2,5]],
+    plurality: 'Chocolate wins Plurality 3–1–1–1–1. The other four voters all score Vanilla above Chocolate.',
+    tip: 'Why doesn’t Chocolate win?',
+    lesson: 'Three friends love Chocolate. The other four each love a different flavor. With Plurality they split their votes, and Chocolate wins 3–1–1–1–1. Here they can give stars to more than one flavor. Vanilla gets the most stars and wins the runoff 4–3. Now add a fourth Chocolate fan. Who wins?',
+    then: [
+      ['Four against four',
+       'The runoff ties 4–4. Chocolate has 21 stars and Vanilla has 20, so Chocolate wins. What does one more Chocolate fan do?'],
+      ['Now Chocolate has a majority',
+       'Five of the nine friends love Chocolate. It wins the runoff 5–4, and it would win with Plurality too.']
+    ],
+    add: [5,0,0,0,0]
+  },
   guess: {
     title: 'Guess the winner · Six ballots',
     betterVotingId: 'y2qtch',
@@ -174,7 +195,7 @@ export const examples = {
     names: ['Chocolate','Vanilla','Mint','Strawberry','Coffee','Peach'],
     rows: [[5,2,0,1,3,0],[1,4,5,0,2,3],[3,3,0,5,1,2],[2,3,0,1,5,0],[1,4,2,3,0,5],[5,3,1,4,0,0],[2,5,3,0,1,0]],
     tip: 'Whose favorite is out?',
-    lesson: 'Four friends love a flavor that misses the runoff. Three of them still help pick the winner, because they scored the finalists too. The filled score shows each ballot’s vote. Now add a friend who gives stars only to Mint. What does that ballot do in the runoff?',
+    lesson: 'Four friends love a flavor that misses the runoff. Three of them still help pick the winner, because they scored the finalists too. The last column shows each ballot’s vote. Now add a friend who gives stars only to Mint. What does that ballot do in the runoff?',
     then: [
       ['It helps Mint and nobody else',
        'Mint has 16 stars now and still misses the runoff. The new ballot gives both finalists 0, so it shows Equal Support. Vanilla wins 4–2, as before. What if this friend had also scored Chocolate?'],

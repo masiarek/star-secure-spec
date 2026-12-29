@@ -66,6 +66,7 @@ const outcomes = {
   quiz: ['Strawberry','UNRESOLVED_TIE'],
   snacks: ['Popcorn','Popcorn'],
   chocolate: ['Milk','UNRESOLVED_TIE'],
+  rest: ['Vanilla','UNRESOLVED_TIE'],
   pets: ['Cat','Cat'],
   second: ['Vanilla','UNRESOLVED_TIE'],
   six: ['Vanilla','Vanilla'],
@@ -77,6 +78,14 @@ for (const [key, {next,add}] of Object.entries(examples)) {
   const before = demo(key);
   const after = next ? demo(next) : demo(key,[add]);
   assert.deepEqual([before.winner ?? before.status, after.winner ?? after.status], outcomes[key], key);
+}
+// Chocolate against the rest. Two more fans change the winner. If the other four score only their favorites, their votes split again.
+{
+  const {rows,add} = examples.rest, votes = extras => { const {winner,scores,preferences} = checkPractice('rest',[...rows,...extras]).result; return [winner,...scores.slice(0,2),...preferences]; };
+  assert.deepEqual([votes([]),votes([add]),votes([add,add])],[['Vanilla',16,20,4,3,0],['Chocolate',21,20,4,4,0],['Chocolate',26,20,5,4,0]]);
+  assert.ok(rows.slice(3).every(row => row[1] > row[0]));
+  const only = checkPractice('rest',rows.map((row,i) => i < 3 ? row : row.map(n => n === 5 ? 5 : 0))).result;
+  assert.deepEqual([only.winner,only.preferences],['Chocolate',[3,1,3]]);
 }
 const extra = examples.surprise.add;
 assert.deepEqual(demo('surprise',[extra]).preferences,[3,3,0]);
@@ -357,6 +366,7 @@ assert.equal(new Set(publicResults.map(match => match[2])).size,sequence.length-
 assert.match(main,/id="compare-plurality" target="_blank" rel="noopener noreferrer"/);
 const pairs = {
   chocolate: ['method_comparisons/split_voting/_main/_main_pages/08b_smallest_spoiler_star',[2,2,3],[20,18,15],[4,2,1]],
+  rest: ['01_STAR/02_Examples/voting_lab/cases/cases_pages/bv2391_r4pryf_lab_chocolate_rest_star',[3,1,1,1,1],[16,20,14,13,10],[4,3,0]],
   pets: ['method_comparisons/pet_poll_four_methods/cases/cases_pages/bv2132_ykjjhy_pet_star',[9,6,7],[45,78,62],[15,7,0]]
 };
 // The ice cream ties. Each starts with the step in its title, and the Lab picks the same winner as the Library's page.
@@ -889,7 +899,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
     'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
   // About this scenario does the same in the Library's page about the Lab.
-  assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','guess-the-winner','your-turn',
+  assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','five-friends','ice-cream','chocolate','chocolate-against-the-rest','guess-the-winner','your-turn',
     'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit',
     'second-place-1','second-place-2','second-place-3','runoff-tie-1','runoff-tie-2','runoff-tie-3','three-way-tie-1','three-way-tie-2','worst-case','breakfast','gelato','snacks','sorbet','pets']);
   assert.equal(scenarioLink('blank'),null);
@@ -1444,6 +1454,8 @@ assert.deepEqual(overlap.winners,[0,1]);
   const letters = [...code.match(/const press = \{(.*?)\}\[event/)[1].matchAll(/(?:^|,)'?([a-z?])'?:/g)].map(([,letter]) => letter).sort();
   const passed = readFileSync(new URL('./score-grid.mjs',import.meta.url),'utf8').match(/key\.length !== 1 \|\| \/\[(.+?)\]\/i/)[1];
   assert.deepEqual([...passed].sort(),letters);
+  assert.match(readFileSync(new URL('./score-grid.mjs',import.meta.url),'utf8'),/event\.shiftKey && \/\^Digit\/\.test\(event\.code\)\) return;/);
+  assert.ok(page.includes('<th>Shift and a number</th>'));
   for (const letter of letters) assert.equal(page.includes('<th>'+letter.toUpperCase()+'</th>'),letter !== 'h',letter);
   for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }

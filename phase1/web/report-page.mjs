@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=5';
-import {readReport, yamlReport} from './full-report.mjs?v=14';
+import {readReport, yamlReport} from './full-report.mjs?v=15';
 import {paintReport} from './charts.mjs?v=11';
-import {plainText, textReport} from './text-report.mjs?v=9';
-import {examples} from './scenarios.mjs?v=32';
+import {plainText, textReport} from './text-report.mjs?v=10';
+import {examples} from './scenarios.mjs?v=33';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';

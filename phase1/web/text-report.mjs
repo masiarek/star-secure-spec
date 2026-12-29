@@ -2,8 +2,8 @@
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
 import {headline, reportText} from './glance.mjs?v=18';
-import {differs, methods} from './full-report.mjs?v=14';
-import {why} from './levels.mjs?v=35';
+import {differs, methods} from './full-report.mjs?v=15';
+import {why} from './levels.mjs?v=36';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
