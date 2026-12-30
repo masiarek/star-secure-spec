@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=6';
-import {tiebreakNote} from './glance.mjs?v=19';
+import {headline, tiebreakNote} from './glance.mjs?v=19';
 import {why} from './levels.mjs?v=43';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=7';
-import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs?v=16';
+import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs?v=17';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -34,13 +34,13 @@ function render() {
   if (id) el('public').href = 'https://bettervoting.com/'+id+'/results';
   document.title = (title ? title+' · ' : '')+'Report à la BV';
   el('title').textContent = title;
-  el('winner').textContent = view.tied ? 'Tied!' : '⭐ '+view.winner+' wins! ⭐';
+  el('winner').textContent = view.tied ? 'Tied! '+headline(report)+'.' : '⭐ '+view.winner+' wins! ⭐';
   el('broken').textContent = [view.tied ? why(report) : '',drawLine(report)].filter(Boolean).join('\n');
   el('voters').textContent = view.voters+(view.voters === 1 ? ' voter' : ' voters');
   el('bars').replaceChildren(...scoringBars(view.scoring));
   el('advance').textContent = tiebreakNote(report);
-  el('pie').replaceChildren(...view.pie ? [pie(view.pie),pieKey(view.pie)] : []);
-  el('equal').textContent = view.equalShare+' gave equal support to the two finalists.';
+  el('pie').replaceChildren(pie(view.pie),pieKey(view.pie));
+  el('equal').textContent = view.equalShare;
   el('reversed').hidden = !view.reversed;
   if (view.reversed) el('reason').textContent = why(report);
   el('scores').replaceChildren(table(['Candidate','Score'],view.scoring.map(({name,n}) => [name,n]),'scores'));

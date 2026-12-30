@@ -39,9 +39,11 @@ export function bvStyle(report) {
   return {
     voters:counted, winner, tied:!!decidedBy, reversed:total(pair[1]) > total(winner),
     scoring:order.map(name => ({name,n:total(name),size:most ? total(name)/most : 0,color:choiceColor(names,name)})),
-    pie:expressed ? pair.map(name => ({name,n:votes(name),part:votes(name)/expressed,label:Math.round(100*votes(name)/expressed)+'%',color:choiceColor(names,name)})) : null,
-    equalShare:equal+' of '+counted+(counted === 1 ? ' voter (' : ' voters (')+(100*equal/counted).toFixed(1)+'%)',
-    runoff:[...pair.map(name => [name,votes(name),percent(votes(name)/counted),expressed ? percent(votes(name)/expressed) : '']),
-      ['Equal Support',equal,percent(equal/counted),''],['Total',counted,'100%',expressed ? '100%' : '']]
+    pie:expressed ? pair.map(name => ({name,n:votes(name),part:votes(name)/expressed,label:Math.round(100*votes(name)/expressed)+'%',color:choiceColor(names,name)}))
+      // Without a preference on any ballot, one gray circle says so. BetterVoting leaves the box empty.
+      : [{name:'Equal Support',text:equal+(equal === 1 ? ' ballot' : ' ballots'),part:1,label:'100%',color:'equal'}],
+    equalShare:equal+' of '+counted+(counted === 1 ? ' voter (' : ' voters (')+(100*equal/counted).toFixed(1)+'%) gave equal support to the two finalists.'+(expressed ? '' : ' Neither gets a vote.'),
+    runoff:[...pair.map(name => [name,votes(name),percent(votes(name)/counted),expressed ? percent(votes(name)/expressed) : '—']),
+      ['Equal Support',equal,percent(equal/counted),''],['Total',counted,'100%',expressed ? '100%' : '—']]
   };
 }
