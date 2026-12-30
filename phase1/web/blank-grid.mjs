@@ -2,7 +2,7 @@
 export const fewest = 2, most = 10, usual = 6, longest = 24;
 // Three chocolates and three other flavors, so that a group can see whether the chocolates split the vote.
 // A grid too small for the chocolates and another flavor has the usual three.
-const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry','Coffee','Peach','Cherry','Blueberry'];
+const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry','Coffee','Peach','Cherry','Grape'];
 const few = ['Chocolate','Vanilla','Mint'], spares = [...few,'Strawberry','Coffee','Peach','Cherry','Blueberry','Grape','Raspberry'];
 // Column numbers, drawn once by computer. The first three keep the order recorded for Five friends.
 const draw = [2,9,7,4,5,6,1,8,0,3];

@@ -2,7 +2,7 @@ import {counter} from './engine.mjs';
 import {closedResults, matchesStartingBallots, randomClearBallot} from './scenarios.mjs?v=34';
 import {winnerLabel} from './tabulation.mjs?v=27';
 import {practiceCount} from './tiebreaks.mjs?v=5';
-import {choiceColor} from './charts.mjs?v=14';
+import {choiceColor} from './charts.mjs?v=15';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
   runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=47';

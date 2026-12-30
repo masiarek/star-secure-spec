@@ -2,7 +2,7 @@
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
 import {headline, reportText} from './glance.mjs?v=18';
-import {differs, methods} from './full-report.mjs?v=22';
+import {differs, methods} from './full-report.mjs?v=23';
 import {why} from './levels.mjs?v=43';
 
 const width = 72;
