@@ -3,7 +3,7 @@ import {practiceCount} from './tiebreaks.mjs?v=6';
 import {readReport} from './full-report.mjs?v=24';
 import {paintReport} from './charts.mjs?v=16';
 import {scoringBars} from './bv-parts.mjs?v=7';
-import {styled, styledText} from './report-styles.mjs?v=2';
+import {styled, styledText} from './report-styles.mjs?v=3';
 import {styleLink, styles} from './style-links.mjs?v=2';
 
 const el = id => document.getElementById(id);
