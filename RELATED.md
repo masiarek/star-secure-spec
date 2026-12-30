@@ -127,7 +127,7 @@ For the organizer experience, try [two sign-ins by one officer](QUESTIONS.md#org
 
 **Yes.** When exactly two candidates share first place, [both advance](FSD.md#fr-04-5). We still need to compare their scores on each ballot. Try [two groups with identical score distributions](RUNOFF.md#same-distributions). One elects B and the other elects A.
 
-The [counting code in James Masland’s Rust prototype](https://github.com/jaymasl/star-voting-v0.1/blob/5fb95cb694485dd9fb6408bf016abe86215c434e/shared/src/star_logic.rs#L179-L201) stops when the two leaders have identical score distributions. Alpha v0.1 returned `FirstPlaceTie` for both groups before comparing the finalists on each ballot.
+The [counting code in James Masland’s Rust prototype](https://github.com/jaymasl/star-voting-v0.1/blob/5fb95cb694485dd9fb6408bf016abe86215c434e/shared/src/star_logic.rs#L179-L201) stops when the two leaders have identical score distributions. Alpha v0.1, last changed in December 2024, returned `FirstPlaceTie` for both groups before comparing the finalists on each ballot.
 
 Thanks to James Masland for the [score distribution display](https://github.com/jaymasl/star-voting-v0.1/blob/5fb95cb694485dd9fb6408bf016abe86215c434e/frontend/src/render_results.rs#L198-L236) that prompted this check. Our [Phase 1 test](phase1/README.md#trace-from-a-module-to-a-requirement) also checks that the verifier rejects a report copied from one group to the other.
 
