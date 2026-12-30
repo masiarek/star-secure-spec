@@ -1,11 +1,10 @@
-/* The reports on trial. Colors and the page itself come from report.css. */
+/* LH style and Short. Colors and the page itself come from report.css. */
 nav{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem}
 nav a{color:#cfe0e3}
 nav a[aria-current]{color:#fff;font-weight:700;text-decoration:none}
 #told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
 #told section{min-width:0}
 #told h3{margin:0 0 .3rem;font-size:1.25rem}
-#told b{font-weight:700}
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
 /* Short */
 #told dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.55rem 1.6rem;margin:0;font-size:1.25rem}
@@ -20,16 +19,4 @@ pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
 .bars .below{font-size:.95rem;font-weight:600;color:#50616b}
 .choice-2{--fill:#2aa57c}.choice-4{--fill:#b97dd7}.choice-5{--fill:#e9730c}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* Story */
-.story #told{max-width:46rem;font-size:1.25rem;line-height:1.5}
-.story #told p + p{margin-top:.5rem}
-/* Tables */
-#told table{border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}
-#told :is(th,td){border:1px solid #6d8c96;padding:.25rem .7rem;text-align:center;overflow-wrap:anywhere}
-#told :is(th,td):is(:first-child,:last-child){text-align:left}
-#told .numbers :is(th,td):last-child{text-align:center}
-#told :is(thead,tfoot) :is(th,td){background:#dcebed;font-weight:700}
-#told tbody th{font-weight:400}
-#told .cut td,#told .cut th{border-bottom:3px dashed #6d8c96}
-.wide{overflow-x:auto;margin-top:.4rem}
 @media print{nav{display:none}#told h3,#told p,#told dd,#told dt{color:#000}}
