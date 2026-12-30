@@ -16,7 +16,7 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -1044,6 +1044,24 @@ assert.deepEqual(overlap.winners,[0,1]);
 
   // Level 3 and the first half of level 4 count the same five friends.
   const five = table({level:4,part:0});
+  const from = {level:3,part:0}, to = {level:4,part:0}, surprise = {level:4,part:1};
+  assert.equal(tableKey(from),tableKey(to));
+  for (const other of [{level:3,part:1},surprise,{level:5,part:0},{level:6,part:0}]) assert.notEqual(tableKey(from),tableKey(other));
+  const own = [1,5,4];
+  assert.deepEqual(practiceCopy(partData(surprise).names,own),[5,1,4]);
+  assert.deepEqual(practiceCopy(five.names,[0,_,_]),[0,_,_]);
+  assert.equal(practiceCopy(five.names,[_,_,_]),null);
+  assert.equal(practiceCopy(five.names,null),null);
+  assert.equal(practiceCopy(partData({level:3,part:1}).names,own),null);
+  assert.equal(practiceCopy(lesson.names,own),null);
+  assert.equal(markedRow([_,_,_]),null);
+  assert.deepEqual(markedRow([0,0,0]),[0,0,0]);
+  assert.deepEqual(markedRow([_,0,_]),[0,0,0]);
+  assert.deepEqual(markedRow([_,2,_]),[0,2,0]);
+  const rowsWithMe = [...five.rows,markedRow(practiceCopy(five.names,own))];
+  const withMe = practiceCount(count(five.names,rowsWithMe,{rule:'STAR',lot_order:partData(from).lotOrder}),rowsWithMe);
+  assert.deepEqual(scoringBars(withMe,rowsWithMe).map(({name,total}) => [name,total]),[['Vanilla',20],['Chocolate',18],['Mint',12]]);
+  assert.deepEqual([withMe.preferences,withMe.winner,runoffVote(withMe,own)],[[3,3,0],'Vanilla','Vanilla']);
   assert.deepEqual(scoringBars(five.report,five.rows).map(({name,total,out,given}) => [name,total,out,given.join(' + ')]), [
     ['Chocolate',17,false,'5 + 5 + 1 + 4 + 2'],['Vanilla',15,false,'2 + 2 + 5 + 1 + 5'],['Mint',8,true,'0 + 1 + 2 + 5 + 0']]);
   assert.deepEqual(runoffRows(five.report,five.rows,five.voters).map(({name,votes,ofPreference,who}) => [name,votes,ofPreference,who.join(' ')]),

@@ -119,6 +119,7 @@ dialog{border:0;border-radius:1rem;padding:1.4rem 1.6rem;width:min(92vw,46rem);c
 dialog::backdrop{background:#102d38a8}
 dialog h2{margin-bottom:.6rem}
 dialog p{margin:.6rem 0}
+#paper-error:not(:empty){background:#fff4d9;color:#70410a;padding:.5rem .7rem;margin-bottom:.6rem;border-radius:.4rem}
 #help-keys td{text-align:left}
 /* The Lab's colors: brown, blue, green, raspberry, violet and orange, then four more. Any two of the first six can be told apart with every
    kind of color blindness. Each reads at 4.5:1 or better on white and on the text report. Green, violet and orange are lighter in bars and
@@ -247,6 +248,13 @@ td.aside,th.aside{color:#a3b0b3;font-weight:400}
 /* A phone held upright. The levels are laid out for a computer, but nothing is cut off here. */
 #small-screen{display:none;width:min(94vw,92rem);margin:.7rem auto 0;font-size:.95rem;line-height:1.35}
 @media (max-width:700px) and (orientation:portrait){#small-screen{display:block}}
+@media (max-width:520px){
+ #paper{max-width:96vw;width:96vw;padding:.8rem .55rem}
+ #paper .ballot .line{grid-template-columns:minmax(5.35rem,1.4fr) repeat(6,minmax(0,1fr));padding-inline:.3rem}
+ #paper .ballot .name{font-size:.95rem}
+ #paper .ballot .star svg{height:min(8.5vw,2.3rem)}
+ #paper .ballot label span{max-width:91%}
+}
 @media (max-width:480px){
  header{padding-inline:3vw}
  #strip{width:100%;gap:.25rem}
