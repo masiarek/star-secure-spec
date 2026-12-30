@@ -1498,7 +1498,9 @@ assert.deepEqual(overlap.winners,[0,1]);
       assert.ok(brief.includes(name+' '+[x,y][i]+','),at);
     });
     assert.ok(brief.includes('Equal Support '+equal+'\n'),at);
-    assert.ok(long.endsWith('[Winner]\n'+report.winner+'\n'),at);
+    // The count runs through to the winner. The tables for checking it come after that.
+    assert.ok(long.includes('\n\n[Winner]\n'+report.winner+'\n\n[Preference matrix]\n'),at);
+    assert.deepEqual([...long.matchAll(/^\[(STAR Voting|Scoring round|Automatic runoff|Winner|Preference matrix|Score distribution)\]$/gm)].map(([,name]) => name),['STAR Voting','Scoring round','Automatic runoff','Winner','Preference matrix','Score distribution'],at);
     for (const name of report.finalists) assert.ok(/\nFinalists · (.*)\n/.exec(brief)[1].includes(name),at);
     // Both say so when the draw decided, and only then.
     const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';

@@ -69,9 +69,10 @@ function lh(given, report) {
   const runoff = ['[Automatic runoff]','Each ballot is one vote for the finalist it scored higher.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
     top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [plural(f.expressed,'ballot')+' with a preference · '+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
   const text = blocks => blocks.map(block => block.join('\n')).join('\n\n')+'\n';
-  // The tables for checking come first, as in the Library. Their names stay dark, like the headings above them.
-  return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+plural(given.rows.length,'ballot')+'.',line(names),...cells.map(line)],[matrix],[distribution]])},
-    {columns:text([scoring,...steps(f.scoring,'Scoring round',f.scoringDraw,f.safe),runoff,...steps(f.runoff,'Automatic runoff',f.runoffDraw,0),['[Winner]',f.winner]])}];
+  // The count comes first and the tables for checking it come last. In a table the names stay dark, like the headings above them.
+  return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+plural(given.rows.length,'ballot')+'.',line(names),...cells.map(line)]])},
+    {columns:text([scoring,...steps(f.scoring,'Scoring round',f.scoringDraw,f.safe),runoff,...steps(f.runoff,'Automatic runoff',f.runoffDraw,0),['[Winner]',f.winner]])},
+    {plain:true,columns:text([[matrix],[distribution]])}];
 }
 
 // The whole result at a glance. The bars have every star total.
