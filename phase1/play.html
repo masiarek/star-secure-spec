@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=31">
+<link rel="stylesheet" href="web/play.css?v=32">
 <script src="web/fresh.js?v=1"></script>
 <script type="module" src="web/play.mjs?v=68"></script>
 </head>
@@ -99,10 +99,14 @@
       <button id="show-graph" class="small" title="Bring the graph back (G key)" hidden>Show graph</button>
     </div>
     <div id="words" aria-live="polite"></div>
-    <h2>Scoring round</h2>
-    <div id="scoring"></div>
-    <div id="runoff"></div>
-    <p id="key" hidden></p>
+    <div>
+      <h2>Scoring round</h2>
+      <div id="scoring"></div>
+    </div>
+    <div>
+      <div id="runoff"></div>
+      <p id="key" hidden></p>
+    </div>
   </section>
 </main>
 <noscript>This page needs JavaScript.</noscript>
@@ -131,7 +135,7 @@
     <tr><th>L</th><td>Copy a link that opens the Lab just as you see it</td></tr>
     <tr><th>F</th><td>Open the Full report</td></tr>
     <tr><th>A</th><td>About this scenario, for students and teachers</td></tr>
-    <tr><th>T</th><td>Hide the text report, or bring it back</td></tr>
+    <tr><th>T</th><td>Hide the text report, or bring it back. On a wide screen, hiding it puts the two rounds side by side</td></tr>
     <tr><th>G</th><td>Hide the graph, or bring it back. With both hidden, you read the open ballot in plain words, and ↑ and ↓ go from voter to voter</td></tr>
     <tr><th>E</th><td>Take Equal Support out of the pie, or put it back</td></tr>
     <tr><th>Shift and a number</th><td>In the blank grid, set how many choices there are, from 2 to 9. 0 makes it 10</td></tr>

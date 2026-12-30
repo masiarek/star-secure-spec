@@ -158,10 +158,10 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 #glance #shows{position:absolute;right:1.1rem;top:.8rem;z-index:1}
 /* The bars and the pie are a second look at the same numbers, drawn like Report à la BV. */
 #glance{position:relative;overflow:auto;gap:1.5rem;container-type:size}
-#glance > h2{margin-bottom:-.8rem}
+#scoring{margin-top:.7rem}
 /* --n is the number of choices, and --rest is the height of everything but the bars. The bars
    get thinner when there are many or the page is zoomed in, so that all of them still show. */
-#scoring{--rest:22.5rem;--row:clamp(.95rem,(100cqh - var(--rest))/var(--n,3),2.25rem);display:grid;grid-template-columns:fit-content(9rem) minmax(0,1fr);gap:calc(var(--row)*.22) .6rem}
+#scoring{--rest:22.5rem;--row:clamp(.95rem,(100cqh - var(--rest))/var(--n,3),var(--max-row,2.25rem));display:grid;grid-template-columns:fit-content(9rem) minmax(0,1fr);gap:calc(var(--row)*.22) .6rem}
 #scoring > *{grid-column:1/-1}
 #scoring div{display:grid;grid-template-columns:subgrid;align-items:center}
 #scoring strong{text-align:right;line-height:1;font-size:min(1rem,var(--row)*.75);overflow-wrap:anywhere}
@@ -171,12 +171,13 @@ pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wra
 #scoring :is(p,i) > span{line-height:1;font-size:min(1.05rem,var(--row)*.72);font-weight:600;font-variant-numeric:tabular-nums}
 .cut{border-bottom:2px dashed #9fb4b6;padding-bottom:.35rem;font-size:.85rem;font-weight:600;color:#132f39}
 .below{margin-top:-.2rem;font-size:.85rem;font-weight:600;color:#50616b}
+/* Fit five or six scores above the pie without changing the scale at the cutoff. */
+body:not(.no-text) .some #scoring{--max-row:1.85rem}
 .pie{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.7rem}
 /* A width, not a flex size: from a flex size Safari makes the pie as small as min-width. */
 .pie svg{width:10rem;min-width:5.5rem;height:auto}
-/* Without the text report there is room for a bigger pie. --rest grows by the same amount. */
+/* Hiding the report leaves room for a bigger pie. */
 .no-text #board:not(.many) .pie svg{width:13.75rem}
-.no-text #board:not(.many) #scoring{--rest:33rem}
 /* The rule of each round is in the text report. The graph shows it only without that report. */
 .rule{margin:.2rem 0 .5rem;font-size:1.25rem;line-height:1.35}
 body:not(.no-text) .rule{display:none}
@@ -195,7 +196,7 @@ body:not(.no-text) .rule{display:none}
 .pie li:nth-last-child(n+3),.pie li:nth-last-child(n+3)~li{margin:.4rem 0}
 .counts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem .8rem;margin-top:.5rem;font-size:.92rem;color:#50616b}
 .chosen{outline:.18rem solid var(--mark,#ffca47);outline-offset:.25rem;border-radius:.2rem}
-#key{padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}
+#key{margin-top:.7rem;padding:.4rem .7rem;border-radius:.5rem;background:#fff1c9;color:#3f2f12;font-size:.92rem}
 /* The Lab's colors: brown, blue, green, raspberry, violet and orange, then four more. Any two of the first six can be told apart with every
    kind of color blindness. Each reads at 4.5:1 or better on white and on the text report. Green, violet and orange are lighter in bars and
    pies (--fill), with dark numbers (--ink) and a paler outline (--mark). charts.mjs gives each choice its color. */
@@ -248,13 +249,14 @@ dialog tr:first-child .part{padding-top:0}
  .many .paper :is(td,th){padding:.04rem .1rem;line-height:1.2}
  .many .paper tr>:first-child{width:36%}
  .many .paper .tip{line-height:1.25}
- .many #glance{display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1.15fr) minmax(0,1fr);gap:.7rem 2rem}
+
+ /* When the graph has room, line up both rounds and keep all star totals together. */
+ :is(.many,.no-text) #glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 2rem;align-content:start}
+ .many #glance{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  .no-text .many #glance,.no-graph .many #report{grid-column:1/-1}
- .many #glance>h2{margin:0}
- .many #scoring{--rest:5.95rem;align-content:start}
- .no-text .many #scoring{--rest:8.6rem}
- .many #runoff{grid-column:2;grid-row:1/3}
- .many #key{grid-column:2}
+ :is(.many,.no-text) #scoring{--rest:5.95rem;align-content:start}
+ .no-text #scoring{--rest:8.6rem}
+ .no-text #runoff h2{margin-right:9rem} /* Show text report */
 }
 @media (max-width:1100px),(max-height:560px){
  html{font-size:15px}
