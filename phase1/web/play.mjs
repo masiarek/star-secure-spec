@@ -58,6 +58,9 @@ function open(name) {
   el('size').hidden = key !== 'blank';
   render();
 }
+// An empty grid is ready for typing. The left and right arrows would then move between its boxes instead of the
+// scenarios, so open() doesn't do this.
+const startTyping = () => { if (key === 'blank' && !castBallots(state).ballots.length) grid.nextBlank(); };
 // The scenario, the names of a blank grid's choices, the layout, and the ballots once somebody changes them.
 function address() {
   const url = new URL(location.href), {at,voters} = castBallots(state);
@@ -299,7 +302,7 @@ function changed(report, ballots) {
   return (before === now ? alike+now+'.' : first+before.replace(' wins ',' won ')+then+now+'.')
     +(report.winner && stars(loser) > stars(report.winner) ? ' '+loser+' has more stars and still loses.' : '')+' Reset brings the example back.';
 }
-const nextLesson = (name,label = 'Next · ') => h('button',{onclick:() => open(name)},label+lessons[name].title.split(' · ')[0]+' →');
+const nextLesson = (name,label = 'Next · ') => h('button',{onclick:() => { open(name); startTyping(); }},label+lessons[name].title.split(' · ')[0]+' →');
 const ownBallots = size => h('div',{class:'lesson'},
   h('div',{class:'line'},h('h3',{},size ? shared() ? 'Ballots from a link' : 'Your own ballots' : 'End of the basics'),size ? linkButton() : null),
   h('p',{},size ? 'Save or share these ballots with a link, or try the next example.' : 'Type your own scores here, or go on to Nine friends to see how second choices count.'),
@@ -355,7 +358,7 @@ addEventListener('pointerdown',({target}) => { from = null; if (!menu.contains(t
 // A menu used with the mouse lets go of the keyboard after a choice, so that the one-letter keys work at once.
 let clicked = null;
 addEventListener('pointerdown',({target}) => { clicked = target.closest?.('select') ?? null; });
-addEventListener('change',({target}) => { if (target === clicked) target.blur(); });
+addEventListener('change',({target}) => { if (target === clicked) { target.blur(); startTyping(); } });
 menu.onkeydown = event => {
   if (event.key !== 'Escape' || !menu.open) return;
   event.stopPropagation();
@@ -394,7 +397,7 @@ function setChoices(n) {
   commit(now => Object.assign(now,next));
   if (lost) tell('The grid has '+n+' choices now. Undo brings the others and their scores back.');
 }
-el('reset').onclick = () => { picked = example.reading ? 0 : null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); };
+el('reset').onclick = () => { picked = example.reading ? 0 : null; commit(now => Object.assign(now,fresh())); tell('Back to the starting ballots. Undo brings your scores back.'); startTyping(); };
 el('undo').onclick = undo;
 el('help').onclick = () => el('how').showModal();
 // T hides the text report and G hides the graph. T used to be H, and H still works.
@@ -418,6 +421,7 @@ el('guide').onclick = () => {
     event.preventDefault();
     open(name);
     el('lessons').close();
+    startTyping();
   };
   el('sequence').replaceChildren(h('tr',{},['Scenario','What it shows','Choices','Ballots'].map(text => h('th',{scope:'col'},text))),
     ...Object.entries(groups).flatMap(([label,keys]) => [h('tr',{},h('th',{class:'group',colspan:4,scope:'colgroup'},label)),...keys.map(name => {
@@ -558,6 +562,7 @@ if (instead) {
   picked = sent?.error ? null : castBallots(state).at[layout.ballot] ?? (example.reading ? 0 : null);
   if (picked !== null) render();
   if (key === 'blank' && many && Number(asked.get('choices')) !== many) tell('The blank grid takes '+fewest+' to '+most+' choices.');
+  startTyping();
   window.started = true;
 } catch (error) {
   console.error(error);
