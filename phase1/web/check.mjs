@@ -1260,6 +1260,36 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.ok(!/NaN|null|unavailable/.test(evenText));
   assert.match(evenText,/^Equal Support  —  +2$/m);
   assert.match(reportText(record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1$/m);
+  // A tie on the screen is short. A step that leaves everybody tied has one line, and a step that separates them has
+  // a row for each choice, in the columns of the scoring round. The Full report still lists every matchup.
+  const tie = (names,rows,lotOrder,round = 'Scoring') => { const text = reportText(record({names,rows,lotOrder}),rows), from = text.indexOf('['+round+' tiebreak]\n'); return from < 0 ? '' : text.slice(from).split('\n\n')[0].split('\n').slice(1); };
+  const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], drawnFirst = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
+  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst),['Five choices tie at 3 stars for two spots.','One on one · Nobody lost a matchup.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge and Mint come before Rocky, Dark, and Vanilla.']);
+  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge comes before Mint.']);
+  const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
+  assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0  —  Advances','    Chocolate  —    1  —  Still tied','         Mint  —    1  —  Still tied',
+    'One on one again · The choice with more votes advances.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
+  assert.deepEqual(shown('place2'),['Two choices tie at 5 stars for one spot.','One on one · 1 to 1.','Five-star ratings · More is better.','      Vanilla  —    1  —  Advances','         Mint  —    0  —  Out']);
+  assert.deepEqual(shown('breakfast').slice(1,3),['One on one · 1 to 1, Equal Support 1.','Five-star ratings · 0 each.']);
+  assert.deepEqual(shown('runoff1','Runoff'),['Total stars · More is better.','    Chocolate  —    7  —  1st','      Vanilla  —    6  —  2nd']);
+  // Every small election with a tie. Whoever the steps say advances or wins is who the counter picked.
+  let ties = 0;
+  for (let n = 0; n < 4000; n++) {
+    let x = n*2654435761%4294967296;
+    const next = () => (x = (x*1103515245+12345)%2147483648)>>>16, size = 3+next()%3, names = flavors.slice(0,size);
+    const rows = Array.from({length:1+next()%5},() => names.map(() => next()%6)), report = record({names,rows,lotOrder:drawnFirst.filter(name => names.includes(name))});
+    if (!report.tieSteps) continue;
+    ties++;
+    const {scoring,runoff} = report.tieSteps, cutoff = [...report.scores].sort((a,b) => b-a)[1], who = steps => steps.flatMap(({through = []}) => through.map(i => names[i]));
+    if (scoring.length) {
+      const got = [...names.filter((_,i) => report.scores[i] > cutoff),...who(scoring),...report.drawnFinalists?.names ?? []];
+      assert.deepEqual(got.sort(),[...report.finalists].sort(),JSON.stringify(rows));
+    }
+    if (runoff.length) assert.deepEqual(who(runoff),report.decidedBy === 'lot order' ? [] : [report.winner],JSON.stringify(rows));
+    const text = reportText(report,rows);
+    assert.ok(!/undefined|NaN|null|Head-to-head/.test(text) && text.split('\n').every(line => line.length <= 60),text);
+  }
+  assert.ok(ties > 500,'only '+ties+' ties');
   console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
 }
 

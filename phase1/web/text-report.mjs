@@ -1,8 +1,8 @@
 // The Full report as text, for people. It follows the Library's tabulation pages: the ballots, each round,
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
-import {headline, reportText} from './glance.mjs?v=18';
-import {differs, methods} from './full-report.mjs?v=23';
+import {headline, reportText} from './glance.mjs?v=19';
+import {differs, methods} from './full-report.mjs?v=24';
 import {why} from './levels.mjs?v=43';
 
 const width = 72;
@@ -94,7 +94,7 @@ function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
 
 // Two parts: the count itself, then the tables for checking it.
 export function textReport(given, report) {
-  const rows = given.rows, blocks = reportText(report,rows).trimEnd().split(/\n\n(?=\[)/);
+  const rows = given.rows, blocks = reportText(report,rows,true).trimEnd().split(/\n\n(?=\[)/);
   // HTML and Copy use the same cells. Only the text version needs space padding.
   const ballots = ballotTable(given,report), {title,summary,head,body,total,notes} = ballots;
   const rounds = join([notes.length ? notes : null,...blocks]);

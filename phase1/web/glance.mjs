@@ -1,4 +1,5 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
+import {tieText} from './tie-text.mjs?v=1';
 import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=27';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
@@ -51,9 +52,10 @@ export function bvReport(id, ...ballots) {
 // The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
 // star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The screen already
 // shows the method, the scenario, the ballots and why the result reversed, so the text leaves those out.
-// Other methods are in the Full report only. A tie lists the draw order.
-export function reportText(report, ballots) {
-  const {finalists} = report, stats = runoffStats(report);
+// Other methods are in the Full report only. On the screen a tie shows what each step found. The Full report asks
+// for `everyPair`, so it also lists each matchup in the tie.
+export function reportText(report, ballots, everyPair = false) {
+  const {finalists,tieSteps,setup:{candidates:names}} = report, stats = runoffStats(report);
   const blocks = liveText('',report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
     // One percentage, the same as in the pie. A second one, of all ballots, needed explaining.
     if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
@@ -65,6 +67,8 @@ export function reportText(report, ballots) {
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {
       return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
+    if (block.startsWith('[Scoring tiebreak]') && !everyPair) return ['[Scoring tiebreak]',tieSteps.opening,...tieText(names,tieSteps.scoring)].join('\n')+block.slice(block.indexOf('\n\n'));
+    if (block.startsWith('[Runoff tiebreak]') && !everyPair) return ['[Runoff tiebreak]',...tieText(names,tieSteps.runoff)].join('\n');
     return block;
   });
   return blocks.slice(1).filter(block => !/^(Tabulating|\[(Runoff reversal|Divergence|Ranked Robin))/.test(block)).join('\n\n')+'\n';
