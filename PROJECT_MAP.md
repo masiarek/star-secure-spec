@@ -11,6 +11,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 
 | Topic and related terms | Standing | Read next |
 |---|---|---|
+| What does secure mean? Voter intent, ballot secrecy, eligibility, evidence, auditability, coercion and recovery | Guide | [What can a voter or reviewer check?](requirements/SECURE.md) · [Two files can agree and the winner can still be wrong](requirements/SECURE.md#two-records) |
 | About, transparency, project status, open source, verification, keys | Research | [About STAR Secure](ABOUT.md) |
 | Election, contest, race, seat, district, HOA | Definition | [Glossary and example](GLOSSARY.md#contests) |
 | Try me, demo election, test drive, home page | Open | [Q-36 · Administrator walkthrough](QUESTIONS.md#try-setup) |
