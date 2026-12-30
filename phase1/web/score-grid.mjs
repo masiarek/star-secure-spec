@@ -1,5 +1,5 @@
 // A table of scores to type in or paste into. Level 6 of levels.html works the same way.
-import {longest} from './blank-grid.mjs?v=6';
+import {longest} from './blank-grid.mjs?v=7';
 import {pickList} from './pick-list.mjs?v=2';
 import {castBallots, duplicateBallot, nextBlankRow, nextVoter, pasteRows, readPaste} from './levels.mjs?v=43';
 

@@ -1122,7 +1122,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,6,6]);
   assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
   // It starts with three chocolates and three other flavors. Three choices or fewer have only one chocolate.
-  assert.deepEqual(startingNames('',''),['Dark','Rocky','Fudge','Vanilla','Mint','Strawberry']);
+  assert.deepEqual(startingNames('',''),['Dark','Rocky','Fudge','Vanilla','Mint','Berry']);
+  const original = ['Dark','Rocky','Fudge','Vanilla','Mint','Strawberry'];
+  assert.deepEqual(startingNames('',gridLink(original).hash),original);
+  assert.deepEqual(rename(flavorNames(6),5,'Strawberry').names,original);
   assert.deepEqual([flavorNames(4),flavorNames(2)],[['Dark','Rocky','Fudge','Vanilla'],['Chocolate','Vanilla']]);
   const empty = n => ({names:flavorNames(n),ballots:[],voters:[]});
   for (const [from,to] of [[6,3],[3,6],[6,8],[4,2]]) assert.deepEqual(resize(empty(from),to).names,flavorNames(to));
