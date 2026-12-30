@@ -135,6 +135,7 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #report h2{font-size:1.75rem;text-wrap:balance}
 #report a{color:#086859;font-size:.92rem;font-weight:600;white-space:nowrap}
 #why{margin:.1rem 0 .6rem;color:#445660}
+#styles{display:flex;flex-wrap:wrap;gap:0 .8rem;margin:0 0 .6rem;font-size:.92rem;color:#445660}
 #flag{margin:0 0 .7rem;padding:.05rem 0 .05rem .6rem;border-left:3px solid #b77900;color:#445660}
 pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.855rem/1.38 ui-monospace,Menlo,Consolas,monospace}
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}

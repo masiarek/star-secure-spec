@@ -16,6 +16,8 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
+import {styled, styledText} from './report-styles.mjs';
+import {styleLink, styles as reportStyles} from './style-links.mjs';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -1465,6 +1467,73 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Full report · '+Object.keys(examples).length+' scenarios');
 }
 
+// report-style.html · The report styles on trial. Each link opens the same ballots, and every style has the same count.
+{
+  const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], draw = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
+  const make = ({title = '',names,lotOrder,rows}) => { const given = {title,names,lotOrder,rows,cells:rows,voters:rows.map((_,i) => voterName(i)),id:null}; return [given,practiceCount(count(names,rows,{rule:'STAR',lot_order:lotOrder}),rows)]; };
+  const told = (key,example) => styledText(styled(key,...make(example)));
+  const cases = Object.values(examples);
+  // Many small elections with ties in either round.
+  for (let n = 0; n < 1500; n++) {
+    let x = n*2654435761%4294967296;
+    const next = () => (x = (x*1103515245+12345)%2147483648)>>>16, names = flavors.slice(0,2+next()%5);
+    cases.push({names,lotOrder:draw.filter(name => names.includes(name)),rows:Array.from({length:1+next()%4},() => names.map(() => next()%6))});
+  }
+  let ties = 0;
+  for (const example of cases) {
+    const [given,report] = make(example), at = JSON.stringify(example.rows), {names} = example, [x,y,equal] = report.preferences;
+    ties += !!report.tiebreaks;
+    for (const key of ['lh','short','story','tables']) {
+      const view = styled(key,given,report), text = styledText(view);
+      assert.ok(!/undefined|NaN|\bnull\b|\[object|  ·|\.\.|\ba [ei]/.test(text) && text.includes(headline(report)),key+' '+at+'\n'+text);
+      for (const name of names) assert.ok(text.includes(name),key+' '+name+' '+at);
+    }
+    const [long,brief,tale,cells] = ['lh','short','story','tables'].map(key => styledText(styled(key,given,report))), rounds = long.slice(long.indexOf('[Scoring round]'));
+    names.forEach((name,i) => {
+      assert.match(rounds,new RegExp('\\n   '+name+' +—  +'+report.scores[i]+'  —  '),at);
+      assert.match(brief.split('\nStars\n')[1],new RegExp('\\b'+name+' '+report.scores[i]+'\\b'),at);
+      assert.match(cells.split('\nScoring round\n')[1],new RegExp('\\t'+name+'\\t'+report.scores[i]+'\\t'+(report.finalists.includes(name) ? 'Finalist' : 'Out')+'\\n'),at);
+    });
+    report.finalists.forEach((name,i) => {
+      assert.match(rounds.split('[Automatic runoff]')[1],new RegExp('\\n   '+name+' +—  +'+[x,y][i]+'  —  '),at);
+      assert.ok(brief.includes(name+' '+[x,y][i]+',') && cells.includes('\n'+name+'\t'+[x,y][i]+'\t'),at);
+    });
+    assert.ok(brief.includes('Equal Support '+equal+'\n') && cells.includes('\nEqual Support\t'+equal+'\t'),at);
+    assert.ok(long.endsWith('[Winner]\n'+report.winner+'\n') && tale.includes('\nThe winner\n'+report.winner+' wins'),at);
+    assert.ok(tale.includes('go to the runoff.') || tale.includes('That is '),at);
+    // Every style says so when the draw decided, and only then.
+    const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
+    for (const [text,words] of [[long,'· The draw]'],[brief,'\nDraw order · '],[tale,'drawn in advance decides. '],[cells,'\nPlace in the draw\t']]) assert.equal(text.slice(text.indexOf(report.winner)).replace(/^.*\n.*\n/,'').includes(words),lot,words+at);
+  }
+  assert.ok(ties > 300,'only '+ties+' ties');
+  const long = told('lh',{names:['Chocolate','Vanilla','Mint'],lotOrder:['Chocolate','Vanilla','Mint'],rows:[[0,1,1],[0,2,1],[5,4,3],[5,3,5]]});
+  assert.ok(long.includes(`[Scoring round · First tiebreaker]
+Compare the tied choices one on one.
+Whoever lost the fewest matchups comes first.
+   Vanilla        —  0 lost  —  First place
+   Chocolate      —  1 lost  —  Tied for second place
+   Mint           —  1 lost  —  Tied for second place
+Vanilla advances, but there’s still a two-way tie for second.
+Compare those still tied again.
+   Mint           —    2  —  Second place
+   Chocolate      —    1
+   Equal Support  —    1
+Vanilla and Mint advance.
+`),long);
+  const eight = [...'ABCDEFGH'];
+  assert.ok(told('lh',{names:eight,lotOrder:eight,rows:[eight.map(() => 2)]}).includes('There’s still an eight-way tie for first.'));
+  // At least five links beside the Full report. A blank stays a blank, except in the BetterVoting layout.
+  const link = 'report.html#title=Mine&rows=1111--&choice='+flavors.join('&choice=')+'&draw=2.4.5.1.0.3', page = readFileSync(new URL('../report-style.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-style.mjs',import.meta.url),'utf8');
+  assert.ok(reportStyles.length >= 5);
+  for (const [key] of reportStyles) {
+    const href = styleLink(key,link), hash = href.slice(href.indexOf('#'));
+    assert.equal(href.split('#')[0],key === 'bv' ? 'report-bv.html' : 'report-style.html?style='+key);
+    assert.deepEqual(key === 'bv' ? readBallots(hash).rows : readReport(hash).cells,[key === 'bv' ? [1,1,1,1,0,0] : [1,1,1,1,null,null]]);
+  }
+  for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
+  console.log('Report styles · '+reportStyles.length+' links, '+cases.length+' elections, '+ties+' ties');
+}
+
 // play.html · The Lab's address keeps changed ballots, so a saved link opens them again.
 {
   const blank = choicesFor(flavorNames(3)), all = {...examples,blank:{...blank,rows:[]}}, usual = rows => rows.map((_,i) => voterName(i));
@@ -1614,7 +1683,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(earlierLab(search,hash,false),'play-classic.html'+search+hash);
   }
   // After an update, a saved copy of a page can meet the new scripts. Every page then reloads itself once.
-  for (const file of ['play','levels','play-classic','report-bv','report']) {
+  for (const file of ['play','levels','play-classic','report-bv','report','report-style']) {
     const html = readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8'), script = html.match(/<script type="module" src="(web\/[\w-]+\.mjs)/)[1];
     assert.ok(html.indexOf('web/fresh.js') > 0 && html.indexOf('web/fresh.js') < html.indexOf(script),file);
     const start = readFileSync(new URL('../'+script,import.meta.url),'utf8');
