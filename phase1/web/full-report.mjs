@@ -3,7 +3,7 @@ import {comparisons, irvPick, reversal} from './tabulation.mjs?v=27';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=8';
 import {voterName, why} from './levels.mjs?v=43';
 import {headline, tiebreakNote} from './glance.mjs?v=19';
-import {readBallots} from './bv-style.mjs?v=16';
+import {readBallots} from './bv-style.mjs?v=17';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 
 // The ballots after the # in the link. A dash is a blank. The usual voters don't need their names in the link.

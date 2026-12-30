@@ -9,7 +9,6 @@ import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=19';
-import {styleLink, styles} from './style-links.mjs?v=2';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=45';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=17';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=8';
@@ -177,16 +176,14 @@ function render() {
   el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
   paintReport(el('text'),reportText(report,ballots),names);
   el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
-  el('full').hidden = !ballots.length;
+  for (const id of ['lh','full']) el(id).hidden = !ballots.length;
   // The public reports describe the starting ballots, so they go away after an edit.
   const saved = example.libraryPath ?? (example.libraryCase && '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
   const same = !!saved && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
-  // Two shorter reports of the same ballots.
-  el('styles').hidden = !ballots.length;
-  el('styles').replaceChildren('More reports',...styles.map(([key,text,title]) => h('a',{href:styleLink(key,el('full').href),title,target:'_blank',rel:'noopener'},text)));
+  el('lh').href = 'report-style.html'+new URL(el('full').href).hash;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';
@@ -410,7 +407,7 @@ el('help').onclick = () => el('how').showModal();
 const flip = part => () => {
   const hidden = document.body.classList;
   el('show-'+part).hidden = !hidden.toggle('no-'+part);
-  if (hidden.contains('no-graph') && !hidden.contains('no-text')) el('full').before(el('shows'));
+  if (hidden.contains('no-graph') && !hidden.contains('no-text')) el('lh').before(el('shows'));
   else el('glance').prepend(el('shows'));
   if (state) render();
 };

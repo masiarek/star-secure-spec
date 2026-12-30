@@ -38,6 +38,8 @@ svg text{font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:cen
 [class*=choice-]{color:#50616b}
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39;--mark:#fff3b0}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39;--mark:#fff3b0}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39;--mark:#fff3b0}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
+/* Equal Support, as in the Lab */
+.equal{color:#596975;--fill:#a9b4b8;--ink:#132f39}
 #bars i,#pie li i{background:var(--fill,currentColor)}
 svg :is(path,circle){fill:var(--fill,currentColor)}
 #bars i,svg text{-webkit-text-fill-color:var(--ink,#fff);fill:var(--ink,#fff)}

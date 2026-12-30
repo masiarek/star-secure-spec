@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=34">
+<link rel="stylesheet" href="web/play.css?v=35">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/play.mjs?v=71"></script>
+<script type="module" src="web/play.mjs?v=72"></script>
 </head>
 <body>
 <header>
@@ -87,11 +87,10 @@
   <section id="report" aria-labelledby="result">
     <div class="line">
       <h2 id="result" aria-live="polite" aria-atomic="true">Loading…</h2>
-      <span class="files"><a id="full" target="_blank" rel="noopener" title="Every step of the count, with the ballots, each tie, all pairs and the score table (F key)">Full report ↗</a></span>
+      <span class="files"><a id="lh" target="_blank" rel="noopener" title="The count step by step, like the Library’s version of Larry Hastings’ starvote report">LH style ↗</a><a id="full" target="_blank" rel="noopener" title="Every step of the count, with the ballots, each tie, all pairs and the score table (F key)">Full report ↗</a></span>
     </div>
     <p id="why"></p>
     <p id="flag" hidden></p>
-    <p id="styles" hidden></p>
     <pre id="text" tabindex="0" aria-label="Text report"></pre>
   </section>
   <section id="glance" class="card" aria-label="The same count as bars and a pie">

@@ -1,6 +1,6 @@
-// The same count, told in two ways. A report is a list of parts: a heading, a list of facts, bars, or text in columns. The page draws them, and Copy writes them as plain text.
-import {choiceColor} from './charts.mjs?v=16';
-import {glance, headline} from './glance.mjs?v=19';
+// LH style. The count as a text report, after the Library's version of Larry Hastings' starvote. It has three parts: the
+// ballots, the count and the tables for checking. The page draws them, and Copy writes them as plain text.
+import {headline} from './glance.mjs?v=19';
 import {why} from './levels.mjs?v=43';
 import {textReport} from './text-report.mjs?v=21';
 
@@ -13,7 +13,7 @@ const capital = text => text[0].toUpperCase()+text.slice(1);
 const wayTie = n => (n === 8 || n === 11 ? 'an ' : 'a ')+spell[n]+'-way tie for ';
 const advance = names => list(names)+(names.length === 1 ? ' advances' : ' advance');
 
-// What every style needs, worked out once.
+// What the report needs, worked out once.
 function facts({names}, report) {
   const {scores,finalists,winner,preferences:[x,y,equal],tieSteps,drawnFinalists} = report;
   const order = names.map((_,i) => i).sort((a,b) => scores[b]-scores[a]), other = finalists.find(name => name !== winner);
@@ -29,7 +29,7 @@ function facts({names}, report) {
 }
 const best = ({kind,group,values}) => [...group].sort((a,b) => kind === 'lost' ? values[a]-values[b] : values[b]-values[a]);
 
-// LH style. A heading and a rule for each step, a row for each choice, and a sentence that says where it stands.
+// A heading and a rule for each step, a row for each choice, and a sentence that says where it stands.
 function lh(given, report) {
   const f = facts(given,report), {names} = f, width = Math.max('Equal Support'.length,...names.map(name => name.length));
   const row = (name,n,note) => '   '+name.padEnd(width)+'  —  '+String(n).padStart(3)+(note ? '  —  '+note : '');
@@ -75,24 +75,5 @@ function lh(given, report) {
     {plain:true,columns:text([[matrix],[distribution]])}];
 }
 
-// The whole result at a glance. The bars have every star total.
-function short(given, report) {
-  const f = facts(given,report), bars = glance(report).scoring.map(line => ({...line,color:choiceColor(f.names,line.name)}));
-  const how = (steps,draw) => draw ? 'by the draw' : {lost:'one on one',votes:'one on one',fives:'by five-star ratings',stars:'by total stars'}[steps.at(-1).kind];
-  const ties = [...f.scoring.length ? ['Who reaches the runoff was settled '+how(f.scoring,f.scoringDraw)+'.'] : [],...f.runoff.length ? ['Who wins was settled '+how(f.runoff,f.runoffDraw)+'.'] : []];
-  return [{facts:[
-    ['Ballots',String(given.rows.length)],
-    ['Finalists',list(bars.filter(({out}) => !out).map(({name}) => name))],
-    ['Runoff votes',f.pair.map(name => name+' '+f.votes[name]).join(', ')+', Equal Support '+f.equal],
-    ...ties.length ? [[ties.length > 1 ? 'Ties' : 'Tie',ties.join(' ')]] : [],
-    ...f.scoringDraw || f.runoffDraw ? [['Draw order',f.lot.join(', ')]] : []
-  ]},{heading:'Stars',bars}];
-}
-
-const make = {lh,short};
-export const styled = (key, given, report) => ({title:given.title || 'Practice ballots',result:headline(report),why:why(report),parts:(make[key] ?? lh)(given,report)});
-export function styledText({title,result,why:reason,parts}) {
-  return [[title,result,reason].filter(Boolean).join('\n'),...parts.map(({heading,facts:pairs,bars,columns}) => [
-    ...heading ? [heading] : [],
-    ...pairs ? pairs.map(([name,value]) => name+' · '+value) : [],...bars ? [bars.map(({name,n}) => name+' '+n).join(', ')] : [],...columns ? [columns.trimEnd()] : []].join('\n'))].join('\n\n')+'\n';
-}
+export const lhReport = (given, report) => ({title:given.title || 'Practice ballots',result:headline(report),why:why(report),parts:lh(given,report)});
+export const lhText = ({title,result,why:reason,parts}) => [[title,result,reason].filter(Boolean).join('\n'),...parts.map(({columns}) => columns.trimEnd())].join('\n\n')+'\n';
