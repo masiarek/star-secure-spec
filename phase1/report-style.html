@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report · STAR Voting Lab</title>
+<meta name="description" content="The Lab’s count in several styles: step by step, short, as a story or as tables.">
+<link rel="stylesheet" href="web/report.css?v=5">
+<link rel="stylesheet" href="web/report-style.css?v=1">
+<script src="web/fresh.js?v=1"></script>
+<script type="module" src="web/report-style.mjs?v=1"></script>
+</head>
+<body>
+<header>
+  <a href="play.html">STAR Voting Lab</a>
+  <h1>Report styles</h1>
+  <nav id="styles" aria-label="Report styles"></nav>
+  <p id="note" role="status"></p>
+  <div class="actions"><button id="copy">Copy</button></div>
+</header>
+<p id="empty" hidden>This link has no ballots to show. <a href="play.html">Open the Lab</a> to count some.</p>
+<main id="report" hidden>
+  <p id="title"></p>
+  <h2 id="result"></h2>
+  <p id="why"></p>
+  <div id="told"></div>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
