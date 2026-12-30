@@ -1460,9 +1460,9 @@ assert.deepEqual(overlap.winners,[0,1]);
   for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5      -              0          No',' Voter 27          -      3              3          2 scoops']) assert.ok(people.includes('\n'+line),line+'\n'+people);
   assert.match(people,/  Blank  Stars  Average  Median\n/);
   // The report explains the median, also for an even number of ballots.
-  assert.ok(people.includes('\nMedian · halfway between the two middle scores when all are in order.\n'),people);
+  assert.ok(people.includes('\nMedian · line up a choice’s scores from lowest to highest\nand go halfway between the two middle ones.\n'),people);
   const friends = page({title:'',names:['Chocolate','Vanilla'],lotOrder:['Vanilla','Chocolate'],cells:[[5,3],[0,3],[3,5]],voters:['Abby','Ben','Cara'],id:null});
-  assert.ok(plainText(textReport(friends,practiceCount(count(friends.names,friends.rows,{rule:'STAR',lot_order:friends.lotOrder}),friends.rows))).includes('\nMedian · the middle score when all are in order.\n'));
+  assert.ok(plainText(textReport(friends,practiceCount(count(friends.names,friends.rows,{rule:'STAR',lot_order:friends.lotOrder}),friends.rows))).includes('\nMedian · line up a choice’s scores from lowest to highest\nand take the middle one.\n'));
   assert.deepEqual(['Mint','Dark Chocolate','No','y','2 scoops','a: b','A, B','Côte d’Or'].map(word),['Mint','Dark Chocolate','"No"','"y"','"2 scoops"','"a: b"','"A, B"','Côte d’Or']);
   for (const bad of ['','#rows=5-&choice=A','#rows=5-&choice=A&choice=Equal+Support&draw=0.1','#rows=5x&choice=A&choice=B&draw=0.1']) assert.equal(readReport(bad),null,bad);
   const html = readFileSync(new URL('../report.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-page.mjs',import.meta.url),'utf8');
