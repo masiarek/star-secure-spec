@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Full report · STAR Voting Lab</title>
 <meta name="description" content="The Lab’s ballots, every step of the count, and the tables for checking it.">
-<link rel="stylesheet" href="web/report.css?v=4">
+<link rel="stylesheet" href="web/report.css?v=5">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/report-page.mjs?v=23"></script>
+<script type="module" src="web/report-page.mjs?v=24"></script>
 </head>
 <body>
 <header>
   <a href="play.html">STAR Voting Lab</a>
   <h1>Full report</h1>
   <p id="note" role="status"></p>
-  <button id="copy">Copy</button>
-  <a id="save" class="button" title="The same count as a data file">Download .yaml</a>
+  <div class="actions">
+    <button id="copy">Copy</button>
+    <a id="save" class="button" title="The same count as a data file">Download .yaml</a>
+  </div>
 </header>
 <p id="empty" hidden>This link has no ballots to show. <a href="play.html">Open the Lab</a> to count some.</p>
 <main id="report" hidden>
@@ -24,7 +26,14 @@
   <p id="why"></p>
   <p id="links"></p>
   <div id="parts">
-    <pre id="count" tabindex="0" aria-label="The count"></pre>
+    <section id="count" aria-label="The count">
+      <h3 id="ballot-title"></h3>
+      <p id="ballot-summary"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="ballot-title">
+        <table id="ballots" aria-labelledby="ballot-title" aria-describedby="ballot-summary"></table>
+      </div>
+      <pre id="rounds" tabindex="0" aria-label="Rounds and tiebreaks"></pre>
+    </section>
     <pre id="audit" tabindex="0" aria-label="Tables for checking the count"></pre>
   </div>
 </main>

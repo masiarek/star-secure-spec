@@ -1122,7 +1122,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual([null,'','?scenario=blank','?choices=8','?choices=1','?choices=25','?choices=2.6','?choices=','?choices=abc'].map(search => readChoices(search ?? '')),[null,null,null,8,2,10,3,6,6]);
   assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
   // It starts with three chocolates and three other flavors. Three choices or fewer have only one chocolate.
-  assert.deepEqual(startingNames('',''),['Dark','Rocky','Fudge','Vanilla','Mint','Strawberry']);
+  assert.deepEqual(startingNames('',''),['Dark','Rocky','Fudge','Vanilla','Mint','Berry']);
+  const original = ['Dark','Rocky','Fudge','Vanilla','Mint','Strawberry'];
+  assert.deepEqual(startingNames('',gridLink(original).hash),original);
+  assert.deepEqual(rename(flavorNames(6),5,'Strawberry').names,original);
   assert.deepEqual([flavorNames(4),flavorNames(2)],[['Dark','Rocky','Fudge','Vanilla'],['Chocolate','Vanilla']]);
   const empty = n => ({names:flavorNames(n),ballots:[],voters:[]});
   for (const [from,to] of [[6,3],[3,6],[6,8],[4,2]]) assert.deepEqual(resize(empty(from),to).names,flavorNames(to));
@@ -1386,11 +1389,31 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(text.includes('\n  other_methods:'),elsewhere.length > 0,key);
     for (const heading of ['lab_report','stars',...elsewhere.length ? ['other_methods',elsewhere[0]] : []]) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
   }
+  // A saved six-flavor report keeps its own labels. A fresh blank grid uses Berry.
+  for (const last of ['Strawberry','Berry']) {
+    const names = ['Dark','Rocky','Fudge','Vanilla','Mint',last], cells = [[5,5,5,5,5,1],[3,3,3,3,3,2]];
+    const given = page({title:'Blank grid',...choicesFor(names),cells,voters:['Abby','Ben']});
+    const report = practiceCount(count(names,cells,{rule:'STAR',lot_order:given.lotOrder}),cells);
+    assert.deepEqual([report.finalists,report.preferences,report.winner],[['Fudge','Mint'],[0,0,2],'Fudge']);
+    const shown = textReport(given,report), {head,body,total} = shown.ballots;
+    assert.deepEqual(head,['Voter',...names,'Runoff vote']);
+    assert.deepEqual(body,[['Abby',...cells[0],'Equal Support'],['Ben',...cells[1],'Equal Support']]);
+    assert.deepEqual(total,['Total',8,8,8,8,8,3,'']);
+    // In the monospaced copy the center of each digit is within half a character of the heading's center.
+    const [heading,...rows] = plainText(shown).split('\n\n').find(block => block.startsWith(' Voter ')).split('\n');
+    assert.equal(rows.length,3);
+    for (const line of rows) {
+      const digits = [...line.matchAll(/\d+/g)];
+      assert.equal(digits.length,names.length);
+      names.forEach((name,i) => assert.ok(Math.abs(digits[i].index - heading.indexOf(name) - (name.length-1)/2) <= .5,name));
+    }
+    assert.ok(file(given).includes('  '+names.join(',')+'\n'));
+  }
   const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
   for (const line of ['  5,-,0   # J. Lee: "no" #1','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
   const people = plainText(textReport(given,practiceCount(count(given.names,given.rows,{rule:'STAR',lot_order:given.lotOrder}),given.rows)));
-  for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5         -',' Voter 27          -         3']) assert.ok(people.includes('\n'+line),line+'\n'+people);
+  for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5      -              0          No',' Voter 27          -      3              3          2 scoops']) assert.ok(people.includes('\n'+line),line+'\n'+people);
   assert.match(people,/  Blank  Stars  Average  Median\n/);
   // The report explains the median, also for an even number of ballots.
   assert.ok(people.includes('\nMedian · halfway between the two middle scores when all are in order.\n'),people);
