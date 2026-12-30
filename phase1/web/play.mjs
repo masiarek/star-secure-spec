@@ -9,7 +9,7 @@ import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=19';
-import {styleLink, styles} from './style-links.mjs?v=1';
+import {styleLink, styles} from './style-links.mjs?v=2';
 import {maxBallots, scoreGrid} from './score-grid.mjs?v=45';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=17';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=8';
@@ -184,9 +184,9 @@ function render() {
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
-  // Other report styles, on trial. The ones people like will stay.
+  // Two shorter reports of the same ballots.
   el('styles').hidden = !ballots.length;
-  el('styles').replaceChildren('Try a style',...styles.map(([key,text,title]) => h('a',{href:styleLink(key,el('full').href),title,target:'_blank',rel:'noopener'},text)));
+  el('styles').replaceChildren('More reports',...styles.map(([key,text,title]) => h('a',{href:styleLink(key,el('full').href),title,target:'_blank',rel:'noopener'},text)));
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';

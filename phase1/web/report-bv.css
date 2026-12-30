@@ -12,7 +12,7 @@ header :last-child{margin-left:auto}
 main{max-width:76rem;margin:0 auto;padding:.7rem 1.2rem .8rem}
 #title{color:#666}
 h1{font-size:1.65rem;margin:.1rem 0}
-#broken{font-weight:700}
+#broken{white-space:pre-line;font-weight:700}
 .quiet{color:#666;font-size:.88rem}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin:.8rem 0}
 .card{display:flex;flex-direction:column;border-radius:.7rem;padding:.8rem 1.3rem 1rem;box-shadow:0 .1rem .9rem #0003}

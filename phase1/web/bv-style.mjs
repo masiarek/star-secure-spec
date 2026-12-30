@@ -26,6 +26,8 @@ export function leftOut(rows) {
     +(left ? 'its Total would be '+left+'.' : 'it would show no result.') : '';
 }
 
+// The draw order, if it decided who reached the runoff or who won.
+export const drawLine = ({decidedBy,drawnFinalists,setup}) => decidedBy === 'lot order' || drawnFinalists?.by === 'by lot' ? 'Draw order · '+setup.tie_policy.lot_order.join(', ')+'.' : '';
 // Choices with the same total follow the draw order, as on BetterVoting.
 export function bvStyle(report) {
   const {scores,winner,finalists,decidedBy,counted,setup:{candidates:names,tie_policy}} = report, total = name => scores[names.indexOf(name)];
