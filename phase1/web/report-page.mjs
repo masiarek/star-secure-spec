@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {readReport, yamlReport} from './full-report.mjs?v=22';
 import {paintReport} from './charts.mjs?v=13';
-import {plainText, textReport} from './text-report.mjs?v=18';
+import {plainText, textReport} from './text-report.mjs?v=19';
 import {examples} from './scenarios.mjs?v=34';
 
 const el = id => document.getElementById(id);
@@ -26,6 +26,26 @@ function otherCounts(id) {
     [example?.tieLesson && library+'01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#'+example.tieLesson,'This tie explained ↗']]
     .filter(([href]) => href).map(([href,text]) => Object.assign(document.createElement('a'),{href,textContent:text,target:'_blank',rel:'noopener'}));
 }
+function showBallots({title,summary,head,body,total}) {
+  el('ballot-title').textContent = title;
+  el('ballot-summary').textContent = summary;
+  const table = el('ballots');
+  table.replaceChildren();
+  function row(section, values, header = false) {
+    const tr = section.insertRow();
+    values.forEach((value,i) => {
+      const cell = document.createElement(header || !i ? 'th' : 'td');
+      if (header || !i) cell.scope = header ? 'col' : 'row';
+      cell.textContent = value;
+      tr.append(cell);
+    });
+  }
+  row(table.createTHead(),head,true);
+  const rows = table.createTBody();
+  for (const values of body) row(rows,values);
+  row(table.createTFoot(),total);
+}
+
 function render() {
   const report = read();
   for (const id of ['report','copy','save']) el(id).hidden = !report;
@@ -36,7 +56,8 @@ function render() {
   document.title = 'Full report · '+(given.title || 'STAR Voting Lab');
   for (const id of ['title','result','why']) el(id).textContent = text[id];
   el('links').replaceChildren(...otherCounts(given.id));
-  paintReport(el('count'),text.count,given.names);
+  showBallots(text.ballots);
+  paintReport(el('rounds'),text.rounds,given.names);
   paintReport(el('audit'),text.audit,[]);
   el('save').href = 'data:application/yaml;charset=utf-8,'+encodeURIComponent(yaml);
   el('save').download = 'star-'+(given.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'') || 'report')+'.yaml';

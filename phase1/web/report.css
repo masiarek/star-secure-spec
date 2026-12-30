@@ -5,7 +5,8 @@ html{font-size:clamp(13px,1.1vw,32px);background:#eef3f5}
 body{margin:0;color:#132f39;font:1rem/1.4 system-ui,sans-serif}
 a{color:#086859}
 :focus-visible{outline:3px solid #2588c0;outline-offset:2px}
-header{position:sticky;top:0;display:flex;align-items:center;gap:.6rem 1rem;padding:.5rem 1.2rem;background:#102d38}
+header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.5rem 1.2rem;background:#102d38}
+.actions{display:flex;align-items:center;gap:.7rem}
 header > a:first-child{color:#fff;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;text-decoration:none}
 header > a:first-child:hover{text-decoration:underline;text-underline-offset:.2em}
 h1{margin:0;font-size:1.05rem;color:#cfe0e3}
@@ -21,8 +22,30 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #links:not(:empty){display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem}
 /* The count and its tables sit side by side. If they don't fit, the tables go below. */
 #parts{display:flex;flex-wrap:wrap;gap:1.6rem 3.5rem;margin-top:1.4rem}
-pre{margin:0;max-width:100%;overflow-x:auto;font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
+#count{min-width:0;max-width:100%}
+pre,#count{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;max-width:100%;overflow-x:auto}
+#ballot-title{font-size:1rem;margin:0}
+.scroll{margin:.9rem 0 1.15rem;overflow-x:auto}
+#ballots{width:max-content;border-spacing:0;background:#fbfdfd;font-variant-numeric:tabular-nums}
+#ballots :is(th,td){text-align:center;max-width:24ch;overflow-wrap:anywhere;padding:.32rem .7rem}
+#ballots :is(th,td):is(:first-child,:last-child){text-align:left}
+#ballots :is(thead,tfoot) th{vertical-align:bottom}
+#ballots th:first-child{position:sticky;left:0;max-width:16ch;background:inherit}
+#ballots thead tr{background:#dcebed}
+#ballots tbody tr{background:#fbfdfd}
+#ballots tbody th{font-weight:400}
+#ballots tbody tr:nth-child(even){background:#f1f7f8}
+#ballots tbody tr:hover{background:#fff2cd}
+#ballots tfoot tr{font-weight:700;background:#e1efec}
+#ballots tfoot :is(th,td){border-top:2px solid #88a9ae}
+@media (max-width:700px){
+  header{gap:.4rem .7rem}
+  main,header{padding-inline:.75rem}
+  #note{order:1;margin:0}
+  #ballots :is(th,td){padding:.35rem .45rem}
+}
 /* The same colors as in play.css. */
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57}.choice-3{color:#b3205a}.choice-4{color:#865a9c}.choice-5{color:#ac5509}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
-@media print{html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#links{display:none}#parts{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
+@media print{.scroll{overflow:visible}#count,#ballot-title{font-size:9pt}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#links{display:none}#parts{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}

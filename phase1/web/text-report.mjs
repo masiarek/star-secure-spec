@@ -7,10 +7,13 @@ import {why} from './levels.mjs?v=43';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
-// Names on the left, numbers on the right. A column can ask for left with 'l'.
+// In a monospaced copy, keep scores under the middle of each choice to the nearest character.
 function table(head, rows, align = '') {
   const all = [head,...rows].map(row => row.map(cell => String(cell ?? ''))), size = head.map((_,c) => Math.max(...all.map(row => row[c].length)));
-  return all.map(row => ' '+row.map((cell,c) => !c || align[c] === 'l' ? cell.padEnd(size[c]) : cell.padStart(size[c])).join('  ').trimEnd());
+  return all.map(row => ' '+row.map((cell,c) => {
+    if (align[c] === 'c') return cell.padStart(Math.ceil((size[c]+cell.length)/2)).padEnd(size[c]);
+    return !c || align[c] === 'l' ? cell.padEnd(size[c]) : cell.padStart(size[c]);
+  }).join('  ').trimEnd());
 }
 // Break a long sentence between words and keep its indent. Lines with columns stay whole.
 const wrap = line => {
@@ -27,10 +30,15 @@ function ballotTable({names,lotOrder,cells,voters}, {finalists,scores,tiebreaks,
   // The two rules part ways only when three or more tie for too few places.
   const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
   const vote = row => { const gap = (row[a] ?? 0)-(row[b] ?? 0); return gap > 0 ? names[a] : gap < 0 ? names[b] : 'Equal Support'; };
-  return ['[Ballots]',plural(cells.length,'ballot')+'. 5 is best and 0 is worst.'+(blank ? ' A dash is a blank and counts as 0.' : ''),'',
-    ...table(['Voter',...names,'Runoff vote'],[...cells.map((row,i) => [voters[i],...row.map(score => score ?? '-'),vote(row)]),['Total',...scores,'']],[...'r'.repeat(names.length+1),'l']),
-    ...lotOrder ? ['','Draw order for ties · '+lotOrder.join(', ')+(drawn ? '. Used below.' : '. Not needed here.')] : [],
-    ...tiebreaks?.scoring.length || tiebreaks?.runoff.length ? ['Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '')] : []];
+  const notes = [];
+  if (lotOrder) notes.push('Draw order for ties · '+lotOrder.join(', ')+(drawn ? '. Used below.' : '. Not needed here.'));
+  if (tiebreaks?.scoring.length || tiebreaks?.runoff.length) notes.push('Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : ''));
+  return {
+    title:'[Ballots]', summary:plural(cells.length,'ballot')+'. 5 is best and 0 is worst.'+(blank ? ' A dash is a blank and counts as 0.' : ''),
+    head:['Voter',...names,'Runoff vote'],
+    body:cells.map((row,i) => [voters[i],...row.map(score => score ?? '-'),vote(row)]),
+    total:['Total',...scores,''], notes
+  };
 }
 
 function matrix({names}, rows, finalists) {
@@ -87,8 +95,12 @@ function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
 // Two parts: the count itself, then the tables for checking it.
 export function textReport(given, report) {
   const rows = given.rows, blocks = reportText(report,rows).trimEnd().split(/\n\n(?=\[)/);
-  return {title:given.title || 'Practice ballots',result:headline(report),why:why(report),
-    count:join([ballotTable(given,report),...blocks]),
+  // HTML and Copy use the same cells. Only the text version needs space padding.
+  const ballots = ballotTable(given,report), {title,summary,head,body,total,notes} = ballots;
+  const rounds = join([notes.length ? notes : null,...blocks]);
+  const grid = table(head,[...body,total],'l'+'c'.repeat(given.names.length)+'l');
+  return {title:given.title || 'Practice ballots',result:headline(report),why:why(report),ballots,rounds,
+    count:join([[title,summary],grid])+'\n'+rounds,
     audit:join([matrix(given,rows,report.finalists),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
 }
 export const plainText = ({title,result,why:reason,count,audit}) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit;
