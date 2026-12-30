@@ -1,5 +1,7 @@
 # Nine questions before we call an election secure
 
+[What does “secure” mean in voting?](requirements/SECURE.md) Start with the questions a voter might ask, then compare two different winners that both pass a practice check.
+
 **Research draft. All nine questions remain open.** Linked tests describe evidence we want to obtain. No system has been validated. The [current FSD](FSD.md#scope) prioritizes remote voting on personal devices. Only profile P assumes supervision and paper.
 
 > State each guarantee, identify who must be trusted and explain what a reviewer can still conclude if that trust fails.

@@ -651,6 +651,15 @@ Compare [BLOC-08](ROADMAP.md#bloc-08) for two different committees from one tied
 
 **Affects.** FR-01, FR-03, FR-05, FR-06, FR-08, SEC-001, SEC-018. Recovery, independent intent verification and software independence remain unresolved.
 
+<a id="evidence-source"></a>
+### What makes a second record independent?
+
+In the [two-record exercise](requirements/SECURE.md#two-records), the practice verifier accepts a copy of the changed record as matching evidence. The sample files model an outside observer. They carry no proof of origin.
+
+**Review exercise for [SEC-018](FSD.md#sec-018) and [AT-18](TESTS.md#at-18).** Compare two sources. One observer independently records acceptance when the ballot is cast. Another copies the published list later. If the entries match, who can establish their origin, when each was created and whether one party could rewrite both? What would survive a disputed cast without linking a voter to their choices?
+
+If the only evidence is a copy of the publication, the required independent evidence is missing. Apply [FR-05.4](FSD.md#fr-05-4). A contradiction still takes precedence. The source of independent evidence and how to authenticate it remain open.
+
 <a id="remote-authorization"></a>
 ### Does recognizing the same voting key stop a second vote?
 
