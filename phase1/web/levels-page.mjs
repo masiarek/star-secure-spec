@@ -181,8 +181,9 @@ function drawBallotLevel(data) {
     says.replaceChildren(h('h2',{},'What this ballot says'),big ? '' :
       h('dl',{},names.flatMap((name,i) => [h('dt',{class:choiceColor(names,name)},name),h('dd',{},scoreWords(scores[i]))])),
       h('div',{},(big ? words.slice(0,1) : words).map(text => h('p',{},text)),style ? h('p',{class:'tip'},'As a row: ',h('code',{},rowText(scores))) : null),
-      shown === 'ballot' && scores.some(score => score !== null) ? h('p',{class:'tip more-on'},'More on ',moreOn.flatMap(({text,level,step},i) => [i ? ' · ' : '',
-        h('a',{href:'?level='+level,onclick:goTo({level,part:0,step:step ? levels[level-1].parts[0].steps.indexOf(step) : 0})},text)])) : '');
+      ...shown === 'ballot' && scores.some(score => score !== null) ? [h('p',{class:'tip more-on'},'More on ',moreOn.flatMap(({text,level,step},i) => [i ? ' · ' : '',
+        h('a',{href:'?level='+level,onclick:goTo({level,part:0,step:step ? levels[level-1].parts[0].steps.indexOf(step) : 0})},text)])),
+        h('p',{class:'tip more-on'},'What does one ballot do? ',h('a',{href:'play.html?scenario=one',...out},'See it in the STAR Voting Lab ↗'))] : []);
     list.replaceChildren(...tries.map(({id,text}) => h('li',{class:tried.has(id) ? 'done' : ''},text,tried.has(id) ? h('span',{class:'unseen'},' Done') : null)));
     if (back) {
       const {text,bad,done} = rowCheck(names,target,scores);
