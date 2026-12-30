@@ -1123,6 +1123,9 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(choicesFor(flavorNames(3)),{names:['Chocolate','Vanilla','Mint'],lotOrder:examples.first.lotOrder});
   // It starts with three chocolates and three other flavors. Three choices or fewer have only one chocolate.
   assert.deepEqual(startingNames('',''),['Dark','Rocky','Fudge','Vanilla','Mint','Berry']);
+  // Only the chocolates may look like chocolate. Berry has Strawberry's color.
+  assert.deepEqual(flavorNames(6).map(name => choiceColor(flavorNames(6),name)),['choice-dark','choice-5','choice-4','choice-1','choice-2','choice-3']);
+  assert.ok(!flavorNames(10).some(name => choiceColor(flavorNames(10),name) === 'choice-0'));
   const original = ['Dark','Rocky','Fudge','Vanilla','Mint','Strawberry'];
   assert.deepEqual(startingNames('',gridLink(original).hash),original);
   assert.deepEqual(rename(flavorNames(6),5,'Strawberry').names,original);
