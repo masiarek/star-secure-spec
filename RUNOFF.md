@@ -21,6 +21,25 @@ Adapted from [STAR Toy, same totals, same winner?](https://github.com/masiarek/s
 
 Even a perfect decryption of the score totals returns exactly the same numbers. No rule using only those totals can return both correct winners. The information was lost during aggregation.
 
+<a id="same-distributions"></a>
+## What if we know how many voters gave each score?
+
+Each group has three voters. A and B each get 1 star from one voter, 2 from another and 3 from the third. Both finish with 6 stars. Everyone gives C zero. [Both tied leaders advance](FSD.md#fr-04-5). Can you predict who wins before you see which scores appear together?
+
+| Ballot | Group 1 · A, B | Group 2 · A, B |
+|---|---|---|
+| 1 | 1, 2 | 1, 3 |
+| 2 | 2, 3 | 2, 1 |
+| 3 | 3, 1 | 3, 2 |
+
+**Group 1 elects B 2–1.** Ballots 1 and 2 rate B higher. **Group 2 elects A 2–1.** Ballots 2 and 3 rate A higher.
+
+Open the [Group 1 report](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Same+stars+%C2%B7+Group+1&rows=120.230.310&choice=A&choice=B&choice=C&draw=2.1.0) and the [Group 2 report](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Same+stars+%C2%B7+Group+2&rows=130.210.320&choice=A&choice=B&choice=C&draw=2.1.0). The **Score distribution** tables match exactly. Now compare the **Runoff vote** column. Only the second ballot switches sides.
+
+What if B gets 1, 2 and 3 in the same order as A? All three ballots show equal support. The runoff is now tied 0–0. The [draft stop rule](FSD.md#fr-04-9) leaves it unresolved.
+
+A verifier needs evidence that the runoff counts reflect [the comparisons on the same cast ballots](FSD.md#fr-04-7). Even a complete score distribution loses those pairings. The [comparison with another Rust counter](RELATED.md#star-voting-alpha) shows why it matters.
+
 ## One candidate design
 
 1. **Before the finalists are known**, the device compares the scores for each possible pair. For Pizza and Tacos it creates two indicators. Higher Pizza gives (1,0), higher Tacos gives (0,1), equal gives (0,0).

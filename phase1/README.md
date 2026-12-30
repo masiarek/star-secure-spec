@@ -355,6 +355,8 @@ The [Gate 1 scope](../GATES.md#gate-1) covers only these plaintext portions. Eac
 | `src/bin/verify.rs` recount | FR-04.2 through FR-04.11, FR-05.1, SEC-003 and SEC-016 report checks | published_counts, changed_reports and walkthrough_and_wire_shape · AT-03, AT-03a, AT-03b, AT-03c and FT-21 |
 | `src/bin/verify.rs` evidence comparison | FR-05.2 through FR-05.4 and SEC-018 simulation | independent_dispositions_and_precedence and strict_input_contract · FT-14 and AT-18 |
 
+The test `same_score_distributions_different_runoffs` combines [FT-12](../TESTS.md#ft-12) and [FT-21](../TESTS.md#ft-21). [Rearrange B’s scores](../RUNOFF.md#same-distributions) to get a win for B, a win for A and a tied runoff under STOP. The verifier must reject the first report for either of the other two groups.
+
 The additional practice cases `explicit_stop_and_star`, `recorded_draw_is_part_of_the_setup`, `reject_invalid_setup_even_without_a_tie`, `only_tied_candidates_compete_for_remaining_places`, `head_to_head_repeats_among_the_candidates_still_tied` and `a_drawn_matchup_is_not_a_loss` explore [Q-03](../QUESTIONS.md#q-03). The decision on FT-12 remains open.
 
 The two programs share the input types, parser and validation. A second reviewer should check for mistakes common to both. Real acceptance evidence, cryptographic verification and paper comparisons remain outside these tests.
