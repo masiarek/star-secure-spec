@@ -65,6 +65,7 @@ Use familiar words such as **email**, **race**, **receipt**, **blank**, **tie** 
 | Duplicate candidate names, ballot labels, same name | Example | [Distinguish candidates](RELATED.md#candidate-labels) |
 | Candidate order, draw lots, keep order as entered, shuffle off by default in practice | Example | [Keep scores with IDs](RELATED.md#candidate-order) |
 | STAR runoff, second round, pairwise comparisons, HE, homomorphic encryption | Open | [Worked example](RUNOFF.md) · [Q-21](QUESTIONS.md#q-21) |
+| Score distribution, histogram, two tied leaders, jaymasl | Example | [Same scores, different winners](RUNOFF.md#same-distributions) · [Rust counter comparison](RELATED.md#star-voting-alpha) |
 | Tie, tiebreaker, tie-breaking, cycle, drawing lots | Draft | [Stopping rule](FSD.md#fr-04-6) · [Alternatives](QUESTIONS.md#q-03) · [Ballot order draw](QUESTIONS.md#ballot-order-draw) · [Practice election settings](phase1/README.md#election-settings) |
 | Bloc STAR, Block STAR, multi-winner, seats | Deferred | [Two seats](ROADMAP.md#bloc) · [Four-seat tie](ROADMAP.md#bloc-08) |
 | N of M, selection limits, require full vote | Example | [Changing the second winner](ROADMAP.md#selection-limits) |

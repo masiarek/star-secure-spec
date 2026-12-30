@@ -97,6 +97,49 @@ fn published_counts() {
 }
 
 #[test]
+fn same_score_distributions_different_runoffs() {
+    // FT-12 and FT-21. Only the pairing of B's scores with A's changes.
+    let record = |b: [u8; 3]| {
+        json!({
+            "setup": {"election":"pairing","candidates":["A","B","C"],"tie_policy":{"rule":"STOP"}},
+            "attempts": [
+                {"id":"1","state":"CAST","scores":[1,b[0],0]},
+                {"id":"2","state":"CAST","scores":[2,b[1],0]},
+                {"id":"3","state":"CAST","scores":[3,b[2],0]}
+            ]
+        })
+    };
+    let mut first_report = None;
+    for (b, preferences, winner) in [
+        ([2, 3, 1], [1, 2, 0], Some("B")),
+        ([3, 1, 2], [2, 1, 0], Some("A")),
+        ([1, 2, 3], [0, 0, 3], None),
+    ] {
+        let r = record(b);
+        let report = count(&r);
+        assert_eq!(report["scores"], json!([6, 6, 0]));
+        assert_eq!(report["finalists"], json!(["A", "B"]));
+        assert_eq!(report["preferences"], json!(preferences));
+        assert_eq!(report["winner"], json!(winner));
+        let status = if winner.is_some() {
+            "DECIDED"
+        } else {
+            "UNRESOLVED_TIE"
+        };
+        assert_eq!(report["status"], status);
+        check(&r, &report, &r, "VERIFIED");
+        if let Some(other) = &first_report {
+            assert_eq!(
+                check(&r, other, &r, "REJECTED")["reasons"],
+                json!(["REPORT_MISMATCH"])
+            );
+        } else {
+            first_report = Some(report);
+        }
+    }
+}
+
+#[test]
 fn changed_reports() {
     let r = case("base");
     let honest = count(&r);
