@@ -32,15 +32,6 @@ export const styles = [
     why:'You can show how much you like each one.'}
 ];
 
-// These are two possible pairs after everyone's stars have been counted. One ballot can't pick the finalists.
-export const runoffBallots = [
-  {label:'Movie ballot', names:['Han Solo','Vader','Boba Fett','Leia','Luke'], scores:[5,0,1,4,4],
-    pairs:[['Leia','Vader'],['Leia','Luke']]},
-  {label:'Library ballot', names:['Andre','Blake','Carmen','David','Erin'], scores:[5,0,4,4,1],
-    pairs:[['Carmen','Blake'],['Carmen','David']]}
-];
-export const pairLesson = {level:5,part:1,step:0};
-
 // Each level adds one idea. A part is one ready-made election. Its steps appear one at a time.
 // Levels with an href open a page that already teaches the idea.
 export const levels = [
@@ -72,14 +63,10 @@ export const levels = [
     ]
   },
   {
-    title:'Equal Support', idea:'Follow each ballot into the runoff.',
-    ask:'What happens if both finalists get the same score on one ballot?',
+    title:'Equal Support', idea:'Equal scores mean no preference in the runoff.',
+    ask:'What if you like both finalists the same?', guided:true,
     // Six ballots come in one at a time. Then each one goes into a box for the runoff.
-    parts:[
-      {example:'quiz', guided:true, steps:[...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why']},
-      {steps:['compare'], idea:'Your favorite is out. Who gets your vote?',
-        ask:'The two candidates with the most stars across all ballots are the finalists. Try two possible pairs with the same ballot.'}
-    ]
+    parts:[{example:'quiz', steps:[...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why']}]
   },
   {
     title:'Your turn', idea:'Score it with your own group.',
@@ -110,7 +97,7 @@ export const ballotRules = {
 };
 // Where level 1 sends anyone who wants more. The page shows these only once the ballot has a score.
 export const moreOn = [
-  {text:'equal scores', ...pairLesson},
+  {text:'equal scores', level:5},
   {text:'blank or 0', level:2, step:'blank'},
   {text:'finalists', level:3}
 ];
@@ -146,7 +133,7 @@ export function rowCheck(names, row, scores) {
 export const partData = ({level,part}) => {
   const lesson = levels[level-1], item = lesson.parts[part];
   const example = item.example && examples[item.example];
-  return {...lesson, ...item, names:item.names ?? example?.names, rows:example?.rows ?? [],
+  return {...lesson, ...item, names:item.names ?? example.names, rows:example?.rows ?? [],
     lotOrder:example?.lotOrder, betterVotingId:example?.betterVotingId};
 };
 
@@ -341,22 +328,10 @@ export function runoffRows(report, ballots, voters) {
   }));
 }
 
-// Use the same comparison for an actual count and a hypothetical pair of finalists.
-function preference(finalists, [a,b]) {
-  return a === b ? 'Equal Support' : finalists[a > b ? 0 : 1];
-}
-export const runoffVote = ({setup,finalists},row) => preference(finalists,finalists.map(name => row[setup.candidates.indexOf(name)]));
-
-export function pairQuestions({names,scores,pairs}) {
-  return pairs.map(finalists => {
-    const [x,y] = finalists, values = finalists.map(name => scores[names.indexOf(name)]);
-    const [a,b] = values, vote = preference(finalists,values);
-    return {finalists, vote,
-      hint:x+' got '+stars(a)+' and '+y+' got '+stars(b)+'. '+(a === b ? 'Did you score either one higher?' : 'Which score is higher?'),
-      answer:a === b ? 'Equal Support. Both got '+stars(a)+' from you. Those stars counted in the scoring round. Neither finalist gets a runoff vote from this ballot.'
-        : 'One full vote for '+vote+'. You gave '+x+' '+stars(a)+' and '+y+' '+b+'. The higher score decides where your vote goes.'};
-  });
-}
+export const runoffVote = (report,row) => {
+  const [a,b] = report.finalists.map(name => row[report.setup.candidates.indexOf(name)]);
+  return a === b ? 'Equal Support' : report.finalists[a > b ? 0 : 1];
+};
 
 // Level 5 · What a step shows: how many ballots are in, how many of them are in a box (null before the finalists),
 // whose ballot is open, whose went into a box last, and whose box people guess next. Ballots that people add count from the last step of each kind.
