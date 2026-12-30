@@ -25,11 +25,13 @@ export function choiceColor(names, name) {
 }
 
 // The text report in pieces, each with its class. Section names stand out. In a row with columns a choice's name
-// has the color of its bar, and sentences stay plain. The Library's Labs use the same rule (voting_lab/words.mjs).
+// has the color of its bar, and sentences stay plain. The draw order is the one line of a tie that doesn't come
+// from the ballots, so it has a band behind it. The Library's Labs use the same rules (voting_lab/words.mjs).
 export function reportParts(text, names) {
   const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
   const choice = new RegExp('(?<![\\p{L}\\p{N}])('+exact.join('|')+')(?![\\p{L}\\p{N}])','u');
   return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']]
+    : names.length && line.startsWith('Draw · ') ? line.split(new RegExp(choice,'gu')).map((part,i) => [part,i%2 ? 'draw '+choiceColor(names,part) : 'draw'])
     : names.length && line.includes('  —  ') ? line.split(choice).map((part,i) => [part,i%2 ? choiceColor(names,part) : '']) : [[line,'']]).filter(([part]) => part);
 }
 export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).map(([part,kind]) =>

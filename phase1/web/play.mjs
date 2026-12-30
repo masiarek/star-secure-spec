@@ -1,7 +1,7 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, publishedBallots, randomClearBallot, storyTurn} from './scenarios.mjs?v=36';
 import {practiceCount} from './tiebreaks.mjs?v=6';
-import {choiceColor, paintReport} from './charts.mjs?v=15';
+import {choiceColor, paintReport} from './charts.mjs?v=16';
 import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=43';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';

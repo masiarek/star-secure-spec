@@ -1264,7 +1264,12 @@ assert.deepEqual(overlap.winners,[0,1]);
   // a row for each choice, in the columns of the scoring round. The Full report still lists every matchup.
   const tie = (names,rows,lotOrder,round = 'Scoring') => { const text = reportText(record({names,rows,lotOrder}),rows), from = text.indexOf('['+round+' tiebreak]\n'); return from < 0 ? '' : text.slice(from).split('\n\n')[0].split('\n').slice(1); };
   const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], drawnFirst = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
-  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst),['Five choices tie at 3 stars for two spots.','One on one · Nobody lost a matchup.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge and Mint come before Rocky, Dark, and Vanilla.']);
+  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst),['Five choices tie at 3 stars for two spots.','One on one · Nobody lost a matchup.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Fudge and Mint come before Rocky, Dark, and Vanilla.']);
+  // The draw is set before the ballots, so its line has a band, and each name has its color.
+  const drawLine = reportParts('Draw · Fudge, Mint.\nFudge comes before Mint.',flavors), fudge = choiceColor(flavors,'Fudge'), mint = choiceColor(flavors,'Mint');
+  assert.deepEqual(drawLine,[['Draw · ','draw'],['Fudge','draw '+fudge],[', ','draw'],['Mint','draw '+mint],['.','draw'],['\n',''],['Fudge comes before Mint.','']]);
+  assert.match(readFileSync(new URL('./play.css',import.meta.url),'utf8'),/pre \.draw\{background:#fff\}/);
+  // The runoff's draw doesn't print the order again, unless it is the first one used.
   assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge comes before Mint.']);
   const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
   assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0  —  Advances','    Chocolate  —    1  —  Still tied','         Mint  —    1  —  Still tied',
@@ -1272,6 +1277,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(shown('place2'),['Two choices tie at 5 stars for one spot.','One on one · 1 to 1.','Five-star ratings · More is better.','      Vanilla  —    1  —  Advances','         Mint  —    0  —  Out']);
   assert.deepEqual(shown('breakfast').slice(1,3),['One on one · 1 to 1, Equal Support 1.','Five-star ratings · 0 each.']);
   assert.deepEqual(shown('runoff1','Runoff'),['Total stars · More is better.','    Chocolate  —    7  —  1st','      Vanilla  —    6  —  2nd']);
+  assert.deepEqual(shown('runoff3','Runoff').slice(-3),['Still tied. The order drawn in advance decides.','Draw · '+examples.runoff3.lotOrder.join(', ')+'.','Vanilla comes before Chocolate.']);
   // Every small election with a tie. Whoever the steps say advances or wins is who the counter picked.
   let ties = 0;
   for (let n = 0; n < 4000; n++) {

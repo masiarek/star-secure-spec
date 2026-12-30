@@ -47,7 +47,9 @@ export function practiceCount(raw, ballots) {
     const first = tied.slice(0,remaining.places), and = names => new Intl.ListFormat('en').format(names);
     if (step === 'LOT_ORDER') lines.push('Still tied. The order drawn in advance decides.',and(first)+(first.length === 1 ? ' comes' : ' come')+' before '+and(tied.slice(first.length))+'.');
     else lines.push('Still tied. Ballot column order · '+tied.join(' → ')+'.');
-    told.push({said:lines.slice(before)});
+    // The first draw in a report prints the whole order.
+    const shown = tieSteps.scoring.some(({said}) => said);
+    told.push({said:lines.slice(before),order:step === 'LOT_ORDER' && !shown ? order : undefined});
     return {first,tied};
   }
 
