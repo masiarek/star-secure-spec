@@ -60,7 +60,7 @@ function distribution({names,cells}) {
       return [name,...[5,4,3,2,1,0].map(score => given.filter(value => value === score).length),...blank ? [given.filter(value => value === null).length] : [],stars,(stars/cells.length).toFixed(2),middle(given.map(score => score ?? 0))];
     })),'',
     'Average · the stars divided by the number of ballots.',
-    'Median · '+(cells.length % 2 ? 'the middle score' : 'halfway between the two middle scores')+' when all are in order.',
+    'Median · line up a choice’s scores from lowest to highest',cells.length % 2 ? 'and take the middle one.' : 'and go halfway between the two middle ones.',
     'STAR Voting doesn’t use the median to pick the winner.'];
 }
 
