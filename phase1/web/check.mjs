@@ -16,7 +16,7 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, leftOut, readBallots} from './bv-style.mjs';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -915,7 +915,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   for (let place = nextPlace(null); place; place = nextPlace(place)) walk.push(place);
   assert.deepEqual(walk.map(({level,part,step}) => levels[level-1].parts[part].steps[step]),
     ['rules','ballot','row','moved','back','blank',...styles.map(() => 'style'),'ballots','totals','finalists','ballots','totals','pairs','fives','finalists','finalists','runoff','finalists','runoff','why',
-      ...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why','ballots','totals','finalists','runoff','why']);
+      ...Array(6).fill('add'),'finalists',...Array(6).fill('drop'),'why','compare','ballots','totals','finalists','runoff','why']);
   walk.forEach((place,i) => assert.deepEqual(previousPlace(place),walk[i-1] ?? null));
   for (const place of walk) assert.deepEqual(readPlace(placeLink(place)),{...place,step:0});
   for (const bad of ['','?level=0','?level=7','?level=99','?level=x','?level=toString']) assert.equal(readPlace(bad),null,bad);
@@ -937,7 +937,7 @@ assert.deepEqual(overlap.winners,[0,1]);
 
   // Level 1 opens with the ballot and its rules. The links for the curious come after the first score, on the next step.
   assert.ok(ballotRules.mark.length === 4 && ballotRules.count.length === 3 && [...ballotRules.mark,...ballotRules.count].every(text => text.endsWith('.') && text.length < 70));
-  for (const {text,level,step} of moreOn) assert.ok(levels[level-1].parts && (!step || levels[level-1].parts[0].steps.includes(step)),text);
+  for (const {text,level,part = 0,step} of moreOn) assert.ok(levels[level-1].parts[part] && (!step || levels[level-1].parts[part].steps.includes(step)),text);
 
   const flavor3 = partData({level:2,part:0}).names;
   // Level 2 turns a ballot into a row and back. A blank counts as 0.
@@ -965,6 +965,25 @@ assert.deepEqual(overlap.winners,[0,1]);
   const one = scoringBars(practiceCount(count(six.names,six.rows.slice(0,1),{rule:'STAR',lot_order:lesson.lotOrder}),six.rows.slice(0,1)),six.rows.slice(0,1),6);
   assert.deepEqual(one.map(({name,total,given,parts}) => [name,total,given,parts.map(({size}) => Math.round(size*30))]),
     [['Chocolate',5,[],[5]],['Vanilla',3,[],[3]],['Strawberry',1,[],[1]],['Mint',0,[],[]]]);
+
+  // The same ballot can give one full vote or neither, depending on who advances.
+  assert.equal(placeLink(pairLesson),'?level=5&part=2');
+  assert.deepEqual(partData(pairLesson).steps,['compare']);
+  assert.equal(placeLink(moreOn.find(({text}) => text === 'equal scores')),placeLink(pairLesson));
+  assert.deepEqual(nextPlace(pairLesson),{level:6,part:0,step:0});
+  assert.deepEqual(runoffBallots.map(b => pairQuestions(b).map(({finalists,vote}) => [...finalists,vote])),[
+    [['Leia','Vader','Leia'],['Leia','Luke','Equal Support']],
+    [['Carmen','Blake','Carmen'],['Carmen','David','Equal Support']]
+  ]);
+  assert.deepEqual(runoffBallots.map(b => b.scores),[[5,0,1,4,4],[5,0,4,4,1]]);
+  // The vote follows the higher score even if the order changes. All six equal pairs count as Equal Support.
+  for (let a = 0; a <= 5; a++) for (let b = 0; b <= 5; b++) {
+    const names = ['A','B'], expected = a === b ? 'Equal Support' : a > b ? 'A' : 'B';
+    for (const {vote,answer} of pairQuestions({names,scores:[a,b],pairs:[names,['B','A']]})) {
+      assert.equal(vote,expected);
+      assert.ok(answer.includes(vote) && !answer.includes('undefined'));
+    }
+  }
 
   // Level 6 comes before a level that opens another page, so its last step leads to the list.
   const turn = walk.filter(({level}) => level === 6);

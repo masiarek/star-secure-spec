@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=27';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor} from './charts.mjs?v=14';
 import {star} from './bv-parts.mjs?v=7';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=44';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=45';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -98,7 +98,8 @@ function count(names, ballots, lotOrder) {
 
 const learnMore = level => h('a',{class:'learn',href:guideLink(level),'aria-label':'Learn more about level '+level,...out},'Learn more ↗');
 function heading(data) {
-  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title,learnMore(place.level)),
+  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title,learnMore(place.level),
+    data.guided ? h('a',{class:'learn',href:placeLink(pairLesson),onclick:goTo(pairLesson)},'One ballot, two runoffs →') : null),
     h('h1',{},data.idea),h('p',{class:'ask'},data.ask));
 }
 
@@ -181,8 +182,10 @@ function drawBallotLevel(data) {
     says.replaceChildren(h('h2',{},'What this ballot says'),big ? '' :
       h('dl',{},names.flatMap((name,i) => [h('dt',{class:choiceColor(names,name)},name),h('dd',{},scoreWords(scores[i]))])),
       h('div',{},(big ? words.slice(0,1) : words).map(text => h('p',{},text)),style ? h('p',{class:'tip'},'As a row: ',h('code',{},rowText(scores))) : null),
-      shown === 'ballot' && scores.some(score => score !== null) ? h('p',{class:'tip more-on'},'More on ',moreOn.flatMap(({text,level,step},i) => [i ? ' · ' : '',
-        h('a',{href:'?level='+level,onclick:goTo({level,part:0,step:step ? levels[level-1].parts[0].steps.indexOf(step) : 0})},text)])) : '');
+      shown === 'ballot' && scores.some(score => score !== null) ? h('p',{class:'tip more-on'},'More on ',moreOn.flatMap(({text,level,part = 0,step},i) => {
+        const where = {level,part,step:step ? levels[level-1].parts[part].steps.indexOf(step) : 0};
+        return [i ? ' · ' : '',h('a',{href:placeLink(where),onclick:goTo(where)},text)];
+      })) : '');
     list.replaceChildren(...tries.map(({id,text}) => h('li',{class:tried.has(id) ? 'done' : ''},text,tried.has(id) ? h('span',{class:'unseen'},' Done') : null)));
     if (back) {
       const {text,bad,done} = rowCheck(names,target,scores);
@@ -553,7 +556,7 @@ function drawRunoff(data, report, ballots, voters) {
 }
 
 // Level 5 · The ballots come in one at a time. In the runoff, each one goes into a box: one finalist, Equal Support or the other one.
-const guided = () => !!(place && levels[place.level-1].guided);
+const guided = () => !!(place && levels[place.level-1].parts[place.part].guided);
 const guidedNow = () => guidedStep(levels[place.level-1].parts[place.part],place.step,table().ballots.length);
 // Every ballot is in its box, so people can add their own and change scores.
 const allDropped = () => { const {dropped,guess} = guidedNow(); return dropped !== null && guess === null; };
@@ -594,6 +597,63 @@ function drawGuided(data) {
       name === 'why' ? h('div',{class:'note-box'},h('strong',{},'Did the flavor with the most stars win?'),why(report)) : null)));
 }
 
+// Level 5, part 2. Learners can answer in either order. A presenter can reveal one answer at a time.
+const comparing = () => stepName() === 'compare';
+let selectedBallot = 0, revealNext = null;
+function drawComparison(data) {
+  const example = runoffBallots[selectedBallot], questions = pairQuestions(example);
+  const finish = h('p',{class:'pair-summary'}), solved = questions.map(() => false);
+  const cards = questions.map(({finalists,vote,hint,answer},i) => {
+    const feedback = h('p',{class:'pair-feedback'},'Which finalist, if either, gets your vote?');
+    const choices = [...finalists,'Equal Support'];
+    const buttons = choices.map(choice => h('button',{'aria-pressed':'false',
+      onclick:event => {
+        if (event.detail) event.currentTarget.blur();
+        choose(choice);
+      }},choice));
+    function choose(choice) {
+      solved[i] = choice === vote;
+      buttons.forEach((button,n) => button.setAttribute('aria-pressed',String(choices[n] === choice)));
+      card.classList.toggle('answered',solved[i]);
+      feedback.textContent = solved[i] ? answer : 'Try again. '+hint;
+      update();
+      say(feedback.textContent+' '+finish.textContent);
+      const onNext = el('keys').contains(document.activeElement);
+      drawKeys();
+      if (onNext) el('keys').querySelector('.main').focus({preventScroll:true});
+    }
+    const card = h('section',{class:'card','aria-labelledby':'pair-'+i},
+      h('p',{class:'pair-label'},'Runoff '+(i ? 'B' : 'A')),
+      h('h2',{id:'pair-'+i},finalists.join(' or ')+'?'),
+      h('div',{class:'pair-buttons'},buttons),feedback);
+    return {card, reveal() {
+      choose(vote);
+      card.scrollIntoView({block:'nearest'});
+    }};
+  });
+  function update() {
+    const i = solved.indexOf(false);
+    revealNext = i < 0 ? null : {label:'Reveal runoff '+(i ? 'B' : 'A'), show:cards[i].reveal};
+    finish.textContent = i < 0 ? 'Even a one-star difference gives one finalist your full vote. Equal scores show Equal Support.'
+      : solved.some(Boolean) ? 'Try the other pair with the same scores.' : 'Choose an answer for each pair.';
+    finish.classList.toggle('complete',i < 0);
+  }
+  update();
+  say(data.idea+' '+data.ask);
+  return h('div',{class:'pair-lesson'},heading(data),
+    h('div',{class:'pair-buttons',role:'group','aria-label':'Choose a ballot'},runoffBallots.map(({label},i) =>
+      h('button',{'aria-pressed':String(i === selectedBallot),onclick:event => {
+        if (event.detail) event.currentTarget.blur();
+        if (i === selectedBallot) return;
+        selectedBallot = i;
+        draw();
+        if (!event.detail) document.querySelector('.pair-lesson button[aria-pressed=true]').focus();
+      }},label))),
+    h('dl',{class:'pair-scores','aria-label':'Your scores'},example.names.map((name,i) =>
+      h('div',{},h('dt',{},name),h('dd',{},String(example.scores[i]),h('span',{'aria-hidden':'true'},' ★'),h('span',{class:'unseen'},example.scores[i] === 1 ? ' star' : ' stars'))))),
+    h('div',{class:'pair-cards'},cards.map(({card}) => card)),finish);
+}
+
 function groupPrompt(step, report) {
   if (step === 'ballots') return {};
   if (step === 'totals') return {idea:'Add up the stars.',ask:'Which two flavors will reach the runoff?'};
@@ -603,6 +663,7 @@ function groupPrompt(step, report) {
 }
 
 function drawCountLevel(data, group) {
+  if (comparing()) return drawComparison(data);
   if (guided()) return drawGuided(data);
   const state = table(), cast = group ?? state, {ballots,voters} = cast;
   const step = data.steps[place.step], report = ballots.length ? count(data.names,ballots,data.lotOrder) : null;
@@ -657,6 +718,7 @@ function draw({still = false, arriving = false} = {}) {
   const scrolled = still && document.querySelector('.scroll')?.scrollTop;
   el('stage').classList.toggle('still',still);
   el('stage').classList.toggle('arriving',arriving);
+  if (!comparing()) revealNext = null;
   if (!onBallot()) ballot = own = null;
   if (data) document.title = 'Level '+place.level+' · '+data.title+' · STAR Voting';
   el('stage').replaceChildren(!place ? drawList() : onBallot() ? drawBallotLevel(data) : drawCountLevel(data,group));
@@ -693,12 +755,15 @@ function go(where, {push = true} = {}) {
 // Everything the keys and the buttons can do. Each level shows only what it can use. H, N, D, C, F and A must not mean
 // one thing here and another in the Lab. A quiet key has no button at the bottom. With help: null, the other command
 // for the same letter describes both.
-const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot();
+const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot() && !comparing();
 function nextAction(groupSize) {
+  if (comparing()) return revealNext?.label ?? 'Count with your group';
+  if (guided() && stepName() === 'why') return 'One ballot, two runoffs';
   if (onGrid()) return groupAction(stepName(),groupSize);
   return stepName() === 'style' && levels[place.level-1].parts[place.part].steps[place.step+1] ? 'Next style' : null;
 }
 function advance() {
+  if (comparing() && revealNext) return revealNext.show();
   if (voting() && !castBallots(table()).ballots.length) return tell('Score at least one flavor, or press R for a random practice ballot.');
   go(nextPlace(place));
 }
@@ -755,7 +820,7 @@ function startOver() {
     // These are people's own votes, so Undo can bring them back.
     if (table().ballots.length) Object.assign(remember(),{ballots:[],voters:[]});
     Object.assign(table(),{at:{row:0,col:0},note:null});
-  } else tables.delete(place.level+'-'+place.part);
+  } else if (counting()) tables.delete(place.level+'-'+place.part);
   place = {...place,step:0};
   picked = null;
   if (guided()) follow();
