@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=27';
 import {practiceCount} from './tiebreaks.mjs?v=5';
 import {choiceColor} from './charts.mjs?v=14';
 import {star} from './bv-parts.mjs?v=7';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=45';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, pairLesson, pairQuestions, runoffBallots, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=46';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -84,7 +84,7 @@ let said = '';
 // Edits stay with their election while the page is open.
 const tables = new Map();
 function table(where = place) {
-  const {rows} = partData(where), key = where.level+'-'+where.part;
+  const {rows} = partData(where), key = tableKey(where);
   if (!tables.has(key)) tables.set(key,{ballots:rows.map(row => [...row]),voters:rows.map((_,i) => voterName(i)),past:[],at:{row:0,col:0},note:null});
   return tables.get(key);
 }
@@ -690,6 +690,8 @@ function drawCountLevel(data, group) {
   return h('div',{},heading(data),
     h('div',{class:'cols '+(runoffLevel || ties ? 'count' : 'two')},
       h('div',{class:'stack'+(picked ? ' open' : '')},drawBallots(data,state,at >= 3 && report),picked ? drawPicked(data,state,at >= 3 && report) : null,
+        data.example === 'first' && !runoffLevel && last
+          ? h('a',{class:'learn',href:'?level=4',onclick:goTo({level:4,part:0,step:0})},'Follow these ballots into Level 4 →') : null,
         last && !picked ? h('p',{class:'tip'},'Compare · ',h('a',{href:'play.html?scenario='+data.example+'&report=steps',...out},'STAR Voting Lab ↗'),
           link ? [' · ',h('a',{href:link,...out},'BetterVoting results ↗')] : null) : null),
       at >= 1 ? drawScoring(data,report,ballots,at >= 2) : wait('Guess first. Then press Space to add up the stars.'),
@@ -719,7 +721,7 @@ function draw({still = false, arriving = false} = {}) {
   el('stage').classList.toggle('still',still);
   el('stage').classList.toggle('arriving',arriving);
   if (!comparing()) revealNext = null;
-  if (!onBallot()) ballot = own = null;
+  if (!onBallot()) ballot = null;
   if (data) document.title = 'Level '+place.level+' · '+data.title+' · STAR Voting';
   el('stage').replaceChildren(!place ? drawList() : onBallot() ? drawBallotLevel(data) : drawCountLevel(data,group));
   drawStrip();
@@ -741,6 +743,7 @@ function follow() {
 
 function go(where, {push = true} = {}) {
   const moved = where?.level !== place?.level || where?.part !== place?.part, from = stepName();
+  if (el('paper').open) closePaper();
   place = where;
   if (moved || onGrid()) picked = null;
   if (moved && push) history.pushState(null,'',placeLink(place));
@@ -757,6 +760,7 @@ function go(where, {push = true} = {}) {
 // for the same letter describes both.
 const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () => place && !onBallot() && !comparing();
 function nextAction(groupSize) {
+  if (place?.level === 3 && place.part === 0 && stepName() === 'finalists') return 'Try Breakfast';
   if (comparing()) return revealNext?.label ?? 'Count with your group';
   if (guided() && stepName() === 'why') return 'One ballot, two runoffs';
   if (onGrid()) return groupAction(stepName(),groupSize);
@@ -820,7 +824,7 @@ function startOver() {
     // These are people's own votes, so Undo can bring them back.
     if (table().ballots.length) Object.assign(remember(),{ballots:[],voters:[]});
     Object.assign(table(),{at:{row:0,col:0},note:null});
-  } else if (counting()) tables.delete(place.level+'-'+place.part);
+  } else if (counting()) tables.delete(tableKey(place));
   place = {...place,step:0};
   picked = null;
   if (guided()) follow();
@@ -845,23 +849,40 @@ function addRandom(times) {
   draw();
 }
 
-// An empty ballot for your own vote.
+// Prefill only the first personal ballot in each matching example. Saving always takes an explicit action.
 let paper = null;
 function openPaper() {
   const data = partData(place), state = table();
   if (state.ballots.length >= maxBallots) return say('That is the limit of '+maxBallots+' ballots.');
-  paper = makeBallot(data.question ?? 'Which ice cream should we share?',data.names,data.names.map(() => null));
+  const copy = state.voters.includes('You') ? null : practiceCopy(data.names,own);
+  el('paper-tip').textContent = (copy ? 'These are your practice scores. Change them if you like. ' : '')
+    + 'Type 0 to 5 to score each row. A blank counts as 0.';
+  el('paper-error').textContent = '';
+  paper = makeBallot(data.question ?? 'Which ice cream should we share?',data.names,copy ?? data.names.map(() => null),
+    () => { el('paper-error').textContent = ''; });
   el('paper-ballot').replaceChildren(paper.node);
   el('paper').showModal();
   el('paper-save').focus();
 }
-el('paper-cancel').onclick = () => el('paper').close();
+function closePaper() {
+  el('paper').close();
+  // WebKit can leave focus on the hidden Save button, which then catches Space.
+  if (el('paper').contains(document.activeElement)) el('stage').focus({preventScroll:true});
+}
+el('paper-cancel').onclick = closePaper;
+el('paper').oncancel = event => { event.preventDefault(); closePaper(); };
 el('paper-save').onclick = () => {
-  const scores = paper.scores.map(score => score ?? 0), state = remember();
+  if (!el('paper').open) return;
+  const scores = markedRow(paper.scores);
+  if (!scores) {
+    el('paper-error').textContent = 'Pick at least one score, or cancel to go back.';
+    return;
+  }
+  const state = remember();
   const mine = state.voters.filter(name => /^You\b/.test(name)).length;
   state.voters.push(mine ? 'You '+(mine+1) : 'You');
   state.ballots.push(scores);
-  el('paper').close();
+  closePaper();
   draw();
 };
 

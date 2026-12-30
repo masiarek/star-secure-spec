@@ -214,10 +214,20 @@ export const tries = [
 
 export const voterName = i => voterNames[i] ?? 'Voter '+(i+1);
 
-// Level 6. A row without scores hasn't voted, so it isn't counted. In a row that has, a blank is 0.
+// Levels 3 and 4 use the same five friends. Their edits, undo stack and reset belong to the example.
+export const tableKey = ({level,part}) => levels[level-1].parts[part].example ?? level+'-'+part;
+
+// Only offer a copy for the same three flavors. The second ice cream election lists Vanilla first.
+export function practiceCopy(names, scores) {
+  if (!scores?.some(s => s !== null) || names.length !== flavors.length || !flavors.every(name => names.includes(name))) return null;
+  return names.map(name => scores[flavors.indexOf(name)]);
+}
+
+// The group grid and My ballot both skip untouched rows. A deliberate zero is a score.
+export const markedRow = scores => scores.some(score => score !== null) ? scores.map(score => score ?? 0) : null;
 export function castBallots({ballots,voters}) {
-  const at = ballots.map((_,i) => i).filter(i => ballots[i].some(score => score !== null));
-  return {at, ballots:at.map(i => ballots[i].map(score => score ?? 0)), voters:at.map(i => voters[i])};
+  const rows = ballots.map(markedRow), at = rows.map((_,i) => i).filter(i => rows[i] !== null);
+  return {at, ballots:at.map(i => rows[i]), voters:at.map(i => voters[i])};
 }
 // Name the next action while the presenter can still pause on the current answer.
 export function groupAction(step, size) {

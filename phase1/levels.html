@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR Voting, level by level</title>
 <meta name="description" content="Learn STAR Voting on a big screen, one idea at a time. Start with a ballot you can click.">
-<link rel="stylesheet" href="web/levels.css?v=23">
+<link rel="stylesheet" href="web/levels.css?v=24">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/levels-page.mjs?v=52"></script>
+<script type="module" src="web/levels-page.mjs?v=53"></script>
 </head>
 <body>
 <header>
@@ -25,10 +25,11 @@
   <p>On a Mac laptop, hold <kbd>fn</kbd> for the F keys, or use the letters. A presentation clicker works too.</p>
   <form method="dialog"><button class="main">Close</button></form>
 </dialog>
-<dialog id="paper" aria-labelledby="paper-title">
+<dialog id="paper" aria-labelledby="paper-title" aria-describedby="paper-tip">
   <h2 id="paper-title">Your ballot</h2>
   <div id="paper-ballot"></div>
-  <p class="tip">Type 0 to 5 to score each row. A blank counts as 0.</p>
+  <p class="tip" id="paper-tip"></p>
+  <div id="paper-error" role="alert"></div>
   <div class="row"><button id="paper-save" class="main">Add this ballot</button><button id="paper-cancel">Cancel</button></div>
 </dialog>
 </body>
