@@ -25,6 +25,7 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #told > *{min-width:0}
 /* The cells of the preference matrix. The words above the table are about the yellow one. */
 .pair{cursor:pointer;border-radius:.2rem}
+.pair.won{font-weight:700}
 .pair:hover{background:#dcebed}
 .pair[aria-pressed=true]{background:#ffe08a}
 .hint{color:#50616b;-webkit-user-select:none;user-select:none}
