@@ -176,14 +176,16 @@ function render() {
   el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
   paintReport(el('text'),reportText(report,ballots),names);
   el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
-  for (const id of ['lh','full']) el(id).hidden = !ballots.length;
+  for (const id of ['lh','full','compare-star']) el(id).hidden = !ballots.length;
   // The public reports describe the starting ballots, so they go away after an edit.
   const saved = example.libraryPath ?? (example.libraryCase && '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
   const same = !!saved && matchesStartingBallots(publishedBallots(example),ballots), results = same && closedResults(example.betterVotingId);
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
-  el('lh').href = 'report-style.html'+new URL(el('full').href).hash;
+  const reportHash = new URL(el('full').href).hash;
+  el('lh').href = 'report-style.html'+reportHash;
+  el('compare-star').href = 'report-bv.html?rule=compare'+reportHash;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;
   if (same) el('hastings').href = library+saved+'.html#what-the-engine-says';

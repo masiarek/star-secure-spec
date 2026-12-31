@@ -3,46 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Report à la BV · STAR Voting Lab</title>
-<meta name="description" content="The Lab’s ballots and count, laid out like a BetterVoting results page.">
-<link rel="stylesheet" href="web/report-bv.css?v=14">
+<title>STAR results in the BetterVoting layout</title>
+<meta name="description" content="Compare the STAR Voting Library and BetterVoting rules on the same practice ballots, with the same draw order.">
+<link rel="stylesheet" href="web/report-bv.css?v=15">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/report-bv.mjs?v=47"></script>
+<script type="module" src="web/report-bv.mjs?v=48"></script>
 </head>
 <body>
 <header>
   <a href="play.html">STAR Voting Lab</a>
-  <span>Report à la BV</span>
-  <a id="public" target="_blank" rel="noopener noreferrer" hidden>Same ballots on BetterVoting ↗</a>
+  <span>BetterVoting layout</span>
+  <a id="public" target="_blank" rel="noopener noreferrer" hidden>Results on BetterVoting ↗</a>
 </header>
-<p id="empty" hidden>This link has no ballots to show. <a href="play.html">Open the Lab</a> to count some.</p>
+<p id="empty" hidden>This link has no valid ballots. <a href="play.html">Open the Lab</a> to count some.</p>
 <main id="report" hidden>
+  <nav aria-label="Counting rules">
+    <a data-rule="library">Library</a>
+    <a data-rule="bv">BetterVoting</a>
+    <a data-rule="compare">Compare both</a>
+  </nav>
   <p id="title"></p>
-  <h1 id="winner"></h1>
-  <p id="broken"></p>
-  <p><span id="voters"></span> · <a class="quiet" href="https://www.starvoting.org/star" target="_blank" rel="noopener noreferrer">How STAR Voting works</a></p>
-  <div class="row">
-    <section class="card">
-      <h2>Scoring Round</h2>
-      <p>Add the stars from all the ballots.<br>The two highest scoring candidates are the finalists.</p>
-      <div id="bars"></div>
-      <p id="advance"></p>
-    </section>
-    <section class="card">
-      <h2>Automatic Runoff Round</h2>
-      <p>Each vote goes to the voter’s preferred finalist.<br>The finalist with the most votes wins.</p>
-      <div id="pie"></div>
-      <p id="equal"></p>
-      <div id="reversed" hidden><h3>Why didn’t the candidate with the most stars win?</h3><p id="reason"></p></div>
-    </section>
-  </div>
-  <h2>Race Details</h2>
-  <div class="row">
-    <section class="card"><h2>Scores Table</h2><div id="scores"></div></section>
-    <section class="card"><h2>Runoff Table</h2><div id="runoff"></div><p id="left-out"></p></section>
-  </div>
-  <p class="quiet">The Lab counts the ballots and breaks the ties. The layout follows BetterVoting. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/reporting/reporting_diff_BV_LH.html" target="_blank" rel="noopener noreferrer">Where the two counts can differ ↗</a></p>
+  <h1 id="outcome"></h1>
+  <p id="context"></p>
+  <p id="order"></p>
+  <div id="views"></div>
+  <section id="inputs">
+    <h2>Ballots and runoff votes</h2>
+    <p id="blanks" class="quiet" hidden>A dash is a blank and counts as 0.</p>
+    <div id="ballots" tabindex="0" role="region" aria-label="Scores and runoff votes on the original ballots"></div>
+    <a id="full" target="_blank" rel="noopener">Full Library report ↗</a>
+  </section>
+  <footer>
+    <p>The Lab runs both practice counts in your browser with one saved draw order. An election on BetterVoting can draw a different order.</p>
+    <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#four-ballots-three-winners">Library tie examples</a>
+      <a href="https://docs.bettervoting.com/help/ties.html">BetterVoting tie rules</a>
+      <a href="https://github.com/Equal-Vote/bettervoting/blob/4b2d42732587b2c37ae1c08e1ad5a279fb4eead2/packages/backend/src/Tabulators/Star.ts">BetterVoting version used</a>
+      <a href="https://www.starvoting.org/star">How STAR Voting works</a></p>
+    <p>Try another comparison
+      <a href="?rule=compare#rows=111100&amp;choice=Dark&amp;choice=Rocky&amp;choice=Fudge&amp;choice=Vanilla&amp;choice=Mint&amp;choice=Berry&amp;draw=2.4.5.1.0.3">Same winner by lot</a>
+      <a href="?rule=compare#rows=011.021.543.535&amp;choice=Chocolate&amp;choice=Vanilla&amp;choice=Mint&amp;draw=1.2.0">Different winners</a></p>
+  </footer>
 </main>
+<template id="column">
+  <article>
+    <div class="heading">
+      <h2 class="rule"></h2>
+      <p class="winner"></p>
+      <p class="voters"></p>
+    </div>
+    <section class="card scoring">
+      <h3>Scoring Round</h3>
+      <p>Add up the stars on the counted ballots.</p>
+      <div class="bars"></div>
+      <strong class="advance"></strong>
+      <div class="steps"></div>
+    </section>
+    <section class="card runoff-card">
+      <h3>Automatic Runoff Round</h3>
+      <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot">Each ballot gives one vote to the higher-scored finalist.</a> Equal scores count as Equal Support.</p>
+      <div class="pie"></div>
+      <p class="equal-share"></p>
+      <p class="reason"></p>
+      <p class="reversed" hidden></p>
+    </section>
+    <h3 class="race">Race Details</h3>
+    <section class="card">
+      <h3>Scores Table</h3>
+      <div class="scores-table"></div>
+      <p class="quiet">Yellow marks the two finalists.</p>
+    </section>
+    <section class="card">
+      <h3>Runoff Table</h3>
+      <div class="runoff-table"></div>
+      <p class="quiet">The last column counts only ballots that preferred a finalist. A dash means there were none.</p>
+    </section>
+  </article>
+</template>
 <noscript>This page needs JavaScript.</noscript>
 </body>
 </html>
