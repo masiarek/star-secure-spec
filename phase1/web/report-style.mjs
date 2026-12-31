@@ -23,11 +23,12 @@ function read() {
     return {given,cell:runoffCell(given,report),view:lhReport(given,report),yaml:yamlReport(given,report),both:compareStar(given,tally)};
   } catch (error) { console.error(error); return null; }
 }
-// Other counts of the same ballots. The link has an ID only while nobody has changed them.
-function otherCounts(id) {
+// Other counts of the same ballots. The comparison is there only if the two rules count these ballots differently.
+// The link has an ID only while nobody has changed them.
+function otherCounts(id, differ) {
   const example = id && Object.values(examples).find(({betterVotingId}) => betterVotingId === id);
   const path = example && (example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
-  return [['report-bv.html?rule=compare'+location.hash,'Compare Library and BetterVoting ↗'],
+  return [[differ && 'report-bv.html?rule=compare'+location.hash,'Compare Library and BetterVoting ↗'],
     [id && 'https://bettervoting.com/'+id+'/results','BetterVoting results ↗'],[path && library+path+'.html#what-the-engine-says','STAR Library count ↗'],
     [example?.tieLesson && library+'01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#'+example.tieLesson,'This tie explained ↗']]
     .filter(([href]) => href).map(([href,text]) => away(href,text));
@@ -108,13 +109,16 @@ function render() {
   const {given,cell,view,yaml,both:{library:ours,bv}} = report;
   document.title = 'Step by step · '+view.title;
   for (const id of ['title','result','why']) el(id).textContent = view[id];
-  // The comparison stands at the top only if BetterVoting's rules end differently. Otherwise it is one of the links below.
+  // The comparison stands at the top only if BetterVoting's rules elect somebody else.
   el('other').hidden = bv?.winner === ours.winner;
   el('other').replaceChildren('BetterVoting’s rules '+(bv ? 'elect '+bv.winner : 'have no result')+' on these ballots. ',away('report-bv.html?rule=compare'+location.hash,'See why ↗'));
   showBallots(view.ballots);
   paintReport(el('count'),view.count,given.names);
   showTables(view.tables,given,cell);
-  el('links').replaceChildren(...otherCounts(given.id));
+  // compareStar gives back one and the same count when the rules agree on every step.
+  const links = otherCounts(given.id,bv !== ours);
+  el('again').hidden = !links.length;
+  el('links').replaceChildren(...links);
   el('address').href = el('address').textContent = location.href;
   el('save').href = 'data:application/yaml;charset=utf-8,'+encodeURIComponent(yaml);
   el('save').download = 'star-'+(given.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'') || 'report')+'.yaml';
