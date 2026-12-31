@@ -1283,10 +1283,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   // The rule of the runoff opens the Library's section with one ballot in both rounds.
   assert.match(runoffPage,/\/star-voting-library\/01_STAR\/01_Learn\/the_count\/STAR_Automatic_Runoff\.html#first-the-whole-idea-on-one-ballot$/);
   // The runoff's draw doesn't print the order again, unless it is the first one used.
-  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge comes before Mint.']);
+  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The same draw decides.','Fudge comes before Mint.']);
   const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
-  assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0  —  Advances','    Chocolate  —    1  —  Still tied','         Mint  —    1  —  Still tied',
-    'One on one again · The choice with more votes advances.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
+  assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0 lost  —  Advances','    Chocolate  —    1 lost  —  Still tied','         Mint  —    1 lost  —  Still tied',
+    'Again, only the two still tied · More votes is better.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
   assert.deepEqual(shown('place2'),['Two choices tie at 5 stars for one spot.','One on one · 1 to 1.','Five-star ratings · More is better.','      Vanilla  —    1  —  Advances','         Mint  —    0  —  Out']);
   assert.deepEqual(shown('breakfast').slice(1,3),['One on one · 1 to 1, Equal Support 1.','Five-star ratings · 0 each.']);
   assert.deepEqual(shown('runoff1','Runoff'),['Total stars · More is better.','    Chocolate  —    7  —  1st','      Vanilla  —    6  —  2nd']);
@@ -1421,13 +1421,19 @@ assert.deepEqual(overlap.winners,[0,1]);
     names.forEach((name,i) => { assert.ok(told.includes(' '+name+'  —  '+String(report.scores[i]).padStart(3)) || told.includes('\n'+name+'  —  '+String(report.scores[i]).padStart(3)),key+' '+name); });
     report.finalists.forEach((name,i) => assert.match(told.split('[Automatic runoff]')[1],new RegExp(name+' +— +'+report.preferences[i]+'\\b'),key));
     const drawn = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
-    assert.equal(/\. Used below\.\n/.test(told),drawn,key);
-    assert.equal(/Not needed here/.test(told.replace(/\n/g,' ')),!drawn,key);
+    // The whole draw order, once, at the first step that uses it.
+    assert.equal(told.split('Draw · ').length-1,drawn ? 1 : 0,key);
+    if (drawn) assert.ok(told.includes('\nStill tied. The order drawn in advance decides.\nDraw · '+lotOrder.join(', ')+'.\n'),key);
     assert.equal(/The order drawn in advance decides\./.test(told),drawn,key);
     // It says whose tie rule it used, and warns where BetterVoting's rule differs.
     assert.equal(told.includes('\nTie rule · the STAR Voting Library’s.'),/\[(Scoring|Runoff) tiebreak\]/.test(told),key);
     if (examples[key]) assert.equal(told.includes('BetterVoting’s is different'),['three1','three2','worst'].includes(key),key);
-    for (const step of ['scoring','runoff']) for (const line of report.tiebreaks?.[step] ?? []) assert.ok(told.replace(/\n/g,' ').includes(line),key+' '+line);
+    // Every line of the tie steps is there. Ten matchups or more in one step are only in the preference matrix.
+    const many = told.includes('\nHead-to-head · All ');
+    for (const step of ['scoring','runoff']) for (const line of report.tiebreaks?.[step] ?? []) assert.ok(told.replace(/\n/g,' ').includes(line) || many && line.startsWith('Head-to-head · '),key+' '+line);
+    // The example under the matrix has the runoff's own numbers.
+    const [a,b] = [report.winner,report.finalists.find(name => name !== report.winner)], [x,y,equal] = report.finalists[0] === a ? report.preferences : [report.preferences[1],report.preferences[0],report.preferences[2]];
+    assert.ok(audit.replace(/\n/g,' ').includes('Row '+a+', column '+b+' is the runoff, '+[x,equal,y].join('–')+'. '),key);
     const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = audit.split(/\n\n(?=\[)/).at(-1);
     assert.equal(audit.includes('[Divergence from STAR'),others.length > 0,key);
     if (others.length) assert.ok(last.startsWith('[Divergence from STAR') && others.every(({winner}) => last.includes('  '+winner+'\n')),key);
@@ -1446,6 +1452,12 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.deepEqual([...text.matchAll(/\n    ([A-Z][^:\n]*):\n      winner: (.+)/g)].map(([,method,who]) => [method,who]),elsewhere.map(method => [method,listed[method].winner]),key);
     assert.equal(text.includes('\n  other_methods:'),elsewhere.length > 0,key);
     for (const heading of ['lab_report','stars',...elsewhere.length ? ['other_methods',elsewhere[0]] : []]) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
+  }
+  // Five tied choices make ten pairs, which take one line. Four make six, and each has its own.
+  for (const [cells,lines] of [[[[3,3,3,3,3,0]],1],[[[3,3,3,3,0,0]],6]]) {
+    const given = page({title:'',...choicesFor(flavorNames(6)),cells,voters:['Abby']}), told = textReport(given,practiceCount(count(given.names,cells,{rule:'STAR',lot_order:given.lotOrder}),cells)).count;
+    assert.equal(told.split('\nHead-to-head · ').length-1,lines,told);
+    assert.equal(told.includes('\nHead-to-head · All 10 pairs are in the preference matrix.\n'),lines === 1);
   }
   // A saved six-flavor report keeps its own labels. A fresh blank grid uses Berry.
   for (const last of ['Strawberry','Berry']) {
@@ -1515,6 +1527,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     // It says so when the draw decided, and only then.
     const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
     assert.equal(long.includes('· The draw]'),lot,at);
+    // One draw can decide both rounds. LH style prints its order once, and the second time says that it is the same draw.
+    const draws = long.split('· The draw]').length-1;
+    assert.deepEqual([long.split('Draw · ').length-1,long.split('so the same draw decides').length-1],[draws ? 1 : 0,draws > 1 ? 1 : 0],at);
     // Whenever the draw decided, each report has the whole order, not only the tied choices.
     const order = example.lotOrder.join(', ');
     if (lot) for (const text of [long,drawLine(report),plainText(textReport(given,report)),reportText(report,given.rows)]) assert.ok(text.includes(order),order+at+'\n'+text);
@@ -1524,17 +1539,18 @@ assert.deepEqual(overlap.winners,[0,1]);
   const long = told({names:['Chocolate','Vanilla','Mint'],lotOrder:['Chocolate','Vanilla','Mint'],rows:[[0,1,1],[0,2,1],[5,4,3],[5,3,5]]});
   assert.ok(long.includes(`[Scoring round · First tiebreaker]
 Compare the tied choices one on one.
-Whoever lost the fewest matchups comes first.
+The choice with the fewest matchups lost comes first.
    Vanilla        —  0 lost  —  First place
    Chocolate      —  1 lost  —  Tied for second place
    Mint           —  1 lost  —  Tied for second place
 Vanilla advances, but there’s still a two-way tie for second.
-Compare those still tied again.
+Now compare only Chocolate and Mint, on the same ballots.
    Mint           —    2  —  Second place
-   Chocolate      —    1
+   Chocolate      —    1  —  Out
    Equal Support  —    1
 Vanilla and Mint advance.
 `),long);
+  assert.ok(long.includes('\nTabulating 4 ballots. 5 is best and 0 is worst.\n'));
   const eight = [...'ABCDEFGH'];
   assert.ok(told({names:eight,lotOrder:eight,rows:[eight.map(() => 2)]}).includes('There’s still an eight-way tie for first.'));
   // A blank on the screen stays a blank in the report.
