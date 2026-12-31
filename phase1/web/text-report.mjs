@@ -37,15 +37,21 @@ export function tieRule(scores) {
   const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
   return 'Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '');
 }
-function matrix({names}, rows, {finalists,winner}) {
+// One cell of the matrix in words, a line for each of its three numbers, in the same order.
+export function readCell({names,rows}, i, j) {
+  const higher = (x,y) => rows.filter(row => row[x] > row[y]).length, mine = higher(i,j), theirs = higher(j,i), equal = rows.length-mine-theirs;
+  return ['How to read a cell · Row '+names[i]+', column '+names[j]+' is '+[mine,equal,theirs].join('–')+'.',
+    '   '+plural(mine,'ballot')+' scored '+names[i]+' higher.','   '+plural(equal,'ballot')+' scored both the same (Equal Support).','   '+plural(theirs,'ballot')+' scored '+names[j]+' higher.'].join('\n');
+}
+// The report starts with the runoff's cell, the pair that everybody has just seen.
+export const runoffCell = (given, {finalists,winner}) => readCell(given,given.names.indexOf(winner),given.names.indexOf(finalists.find(name => name !== winner)));
+function matrix(given, rows, report) {
+  const {names} = given, {finalists} = report;
   const mark = name => (finalists.includes(name) ? '* ' : '  ')+name, count = (i,j) => rows.filter(row => row[i] > row[j]).length;
   const beats = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) > count(j,i)).length), loses = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) < count(j,i)).length);
   const only = wins => names[wins.indexOf(names.length-1)];
   const unbeaten = names.filter((_,i) => !loses[i]), list = new Intl.ListFormat('en');
-  // One cell in words. It is the pair that everybody has just seen in the runoff.
-  const [a,b] = [winner,finalists.find(name => name !== winner)], [x,y] = [count(names.indexOf(a),names.indexOf(b)),count(names.indexOf(b),names.indexOf(a))], equal = rows.length-x-y;
-  return ['[Preference matrix]','Every pair, one on one. Read each row from left to right:','ballots for the row – Equal Support – ballots for the column.','* marks a finalist.','',
-    'Row '+a+', column '+b+' is the runoff, '+[x,equal,y].join('–')+'. '+plural(x,'ballot')+' scored '+a+' higher, '+equal+' scored both the same and '+y+' scored '+b+' higher.','',
+  return ['[Preference matrix]','Every pair, one on one. * marks a finalist.','',runoffCell(given,report),'',
     ...table(['',...names.map(mark)],names.map((name,i) => [mark(name),...names.map((_,j) => i === j ? '—' : [count(i,j),rows.length-count(i,j)-count(j,i),count(j,i)].join('–'))])),'',
     'Beats every other choice one on one (Condorcet winner) · '+(only(beats) ?? 'none'+(unbeaten.length > 1 ? '. '+list.format(unbeaten)+' are unbeaten.' : '')),
     'Loses to every other choice one on one (Condorcet loser) · '+(only(loses) ?? 'none')];

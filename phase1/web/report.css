@@ -23,6 +23,11 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #links{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;font-family:system-ui,sans-serif}
 #told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
 #told > *{min-width:0}
+/* The cells of the preference matrix. The words above the table are about the yellow one. */
+.pair{cursor:pointer;border-radius:.2rem}
+.pair:hover{background:#dcebed}
+.pair[aria-pressed=true]{background:#ffe08a}
+.hint{color:#50616b;-webkit-user-select:none;user-select:none}
 pre,section,footer{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
 pre{margin:0;max-width:100%;overflow-x:auto}
 /* The page's own address, whole, so that it can be read from paper too. */
@@ -56,4 +61,4 @@ pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 /* The same colors as in play.css. */
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57}.choice-3{color:#b3205a}.choice-4{color:#865a9c}.choice-5{color:#ac5509}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
-@media print{.scroll{overflow:visible}section,footer,h3{font-size:9pt!important}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#other a,#again{display:none}#told{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
+@media print{.scroll{overflow:visible}section,footer,h3{font-size:9pt!important}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#other a,#again,.hint{display:none}.pair{background:none!important}#told{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
