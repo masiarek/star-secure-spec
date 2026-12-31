@@ -1,4 +1,4 @@
-import {tieOpening} from './tie-text.mjs?v=3';
+import {tieOpening} from './tie-text.mjs?v=4';
 
 export function headToHead(ballots, a, b) {
   let x = 0, y = 0;

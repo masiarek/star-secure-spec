@@ -1,7 +1,7 @@
 // The Lab's own address. The ballots follow the # in it, so a saved link, a bookmark or a reload brings
 // them back, and they stay in the browser. It reads like a Full report link, with the choices and the draw order.
-import {fullReport} from './glance.mjs?v=21';
-import {readReport} from './full-report.mjs?v=28';
+import {fullReport} from './glance.mjs?v=22';
+import {readReport} from './full-report.mjs?v=29';
 
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 // Empty while the ballots are the scenario's own, or when there are none.

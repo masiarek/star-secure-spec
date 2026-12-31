@@ -1287,7 +1287,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The same draw decides.','Fudge comes before Mint.']);
   const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
   assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0 lost  —  Advances','    Chocolate  —    1 lost  —  Still tied','         Mint  —    1 lost  —  Still tied',
-    'Again, only the two still tied · More votes is better.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
+    'Again, the two still tied · More votes is better.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
   assert.deepEqual(shown('place2'),['Two choices tie at 5 stars for one spot.','One on one · 1 to 1.','Five-star ratings · More is better.','      Vanilla  —    1  —  Advances','         Mint  —    0  —  Out']);
   assert.deepEqual(shown('breakfast').slice(1,3),['One on one · 1 to 1, Equal Support 1.','Five-star ratings · 0 each.']);
   assert.deepEqual(shown('runoff1','Runoff'),['Total stars · More is better.','    Chocolate  —    7  —  1st','      Vanilla  —    6  —  2nd']);
