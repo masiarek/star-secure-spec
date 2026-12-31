@@ -103,4 +103,6 @@ export function textReport(given, report) {
     count:join([[title,summary],grid])+'\n'+rounds,
     audit:join([matrix(given,rows,report.finalists),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
 }
-export const plainText = ({title,result,why:reason,count,audit}) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit;
+// Every report ends with its own address, so that a copy or a printed page leads back to the same ballots.
+export const linkText = link => link ? '\n[Link to this report]\n'+link+'\n' : '';
+export const plainText = ({title,result,why:reason,count,audit}, link) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit+linkText(link);

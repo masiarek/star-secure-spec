@@ -1547,6 +1547,14 @@ Vanilla and Mint advance.
   assert.deepEqual(pastedHeading(lines.slice(top,top+2).join('\n')).names,given.names);
   const full = plainText(textReport(given,make(given)[1])).split('\n'), from = full.findIndex(line => /^ Voter/.test(line)), whole = full.slice(from,full.indexOf('',from)).join('\n');
   assert.deepEqual(readPaste(whole,given.names).rows.map(({scores}) => scores),[own],whole);
+  // Both reports end with their own address, whole and on one line, and it opens the same ballots.
+  for (const [file,copy] of [['report-style',link => lhText(lhReport(given,make(given)[1]),link)],['report',link => plainText(textReport(given,make(given)[1]),link)]]) {
+    const link = 'https://masiarek.github.io/star-secure-spec/phase1/'+file+'.html'+hash, copied = copy(link);
+    assert.equal(copied,copy()+'\n[Link to this report]\n'+link+'\n',file);
+    assert.deepEqual(readReport(new URL(copied.trimEnd().split('\n').at(-1)).hash),given,file);
+    const html = readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8');
+    assert.ok(html.indexOf('id="address"') > html.lastIndexOf('</pre>') && html.indexOf('id="address"') > html.indexOf('id="told"'),file);
+  }
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
   console.log('LH style · '+cases.length+' elections, '+ties+' ties');
 }
