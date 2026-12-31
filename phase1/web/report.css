@@ -31,7 +31,8 @@ footer h3{font-size:1rem;margin:0}
 footer p{margin-top:.9rem;word-break:normal}
 /* The draw order is set before the ballots, so its line has a band. */
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
-pre .runoff-rule::after{content:' ↗'}
+pre .learn-more{margin-left:.8em;color:#50616b;font:400 .88em/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none}
+pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 #ballot-title{font-size:1rem;margin:0}
 .scroll{margin:.9rem 0 1.15rem;overflow-x:auto}
 #ballots{width:max-content;border-spacing:0;background:#fbfdfd;font-variant-numeric:tabular-nums}

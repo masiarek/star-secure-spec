@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=9';
-import {readReport, yamlReport} from './full-report.mjs?v=29';
-import {paintReport} from './charts.mjs?v=20';
-import {plainText, textReport} from './text-report.mjs?v=29';
+import {readReport, yamlReport} from './full-report.mjs?v=30';
+import {paintReport} from './charts.mjs?v=21';
+import {plainText, textReport} from './text-report.mjs?v=30';
 import {examples} from './scenarios.mjs?v=34';
 
 const el = id => document.getElementById(id);

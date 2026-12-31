@@ -27,19 +27,26 @@ export function choiceColor(names, name) {
 // The text report in pieces, each with its class. Section names stand out. In a row with columns a choice's name
 // has the color of its bar, and sentences stay plain. The draw order is the one line of a tie that doesn't come
 // from the ballots, so it has a band behind it. The Library's Labs use the same rules (voting_lab/words.mjs).
-// The rule of the runoff opens the Library's page about it, where one ballot goes through both rounds.
-export const runoffPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot';
-const runoffRule = /^Each ballot (gives one vote to|is one vote for) the finalist it scored higher\.$/;
+// Beside the title of each round, a small link opens the Library's page about it. The rule under the title stays plain.
+const countPages = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/';
+export const roundPages = {
+  '[Scoring round]':countPages+'STAR_Scoring_Round.html#what-the-round-does',
+  '[Automatic runoff]':countPages+'STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot'
+};
 export function reportParts(text, names) {
   const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
   const choice = new RegExp('(?<![\\p{L}\\p{N}])('+exact.join('|')+')(?![\\p{L}\\p{N}])','u');
-  return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']] : runoffRule.test(line) ? [[line,'runoff-rule']]
+  return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']]
     : names.length && line.startsWith('Draw · ') ? line.split(new RegExp(choice,'gu')).map((part,i) => [part,i%2 ? 'draw '+choiceColor(names,part) : 'draw'])
     : names.length && line.includes('  —  ') ? line.split(choice).map((part,i) => [part,i%2 ? choiceColor(names,part) : '']) : [[line,'']]).filter(([part]) => part);
 }
-export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).map(([part,kind]) =>
-  kind === 'runoff-rule' ? Object.assign(document.createElement('a'),{className:kind,textContent:part,href:runoffPage,target:'_blank',rel:'noopener',title:'See how one ballot becomes one vote, in the STAR Library'})
-    : kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part));
+export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).flatMap(([part,kind]) => {
+  const piece = kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part;
+  if (kind !== 'section' || !roundPages[part]) return [piece];
+  const link = Object.assign(document.createElement('a'),{className:'learn-more',textContent:'learn more',href:roundPages[part],target:'_blank',rel:'noopener',title:'How this round works, in the STAR Library'});
+  link.setAttribute('aria-label','Learn more about the '+part.slice(1,-1).toLowerCase());
+  return [piece,link];
+}));
 
 const smallCount = 24; // Above this, single pieces are too narrow to follow.
 
