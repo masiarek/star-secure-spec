@@ -1545,7 +1545,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Full report · '+Object.keys(examples).length+' scenarios');
 }
 
-// report-style.html · LH style. The Lab's link opens the same ballots, and the report has the same count.
+// report-style.html · Step by step. The Lab's link opens the same ballots, and the report has the same count.
 {
   const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], draw = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
   const make = ({title = '',names,lotOrder,rows}) => { const given = {title,names,lotOrder,rows,cells:rows,voters:rows.map((_,i) => voterName(i)),id:null}; return [given,practiceCount(count(names,rows,{rule:'STAR',lot_order:lotOrder}),rows)]; };
@@ -1576,9 +1576,11 @@ assert.deepEqual(overlap.winners,[0,1]);
     // It says so when the draw decided, and only then.
     const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
     assert.equal(long.includes('· The draw]'),lot,at);
-    // One draw can decide both rounds. LH style prints its order once, and the second time says that it is the same draw.
+    // One draw can decide both rounds. Step by step prints its order once, and the second time says that it is the same draw.
     const draws = long.split('· The draw]').length-1;
     assert.deepEqual([long.split('Draw · ').length-1,long.split('so the same draw decides').length-1],[draws ? 1 : 0,draws > 1 ? 1 : 0],at);
+    // The first tie says whose rule breaks it. A count without a tie doesn't mention one.
+    assert.equal(long.split('\nTie rule · the STAR Voting Library’s.').length-1,report.tiebreaks ? 1 : 0,at);
     // Whenever the draw decided, each report has the whole order, not only the tied choices.
     const order = example.lotOrder.join(', ');
     if (lot) for (const text of [long,drawLine(report),plainText(textReport(given,report)),reportText(report,given.rows)]) assert.ok(text.includes(order),order+at+'\n'+text);
@@ -1587,6 +1589,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.ok(ties > 300,'only '+ties+' ties');
   const long = told({names:['Chocolate','Vanilla','Mint'],lotOrder:['Chocolate','Vanilla','Mint'],rows:[[0,1,1],[0,2,1],[5,4,3],[5,3,5]]});
   assert.ok(long.includes(`[Scoring round · First tiebreaker]
+Tie rule · the STAR Voting Library’s. BetterVoting’s is different when three or more tie.
 Compare the tied choices one on one.
 The choice with the fewest matchups lost comes first.
    Vanilla        —  0 lost  —  First place
@@ -1621,7 +1624,7 @@ Vanilla and Mint advance.
     assert.ok(html.indexOf('id="address"') > html.lastIndexOf('</pre>') && html.indexOf('id="address"') > html.indexOf('id="told"'),file);
   }
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
-  console.log('LH style · '+cases.length+' elections, '+ties+' ties');
+  console.log('Step by step · '+cases.length+' elections, '+ties+' ties');
 }
 
 // play.html · The Lab's address keeps changed ballots, so a saved link opens them again.

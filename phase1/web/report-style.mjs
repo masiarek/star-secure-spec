@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=8';
 import {readReport} from './full-report.mjs?v=28';
 import {paintReport} from './charts.mjs?v=19';
-import {lhReport, lhText} from './lh-report.mjs?v=7';
+import {lhReport, lhText} from './lh-report.mjs?v=8';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -27,7 +27,7 @@ function render() {
   el('note').textContent = '';
   if (!report) return;
   const {given,view} = report;
-  document.title = 'LH style · '+view.title;
+  document.title = 'Step by step · '+view.title;
   el('full').href = 'report.html'+location.hash;
   for (const id of ['title','result','why']) el(id).textContent = view[id];
   el('told').replaceChildren(...view.parts.map(({columns,plain}) => { const pre = h('pre',{tabindex:'0'}); paintReport(pre,columns,plain ? [] : given.names); return pre; }));

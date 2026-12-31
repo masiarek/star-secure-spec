@@ -38,12 +38,15 @@ function ballotTable({names,cells,voters}, {finalists,scores}) {
 // The rounds. The first tie says whose rule breaks it, and the first draw prints the whole order. Ten or more
 // matchups in one step hide the result under them, and the preference matrix has each of them anyway.
 const everyone = 'Still tied. The order drawn in advance decides.';
+// The two rules part ways only when three or more tie for too few places.
+export function tieRule(scores) {
+  const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
+  return 'Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '');
+}
 function roundBlocks({rows}, report) {
   const {scores,setup:{tie_policy:{lot_order:order}}} = report;
-  // The two rules part ways only when three or more tie for too few places.
-  const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
   const text = reportText(report,rows,true).trimEnd()
-    .replace(/\[(?:Scoring|Runoff) tiebreak\]\n/,'$&Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '')+'\n')
+    .replace(/\[(?:Scoring|Runoff) tiebreak\]\n/,'$&'+tieRule(scores)+'\n')
     .replace(everyone,line => line+'\nDraw · '+order.join(', ')+'.')
     .replace(/(?:^Head-to-head · .*\n){10,}/gm,lines => 'Head-to-head · All '+(lines.split('\n').length-1)+' pairs are in the preference matrix.\n');
   return text.split(/\n\n(?=\[)/);

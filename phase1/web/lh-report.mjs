@@ -1,8 +1,9 @@
-// LH style. The count as a text report, after the Library's version of Larry Hastings' starvote. It has three parts: the
-// ballots, the count and the tables for checking. The page draws them, and Copy writes them as plain text.
+// The Step by step report, once called LH style. Its layout follows the Library's version of Larry Hastings' starvote.
+// It has three parts: the ballots, the count and the tables for checking. The page draws them, and Copy writes them as
+// plain text.
 import {headline} from './glance.mjs?v=21';
 import {why} from './levels.mjs?v=51';
-import {linkText, textReport} from './text-report.mjs?v=27';
+import {linkText, textReport, tieRule} from './text-report.mjs?v=28';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');
@@ -70,9 +71,12 @@ function lh(given, report) {
   const runoff = ['[Automatic runoff]','Each ballot gives one vote to the finalist it scored higher.','Equal scores give neither finalist a vote.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
     top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [plural(f.expressed,'ballot')+' with a preference · '+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
   const text = blocks => blocks.map(block => block.join('\n')).join('\n\n')+'\n';
+  // The first tie says whose rule breaks it, because other programs can pick another winner.
+  const first = steps(f.scoring,'Scoring round',f.scoringDraw,f.safe), second = steps(f.runoff,'Automatic runoff',f.runoffDraw,0);
+  [...first,...second][0]?.splice(1,0,tieRule(f.scores));
   // The count comes first and the tables for checking it come last. In a table the names stay dark, like the headings above them.
   return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+ballots.summary,line(names),...cells.map(line)]])},
-    {columns:text([scoring,...steps(f.scoring,'Scoring round',f.scoringDraw,f.safe),runoff,...steps(f.runoff,'Automatic runoff',f.runoffDraw,0),['[Winner]',f.winner]])},
+    {columns:text([scoring,...first,runoff,...second,['[Winner]',f.winner]])},
     {plain:true,columns:text([[matrix],[distribution]])}];
 }
 

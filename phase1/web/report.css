@@ -28,6 +28,7 @@ pre{margin:0;max-width:100%;overflow-x:auto}
 /* The page's own address, whole, so that it can be read from paper too. */
 footer{margin-top:1.6rem;word-break:break-all}
 footer h3{font-size:1rem;margin:0}
+footer p{margin-top:.9rem;word-break:normal}
 /* The draw order is set before the ballots, so its line has a band. */
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
 pre .runoff-rule::after{content:' ↗'}

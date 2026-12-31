@@ -1,4 +1,4 @@
-/* LH style. Colors and the page itself come from report.css. */
+/* The Step by step report. Colors and the page itself come from report.css. */
 #full{color:#cfe0e3}
 #told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
 #told pre{min-width:0}
