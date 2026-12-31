@@ -987,6 +987,13 @@ assert.deepEqual(overlap.winners,[0,1]);
     ['\t4\t1',0,[0,'-41']],['5\t4\t1',2,[0,'541']],['4',2,[2,'4']],['4\n5',1,[1,'4','5']],['4\t5',1,[1,'45']],
     ['Voter\tChocolate\tVANILLA\tMint\nMaria\t0\t5\t2\n\t1\t1\t1',0,[0,'Maria 052','111']],['Chocolate\tVanilla\tMint\n1\t2\t3',0,[0,'123']],
     ['Maria\t0\t5\t2\t\t',0,[0,'Maria 052']],
+    // From a report. Spaces line up the columns, a dash is a blank, and the runoff votes and totals stay out.
+    [' 1      1      -',0,[0,'11-']],['  -  4  1\n  3  –  —',0,[0,'-41','3--']],['5,-,1',0,[0,'5-1']],['5\t-\t1',0,[0,'5-1']],
+    [' Chocolate  Vanilla  Mint\n         5        -     1',0,[0,'5-1']],['Maria  0  5  2\nJo Lee  1  -  3',0,[0,'Maria 052','Jo Lee 1-3']],
+    ['Voter  Chocolate  Vanilla  Mint  Runoff vote\nMaria  0  5  -  Vanilla\nTotal  0  5  0',0,[0,'Maria 05-']],
+    ['Maria\t0\t5\t-\tVanilla\nJo\t2\t2\t1\tEqual Support',0,[0,'Maria 05-','Jo 221']],
+    ['- - -',0,'There is nothing to paste.'],['1 2 3 4 5',0,'That is 5 columns, but only 3 fit here. Nothing was pasted.'],
+    ['5 -1 2',0,'Row 1, Vanilla is “-1”. Use 0 to 5, or leave it blank. Nothing was pasted.'],
     ['',0,'There is nothing to paste.'],['4\t5',2,'That is 2 columns, but only 1 fit here. Nothing was pasted.'],
     ['1\t2\t3\t4\t5',0,'That is 5 columns, but only 3 fit here. Nothing was pasted.'],
     ['5\t4\t1\n3\t6\t0',0,'Row 2, Vanilla is “6”. Use 0 to 5, or leave it blank. Nothing was pasted.'],
@@ -1189,6 +1196,9 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(read('Rocky Road\tTea\nAnn\t5\t3\nBo\t\t4'),[['Rocky Road','Tea'],two]);
   assert.deepEqual(read('Rocky Road,Tea\n5,3\n,4'),[['Rocky Road','Tea'],bare]);
   assert.deepEqual(read('Rocky Road,Tea'),[['Rocky Road','Tea'],null]);
+  assert.deepEqual(read(' Rocky Road  Tea\n          5    3\n          -    4'),[['Rocky Road','Tea'],bare]);
+  assert.deepEqual(read('Voter  Rocky Road  Tea  Runoff vote\nAnn    5           3    Rocky Road\nBo     -           4    Tea\nTotal  5           7'),[['Rocky Road','Tea'],two]);
+  for (const scores of [' 5    3',' -    3','Ann  5  3']) assert.equal(read(scores),null,scores);
   for (const scores of ['5\t3','Ann\t5\t3','Ann\t5\t','5','Tea','']) assert.equal(read(scores),null,scores);
   assert.match(read(Array.from({length:12},(_,i) => 'C'+i).join('\t')),/12 choices/);
   // The counter gives the same result under any names. A repeated or empty name still stops it.
@@ -1527,6 +1537,12 @@ Vanilla and Mint advance.
   const hash = '#title=Mine&rows=1111--&choice='+flavors.join('&choice=')+'&draw=2.4.5.1.0.3', page = readFileSync(new URL('../report-style.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-style.mjs',import.meta.url),'utf8');
   const given = readReport(hash), mine = lhText(lhReport(given,make(given)[1]));
   assert.ok(mine.includes('\n    1      1      1        1     -      -\n'),mine);
+  // The ballots of both reports can be pasted back, with or without their heading.
+  const lines = mine.split('\n'), top = lines.findIndex(line => line.startsWith('Tabulating'))+1, own = [1,1,1,1,null,null];
+  for (const text of [lines[top+1],lines.slice(top,top+2).join('\n')]) assert.deepEqual(readPaste(text,given.names).rows,[{voter:null,scores:own}],text);
+  assert.deepEqual(pastedHeading(lines.slice(top,top+2).join('\n')).names,given.names);
+  const full = plainText(textReport(given,make(given)[1])).split('\n'), from = full.findIndex(line => /^ Voter/.test(line)), whole = full.slice(from,full.indexOf('',from)).join('\n');
+  assert.deepEqual(readPaste(whole,given.names).rows.map(({scores}) => scores),[own],whole);
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
   console.log('LH style · '+cases.length+' elections, '+ties+' ties');
 }
