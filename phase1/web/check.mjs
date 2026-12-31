@@ -16,6 +16,7 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
+import {compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
 import {lhReport, lhText} from './lh-report.mjs';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
@@ -1395,8 +1396,51 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.equal(readBallots('#rows=52&choice=A&choice=B&draw=0.1&bv=../x').id,null);
   const page = readFileSync(new URL('../report-bv.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-bv.mjs',import.meta.url),'utf8');
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
-  // A tied page still says who wins.
-  assert.ok(code.includes("'Tied! '+headline(report)+'.'"));
+  // A tied page still says who wins. Only the rule changes when switching views.
+  for (const mode of ['library','bv','compare']) assert.ok(page.includes('data-rule="'+mode+'"'));
+  assert.ok(code.includes('headline(report)'));
+  const read = hash => compareStar(readReport(hash),run);
+  const hash = '#rows=111100&choice=Dark&choice=Rocky&choice=Fudge&choice=Vanilla&choice=Mint&choice=Berry&draw=2.4.5.1.0.3';
+  const one = read(hash);
+  for (const r of [one.library,one.bv]) {
+    assert.deepEqual(r.scores,[1,1,1,1,0,0]);
+    assert.deepEqual(r.finalists,['Fudge','Rocky']);
+    assert.deepEqual(r.preferences,[0,0,1]);
+    assert.equal(headline(r),'Fudge wins by lot');
+    assert.match(scoreExplanation(r).join(' '),/Fudge → Rocky → Dark → Vanilla/);
+    assert.match(runoffExplanation(r),/Runoff tied 0–0/);
+    assert.deepEqual(bvStyle(r).pie.map(p=>p.label),['100%']);
+  }
+  assert.equal(one.library.steps[0].kind,'lost');
+  assert.equal(one.bv.steps[0].kind,'fives');
+  // A changed saved draw is used by each rule. Blanks in the Full report count as zero.
+  const swapped = read(hash.replace('111100','1111--').replace('2.4.5.1.0.3','1.4.5.2.0.3'));
+  for (const r of Object.values(swapped)) assert.equal(r.winner,'Rocky');
+  // BV2389. All three have ten stars. Vanilla has no losses, Chocolate has two
+  // fives and Mint has one. Recount the new pair instead of relabeling a chart.
+  const {library,bv} = compareStar(examples.three2,run);
+  assert.deepEqual([library.finalists,library.preferences,library.winner],[['Vanilla','Mint'],[2,1,1],'Vanilla']);
+  assert.deepEqual([bv.finalists,bv.preferences,bv.winner],[['Chocolate','Mint'],[1,2,1],'Mint']);
+  assert.deepEqual(bvStyle(bv).runoff[0],['Mint',2,'50%','67%']);
+  assert.match(scoreExplanation(bv).join(' '),/Chocolate 2, Vanilla 0, Mint 1/);
+  assert.deepEqual(bvStyle(library).pie.map(p=>p.name),['Vanilla','Mint']);
+  // Only one place open. The certain leader cannot be displaced by the draw.
+  const cutoff = read('#rows=51110&choice=A&choice=B&choice=C&choice=D&choice=E&draw=3.2.1.0.4');
+  for (const r of Object.values(cutoff)) assert.deepEqual(r.finalists,['A','D']);
+  const mixed = read('#rows=555.110&choice=A&choice=B&choice=C&draw=0.1.2');
+  assert.deepEqual([mixed.library.scores,mixed.library.preferences],[[6,6,5],[0,0,2]]);
+  assert.deepEqual([mixed.bv.scores,mixed.bv.preferences],[[1,1,0],[0,0,1]]);
+  const empty = read('#rows=555.000&choice=A&choice=B&choice=C&draw=0.1.2');
+  assert.equal(empty.bv,null);
+  assert.equal(empty.library.counted,2);
+  for (const example of Object.values(examples)) {
+    const {library,bv} = compareStar(example,run);
+    assert.equal(library.winner,record(example).winner);
+    for (const r of [library,bv].filter(Boolean)) {
+      assert.equal(r.preferences.reduce((a,b) => a+b),r.counted);
+      assert.doesNotMatch(scoreExplanation(r).join(' ')+runoffExplanation(r),/NaN|undefined|null/);
+    }
+  }
   console.log('Report à la BV · '+Object.keys(examples).length+' scenarios');
 }
 

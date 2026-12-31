@@ -55,7 +55,9 @@ function render() {
   const {given,text,yaml} = report;
   document.title = 'Full report · '+(given.title || 'STAR Voting Lab');
   for (const id of ['title','result','why']) el(id).textContent = text[id];
-  el('links').replaceChildren(...otherCounts(given.id));
+  const comparison = Object.assign(document.createElement('a'), {href:'report-bv.html?rule=compare'+location.hash,
+    textContent:'Compare Library and BetterVoting ↗',target:'_blank',rel:'noopener'});
+  el('links').replaceChildren(comparison,...otherCounts(given.id));
   showBallots(text.ballots);
   paintReport(el('rounds'),text.rounds,given.names);
   paintReport(el('audit'),text.audit,[]);

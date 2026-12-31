@@ -1,61 +1,99 @@
 /* Laid out like a BetterVoting results page. Each choice has its color from the Lab. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(12px,min(1.1vw,1.77vh),32px)}
-body{margin:0;background:#fff;color:#000;font:1rem/1.45 Verdana,sans-serif;text-align:center}
+html{font-size:clamp(14px,1.05vw,24px)}
+body{margin:0;background:#fff;color:#171c22;font:1rem/1.45 Verdana,sans-serif;text-align:center;overflow-wrap:anywhere}
 h1,h2,h3,p,ul{margin:0}
-h1,h2,h3{font-family:Montserrat,Verdana,sans-serif;line-height:1.25}
+h1,h2,h3,.winner{font-family:Montserrat,Verdana,sans-serif;line-height:1.25}
 a{color:inherit;text-underline-offset:.2em}
 :focus-visible{outline:3px solid #2588c0;outline-offset:2px}
-header{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;align-items:center;padding:.6rem 1.4rem;background:#000;color:#fff;font-weight:700;text-align:left}
-header :last-child{margin-left:auto}
-main{max-width:76rem;margin:0 auto;padding:.7rem 1.2rem .8rem}
-#title{color:#666}
-h1{font-size:1.65rem;margin:.1rem 0}
-#broken{white-space:pre-line;font-weight:700}
-.quiet{color:#666;font-size:.88rem}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin:.8rem 0}
-.card{display:flex;flex-direction:column;border-radius:.7rem;padding:.8rem 1.3rem 1rem;box-shadow:0 .1rem .9rem #0003}
-h2{font-size:1.35rem;margin-bottom:.6rem}
-#bars{display:grid;grid-template-columns:auto 1fr;gap:.7rem;padding:1rem 0 .3rem}
-#bars div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
-#bars strong{text-align:right;font-size:.88rem}
-#bars strong,#pie strong{color:#132f39}
-#bars p{display:flex;align-items:center;gap:.4rem;font-size:1.05rem}
-#bars i{display:flex;align-items:center;justify-content:flex-end;height:2.05rem;padding-right:.5rem;font-style:normal}
-#bars i:empty{padding:0}
+header{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;align-items:center;padding:.7rem 1.4rem;background:#000;color:#fff;font-weight:700;text-align:left}
+header span{color:#cddee2;font-weight:400}
+header a:last-child{margin-left:auto}
+main{max-width:76rem;margin:0 auto;padding:1rem 1.2rem}
+nav{display:inline-flex;justify-content:center;border:1px solid #526167;border-radius:.5rem;overflow:hidden;max-width:100%;font-size:.92rem}
+nav a{text-decoration:none;font-weight:bold;padding:.6rem 1.2rem;align-content:center}
+nav a + a{border-left:1px solid #526167}
+nav a:hover{background:#eff6f6}
+nav a:focus-visible{outline-offset:-4px}
+nav [aria-current=page]{background:#132f39;color:white}
+#title:not(:empty){margin-top:.7rem;color:#526167}
+h1{font-size:1.65rem;margin:.55rem auto .3rem;text-wrap:balance}
+#context{max-width:60rem;margin:auto;font-size:.95rem;text-wrap:balance}
+.quiet,footer,.voters{color:#485962;font-size:.88rem}
+article,.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+#views{margin:1.1rem 0 1.4rem}
+.heading,.race,.empty{grid-column:1/-1}
+.heading{padding:.6rem;border-block:1px solid #bed1d4;background:#eef5f5}
+h2,h3{font-size:1.25rem}
+.compare article{grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 6}
+.compare h2{font-size:1rem;color:#354f56}
+.winner{font-size:1.45rem;font-weight:700;margin:.2rem 0}
+.card{display:flex;flex-direction:column;align-items:stretch;min-width:0;border-radius:.7rem;padding:1rem 1.25rem;box-shadow:0 .1rem .9rem #0002;border:1px solid #d7dee0}
+.card h3{margin-bottom:.5rem}
+.advance{margin:.5rem 0 .25rem}
+.steps,.reason,.reversed{font-size:.92rem;text-wrap:pretty}
+.reason,.reversed{margin-top:.6rem}
+.bars{display:grid;grid-template-columns:fit-content(42%) minmax(0,1fr);gap:.7rem;padding:1rem 0 .3rem}
+.bars div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+.bars strong{text-align:right;font-size:.88rem}
+.bars strong,.pie strong{color:#132f39}
+.bars p{display:flex;align-items:center;gap:.4rem;font-size:1.05rem}
+.bars i{display:flex;align-items:center;justify-content:flex-end;height:2.05rem;padding-right:.5rem;font-style:normal}
+.bars i:empty{padding:0}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#advance{font-style:italic;font-size:.9rem}
-#pie{display:flex;justify-content:center;align-items:end;gap:1rem;margin:auto 0;padding-top:.7rem}
-svg{width:12.6rem;height:12.6rem}
+.pie{display:flex;justify-content:center;align-items:center;gap:1rem;margin:auto 0;padding-top:.7rem}
+svg{width:min(45%,12.6rem);height:auto;flex-shrink:0}
 svg :is(path,circle){stroke:#fff;stroke-width:3}
 svg text{font-weight:700;font-size:15px;text-anchor:middle;dominant-baseline:central}
-#pie ul{padding:0;list-style:none;text-align:left}
-#pie li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.4rem;margin-top:.45rem;line-height:1.3}
-#pie span{grid-column:2}
-#pie li i{width:1rem;height:.75rem}
+.pie ul{padding:0;list-style:none;text-align:left}
+.pie li{display:grid;grid-template-columns:fit-content(42%) minmax(0,1fr);align-items:center;column-gap:.4rem;margin-top:.45rem;line-height:1.3}
+.pie span{grid-column:2}
+.pie li i{width:1rem;height:.75rem}
 /* The same colors as play.css. An eleventh choice and later ones are gray. */
 [class*=choice-]{color:#50616b}
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57;--fill:#2aa57c;--ink:#132f39;--mark:#fff3b0}.choice-3{color:#b3205a}.choice-4{color:#865a9c;--fill:#b97dd7;--ink:#132f39;--mark:#fff3b0}.choice-5{color:#ac5509;--fill:#e9730c;--ink:#132f39;--mark:#fff3b0}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
 /* Equal Support, as in the Lab */
 .equal{color:#596975;--fill:#a9b4b8;--ink:#132f39}
-#bars i,#pie li i{background:var(--fill,currentColor)}
+.bars i,.pie li i{background:var(--fill,currentColor)}
 svg :is(path,circle){fill:var(--fill,currentColor)}
-#bars i,svg text{-webkit-text-fill-color:var(--ink,#fff);fill:var(--ink,#fff)}
-#left-out{margin-top:.35rem;font-size:.85rem;line-height:1.3}
-#left-out:empty{display:none}
-#equal{font-style:italic;font-size:.9rem;margin-top:.6rem}
-#reversed{margin-top:.8rem;padding:.7rem 1rem;border-radius:.3rem;box-shadow:0 .1rem .5rem #0004;text-align:left;font-size:.92rem}
-.card:has(#reversed:not([hidden])) svg{width:9.4rem;height:9.4rem}
-#reversed h3{font-size:1rem;padding-bottom:.35rem;margin-bottom:.35rem;border-bottom:1px solid #999}
+.bars i,svg text{-webkit-text-fill-color:var(--ink,#fff);fill:var(--ink,#fff)}
+.equal-share{font-style:italic;font-size:.9rem;margin-top:.6rem}
+.runoff-table,.scores-table{margin-top:.2rem}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{border:1px solid #000;padding:.12rem .4rem}
-tbody th{font-weight:400;white-space:nowrap}
-thead{border:2px solid #000}
+th,td{border:1px solid #555;padding:.25rem .45rem}
+tbody th{font-weight:400}
+thead{border:2px solid #222}
 .scores tbody tr:nth-child(-n+2),.runoff tbody tr:first-child{background:#ffe156}
 .runoff tr:nth-child(3){background:#ececec}
 .runoff tr:nth-child(4){background:#ccc}
+.runoff{font-size:.9rem}
+.quiet{margin-top:.5rem}
 #empty{padding:3rem 1rem}
-@media(max-width:760px){.row{grid-template-columns:1fr}}
-@media print{header{display:none}.card{break-inside:avoid;border:1px solid #999;box-shadow:none}*{print-color-adjust:exact}}
+#inputs{border-block:1px solid #bdcccf;padding:.9rem;margin:.8rem auto}
+summary{cursor:pointer;font-weight:bold;color:#0b5956}
+#order{margin:.7rem 0}
+#ballots{overflow:auto;max-height:22rem;margin-bottom:.65rem}
+.input{width:max-content;min-width:66%;margin:auto}
+.input th{white-space:nowrap}
+footer p+p{margin-top:.55rem}
+footer a{display:inline-block;margin:0 .55rem;color:#0b5956}
+@media(max-width:760px){
+  main{padding:.85rem}
+  article,.compare{grid-template-columns:minmax(0,1fr)}
+  .compare article{grid-template-rows:auto;grid-row:auto}
+  .compare article+article{margin-top:1rem}
+  nav a{padding:.8rem .65rem;font-size:.86rem}
+  .card{padding:.95rem .7rem}
+  .runoff{font-size:.85rem}
+  th,td{padding:.22rem .26rem}
+  .heading{position:sticky;top:0;z-index:1}
+  h1{font-size:1.4rem}
+}
+@media print{
+  html{font-size:10pt}
+  header,nav,footer{display:none}
+  .card,.heading{break-inside:avoid;border:1px solid #999;box-shadow:none;position:static}
+  *{print-color-adjust:exact}
+}
