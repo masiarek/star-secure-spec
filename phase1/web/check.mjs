@@ -1283,7 +1283,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   // Level 4 has the runoff's rule as its title, so the rule in each report links there.
   assert.equal(levels.findIndex(({idea}) => reportParts(idea ?? '',[])[0]?.[1] === 'runoff-rule'),3);
   // The runoff's draw doesn't print the order again, unless it is the first one used.
-  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Fudge comes before Mint.']);
+  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The same draw decides.','Fudge comes before Mint.']);
   const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
   assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0 lost  —  Advances','    Chocolate  —    1 lost  —  Still tied','         Mint  —    1 lost  —  Still tied',
     'Again, only the two still tied · More votes is better.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
@@ -1527,6 +1527,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     // It says so when the draw decided, and only then.
     const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
     assert.equal(long.includes('· The draw]'),lot,at);
+    // One draw can decide both rounds. LH style prints its order once, and the second time says that it is the same draw.
+    const draws = long.split('· The draw]').length-1;
+    assert.deepEqual([long.split('Draw · ').length-1,long.split('so the same draw decides').length-1],[draws ? 1 : 0,draws > 1 ? 1 : 0],at);
     // Whenever the draw decided, each report has the whole order, not only the tied choices.
     const order = example.lotOrder.join(', ');
     if (lot) for (const text of [long,drawLine(report),plainText(textReport(given,report)),reportText(report,given.rows)]) assert.ok(text.includes(order),order+at+'\n'+text);
@@ -1541,7 +1544,7 @@ The choice with the fewest matchups lost comes first.
    Chocolate      —  1 lost  —  Tied for second place
    Mint           —  1 lost  —  Tied for second place
 Vanilla advances, but there’s still a two-way tie for second.
-Compare those still tied again.
+Now compare only Chocolate and Mint, on the same ballots.
    Mint           —    2  —  Second place
    Chocolate      —    1  —  Out
    Equal Support  —    1

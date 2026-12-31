@@ -100,7 +100,7 @@ function repeated({cells}) {
 function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
   const [a,b] = finalists.map(name => names.indexOf(name)), votes = (i,j) => rows.filter(row => row[i] > row[j]).length;
   const same = names.every((_,i) => scores[i] === rows.reduce((sum,row) => sum+row[i],0)) && x === votes(a,b) && y === votes(b,a);
-  return ['[Second count]',same ? 'This page counted the stars and runoff votes twice. The counts agree.' : 'WARNING. A second count gave DIFFERENT numbers. Please report this link.'];
+  return ['[Second count]',same ? 'This page counted the stars and the runoff votes for these two finalists twice. The counts agree.' : 'WARNING. A second count gave DIFFERENT numbers. Please report this link.'];
 }
 
 // Two parts: the count itself, then the tables for checking it.

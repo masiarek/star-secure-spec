@@ -48,7 +48,8 @@ function lh(given, report) {
     let gone = seated;
     for (const step of all) {
       if (step.said) {
-        blocks.push(['['+round+' · The draw]','The ballots don’t break this tie, so the order drawn in advance decides.','Draw · '+f.lot.join(', ')+'.','Still tied · '+list(draw.group.map(i => names[i]))+'.',(round === 'Scoring round' ? advance(draw.picked) : draw.picked[0]+' wins')+' by lot.']);
+        const same = round !== 'Scoring round' && f.scoringDraw;
+        blocks.push(['['+round+' · The draw]','The ballots don’t break this tie, so the '+(same ? 'same draw decides.' : 'order drawn in advance decides.'),...same ? [] : ['Draw · '+f.lot.join(', ')+'.'],'Still tied · '+list(draw.group.map(i => names[i]))+'.',(round === 'Scoring round' ? advance(draw.picked) : draw.picked[0]+' wins')+' by lot.']);
         continue;
       }
       const {kind,group,values,through = [],out = []} = step, title = '['+round+' · '+number[kind]+' tiebreaker]', left = group.filter(i => !through.includes(i) && !out.includes(i));
@@ -60,13 +61,13 @@ function lh(given, report) {
       const who = through.map(i => names[i]), end = left.length ? who.length ? advance(who)+', but there’s still '+wayTie(left.length)+place[gone+1]+'.'
         : out.length ? list(out.map(i => names[i]))+(out.length === 1 ? ' is' : ' are')+' out, but there’s still '+wayTie(left.length)+place[gone+1]+'.' : tie(left.length,gone+1,'still ')
         : round === 'Scoring round' ? advance(f.finalists)+'.' : who[0]+' wins.';
-      if (again) blocks.at(-1).push('Compare those still tied again.',...lines,end);
+      if (again) blocks.at(-1).push('Now compare only '+list(group.map(i => names[i]))+', on the same ballots.',...lines,end);
       else blocks.push([title,rules[kind],...lines,end]);
     }
     return blocks;
   }
   const top = f.votes[f.winner] === f.votes[f.other];
-  const runoff = ['[Automatic runoff]','Each ballot is one vote for the finalist it scored higher.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
+  const runoff = ['[Automatic runoff]','Each ballot gives one vote to the finalist it scored higher.','Equal scores give neither finalist a vote.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
     top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [plural(f.expressed,'ballot')+' with a preference · '+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
   const text = blocks => blocks.map(block => block.join('\n')).join('\n\n')+'\n';
   // The count comes first and the tables for checking it come last. In a table the names stay dark, like the headings above them.

@@ -2,4 +2,3 @@
 #full{color:#cfe0e3}
 #told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
 #told pre{min-width:0}
-pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
