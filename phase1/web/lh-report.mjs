@@ -3,7 +3,7 @@
 // plain text. It took over what only the Full report had, so the Lab has one report.
 import {headline} from './glance.mjs?v=23';
 import {why} from './levels.mjs?v=53';
-import {ballotTable, ballotText, checkTables, linkText, tieRule} from './text-report.mjs?v=31';
+import {ballotTable, ballotText, checkTables, linkText, tieRule} from './text-report.mjs?v=32';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');

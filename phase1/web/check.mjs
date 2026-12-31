@@ -17,6 +17,7 @@ import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreak
 import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
 import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
 import {lhReport, lhText} from './lh-report.mjs';
+import {readCell, runoffCell} from './text-report.mjs';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -1472,9 +1473,13 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.deepEqual([...report.finalists,'Equal Support'].map(name => shown.ballots.body.filter(row => row.at(-1) === name).length),report.preferences,key);
     // It warns where BetterVoting's tie rule differs.
     if (examples[key]) assert.equal(told.includes('BetterVoting’s is different'),['three1','three2','worst'].includes(key),key);
-    // The example under the matrix has the runoff's own numbers.
+    // The matrix explains the runoff's cell, with the runoff's own numbers. Every other cell reads the same way.
     const [a,b] = [report.winner,report.finalists.find(name => name !== report.winner)], [x,y,equal] = report.finalists[0] === a ? report.preferences : [report.preferences[1],report.preferences[0],report.preferences[2]];
-    assert.ok(tables.replace(/\n/g,' ').includes('Row '+a+', column '+b+' is the runoff, '+[x,equal,y].join('–')+'. '),key);
+    const ballots = n => n+(n === 1 ? ' ballot' : ' ballots');
+    assert.equal(tables.split('How to read a cell · ').length,2,key);
+    assert.ok(tables.includes('\nHow to read a cell · Row '+a+', column '+b+' is '+[x,equal,y].join('–')+'.\n   '+ballots(x)+' scored '+a+' higher.\n   '+ballots(equal)+' scored both the same (Equal Support).\n   '+ballots(y)+' scored '+b+' higher.\n\n'),key);
+    const grid = tables.slice(tables.indexOf(runoffCell(given,report))+runoffCell(given,report).length).split('\nBeats every')[0].match(/\d+–\d+–\d+/g);
+    assert.deepEqual(names.flatMap((_,i) => names.flatMap((__,j) => i === j ? [] : [readCell(given,i,j).split('\n')[0].match(/ is (.+)\.$/)[1]])),grid,key);
     // The percentages say how many ballots they leave out.
     if (x+y) assert.ok(told.includes((equal ? 'Of the '+(x+y)+(x+y === 1 ? ' ballot' : ' ballots')+' with a preference ('+rows.length+' in all) · ' : rows.length+(rows.length === 1 ? ' ballot' : ' ballots')+' with a preference · ')+a+' '),key);
     const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = tables.split(/\n\n(?=\[)/).at(-1);
@@ -1517,6 +1522,9 @@ assert.deepEqual(overlap.winners,[0,1]);
     }
     assert.ok(file(given).includes('  '+names.join(',')+'\n'));
   }
+  // Two equal ballots and one for the column.
+  const three = page({title:'',names:['Dark','Rocky','Fudge','Vanilla','Mint','Berry'],lotOrder:['Fudge','Mint','Berry','Rocky','Dark','Vanilla'],cells:[[3,3,4,4,1,1],[3,2,0,0,0,0],[5,2,1,4,0,3]],voters:['Abby','Ben','Cara'],id:null});
+  assert.equal(readCell(three,2,3),'How to read a cell · Row Fudge, column Vanilla is 0–2–1.\n   0 ballots scored Fudge higher.\n   2 ballots scored both the same (Equal Support).\n   1 ballot scored Vanilla higher.');
   const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
   for (const line of ['  5,-,0   # J. Lee: "no" #1','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
