@@ -1,8 +1,8 @@
 import {counter} from './engine.mjs?v=2';
-import {practiceCount} from './tiebreaks.mjs?v=6';
-import {readReport} from './full-report.mjs?v=26';
-import {paintReport} from './charts.mjs?v=17';
-import {lhReport, lhText} from './lh-report.mjs?v=5';
+import {practiceCount} from './tiebreaks.mjs?v=7';
+import {readReport} from './full-report.mjs?v=27';
+import {paintReport} from './charts.mjs?v=18';
+import {lhReport, lhText} from './lh-report.mjs?v=6';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
