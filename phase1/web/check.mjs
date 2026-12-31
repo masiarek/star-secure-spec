@@ -1360,6 +1360,12 @@ assert.deepEqual(overlap.winners,[0,1]);
     const back = file => readFileSync(new URL(file,import.meta.url),'utf8').match(/(?:#report|html)\{[^}]*background:(#\w{6})/)[1];
     assert.equal(back('./report.css'),back('./play.css'));
     for (const line of colors('./play.css')) assert.ok((light(back('./play.css'))+.05)/(light(line.split(' ')[1])+.05) >= 4.5,line);
+    // Every color also reads on the gold of the winner and the purple of the other finalist, and so does each badge.
+    const sheet = readFileSync(new URL('./report.css',import.meta.url),'utf8'), [,gold,purple] = sheet.match(/\n\.winner\{background:(#\w{6})\}\.finalist\{background:(#\w{6})\}/);
+    for (const tint of [gold,purple]) for (const line of colors('./play.css')) assert.ok((light(tint)+.05)/(light(line.split(' ')[1])+.05) >= 4.5,tint+' '+line);
+    const badges = [...sheet.matchAll(/\n\.(?:winner|finalist)::after[^{]*\{color:(#\w{6});background:(#\w{6})/g)];
+    assert.equal(badges.length,2);
+    for (const [,ink,paper] of badges) assert.ok((light(paper)+.05)/(light(ink)+.05) >= 4.5,ink);
   }
   // Names have a color only in rows with columns. A name inside another name or word stays whole, and a sentence stays plain.
   {
@@ -1564,6 +1570,25 @@ assert.deepEqual(overlap.winners,[0,1]);
     names.forEach((name,i) => {
       assert.match(rounds,new RegExp('\\n   '+name+' +—  +'+report.scores[i]+'  —  '),at);
     });
+    // The marks. Each finalist advances once, at the step that decides it, and not at all if the draw did. The winner's
+    // badge works the same way. One sentence settles the scoring round. The badges are never in the text.
+    const {count:words,marks,roles,tables} = lhReport(given,report), lines = words.split('\n'), who = line => line.trim().split(/ {2,}—/)[0], other = report.finalists.find(name => name !== report.winner);
+    const marked = badge => marks.filter(one => one.badge === badge).map(one => who(lines[one.at])), step = one => lines.slice(0,one.at).findLast(line => /^\[/.test(line));
+    assert.deepEqual(roles,names.map(name => name === report.winner ? 'winner' : name === other ? 'finalist' : ''),at);
+    for (const {role,at:n} of marks) if (role === 'winner' || role === 'finalist') assert.equal(who(lines[n]),role === 'winner' ? report.winner : other,at);
+    const byLot = report.drawnFinalists?.by === 'by lot' ? report.drawnFinalists.names : [];
+    assert.deepEqual(marked('Finalist (Advances)').sort(),report.finalists.filter(name => !byLot.includes(name)).sort(),at);
+    assert.deepEqual(marked('Winner'),report.decidedBy === 'lot order' ? [] : [report.winner],at);
+    // Two tied choices advance together only if they are the only two tied for first. The rows around a line are one comparison.
+    const comparison = n => { let [from,to] = [n,n]; while (lines[from-1].includes('  —  ')) from--; while (lines[to+1].includes('  —  ')) to++; return lines.slice(from,to+1); };
+    for (const {badge,at:n} of marks) if (badge) {
+      assert.ok(step({at:n}).startsWith(badge === 'Finalist (Advances)' ? '[Scoring round' : '[Automatic runoff'),at+'\n'+words);
+      if (badge !== 'Finalist' && lines[n].includes('Tied for')) assert.equal(badge === 'Winner' ? 0 : comparison(n).filter(line => line.endsWith('Tied for first place')).length,2,at+'\n'+words);
+    }
+    const settled = marks.filter(({role}) => role === 'settled').map(one => lines[one.at]);
+    assert.ok(settled.length === 1 && / advances?( by lot)?\.$/.test(settled[0]) && (byLot.length === 1 || report.finalists.every(name => settled[0].includes(name))),at+settled);
+    assert.deepEqual([marks.at(-1).role,lines[marks.at(-1).at]],['elected',report.winner],at);
+    assert.ok(!/Finalist|\(Winner\)|✓|🏆/.test(words+tables),at);
     report.finalists.forEach((name,i) => {
       assert.match(rounds.split('[Automatic runoff]')[1],new RegExp('\\n   '+name+' +—  +'+[x,y][i]+'  —  '),at);
     });

@@ -2,8 +2,8 @@
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=9';
 import {readReport, yamlReport} from './full-report.mjs?v=31';
-import {paintReport} from './charts.mjs?v=21';
-import {lhReport, lhText} from './lh-report.mjs?v=12';
+import {choiceColor, paintReport} from './charts.mjs?v=21';
+import {lhReport, lhText} from './lh-report.mjs?v=13';
 import {readCell, runoffCell} from './text-report.mjs?v=32';
 import {compareStar} from './compare-star.mjs?v=3';
 import {examples} from './scenarios.mjs?v=36';
@@ -33,7 +33,9 @@ function otherCounts(id, differ) {
     [example?.tieLesson && library+'01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#'+example.tieLesson,'This tie explained ↗']]
     .filter(([href]) => href).map(([href,text]) => away(href,text));
 }
-function showBallots({title,summary,head,body,total}) {
+// The style sheet writes the badges, from data-badge. They are not in the text, so whatever is selected and copied stays
+// the report's own words, and a ballot table still pastes back into the Lab.
+function showBallots({title,summary,head,body,total}, {names}, roles) {
   el('ballot-title').textContent = title;
   el('ballot-summary').textContent = summary;
   const table = el('ballots');
@@ -44,6 +46,10 @@ function showBallots({title,summary,head,body,total}) {
       const cell = document.createElement(header || !i ? 'th' : 'td');
       if (header || !i) cell.scope = header ? 'col' : 'row';
       cell.textContent = value;
+      if (roles[i-1]) {
+        cell.className = roles[i-1];
+        if (header) { cell.classList.add(choiceColor(names,value)); cell.dataset.badge = roles[i-1] === 'winner' ? 'Winner' : 'Finalist'; }
+      }
       tr.append(cell);
     });
   }
@@ -53,9 +59,22 @@ function showBallots({title,summary,head,body,total}) {
   row(table.createTFoot(),total);
 }
 
+// Put each marked line of the count in a box of its own. The spaces before a row stay outside it.
+function markLines(box, marks) {
+  const lines = [[]];
+  for (const node of box.childNodes) node.data === '\n' ? lines.push([]) : lines.at(-1).push(node);
+  for (const {at,role,badge} of marks) {
+    const line = lines[at], span = Object.assign(document.createElement('span'),{className:'mark '+role});
+    if (badge) span.dataset.badge = badge;
+    const words = line[0].textContent.trim() ? line : line.slice(1);
+    words[0].before(span);
+    span.append(...words);
+  }
+}
+
 // The preference matrix explains one cell in words, first the runoff's. A click on another cell explains that one.
 // The cells stay plain text, so the table can still be selected and copied. Tab enters it once and the arrow keys move.
-function showTables(text, given, cell) {
+function showTables(text, given, cell, roles) {
   const {names} = given, box = el('tables'), at = text.indexOf(cell), words = document.createElement('span'), hint = document.createElement('span');
   paintReport(box,text.slice(0,at),[]);
   words.id = 'cell';
@@ -72,8 +91,11 @@ function showTables(text, given, cell) {
   paintReport(rest,text.slice(at+cell.length),[]);
   rest.normalize();
   const [first] = rest.childNodes, parts = first.data.split(/(\d+–\d+–\d+)/);
-  first.replaceWith(...parts.map((part,i) => {
-    if (!(i%2)) return part;
+  // The finalists' names, after their star, have the same two colors as in the count.
+  const known = names.flatMap((name,i) => roles[i] ? [['* '+name,roles[i]]] : []).sort(([a],[b]) => b.length-a.length);
+  const starred = new RegExp('('+known.map(([name]) => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','u');
+  first.replaceWith(...parts.flatMap((part,i) => {
+    if (!(i%2)) return part.split(starred).map((piece,k) => k%2 ? Object.assign(document.createElement('span'),{className:'name '+new Map(known).get(piece),textContent:piece}) : piece);
     const n = cells.length, [row,column] = pairs[n], one = document.createElement('span'), [mine,,theirs] = part.split('–').map(Number);
     // Bold has the same width in this font, so the columns stay straight. Copy is plain text.
     one.className = mine > theirs ? 'pair won' : 'pair';
@@ -112,9 +134,10 @@ function render() {
   // The comparison stands at the top only if BetterVoting's rules elect somebody else.
   el('other').hidden = bv?.winner === ours.winner;
   el('other').replaceChildren('BetterVoting’s rules '+(bv ? 'elect '+bv.winner : 'have no result')+' on these ballots. ',away('report-bv.html?rule=compare'+location.hash,'See why ↗'));
-  showBallots(view.ballots);
+  showBallots(view.ballots,given,view.roles);
   paintReport(el('count'),view.count,given.names);
-  showTables(view.tables,given,cell);
+  markLines(el('count'),view.marks);
+  showTables(view.tables,given,cell,view.roles);
   // compareStar gives back one and the same count when the rules agree on every step.
   const links = otherCounts(given.id,bv !== ours);
   el('again').hidden = !links.length;

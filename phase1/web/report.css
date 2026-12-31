@@ -23,6 +23,21 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #links{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;font-family:system-ui,sans-serif}
 #told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
 #told > *{min-width:0}
+/* Gold is the winner and purple the other finalist, in the ballots, the count and the matrix. The names keep the colors of
+   their choices, so both tints are light enough for all of them. The badges are not text, so Copy and a selection leave them out. */
+.winner{background:#fff1cc}.finalist{background:#f4edfd}
+.mark{border-radius:.3rem;margin-left:-.4em;padding:.13em .4em}
+[data-badge]::after,#result::after{border:1px solid;border-radius:1em;font:600 .82em/1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
+.mark[data-badge]::after{content:attr(data-badge);margin-left:.7em;padding:.14em .7em}
+.winner::after,#result::after,.elected{color:#6b4600;background:#fde7b3;border-color:#eccb82}
+.finalist::after{color:#5b2d91;background:#e6d8f9;border-color:#cdb6ee}
+#result::after{content:'🏆 WINNER';display:inline-block;margin-left:.9em;padding:.35em .8em;font-size:.9rem;vertical-align:.3em}
+.settled{background:#fff;box-shadow:0 0 0 1px #d5dfe2}
+.settled::after{content:'✓';margin-left:.5em;color:#0b7a57}
+.elected{border-radius:1em;margin-left:0;padding:.14em .8em;font-weight:600;box-shadow:0 0 0 1px #eccb82}
+.elected::before{content:'★ '}
+.elected::after{content:'(Winner)';margin-left:.5em}
+.name{border-radius:.1rem;box-shadow:0 0 0 .13em #f4edfd,0 0 0 calc(.13em + 1px) #cdb6ee}.name.winner{box-shadow:0 0 0 .13em #fff1cc,0 0 0 calc(.13em + 1px) #eccb82}
 /* The cells of the preference matrix. The words above the table are about the yellow one. */
 .pair{cursor:pointer;border-radius:.2rem}
 .pair.won{font-weight:700}
@@ -30,7 +45,8 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 .pair[aria-pressed=true]{background:#ffe08a}
 .hint{color:#50616b;-webkit-user-select:none;user-select:none}
 pre,section,footer{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
-pre{margin:0;max-width:100%;overflow-x:auto}
+/* The space inside keeps the edges of the boxes and badges from being cut off. */
+pre{margin:-.4rem -.6rem;padding:.4rem .6rem;overflow-x:auto}
 /* The page's own address, whole, so that it can be read from paper too. */
 footer{margin-top:1.6rem;word-break:break-all}
 #again{margin-top:1.6rem}
@@ -44,13 +60,14 @@ pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 #ballots{width:max-content;border-spacing:0;background:#fbfdfd;font-variant-numeric:tabular-nums}
 #ballots :is(th,td){text-align:center;max-width:24ch;overflow-wrap:anywhere;padding:.32rem .7rem}
 #ballots :is(th,td):is(:first-child,:last-child){text-align:left}
-#ballots :is(thead,tfoot) th{vertical-align:bottom}
 #ballots th:first-child{position:sticky;left:0;max-width:16ch;background:inherit}
 #ballots thead tr{background:#dcebed}
+#ballots thead th{vertical-align:top}
+#ballots th[data-badge]::after{content:attr(data-badge);display:block;width:max-content;margin:.15rem auto 0;padding:.12em .6em;font-size:.68em;letter-spacing:.04em;text-transform:uppercase}
 #ballots tbody tr{background:#fbfdfd}
 #ballots tbody th{font-weight:400}
 #ballots tbody tr:nth-child(even){background:#f1f7f8}
-#ballots tbody tr:hover{background:#fff2cd}
+#ballots tbody tr:hover,#ballots tbody tr:hover td{background:#fff2cd}
 #ballots tfoot tr{font-weight:700;background:#e1efec}
 #ballots tfoot :is(th,td){border-top:2px solid #88a9ae}
 @media (max-width:700px){
@@ -62,4 +79,4 @@ pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 /* The same colors as in play.css. */
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57}.choice-3{color:#b3205a}.choice-4{color:#865a9c}.choice-5{color:#ac5509}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
-@media print{.scroll{overflow:visible}section,footer,h3{font-size:9pt!important}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#other a,#again,.hint{display:none}.pair{background:none!important}#told{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
+@media print{.scroll{overflow:visible}section,footer,h3{font-size:9pt!important}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#other a,#again,.hint{display:none}.pair,.winner,.finalist,.mark,.name,[data-badge]::after,#result::after{background:none!important;color:#000!important}#told{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
