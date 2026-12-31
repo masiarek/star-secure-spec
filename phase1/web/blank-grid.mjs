@@ -1,4 +1,5 @@
 // The blank grid. It has two to ten choices, and each one can get another name.
+import {plainTable} from './paste-text.mjs?v=1';
 export const fewest = 2, most = 10, usual = 6, longest = 24;
 // Three chocolates and three other flavors, so that a group can see whether the chocolates split the vote.
 // A grid too small for the chocolates and another flavor has the usual three.
@@ -59,13 +60,12 @@ export function resize({names:old,ballots,voters}, n) {
   return {names,ballots:rows,voters:voters.slice(0,rows.length),lost:ballots.some(row => row.slice(n).some(score => score !== null))};
 }
 
-// The heading row of a table from a spreadsheet, with or without a column of voters before it.
+// The heading row of a table from a spreadsheet or a report, with or without a column of voters before it.
 // Returns null if the first row has scores, so that it is pasted the usual way.
 export function pastedHeading(text) {
-  const lines = text.replace(/\r\n?/g,'\n').split('\n').filter(line => line.trim());
-  const by = text.includes('\t') ? '\t' : text.includes(';') ? ';' : text.includes(',') ? ',' : null;
-  if (!lines.length || !by) return null;
-  const [first,...rest] = lines.map(line => line.split(by).map(cell => cell.trim())), score = cell => /^\d?$/.test(cell ?? '');
+  const plain = plainTable(text), lines = plain.split('\n').filter(line => line.trim());
+  if (!plain.includes('\t')) return null;
+  const [first,...rest] = lines.map(line => line.split('\t')), score = cell => /^\d?$/.test(cell ?? '');
   while (first.length && !first.at(-1)) first.pop();
   if (first.some((cell,i) => i && score(cell)) || /^\d$/.test(first[0])) return null;
   // The rows may have a column of voters that the heading leaves out.
@@ -73,5 +73,5 @@ export function pastedHeading(text) {
   const voters = !first[0] || same(first[0],'Voter') || people, names = first.slice(voters && !short ? 1 : 0).map(tidy);
   if (names.length > most) return {error:'That is '+names.length+' choices. The grid takes '+fewest+' to '+most+'. Nothing was pasted.'};
   if (!allFine(names)) return null;
-  return {names, table:rest.length ? [[...(voters ? ['Voter'] : []),...names].join(by),...lines.slice(1)].join('\n') : null};
+  return {names, table:rest.length ? [[...(voters ? ['Voter'] : []),...names].join('\t'),...lines.slice(1)].join('\n') : null};
 }

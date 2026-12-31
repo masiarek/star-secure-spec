@@ -2,16 +2,16 @@ import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, publishedBallots, randomClearBallot, storyTurn} from './scenarios.mjs?v=36';
 import {practiceCount} from './tiebreaks.mjs?v=6';
 import {choiceColor, paintReport} from './charts.mjs?v=16';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=43';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=44';
 import {irvPick} from './tabulation.mjs?v=27';
 import {earlierLab} from './earlier.mjs?v=1';
 import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=19';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=45';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=17';
-import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=8';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=46';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=18';
+import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=9';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -249,7 +249,7 @@ function drawGlance(report, row) {
   // The switch keeps only the ballots with a preference. Their percentages are the ones in the text report.
   const {expressed,votes,equal} = runoff, whole = equal && !(expressed && document.body.classList.contains('equal-out'));
   const parts = votes.map(line => ({...line,part:whole ? line.all.part : line.part,label:whole ? line.all.share : line.share,color:choiceColor(names,line.name),chosen:vote === line.name}));
-  const even = equal && {name:'Equal Support',text:equal.n+' of '+plural(report.counted,'voter'),part:equal.part,label:equal.share,color:whole && 'equal',chosen:vote === 'Equal Support'};
+  const even = equal && {name:'Equal Support',text:whole ? equal.n+' of '+plural(report.counted,'voter') : plural(equal.n,'ballot'),part:equal.part,label:whole ? equal.share : 'no slice',color:whole && 'equal',chosen:vote === 'Equal Support'};
   const every = report.counted < 3 ? ['the one ballot','both ballots'][report.counted-1] : 'all '+report.counted+' ballots';
   const tied = votes[0].n === votes[1].n, used = !!equalSwitch() && document.activeElement === equalSwitch();
   el('runoff').replaceChildren(...[h('h2',{},'Automatic runoff'),
@@ -259,10 +259,12 @@ function drawGlance(report, row) {
     h('div',{class:'pie'},pie(whole ? [parts[0],even,parts[1]] : parts,{smallest:.16,reach:58}),pieKey([...parts,even].filter(Boolean))),
     even && h('p',{class:'counts'},h('span',{},'The pie counts '+(whole ? every : 'the '+plural(expressed,'ballot')+' with a preference')+'.'),
       expressed > 0 && h('button',{class:'small',title:(whole ? 'Take Equal Support out of the pie' : 'Put Equal Support back in the pie')+' (E key)',onclick:flipEqual},
-        whole ? 'Only the '+expressed+' with a preference' : every[0].toUpperCase()+every.slice(1)))].filter(Boolean));
+        whole ? 'Only the '+expressed+' with a preference' : every[0].toUpperCase()+every.slice(1)),
+      expressed > 0 && h('a',{href:whyTwo,target:'_blank',rel:'noopener',title:'The same votes as a share of every ballot, and of the ballots with a preference'},'Why two percentages? ↗'))].filter(Boolean));
   if (used) equalSwitch()?.focus();
 }
 const equalSwitch = () => el('runoff').querySelector('.counts button');
+const whyTwo = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/runoff_percentages.html#the-short-version-percent-of-whom';
 // E takes Equal Support out of the pie, or puts it back. The choice stays for every scenario, and in the address.
 const flipEqual = () => {
   if (document.body.classList.contains('no-graph')) return nothing('E','The graph is hidden. G brings it back.');
