@@ -1615,8 +1615,21 @@ Vanilla and Mint advance.
   assert.equal(copied,mine+'\n[Link to this report]\n'+link+'\n');
   assert.deepEqual(readReport(new URL(copied.trimEnd().split('\n').at(-1)).hash),given);
   assert.ok(page.indexOf('id="address"') > page.lastIndexOf('</pre>') && page.indexOf('id="address"') > page.indexOf('id="links"'));
-  // BetterVoting's rules get a line at the top only if they end differently. The comparison is always below.
-  assert.ok(code.includes("el('other').hidden = bv?.winner === ours.winner;") && code.includes("['report-bv.html?rule=compare'+location.hash,"));
+  // BetterVoting's rules get a line at the top only if they elect somebody else. The comparison is below only if
+  // the two counts differ, and without any link its heading goes too.
+  assert.ok(code.includes("el('other').hidden = bv?.winner === ours.winner;") && code.includes("[differ && 'report-bv.html?rule=compare'+location.hash,"));
+  assert.ok(code.includes('otherCounts(given.id,bv !== ours)') && code.includes("el('again').hidden = !links.length;"));
+  let same = 0;
+  for (const {names,rows,lotOrder} of cases) {
+    const {library,bv} = compareStar({names,rows,lotOrder},run), totals = names.map((_,i) => rows.reduce((sum,row) => sum+row[i],0)), at = [...totals].sort((x,y) => y-x)[1];
+    // They part ways when three or more tie for too few places, or a ballot scores every choice the same.
+    const differ = totals.filter(n => n === at).length > 2 || rows.some(row => row.every(n => n === row[0]));
+    assert.equal(bv !== library,differ,JSON.stringify(rows));
+    same += !differ;
+  }
+  assert.ok(same > 100 && cases.length-same > 100,same+' of '+cases.length+' the same');
+  const differs = rows => { const {library,bv} = compareStar(readReport('#rows='+rows+'&choice='+flavors.join('&choice=')+'&draw=2.4.5.1.0.3'),run); return bv !== library; };
+  assert.deepEqual(['1134--.211132','111100','555555'].map(differs),[false,true,true]);
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
   console.log('Step by step · '+cases.length+' elections, '+ties+' ties');
 }
