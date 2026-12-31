@@ -60,7 +60,7 @@ function showTables(text, given, cell) {
   words.id = 'cell';
   words.setAttribute('aria-live','polite');
   hint.className = 'hint';
-  hint.textContent = '\nChoose any cell to read it here.';
+  hint.textContent = '\nChoose any cell to read it here. Bold · the row’s choice wins.';
   const pairs = names.flatMap((_,i) => names.flatMap((__,j) => i === j ? [] : [[i,j]])), cells = [];
   function read(n, move) {
     words.textContent = readCell(given,...pairs[n]);
@@ -73,11 +73,12 @@ function showTables(text, given, cell) {
   const [first] = rest.childNodes, parts = first.data.split(/(\d+–\d+–\d+)/);
   first.replaceWith(...parts.map((part,i) => {
     if (!(i%2)) return part;
-    const n = cells.length, [row,column] = pairs[n], one = document.createElement('span');
-    one.className = 'pair';
+    const n = cells.length, [row,column] = pairs[n], one = document.createElement('span'), [mine,,theirs] = part.split('–').map(Number);
+    // Bold has the same width in this font, so the columns stay straight. Copy is plain text.
+    one.className = mine > theirs ? 'pair won' : 'pair';
     one.textContent = part;
     one.setAttribute('role','button');
-    one.setAttribute('aria-label','Row '+names[row]+', column '+names[column]+', '+part);
+    one.setAttribute('aria-label','Row '+names[row]+', column '+names[column]+', '+part+(mine > theirs ? ', '+names[row]+' wins' : ''));
     one.onclick = () => read(n);
     one.onkeydown = event => {
       const step = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[event.key];
