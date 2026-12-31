@@ -9,7 +9,7 @@ import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=23';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=52';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=53';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=24';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=10';
 
@@ -469,11 +469,15 @@ addEventListener('resize',() => {
 // Up and down go through the changes. With a ballot in plain words, they go from voter to voter.
 const up = () => reading() ? read(-1) : undo(), down = () => reading() ? read(1) : forward();
 // The one-letter keys. A key without anything to do says so.
-const press = {a:about,b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),c:copy,l:copyLink,f:report,'?':() => el('help').click()};
+const press = {a:about,b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),s:startOver,c:copy,l:copyLink,f:report,'?':() => el('help').click()};
 function about() {
   const page = scenarioLink(key);
   if (page) window.open(page,'_blank','noopener');
   else nothing('A','This scenario doesn’t have its own page.');
+}
+function startOver() {
+  if (JSON.stringify(state.ballots) === JSON.stringify(example.rows)) nothing('S',key === 'blank' ? 'The grid is already empty.' : 'These are already the starting ballots.');
+  else el('reset').click();
 }
 function copy() {
   if (el('copy').disabled) nothing('C','There are no ballots to copy yet.');
