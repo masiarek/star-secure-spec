@@ -1,6 +1,6 @@
 # Which STAR Voting report should users see?
 
-**Proposal for review.** Start with the Lab panel. Let readers open **Check the count** for the ballots, rules and arithmetic. Put the step headings from LH style in that expanded report. Keep the existing links working.
+**Proposal for review.** Start with the Lab panel. Let readers open **Check the count** for the ballots, rules and arithmetic. Put the step headings from LH style in that expanded report. Keep the existing links working. The quotations and line counts below refer to the examples as supplied, before [the wording updates](https://github.com/masiarek/star-secure-spec/pull/152). This proposal leaves the three current views available.
 
 STAR means [Score Then Automatic Runoff](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html). Scores decide which two choices advance. A ballot gives a runoff vote to the finalist it scored higher. Equal scores count as **Equal Support** and give neither finalist a vote. The examples below use the [Lab’s practice rule](../QUESTIONS.md#repeat-head-to-head).
 
@@ -39,17 +39,17 @@ Show each step used. Give one line to a step that changes nothing. When someone 
 
 ## 6. Should we merge reports? (Medium confidence)
 
-Try one count with two levels of detail. Preserve the ballot grid while expanding the explanation. Offer **Copy summary** and **Copy full count**. A copied summary should include the rule, ballot count and a link back to the practice example. Keep the full draw order once in the details. Use this mock-up to test whether readers can explain both decisions.
+Try one count with two levels of detail. Preserve the ballot grid while expanding the explanation. Offer **Copy summary** and **Copy full count**. A copied summary should include the rule, ballot count and a link back to the practice example. Print the full draw order once, at the first tie that needs it. Use this mock-up to test whether readers can explain both decisions.
 
 ### Example 1. Fudge wins by lot
 
-The order drawn in advance chose both finalists and then broke their 0–0 runoff tie.
+**One draw, used twice.** The order drawn in advance chose both finalists and then broke their 0–0 runoff tie.
 
 **Scoring round.** Fudge, Vanilla and Mint tied at 5 stars for two places. Dark and Rocky had 3 stars each. Berry had 0.
 
 1. **Fewest losses.** All three head-to-head matchups tied. Each flavor had zero losses.
 2. **Most five-star ratings.** Each of the three had one.
-3. **Draw order.** Among the tied flavors, the order was Fudge, Mint, Vanilla. The first two advanced.
+3. **Draw order.** The order drawn before counting was Fudge, Mint, Berry, Rocky, Dark, Vanilla. Of the three tied flavors, Fudge and Mint came before Vanilla, so they advanced.
 
 **Automatic runoff.** Abby’s ballot counted. She gave Fudge and Mint 5 stars each, so neither received a runoff vote.
 
@@ -75,8 +75,6 @@ The Lab used the STAR Voting Library’s practice rule. These are synthetic scor
 | Fudge | Mint | 0 | 1 | 0 |
 | Vanilla | Mint | 0 | 1 | 0 |
 
-**Complete order drawn in advance.** Fudge, Mint, Berry, Rocky, Dark, Vanilla. Only the choices still tied take part. No second draw was made.
-
 **Runoff check.** One ballot minus one with Equal Support leaves zero with a preference. A percentage among ballots with a preference is undefined here.
 
 [See the full matrix and score distribution](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Blank+grid+%C2%B7+Your+own+group&rows=335550&choice=Dark&choice=Rocky&choice=Fudge&choice=Vanilla&choice=Mint&choice=Berry&draw=2.4.5.1.0.3). For example, read 0–1–0 in Fudge’s row under Mint as zero for Fudge, one equal and zero for Mint.
@@ -92,17 +90,17 @@ In the runoff, two ballots preferred Vanilla to Mint, one preferred Mint and one
 <details markdown="1">
 <summary>Check the count for Example 2</summary>
 
-| Ballot | Chocolate | Vanilla | Mint | Library runoff vote |
-|---|---:|---:|---:|---|
-| 1 | 0 | 1 | 1 | Equal Support |
-| 2 | 0 | 2 | 1 | Vanilla |
-| 3 | 5 | 4 | 3 | Vanilla |
-| 4 | 5 | 3 | 5 | Mint |
-| Total stars | 10 | 10 | 10 | |
+| Ballot | Chocolate | Vanilla | Mint | Second spot (Mint or Chocolate) | Library runoff (Vanilla or Mint) |
+| --- | ---: | ---: | ---: | --- | --- |
+| Abby | 0 | 1 | 1 | Mint | Equal Support |
+| Ben | 0 | 2 | 1 | Mint | Vanilla |
+| Cara | 5 | 4 | 3 | Chocolate | Vanilla |
+| Dan | 5 | 3 | 5 | Equal Support | Mint |
+| Total stars | 10 | 10 | 10 |  |  |
 
-Chocolate and Vanilla tied 2–2. Mint beat Chocolate 2–1 with one equal. Vanilla beat Mint 2–1 with one equal. The same ballots settle the second spot and the runoff, but the pairs differ. Ballot 4 was equal for Mint and Chocolate and preferred Mint over Vanilla.
+Chocolate and Vanilla tied 2–2. Mint beat Chocolate 2–1 with one equal. Vanilla beat Mint 2–1 with one equal. The same ballots settle the second spot and the runoff, but the pairs differ. On ballot 4, Dan gave Mint and Chocolate 5 stars each, so neither got his vote for the second spot. In the runoff his 5 for Mint beat his 3 for Vanilla.
 
-[Try the four ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=three2). Under [BetterVoting’s rule](https://docs.bettervoting.com/help/ties.html), a three-way tie goes straight to five-star ratings. Chocolate had two, Mint one and Vanilla zero. Mint then beat Chocolate 2–1 with one equal.
+[Try the four ballots](https://masiarek.github.io/star-secure-spec/phase1/play.html?scenario=three2) or [compare both counts in the BetterVoting layout](https://masiarek.github.io/star-secure-spec/phase1/report-bv.html?rule=compare#rows=011.021.543.535&choice=Chocolate&choice=Vanilla&choice=Mint&draw=1.2.0). Under [BetterVoting’s rule](https://docs.bettervoting.com/help/ties.html), a three-way tie goes straight to five-star ratings. Chocolate had two, Mint one and Vanilla zero. Mint then beat Chocolate 2–1 with one equal.
 
 </details>
 
@@ -114,6 +112,6 @@ Chocolate and Vanilla tied 2–2. Mint beat Chocolate 2–1 with one equal. Vani
 
 - “Short” depends on the example. Counting from scoring through the result, the panel takes 39 lines against the Full report’s 42 in Example 1. In Example 2 the panel takes 34, Full takes 33 and LH style takes 30. A reader’s ability to find the decisive step matters more.
 - Switching from a sentence to rows is useful when it signals a change. Keep the step name, rule and outcome in a predictable order. Check narrow screens and a copy pasted as plain text.
-- In [the visual report with four flavors tied](https://masiarek.github.io/star-secure-spec/phase1/report-bv.html#rows=111100&choice=Dark&choice=Rocky&choice=Fudge&choice=Vanilla&choice=Mint&choice=Berry&draw=2.4.5.1.0.3), name the tied group beside the bars. Mint and Berry each had 0 stars, so the order skipped them. Fudge and Rocky came first among the four with 1 star. Both rules pick Fudge with this draw, by different steps.
+- In [the visual report with four flavors tied](https://masiarek.github.io/star-secure-spec/phase1/report-bv.html?rule=compare#rows=111100&choice=Dark&choice=Rocky&choice=Fudge&choice=Vanilla&choice=Mint&choice=Berry&draw=2.4.5.1.0.3), name the tied group beside the bars. Mint and Berry each had 0 stars, so the order skipped them. Fudge and Rocky came first among the four with 1 star. Both rules pick Fudge with this draw, by different steps.
 
 **Try this with a new reader.** Ask “Did Abby’s ballot count?”, “Was there a second draw?” and “Why did Mint advance ahead of Chocolate?” Watch where they look before offering help. The recommendations are design judgments. We have no reader-study results for these examples.
