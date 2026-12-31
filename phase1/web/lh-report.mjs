@@ -2,7 +2,7 @@
 // ballots, the count and the tables for checking. The page draws them, and Copy writes them as plain text.
 import {headline} from './glance.mjs?v=19';
 import {why} from './levels.mjs?v=45';
-import {textReport} from './text-report.mjs?v=24';
+import {linkText, textReport} from './text-report.mjs?v=25';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');
@@ -76,4 +76,4 @@ function lh(given, report) {
 }
 
 export const lhReport = (given, report) => ({title:given.title || 'Practice ballots',result:headline(report),why:why(report),parts:lh(given,report)});
-export const lhText = ({title,result,why:reason,parts}) => [[title,result,reason].filter(Boolean).join('\n'),...parts.map(({columns}) => columns.trimEnd())].join('\n\n')+'\n';
+export const lhText = ({title,result,why:reason,parts}, link) => [[title,result,reason].filter(Boolean).join('\n'),...parts.map(({columns}) => columns.trimEnd())].join('\n\n')+'\n'+linkText(link);

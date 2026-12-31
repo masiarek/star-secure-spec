@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=6';
 import {readReport} from './full-report.mjs?v=26';
 import {paintReport} from './charts.mjs?v=17';
-import {lhReport, lhText} from './lh-report.mjs?v=4';
+import {lhReport, lhText} from './lh-report.mjs?v=5';
 
 const el = id => document.getElementById(id);
 function h(tag, props = {}, ...children) {
@@ -31,8 +31,9 @@ function render() {
   el('full').href = 'report.html'+location.hash;
   for (const id of ['title','result','why']) el(id).textContent = view[id];
   el('told').replaceChildren(...view.parts.map(({columns,plain}) => { const pre = h('pre',{tabindex:'0'}); paintReport(pre,columns,plain ? [] : given.names); return pre; }));
+  el('address').href = el('address').textContent = location.href;
   el('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(lhText(view)); el('note').textContent = 'Copied.'; }
+    try { await navigator.clipboard.writeText(lhText(view,location.href)); el('note').textContent = 'Copied.'; }
     catch { el('note').textContent = 'This browser did not allow copying.'; }
   };
 }

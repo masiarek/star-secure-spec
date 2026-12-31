@@ -2,7 +2,7 @@ import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=6';
 import {readReport, yamlReport} from './full-report.mjs?v=26';
 import {paintReport} from './charts.mjs?v=17';
-import {plainText, textReport} from './text-report.mjs?v=24';
+import {plainText, textReport} from './text-report.mjs?v=25';
 import {examples} from './scenarios.mjs?v=34';
 
 const el = id => document.getElementById(id);
@@ -59,10 +59,11 @@ function render() {
   showBallots(text.ballots);
   paintReport(el('rounds'),text.rounds,given.names);
   paintReport(el('audit'),text.audit,[]);
+  el('address').href = el('address').textContent = location.href;
   el('save').href = 'data:application/yaml;charset=utf-8,'+encodeURIComponent(yaml);
   el('save').download = 'star-'+(given.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'') || 'report')+'.yaml';
   el('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(plainText(text)); el('note').textContent = 'Copied.'; }
+    try { await navigator.clipboard.writeText(plainText(text,location.href)); el('note').textContent = 'Copied.'; }
     catch { el('note').textContent = 'This browser did not allow copying.'; }
   };
 }
