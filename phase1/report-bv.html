@@ -7,7 +7,7 @@
 <meta name="description" content="Compare the STAR Voting Library and BetterVoting rules on the same practice ballots, with the same draw order.">
 <link rel="stylesheet" href="web/report-bv.css?v=16">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/report-bv.mjs?v=50"></script>
+<script type="module" src="web/report-bv.mjs?v=51"></script>
 </head>
 <body>
 <header>
@@ -31,7 +31,7 @@
     <h2>Ballots and runoff votes</h2>
     <p id="blanks" class="quiet" hidden>A dash is a blank and counts as 0.</p>
     <div id="ballots" tabindex="0" role="region" aria-label="Scores and runoff votes on the original ballots"></div>
-    <a id="full" target="_blank" rel="noopener">Full Library report ↗</a>
+    <a id="full" target="_blank" rel="noopener">Library count, step by step ↗</a>
   </section>
   <footer>
     <p>The Lab runs both practice counts in your browser with one saved draw order. An election on BetterVoting can draw a different order.</p>
@@ -41,7 +41,8 @@
       <a href="https://www.starvoting.org/star">How STAR Voting works</a></p>
     <p>Try another comparison
       <a href="?rule=compare#rows=111100&amp;choice=Dark&amp;choice=Rocky&amp;choice=Fudge&amp;choice=Vanilla&amp;choice=Mint&amp;choice=Berry&amp;draw=2.4.5.1.0.3">Same winner by lot</a>
-      <a href="?rule=compare#rows=011.021.543.535&amp;choice=Chocolate&amp;choice=Vanilla&amp;choice=Mint&amp;draw=1.2.0">Different winners</a></p>
+      <a href="?rule=compare#rows=011.021.543.535&amp;choice=Chocolate&amp;choice=Vanilla&amp;choice=Mint&amp;draw=1.2.0">Different winners</a>
+      <a href="?rule=compare#rows=555555&amp;choice=Dark&amp;choice=Rocky&amp;choice=Fudge&amp;choice=Vanilla&amp;choice=Mint&amp;choice=Berry&amp;draw=2.4.5.1.0.3">One ballot, all fives</a></p>
   </footer>
 </main>
 <template id="column">

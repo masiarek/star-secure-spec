@@ -1,9 +1,9 @@
 // The Step by step report, once called LH style. Its layout follows the Library's version of Larry Hastings' starvote.
 // It has three parts: the ballots, the count and the tables for checking. The page draws them, and Copy writes them as
-// plain text.
-import {headline} from './glance.mjs?v=22';
+// plain text. It took over what only the Full report had, so the Lab has one report.
+import {headline} from './glance.mjs?v=23';
 import {why} from './levels.mjs?v=53';
-import {linkText, textReport, tieRule} from './text-report.mjs?v=30';
+import {ballotTable, ballotText, checkTables, linkText, tieRule} from './text-report.mjs?v=31';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');
@@ -36,9 +36,6 @@ function lh(given, report) {
   const row = (name,n,note) => '   '+name.padEnd(width)+'  —  '+String(n).padStart(3)+(note ? '  —  '+note : '');
   const spot = ({at,tied}) => tied ? 'Tied for '+place[at]+' place' : capital(place[at])+' place';
   const tie = (n,at,still = '') => 'There’s '+still+wayTie(n)+place[at]+'.';
-  const {audit,ballots} = textReport(given,report), [matrix,distribution] = audit.trimEnd().split(/\n\n(?=\[)/);
-  const cells = given.cells.map(line => line.map(score => String(score ?? '-'))), sizes = names.map(name => name.length);
-  const line = values => ' '+values.map((value,i) => value.padStart(sizes[i])).join('  ');
   const scoring = ['[Scoring round]','The two choices with the most stars advance.',...f.order.map(i => row(names[i],f.scores[i],spot(f.rank(i))))];
   const group = f.order.filter(i => f.scores[i] === f.cutoff), open = 2-f.safe;
   scoring.push(group.length > open ? (f.safe ? advance([names[f.order[0]]])+', but there’s '+wayTie(group.length)+'second.' : tie(group.length,1)) : advance(f.finalists)+'.');
@@ -69,16 +66,14 @@ function lh(given, report) {
   }
   const top = f.votes[f.winner] === f.votes[f.other];
   const runoff = ['[Automatic runoff]','Each ballot gives one vote to the finalist it scored higher.','Equal scores give neither finalist a vote.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
-    top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [plural(f.expressed,'ballot')+' with a preference · '+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
+    top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [(f.equal ? 'Of the '+plural(f.expressed,'ballot')+' with a preference ('+(f.expressed+f.equal)+' in all) · ' : plural(f.expressed,'ballot')+' with a preference · ')+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
   const text = blocks => blocks.map(block => block.join('\n')).join('\n\n')+'\n';
   // The first tie says whose rule breaks it, because other programs can pick another winner.
   const first = steps(f.scoring,'Scoring round',f.scoringDraw,f.safe), second = steps(f.runoff,'Automatic runoff',f.runoffDraw,0);
   [...first,...second][0]?.splice(1,0,tieRule(f.scores));
   // The count comes first and the tables for checking it come last. In a table the names stay dark, like the headings above them.
-  return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+ballots.summary,line(names),...cells.map(line)]])},
-    {columns:text([scoring,...first,runoff,...second,['[Winner]',f.winner]])},
-    {plain:true,columns:text([[matrix],[distribution]])}];
+  return {count:text([scoring,...first,runoff,...second,['[Winner]',f.winner]]),tables:checkTables(given,report)};
 }
 
-export const lhReport = (given, report) => ({title:given.title || 'Practice ballots',result:headline(report),why:why(report),parts:lh(given,report)});
-export const lhText = ({title,result,why:reason,parts}, link) => [[title,result,reason].filter(Boolean).join('\n'),...parts.map(({columns}) => columns.trimEnd())].join('\n\n')+'\n'+linkText(link);
+export const lhReport = (given, report) => ({title:given.title || 'Practice ballots',result:headline(report),why:why(report),ballots:ballotTable(given,report),...lh(given,report)});
+export const lhText = ({title,result,why:reason,ballots,count,tables}, link) => [[title,result,reason].filter(Boolean).join('\n'),...[ballotText(ballots),count,tables].map(part => part.trimEnd())].join('\n\n')+'\n'+linkText(link);

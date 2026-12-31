@@ -1,4 +1,4 @@
-/* The Full report, on the light background of the Lab's text report. */
+/* Step by step, on the light background of the Lab's text report. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:clamp(13px,1.1vw,32px);background:#eef3f5}
@@ -19,22 +19,22 @@ main p,h2{margin:0}
 #title{color:#50616b}
 h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #why{max-width:52rem;color:#445660}
-#links:not(:empty){display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem}
-/* The count and its tables sit side by side. If they don't fit, the tables go below. */
-#parts{display:flex;flex-wrap:wrap;gap:1.6rem 3.5rem;margin-top:1.4rem}
-#count{min-width:0;max-width:100%}
-pre,#count,footer{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
+#other{margin-top:.5rem;font-weight:600}
+#links{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;font-family:system-ui,sans-serif}
+#told{display:grid;gap:1.5rem;margin-top:1.4rem;max-width:100%}
+#told > *{min-width:0}
+pre,section,footer{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
 pre{margin:0;max-width:100%;overflow-x:auto}
 /* The page's own address, whole, so that it can be read from paper too. */
 footer{margin-top:1.6rem;word-break:break-all}
-footer h3{font-size:1rem;margin:0}
+#again{margin-top:1.6rem}
+:is(footer,section) h3{font-size:1rem;margin:0}
 footer p{margin-top:.9rem;word-break:normal}
 /* The draw order is set before the ballots, so its line has a band. */
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
 pre .learn-more{margin-left:.8em;color:#50616b;font:400 .88em/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none}
 pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
-#ballot-title{font-size:1rem;margin:0}
-.scroll{margin:.9rem 0 1.15rem;overflow-x:auto}
+.scroll{margin-top:.7rem;overflow-x:auto}
 #ballots{width:max-content;border-spacing:0;background:#fbfdfd;font-variant-numeric:tabular-nums}
 #ballots :is(th,td){text-align:center;max-width:24ch;overflow-wrap:anywhere;padding:.32rem .7rem}
 #ballots :is(th,td):is(:first-child,:last-child){text-align:left}
@@ -56,4 +56,4 @@ pre .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 /* The same colors as in play.css. */
 .choice-0{color:#5c2f17}.choice-1{color:#1f66cc}.choice-2{color:#0b7a57}.choice-3{color:#b3205a}.choice-4{color:#865a9c}.choice-5{color:#ac5509}
 .choice-6{color:#8f0d1c}.choice-7{color:#080896}.choice-8{color:#7109a5}.choice-9{color:#b309b3}.choice-milk{color:#8a6350}.choice-dark{color:#432719}
-@media print{.scroll{overflow:visible}#count,#ballot-title,footer,footer h3{font-size:9pt}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#links{display:none}#parts{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}
+@media print{.scroll{overflow:visible}section,footer,h3{font-size:9pt!important}footer a{color:#000}#ballots{width:100%;table-layout:auto}#ballots :is(th,td){padding:.18rem}#ballots tr{break-inside:avoid}html,body,pre,h2,#title,#why{background:#fff;color:#000}header,#other a,#again{display:none}#told{display:block}pre{white-space:pre-wrap;font-size:9pt;margin-bottom:1rem}pre b{color:#000}}

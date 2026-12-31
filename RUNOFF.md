@@ -34,7 +34,7 @@ Each group has three voters. A and B each get 1 star from one voter, 2 from anot
 
 **Group 1 elects B 2–1.** Ballots 1 and 2 score B higher. **Group 2 elects A 2–1.** Ballots 2 and 3 score A higher.
 
-Open the [Group 1 report](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Same+stars+%C2%B7+Group+1&rows=120.230.310&choice=A&choice=B&choice=C&draw=2.1.0) and the [Group 2 report](https://masiarek.github.io/star-secure-spec/phase1/report.html#title=Same+stars+%C2%B7+Group+2&rows=130.210.320&choice=A&choice=B&choice=C&draw=2.1.0). The **Score distribution** tables match exactly. Now compare the **Runoff vote** column. Only the second ballot switches sides.
+Open the [Group 1 report](https://masiarek.github.io/star-secure-spec/phase1/report-style.html#title=Same+stars+%C2%B7+Group+1&rows=120.230.310&choice=A&choice=B&choice=C&draw=2.1.0) and the [Group 2 report](https://masiarek.github.io/star-secure-spec/phase1/report-style.html#title=Same+stars+%C2%B7+Group+2&rows=130.210.320&choice=A&choice=B&choice=C&draw=2.1.0). The **Score distribution** tables match exactly. Now compare the **Runoff vote** column. Only the second ballot switches sides.
 
 What if B gets 1, 2 and 3 in the same order as A? All three ballots show equal support. The runoff is now tied 0–0. The [draft stop rule](FSD.md#fr-04-9) leaves it unresolved.
 

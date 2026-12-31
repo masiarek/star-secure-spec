@@ -1,8 +1,8 @@
-// The Full report. One count as a YAML file, with every number the Lab has.
+// One count as a YAML file, with every number the Lab has. Step by step offers it as a download.
 import {comparisons, irvPick, reversal} from './tabulation.mjs?v=30';
 import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=11';
 import {voterName, why} from './levels.mjs?v=53';
-import {headline, tiebreakNote} from './glance.mjs?v=22';
+import {headline, tiebreakNote} from './glance.mjs?v=23';
 import {readBallots} from './bv-style.mjs?v=22';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 
@@ -28,7 +28,7 @@ function eliminations(choices, rows) {
   return {...rest,rounds:[...rounds,...rest.rounds]};
 }
 
-// What other voting methods make of the same scores. The YAML file and the text report both print it.
+// What other voting methods make of the same scores. The YAML file and Step by step both print it.
 export function methods(report, rows) {
   const {setup:{candidates:choices},scores:stars} = report, list = new Intl.ListFormat('en');
   const yes = [[3,'3 or more stars'],[4,'4 or 5 stars'],[5,'5 stars']].map(([least,label]) => {
