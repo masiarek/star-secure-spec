@@ -1824,7 +1824,7 @@ Vanilla and Mint advance.
   // A click on a key in that list does what the key does. A key without anything to do says why.
   assert.ok(code.includes("keyButtons(el('how'),{...press,"));
   assert.match(code,/'Escape'\) \{[^}]*message\?\.box\) \{[^}]*showNote\(\)/);
-  for (const name of 'ACEF↑↓') assert.ok(code.includes("nothing('"+name+"',"),name);
+  for (const name of 'ACEFS↑↓') assert.ok(code.includes("nothing('"+name+"',"),name);
   for (const letter of letters) assert.equal(page.includes('<th>'+letter.toUpperCase()+'</th>'),letter !== 'h',letter);
   for (const [,link] of page.matchAll(/href="(play-classic\.html[^"]*|levels\.html)"/g)) assert.ok(readFileSync(new URL('../'+link.split(/[?#]/)[0],import.meta.url)));
 }
