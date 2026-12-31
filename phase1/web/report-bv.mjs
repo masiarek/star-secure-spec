@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
-import {headline} from './glance.mjs?v=19';
-import {why} from './levels.mjs?v=50';
+import {headline} from './glance.mjs?v=21';
+import {why} from './levels.mjs?v=51';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=7';
-import {bvStyle} from './bv-style.mjs?v=19';
-import {readReport} from './full-report.mjs?v=27';
+import {bvStyle} from './bv-style.mjs?v=20';
+import {readReport} from './full-report.mjs?v=28';
 import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs?v=1';
 
 const el = id => document.getElementById(id);

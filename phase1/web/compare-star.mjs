@@ -1,8 +1,8 @@
 // Single-winner practice reports. Both columns use the link's draw, never a new shuffle.
 // BetterVoting reference (Star.ts and Util.ts), including equal-score abstentions:
 // https://github.com/Equal-Vote/bettervoting/tree/4b2d42732587b2c37ae1c08e1ad5a279fb4eead2/packages/backend/src/Tabulators
-import {practiceCount} from './tiebreaks.mjs?v=6';
-import {runoffVote} from './levels.mjs?v=50';
+import {practiceCount} from './tiebreaks.mjs?v=8';
+import {runoffVote} from './levels.mjs?v=51';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const cutoff = scores => [...scores].sort((a,b) => b-a)[1];

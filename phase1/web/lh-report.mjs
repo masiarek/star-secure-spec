@@ -1,8 +1,8 @@
 // LH style. The count as a text report, after the Library's version of Larry Hastings' starvote. It has three parts: the
 // ballots, the count and the tables for checking. The page draws them, and Copy writes them as plain text.
-import {headline} from './glance.mjs?v=19';
-import {why} from './levels.mjs?v=50';
-import {linkText, textReport} from './text-report.mjs?v=26';
+import {headline} from './glance.mjs?v=21';
+import {why} from './levels.mjs?v=51';
+import {linkText, textReport} from './text-report.mjs?v=27';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');
@@ -35,42 +35,43 @@ function lh(given, report) {
   const row = (name,n,note) => '   '+name.padEnd(width)+'  —  '+String(n).padStart(3)+(note ? '  —  '+note : '');
   const spot = ({at,tied}) => tied ? 'Tied for '+place[at]+' place' : capital(place[at])+' place';
   const tie = (n,at,still = '') => 'There’s '+still+wayTie(n)+place[at]+'.';
-  const [matrix,distribution] = textReport(given,report).audit.trimEnd().split(/\n\n(?=\[)/);
+  const {audit,ballots} = textReport(given,report), [matrix,distribution] = audit.trimEnd().split(/\n\n(?=\[)/);
   const cells = given.cells.map(line => line.map(score => String(score ?? '-'))), sizes = names.map(name => name.length);
   const line = values => ' '+values.map((value,i) => value.padStart(sizes[i])).join('  ');
   const scoring = ['[Scoring round]','The two choices with the most stars advance.',...f.order.map(i => row(names[i],f.scores[i],spot(f.rank(i))))];
   const group = f.order.filter(i => f.scores[i] === f.cutoff), open = 2-f.safe;
   scoring.push(group.length > open ? (f.safe ? advance([names[f.order[0]]])+', but there’s '+wayTie(group.length)+'second.' : tie(group.length,1)) : advance(f.finalists)+'.');
-  const rules = {lost:'Compare the tied choices one on one.\nWhoever lost the fewest matchups comes first.',votes:'Compare the tied choices one on one.\nThe one with more votes advances.',
+  const rules = {lost:'Compare the tied choices one on one.\nThe choice with the fewest matchups lost comes first.',votes:'Compare the tied choices one on one.\nThe one with more votes advances.',
     fives:'Count the five-star ratings. More is better.',stars:'Compare the total stars. The finalist with more stars wins.'};
   function steps(all, round, draw, seated) {
     const blocks = [], number = {lost:'First',votes:'First',stars:'First',fives:'Second'};
     let gone = seated;
     for (const step of all) {
       if (step.said) {
-        blocks.push(['['+round+' · The draw]','The ballots don’t break this tie, so the order drawn in advance decides.','Draw · '+f.lot.join(', ')+'.','Still tied · '+list(draw.group.map(i => names[i]))+'.',(round === 'Scoring round' ? advance(draw.picked) : draw.picked[0]+' wins')+' by lot.']);
+        const same = round !== 'Scoring round' && f.scoringDraw;
+        blocks.push(['['+round+' · The draw]','The ballots don’t break this tie, so the '+(same ? 'same draw decides.' : 'order drawn in advance decides.'),...same ? [] : ['Draw · '+f.lot.join(', ')+'.'],'Still tied · '+list(draw.group.map(i => names[i]))+'.',(round === 'Scoring round' ? advance(draw.picked) : draw.picked[0]+' wins')+' by lot.']);
         continue;
       }
       const {kind,group,values,through = [],out = []} = step, title = '['+round+' · '+number[kind]+' tiebreaker]', left = group.filter(i => !through.includes(i) && !out.includes(i));
       const value = i => kind === 'lost' ? -values[i] : values[i], at = i => { const {at,tied} = f.rank(i,group,value); return {at:at+gone,tied}; };
-      const lines = best(step).map(i => row(names[i],values[i]+(kind === 'lost' ? ' lost' : ''),out.includes(i) ? '' : spot(at(i))));
+      const lines = best(step).map(i => row(names[i],values[i]+(kind === 'lost' ? ' lost' : ''),out.includes(i) && round === 'Scoring round' ? 'Out' : spot(at(i))));
       if (kind === 'votes') lines.push(row('Equal Support',step.equal));
       const again = blocks.at(-1)?.[0] === title;
       gone += through.length;
       const who = through.map(i => names[i]), end = left.length ? who.length ? advance(who)+', but there’s still '+wayTie(left.length)+place[gone+1]+'.'
         : out.length ? list(out.map(i => names[i]))+(out.length === 1 ? ' is' : ' are')+' out, but there’s still '+wayTie(left.length)+place[gone+1]+'.' : tie(left.length,gone+1,'still ')
         : round === 'Scoring round' ? advance(f.finalists)+'.' : who[0]+' wins.';
-      if (again) blocks.at(-1).push('Compare those still tied again.',...lines,end);
+      if (again) blocks.at(-1).push('Now compare only '+list(group.map(i => names[i]))+', on the same ballots.',...lines,end);
       else blocks.push([title,rules[kind],...lines,end]);
     }
     return blocks;
   }
   const top = f.votes[f.winner] === f.votes[f.other];
-  const runoff = ['[Automatic runoff]','Each ballot is one vote for the finalist it scored higher.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
+  const runoff = ['[Automatic runoff]','Each ballot gives one vote to the finalist it scored higher.','Equal scores give neither finalist a vote.',...f.pair.map((name,i) => row(name,f.votes[name],top ? 'Tied for first place' : i ? 'Second place' : 'First place')),row('Equal Support',f.equal),
     top ? tie(2,1) : f.winner+' wins.',...f.expressed ? [plural(f.expressed,'ballot')+' with a preference · '+f.pair.map(name => name+' '+share(f.votes[name],f.expressed)).join(', ')+'.'] : []];
   const text = blocks => blocks.map(block => block.join('\n')).join('\n\n')+'\n';
   // The count comes first and the tables for checking it come last. In a table the names stay dark, like the headings above them.
-  return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+plural(given.rows.length,'ballot')+'.',line(names),...cells.map(line)]])},
+  return [{plain:true,columns:text([['[STAR Voting]','Tabulating '+ballots.summary,line(names),...cells.map(line)]])},
     {columns:text([scoring,...steps(f.scoring,'Scoring round',f.scoringDraw,f.safe),runoff,...steps(f.runoff,'Automatic runoff',f.runoffDraw,0),['[Winner]',f.winner]])},
     {plain:true,columns:text([[matrix],[distribution]])}];
 }

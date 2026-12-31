@@ -1,4 +1,4 @@
-import {tieOpening} from './tie-text.mjs?v=1';
+import {tieOpening} from './tie-text.mjs?v=3';
 
 export function headToHead(ballots, a, b) {
   let x = 0, y = 0;
@@ -45,10 +45,11 @@ export function practiceCount(raw, ballots) {
     const order = setup.tie_policy.lot_order ?? names;
     const tied = order.filter(name=>remaining.ids.includes(names.indexOf(name)));
     const first = tied.slice(0,remaining.places), and = names => new Intl.ListFormat('en').format(names);
-    if (step === 'LOT_ORDER') lines.push('Still tied. The order drawn in advance decides.',and(first)+(first.length === 1 ? ' comes' : ' come')+' before '+and(tied.slice(first.length))+'.');
-    else lines.push('Still tied. Ballot column order · '+tied.join(' → ')+'.');
-    // The first draw in a report prints the whole order.
+    // The runoff uses the same draw again. Without a word about it, that looks like a second draw.
     const shown = tieSteps.scoring.some(({said}) => said);
+    if (step === 'LOT_ORDER') lines.push(shown ? 'Still tied. The same draw decides.' : 'Still tied. The order drawn in advance decides.',and(first)+(first.length === 1 ? ' comes' : ' come')+' before '+and(tied.slice(first.length))+'.');
+    else lines.push('Still tied. Ballot column order · '+tied.join(' → ')+'.');
+    // The first time, a report prints the whole order.
     told.push({said:lines.slice(before),order:step === 'LOT_ORDER' && !shown ? order : undefined});
     return {first,tied};
   }
