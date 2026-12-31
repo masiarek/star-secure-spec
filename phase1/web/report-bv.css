@@ -70,6 +70,7 @@ thead{border:2px solid #222}
 .runoff tr:nth-child(3){background:#ececec}
 .runoff tr:nth-child(4){background:#ccc}
 .runoff{font-size:.9rem}
+.runoff thead th{overflow-wrap:break-word} /* Keep "Ballots" in one piece. */
 .quiet{margin-top:.5rem}
 #empty{padding:3rem 1rem}
 #inputs{border-block:1px solid #bdcccf;padding:.9rem;margin:.8rem auto}
