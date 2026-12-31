@@ -138,7 +138,9 @@ input.rename{outline:0;width:100%;min-width:4.6rem;padding:.05rem .15rem;border:
 #flag{margin:0 0 .7rem;padding:.05rem 0 .05rem .6rem;border-left:3px solid #b77900;color:#445660}
 pre{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:.855rem/1.38 ui-monospace,Menlo,Consolas,monospace}
 pre .draw{background:#fff}pre .draw:not([class*=choice]){font-weight:400}
-#text .runoff-rule{font:inherit;white-space:inherit}pre .runoff-rule::after{content:' ↗'}
+/* Small and grey, so the count comes first. Selecting the text leaves it out. */
+#text .learn-more{margin-left:.8em;color:#50616b;font:400 .88em/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-user-select:none;user-select:none}
+#text .learn-more:is(:hover,:focus-visible){text-decoration:underline}
 /* The T and G keys. */
 .no-text #report{display:none}
 .no-text #glance,.no-graph #report{grid-column:2/-1}
