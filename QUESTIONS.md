@@ -132,6 +132,8 @@ Whether the ladder should restart at head-to-head after five-star ratings narrow
 The Library's LH engine [adopted the same rule](https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/matchups_won_vs_preference_votes.html#matchups-lost-and-repeat) on 2026-12-25, and 12,000 random small elections now give the same finalists and winner in both.
 BetterVoting still skips this step when more than two are tied, so a case that turns on it can end differently there.
 
+**Open reporting question.** Which steps should a learner see before opening the full count? [Compare the two proposed examples](phase1/report-review.md) and check whether a reader can explain a 0–0 runoff and the repeated comparison.
+
 <a id="ballot-order-draw"></a>
 ### Can one draw decide both ballot order and a tie?
 
