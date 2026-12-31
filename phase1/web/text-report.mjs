@@ -1,9 +1,6 @@
-// The Full report as text, for people. It follows the Library's tabulation pages: the ballots, each round,
-// each tie step and the winner, then the tables for checking. Other methods come last, and only
-// if they elect somebody else. The YAML file has the same numbers for software.
-import {headline, reportText} from './glance.mjs?v=22';
-import {differs, methods} from './full-report.mjs?v=30';
-import {why} from './levels.mjs?v=53';
+// The tables of the Step by step report: the ballots, every pair, the scores given, and the other methods that
+// would elect somebody else. They follow the Library's tabulation pages. The YAML file has the same numbers for software.
+import {differs, methods} from './full-report.mjs?v=31';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
@@ -24,7 +21,7 @@ const wrap = line => {
 };
 const join = blocks => blocks.filter(Boolean).map(block => (Array.isArray(block) ? block.join('\n') : block).split('\n').map(wrap).join('\n')).join('\n\n')+'\n';
 
-function ballotTable({names,cells,voters}, {finalists,scores}) {
+export function ballotTable({names,cells,voters}, {finalists,scores}) {
   const [a,b] = finalists.map(name => names.indexOf(name)), blank = cells.flat().includes(null);
   const vote = row => { const gap = (row[a] ?? 0)-(row[b] ?? 0); return gap > 0 ? names[a] : gap < 0 ? names[b] : 'Equal Support'; };
   return {
@@ -35,23 +32,11 @@ function ballotTable({names,cells,voters}, {finalists,scores}) {
   };
 }
 
-// The rounds. The first tie says whose rule breaks it, and the first draw prints the whole order. Ten or more
-// matchups in one step hide the result under them, and the preference matrix has each of them anyway.
-const everyone = 'Still tied. The order drawn in advance decides.';
 // The two rules part ways only when three or more tie for too few places.
 export function tieRule(scores) {
   const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
   return 'Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '');
 }
-function roundBlocks({rows}, report) {
-  const {scores,setup:{tie_policy:{lot_order:order}}} = report;
-  const text = reportText(report,rows,true).trimEnd()
-    .replace(/\[(?:Scoring|Runoff) tiebreak\]\n/,'$&'+tieRule(scores)+'\n')
-    .replace(everyone,line => line+'\nDraw · '+order.join(', ')+'.')
-    .replace(/(?:^Head-to-head · .*\n){10,}/gm,lines => 'Head-to-head · All '+(lines.split('\n').length-1)+' pairs are in the preference matrix.\n');
-  return text.split(/\n\n(?=\[)/);
-}
-
 function matrix({names}, rows, {finalists,winner}) {
   const mark = name => (finalists.includes(name) ? '* ' : '  ')+name, count = (i,j) => rows.filter(row => row[i] > row[j]).length;
   const beats = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) > count(j,i)).length), loses = names.map((_,i) => names.filter((__,j) => j !== i && count(i,j) < count(j,i)).length);
@@ -93,30 +78,15 @@ function divergence({names}, report, rows) {
     ...table(['Method','Winner'],[['STAR',report.winner],...seen.map(row => row.slice(0,2))],' l'),...seen.flatMap(([,,...lines]) => ['',...lines])] : null;
 }
 
-function repeated({cells}) {
-  const groups = new Map();
-  for (const row of cells) { const key = row.map(score => score ?? '-').join(', '); groups.set(key,(groups.get(key) ?? 0)+1); }
-  const same = [...groups].filter(([,n]) => n > 1).sort((x,y) => y[1]-x[1]);
-  return same.length ? ['[Identical ballots]',...same.map(([row,n]) => ' '+n+' ballots gave '+row+'.')] : null;
-}
-
+// Count the stars and the runoff votes again. Only a difference is worth a line.
 function check({names}, {scores,finalists,preferences:[x,y]}, rows) {
   const [a,b] = finalists.map(name => names.indexOf(name)), votes = (i,j) => rows.filter(row => row[i] > row[j]).length;
   const same = names.every((_,i) => scores[i] === rows.reduce((sum,row) => sum+row[i],0)) && x === votes(a,b) && y === votes(b,a);
-  return ['[Second count]',same ? 'This page counted the stars and the runoff votes for these two finalists twice. The counts agree.' : 'WARNING. A second count gave DIFFERENT numbers. Please report this link.'];
+  return same ? null : ['[Second count]','WARNING. A second count gave DIFFERENT numbers. Please report this link.'];
 }
 
-// Two parts: the count itself, then the tables for checking it.
-export function textReport(given, report) {
-  const rows = given.rows;
-  // HTML and Copy use the same cells. Only the text version needs space padding.
-  const ballots = ballotTable(given,report), {title,summary,head,body,total} = ballots;
-  const rounds = join(roundBlocks(given,report));
-  const grid = table(head,[...body,total],'l'+'c'.repeat(given.names.length)+'l');
-  return {title:given.title || 'Practice ballots',result:headline(report),why:why(report),ballots,rounds,
-    count:join([[title,summary],grid])+'\n'+rounds,
-    audit:join([matrix(given,rows,report),distribution(given),repeated(given),check(given,report,rows),divergence(given,report,rows)])};
-}
-// Every report ends with its own address, so that a copy or a printed page leads back to the same ballots.
+// The page draws the ballots as a table. Only a copy needs them padded with spaces.
+export const ballotText = ({title,summary,head,body,total}) => join([[title,summary],table(head,[...body,total],'l'+'c'.repeat(head.length-2)+'l')]);
+export const checkTables = (given, report) => join([check(given,report,given.rows),matrix(given,given.rows,report),distribution(given),divergence(given,report,given.rows)]);
+// The report ends with its own address, so that a copy or a printed page leads back to the same ballots.
 export const linkText = link => link ? '\n[Link to this report]\n'+link+'\n' : '';
-export const plainText = ({title,result,why:reason,count,audit}, link) => [title,result,reason].filter(Boolean).map(wrap).join('\n')+'\n\n'+count+'\n'+audit+linkText(link);

@@ -12,7 +12,7 @@ export const flavorNames = n => n > few.length ? flavors.slice(0,n) : few.slice(
 const untouched = names => names.every((name,i) => name === flavorNames(names.length)[i]);
 
 const same = (a,b) => a.toLowerCase() === b.toLowerCase();
-// The Full report turns down < and >.
+// The report turns down < and >.
 const tidy = text => [...text.replace(/[<>\s\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim()].slice(0,longest).join('').trim();
 // What stops a name from being used, next to the other names.
 function problem(name, others) {

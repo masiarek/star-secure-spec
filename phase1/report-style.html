@@ -4,26 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Report · STAR Voting Lab</title>
-<meta name="description" content="The Lab’s count step by step, after the Library’s version of Larry Hastings’ starvote report.">
-<link rel="stylesheet" href="web/report.css?v=11">
-<link rel="stylesheet" href="web/report-style.css?v=6">
+<meta name="description" content="The Lab’s ballots, every step of the count with its rule, and the tables for checking it.">
+<link rel="stylesheet" href="web/report.css?v=12">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/report-style.mjs?v=13"></script>
+<script type="module" src="web/report-style.mjs?v=14"></script>
 </head>
 <body>
 <header>
   <a href="play.html">STAR Voting Lab</a>
   <h1>Step by step</h1>
-  <a id="full" hidden>Full report</a>
   <p id="note" role="status"></p>
-  <div class="actions"><button id="copy">Copy</button></div>
+  <div class="actions">
+    <button id="copy">Copy</button>
+    <a id="save" class="button" title="The same count as a data file">Download .yaml</a>
+  </div>
 </header>
 <p id="empty" hidden>This link has no ballots to show. <a href="play.html">Open the Lab</a> to count some.</p>
 <main id="report" hidden>
   <p id="title"></p>
   <h2 id="result"></h2>
   <p id="why"></p>
-  <div id="told"></div>
+  <p id="other" hidden></p>
+  <div id="told">
+    <section aria-label="Ballots">
+      <h3 id="ballot-title"></h3>
+      <p id="ballot-summary"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="ballot-title">
+        <table id="ballots" aria-labelledby="ballot-title" aria-describedby="ballot-summary"></table>
+      </div>
+    </section>
+    <pre id="count" tabindex="0" aria-label="Rounds and tiebreaks"></pre>
+    <pre id="tables" tabindex="0" aria-label="Tables for checking the count"></pre>
+  </div>
+  <section id="again">
+    <h3>[Other counts of these ballots]</h3>
+    <p id="links"></p>
+  </section>
   <footer>
     <h3>[Link to this report]</h3>
     <a id="address" target="_blank" rel="noopener"></a>

@@ -34,13 +34,13 @@ function ballotLink(title, names, lotOrder, ballots) {
   if (lotOrder) link.set('draw',lotOrder.map(name => names.indexOf(name)).join('.'));
   return link;
 }
-// The Full report is a YAML file with every number. In its link a dash is a blank, and the voters are
+// The Step by step report of these ballots. In its link a dash is a blank, and the voters are
 // named only if they aren't the usual ones in the usual order.
 export function fullReport({title,names,lotOrder,cells,voters,id}, usual) {
   const link = ballotLink(title,names,lotOrder,cells.map(row => row.map(score => score ?? '-')));
   if (voters.some((name,i) => name !== usual(i))) for (const name of voters) link.append('voter',name);
   if (id) link.set('bv',id);
-  return 'report.html#'+link;
+  return 'report-style.html#'+link;
 }
 // The same count laid out like BetterVoting. An ID adds a link to the same ballots there.
 export function bvReport(id, ...ballots) {
@@ -52,9 +52,8 @@ export function bvReport(id, ...ballots) {
 // The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
 // star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The screen already
 // shows the method, the scenario, the ballots and why the result reversed, so the text leaves those out.
-// Other methods are in the Full report only. On the screen a tie shows what each step found. The Full report asks
-// for `everyPair`, so it also lists each matchup in the tie.
-export function reportText(report, ballots, everyPair = false) {
+// Other methods are in Step by step only. A tie shows what each step found.
+export function reportText(report, ballots) {
   const {finalists,tieSteps,setup:{candidates:names}} = report, stats = runoffStats(report);
   const blocks = liveText('',report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
     // One percentage, the same as in the pie. A second one, of all ballots, needed explaining.
@@ -67,8 +66,8 @@ export function reportText(report, ballots, everyPair = false) {
     if (block.startsWith('[Automatic runoff]') && stats?.equal) {
       return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
     }
-    if (block.startsWith('[Scoring tiebreak]') && !everyPair) return ['[Scoring tiebreak]',tieSteps.opening,...tieText(names,tieSteps.scoring)].join('\n')+block.slice(block.indexOf('\n\n'));
-    if (block.startsWith('[Runoff tiebreak]') && !everyPair) return ['[Runoff tiebreak]',...tieText(names,tieSteps.runoff)].join('\n');
+    if (block.startsWith('[Scoring tiebreak]')) return ['[Scoring tiebreak]',tieSteps.opening,...tieText(names,tieSteps.scoring)].join('\n')+block.slice(block.indexOf('\n\n'));
+    if (block.startsWith('[Runoff tiebreak]')) return ['[Runoff tiebreak]',...tieText(names,tieSteps.runoff)].join('\n');
     return block;
   });
   return blocks.slice(1).filter(block => !/^(Tabulating|\[(Runoff reversal|Divergence|Ranked Robin))/.test(block)).join('\n\n')+'\n';

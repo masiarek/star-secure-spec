@@ -1,9 +1,9 @@
 import {counter} from './engine.mjs?v=2';
-import {headline} from './glance.mjs?v=22';
+import {headline} from './glance.mjs?v=23';
 import {why} from './levels.mjs?v=53';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=7';
 import {bvStyle} from './bv-style.mjs?v=22';
-import {readReport} from './full-report.mjs?v=30';
+import {readReport} from './full-report.mjs?v=31';
 import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs?v=3';
 
 const el = id => document.getElementById(id);
@@ -105,7 +105,7 @@ function render() {
   const votes = rules.map(rule => rule === 'bv' ? 'BetterVoting vote' : 'Library vote');
   el('ballots').replaceChildren(table(['Ballot',...given.names,...votes],given.cells.map((row,i) =>
     [given.voters[i],...row.map(n=>n ?? '–'),...rules.map(rule => ballotVote(reports,rule,given.rows[i]))]),'input'));
-  el('full').href = 'report.html'+location.hash;
+  el('full').href = 'report-style.html'+location.hash;
 }
 
 try {

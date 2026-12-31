@@ -12,7 +12,6 @@ import {earlierLab} from './earlier.mjs';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs';
 import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
 import {methods, readReport, yamlReport} from './full-report.mjs';
-import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
@@ -1246,7 +1245,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.ok(text.includes('Equal Support — '+(equal?.n ?? 0)),key);
     assert.ok(text.includes('Percent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'),key);
     assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
-    // The text starts with the count and ends with the result. Other methods are in the Full report only.
+    // The text starts with the count and ends with the result. Other methods are in Step by step only.
     assert.equal(text[0],'[Scoring round]',key);
     assert.equal(text.filter(line => line.startsWith('[')).at(-1),'[Result]',key);
     assert.ok(!text.some(line => /^Tabulating|^\[Runoff reversal/.test(line)) && !text.includes(names.join(', ')),key);
@@ -1273,7 +1272,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.match(evenText,/^Equal Support  —  +2$/m);
   assert.match(reportText(record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1$/m);
   // A tie on the screen is short. A step that leaves everybody tied has one line, and a step that separates them has
-  // a row for each choice, in the columns of the scoring round. The Full report still lists every matchup.
+  // a row for each choice, in the columns of the scoring round.
   const tie = (names,rows,lotOrder,round = 'Scoring') => { const text = reportText(record({names,rows,lotOrder}),rows), from = text.indexOf('['+round+' tiebreak]\n'); return from < 0 ? '' : text.slice(from).split('\n\n')[0].split('\n').slice(1); };
   const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], drawnFirst = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
   assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst),['Five choices tie at 3 stars for two spots.','One on one · Nobody lost a matchup.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Fudge and Mint come before Rocky, Dark, and Vanilla.']);
@@ -1414,7 +1413,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   }
   assert.equal(one.library.steps[0].kind,'lost');
   assert.equal(one.bv.steps[0].kind,'fives');
-  // A changed saved draw is used by each rule. Blanks in the Full report count as zero.
+  // A changed saved draw is used by each rule. Blanks count as zero.
   const swapped = read(hash.replace('111100','1111--').replace('2.4.5.1.0.3','1.4.5.2.0.3'));
   for (const r of Object.values(swapped)) assert.equal(r.winner,'Rocky');
   // BV2389. All three have ten stars. Vanilla has no losses, Chocolate has two
@@ -1450,7 +1449,7 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Report à la BV · '+Object.keys(examples).length+' scenarios');
 }
 
-// The Full report. A link brings the ballots, blanks and voters back, and the file agrees with the count.
+// Step by step and its YAML file. A link brings the ballots, blanks and voters back, and both agree with the count.
 {
   const page = (given) => { const link = fullLink(given,voterName); return readReport(link.slice(link.indexOf('#'))); };
   const file = given => yamlReport(given,practiceCount(count(given.names,given.rows,{rule:'STAR',lot_order:given.lotOrder}),given.rows));
@@ -1466,26 +1465,20 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.ok(text.includes('\n    stars: same\n    runoff_votes: same\n') && !/undefined|NaN|\bnull\b|DIFFERENT|\t| \n/.test(text),key);
     assert.ok(text.split('\n').every(line => line.length <= 160),key);
     // The page itself. Winner first, then every number, and other methods last, only if they elect somebody else.
-    const shown = textReport(given,report), {count:told,audit} = shown, all = plainText(shown), robin = methods(report,rows);
+    const shown = lhReport(given,report), {count:told,tables} = shown, all = lhText(shown), robin = methods(report,rows);
     assert.ok(all.startsWith(title+'\n'+shown.result+'\n') && !/undefined|NaN|\bnull\b|DIFFERENT|\t| \n/.test(all),key);
-    names.forEach((name,i) => { assert.ok(told.includes(' '+name+'  —  '+String(report.scores[i]).padStart(3)) || told.includes('\n'+name+'  —  '+String(report.scores[i]).padStart(3)),key+' '+name); });
-    report.finalists.forEach((name,i) => assert.match(told.split('[Automatic runoff]')[1],new RegExp(name+' +— +'+report.preferences[i]+'\\b'),key));
-    const drawn = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
-    // The whole draw order, once, at the first step that uses it.
-    assert.equal(told.split('Draw · ').length-1,drawn ? 1 : 0,key);
-    if (drawn) assert.ok(told.includes('\nStill tied. The order drawn in advance decides.\nDraw · '+lotOrder.join(', ')+'.\n'),key);
-    assert.equal(/The order drawn in advance decides\./.test(told),drawn,key);
-    // It says whose tie rule it used, and warns where BetterVoting's rule differs.
-    assert.equal(told.includes('\nTie rule · the STAR Voting Library’s.'),/\[(Scoring|Runoff) tiebreak\]/.test(told),key);
+    assert.deepEqual(shown.ballots.total,['Total',...report.scores,''],key);
+    // Each voter's runoff vote. Together they are the runoff.
+    assert.deepEqual([...report.finalists,'Equal Support'].map(name => shown.ballots.body.filter(row => row.at(-1) === name).length),report.preferences,key);
+    // It warns where BetterVoting's tie rule differs.
     if (examples[key]) assert.equal(told.includes('BetterVoting’s is different'),['three1','three2','worst'].includes(key),key);
-    // Every line of the tie steps is there. Ten matchups or more in one step are only in the preference matrix.
-    const many = told.includes('\nHead-to-head · All ');
-    for (const step of ['scoring','runoff']) for (const line of report.tiebreaks?.[step] ?? []) assert.ok(told.replace(/\n/g,' ').includes(line) || many && line.startsWith('Head-to-head · '),key+' '+line);
     // The example under the matrix has the runoff's own numbers.
     const [a,b] = [report.winner,report.finalists.find(name => name !== report.winner)], [x,y,equal] = report.finalists[0] === a ? report.preferences : [report.preferences[1],report.preferences[0],report.preferences[2]];
-    assert.ok(audit.replace(/\n/g,' ').includes('Row '+a+', column '+b+' is the runoff, '+[x,equal,y].join('–')+'. '),key);
-    const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = audit.split(/\n\n(?=\[)/).at(-1);
-    assert.equal(audit.includes('[Divergence from STAR'),others.length > 0,key);
+    assert.ok(tables.replace(/\n/g,' ').includes('Row '+a+', column '+b+' is the runoff, '+[x,equal,y].join('–')+'. '),key);
+    // The percentages say how many ballots they leave out.
+    if (x+y) assert.ok(told.includes((equal ? 'Of the '+(x+y)+(x+y === 1 ? ' ballot' : ' ballots')+' with a preference ('+rows.length+' in all) · ' : rows.length+(rows.length === 1 ? ' ballot' : ' ballots')+' with a preference · ')+a+' '),key);
+    const others = [robin.approval[0],robin.plurality,robin.irv,robin.robin,robin.schulze].filter(({winner}) => names.includes(winner) && winner !== report.winner), last = tables.split(/\n\n(?=\[)/).at(-1);
+    assert.equal(tables.includes('[Divergence from STAR'),others.length > 0,key);
     if (others.length) assert.ok(last.startsWith('[Divergence from STAR') && others.every(({winner}) => last.includes('  '+winner+'\n')),key);
     const painted = reportParts(told,names), section = painted.findIndex(([part]) => part === '[Automatic runoff]');
     assert.equal(painted.map(([part]) => part).join(''),told,key);
@@ -1494,7 +1487,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     for (const title of Object.keys(roundPages)) assert.equal(painted.filter(([part,kind]) => part === title && kind === 'section').length,1,key+' '+title);
     assert.ok(painted.some(([part,kind]) => part === 'Each ballot gives one vote to the finalist it scored higher.' && !kind),key);
     // Each finalist's row has the color of its bar.
-    for (const name of report.finalists) assert.ok(painted.slice(section).some(([part,kind],i,rest) => part === name && kind === choiceColor(names,name) && rest[i+1][0].startsWith('  —  ')),key+' '+name);
+    for (const name of report.finalists) assert.ok(painted.slice(section).some(([part,kind],i,rest) => part === name && kind === choiceColor(names,name) && /^ *  —  /.test(rest[i+1][0])),key+' '+name);
     // The page only adds color.
     assert.equal(parts(text).map(([part]) => part).join(''),text,key);
     // The file lists another method only when it elects somebody else.
@@ -1504,24 +1497,18 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(text.includes('\n  other_methods:'),elsewhere.length > 0,key);
     for (const heading of ['lab_report','stars',...elsewhere.length ? ['other_methods',elsewhere[0]] : []]) assert.ok(parts(text).some(([part,kind]) => kind === 'section' && part.trim() === heading+':'),key+' '+heading);
   }
-  // Five tied choices make ten pairs, which take one line. Four make six, and each has its own.
-  for (const [cells,lines] of [[[[3,3,3,3,3,0]],1],[[[3,3,3,3,0,0]],6]]) {
-    const given = page({title:'',...choicesFor(flavorNames(6)),cells,voters:['Abby']}), told = textReport(given,practiceCount(count(given.names,cells,{rule:'STAR',lot_order:given.lotOrder}),cells)).count;
-    assert.equal(told.split('\nHead-to-head · ').length-1,lines,told);
-    assert.equal(told.includes('\nHead-to-head · All 10 pairs are in the preference matrix.\n'),lines === 1);
-  }
   // A saved six-flavor report keeps its own labels. A fresh blank grid uses Berry.
   for (const last of ['Strawberry','Berry']) {
     const names = ['Dark','Rocky','Fudge','Vanilla','Mint',last], cells = [[5,5,5,5,5,1],[3,3,3,3,3,2]];
     const given = page({title:'Blank grid',...choicesFor(names),cells,voters:['Abby','Ben']});
     const report = practiceCount(count(names,cells,{rule:'STAR',lot_order:given.lotOrder}),cells);
     assert.deepEqual([report.finalists,report.preferences,report.winner],[['Fudge','Mint'],[0,0,2],'Fudge']);
-    const shown = textReport(given,report), {head,body,total} = shown.ballots;
+    const shown = lhReport(given,report), {head,body,total} = shown.ballots;
     assert.deepEqual(head,['Voter',...names,'Runoff vote']);
     assert.deepEqual(body,[['Abby',...cells[0],'Equal Support'],['Ben',...cells[1],'Equal Support']]);
     assert.deepEqual(total,['Total',8,8,8,8,8,3,'']);
     // In the monospaced copy the center of each digit is within half a character of the heading's center.
-    const [heading,...rows] = plainText(shown).split('\n\n').find(block => block.startsWith(' Voter ')).split('\n');
+    const [heading,...rows] = lhText(shown).split('\n\n').find(block => block.startsWith(' Voter ')).split('\n');
     assert.equal(rows.length,3);
     for (const line of rows) {
       const digits = [...line.matchAll(/\d+/g)];
@@ -1533,18 +1520,19 @@ assert.deepEqual(overlap.winners,[0,1]);
   const blanks = {title:'',names:['No','2 scoops','Mint, dark: "best"'],lotOrder:['2 scoops','No','Mint, dark: "best"'],cells:[[5,null,0],[null,3,3]],voters:['J. Lee: "no" #1','Voter 27'],id:null}, given = page(blanks), text = file(given);
   assert.deepEqual([given.cells,given.rows,given.voters],[blanks.cells,[[5,0,0],[0,3,3]],blanks.voters]);
   for (const line of ['  5,-,0   # J. Lee: "no" #1','  -,3,3   # Voter 27','  ballots: {counted: 2, with_a_blank: 2, all_zeros: 0}','election_title: "Practice ballots"','  - {code: C3, name: "Mint, dark: \\"best\\""}','  C1,C2,C3']) assert.ok(text.includes('\n'+line+'\n'),line);
-  const people = plainText(textReport(given,practiceCount(count(given.names,given.rows,{rule:'STAR',lot_order:given.lotOrder}),given.rows)));
+  const people = lhText(lhReport(given,practiceCount(count(given.names,given.rows,{rule:'STAR',lot_order:given.lotOrder}),given.rows)));
   for (const line of ['2 ballots. 5 is best and 0 is worst. A dash is a blank and counts as 0.',' J. Lee: "no" #1   5      -              0          No',' Voter 27          -      3              3          2 scoops']) assert.ok(people.includes('\n'+line),line+'\n'+people);
   assert.match(people,/  Blank  Stars  Average  Median\n/);
   // The report explains the median, also for an even number of ballots.
   assert.ok(people.includes('\nMedian · line up a choice’s scores from lowest to highest\nand go halfway between the two middle ones.\n'),people);
   const friends = page({title:'',names:['Chocolate','Vanilla'],lotOrder:['Vanilla','Chocolate'],cells:[[5,3],[0,3],[3,5]],voters:['Abby','Ben','Cara'],id:null});
-  assert.ok(plainText(textReport(friends,practiceCount(count(friends.names,friends.rows,{rule:'STAR',lot_order:friends.lotOrder}),friends.rows))).includes('\nMedian · line up a choice’s scores from lowest to highest\nand take the middle one.\n'));
+  assert.ok(lhText(lhReport(friends,practiceCount(count(friends.names,friends.rows,{rule:'STAR',lot_order:friends.lotOrder}),friends.rows))).includes('\nMedian · line up a choice’s scores from lowest to highest\nand take the middle one.\n'));
   assert.deepEqual(['Mint','Dark Chocolate','No','y','2 scoops','a: b','A, B','Côte d’Or'].map(word),['Mint','Dark Chocolate','"No"','"y"','"2 scoops"','"a: b"','"A, B"','Côte d’Or']);
   for (const bad of ['','#rows=5-&choice=A','#rows=5-&choice=A&choice=Equal+Support&draw=0.1','#rows=5x&choice=A&choice=B&draw=0.1']) assert.equal(readReport(bad),null,bad);
-  const html = readFileSync(new URL('../report.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-page.mjs',import.meta.url),'utf8');
-  for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
-  console.log('Full report · '+Object.keys(examples).length+' scenarios');
+  // Earlier links to the Full report open the same ballots in Step by step.
+  const moved = readFileSync(new URL('../report.html',import.meta.url),'utf8');
+  assert.ok(moved.includes("location.replace('report-style.html'+location.search+location.hash)") && !moved.includes('type="module"'));
+  console.log('Report file · '+Object.keys(examples).length+' scenarios');
 }
 
 // report-style.html · Step by step. The Lab's link opens the same ballots, and the report has the same count.
@@ -1574,7 +1562,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.match(rounds.split('[Automatic runoff]')[1],new RegExp('\\n   Equal Support +—  +'+equal+'\\n'),at);
     // The count runs through to the winner. The tables for checking it come after that.
     assert.ok(long.includes('\n\n[Winner]\n'+report.winner+'\n\n[Preference matrix]\n'),at);
-    assert.deepEqual([...long.matchAll(/^\[(STAR Voting|Scoring round|Automatic runoff|Winner|Preference matrix|Score distribution)\]$/gm)].map(([,name]) => name),['STAR Voting','Scoring round','Automatic runoff','Winner','Preference matrix','Score distribution'],at);
+    assert.deepEqual([...long.matchAll(/^\[(Ballots|Scoring round|Automatic runoff|Winner|Preference matrix|Score distribution)\]$/gm)].map(([,name]) => name),['Ballots','Scoring round','Automatic runoff','Winner','Preference matrix','Score distribution'],at);
     // It says so when the draw decided, and only then.
     const lot = report.decidedBy === 'lot order' || report.drawnFinalists?.by === 'by lot';
     assert.equal(long.includes('· The draw]'),lot,at);
@@ -1585,7 +1573,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.equal(long.split('\nTie rule · the STAR Voting Library’s.').length-1,report.tiebreaks ? 1 : 0,at);
     // Whenever the draw decided, each report has the whole order, not only the tied choices.
     const order = example.lotOrder.join(', ');
-    if (lot) for (const text of [long,drawLine(report),plainText(textReport(given,report)),reportText(report,given.rows)]) assert.ok(text.includes(order),order+at+'\n'+text);
+    if (lot) for (const text of [long,drawLine(report),reportText(report,given.rows)]) assert.ok(text.includes(order),order+at+'\n'+text);
     else assert.equal(drawLine(report),'',at);
   }
   assert.ok(ties > 300,'only '+ties+' ties');
@@ -1604,27 +1592,23 @@ Now compare only Chocolate and Mint, on the same ballots.
    Equal Support  —    1
 Vanilla and Mint advance.
 `),long);
-  assert.ok(long.includes('\nTabulating 4 ballots. 5 is best and 0 is worst.\n'));
+  assert.ok(long.includes('\n[Ballots]\n4 ballots. 5 is best and 0 is worst.\n'));
   const eight = [...'ABCDEFGH'];
   assert.ok(told({names:eight,lotOrder:eight,rows:[eight.map(() => 2)]}).includes('There’s still an eight-way tie for first.'));
   // A blank on the screen stays a blank in the report.
   const hash = '#title=Mine&rows=1111--&choice='+flavors.join('&choice=')+'&draw=2.4.5.1.0.3', page = readFileSync(new URL('../report-style.html',import.meta.url),'utf8'), code = readFileSync(new URL('./report-style.mjs',import.meta.url),'utf8');
   const given = readReport(hash), mine = lhText(lhReport(given,make(given)[1]));
-  assert.ok(mine.includes('\n    1      1      1        1     -      -\n'),mine);
-  // The ballots of both reports can be pasted back, with or without their heading.
-  const lines = mine.split('\n'), top = lines.findIndex(line => line.startsWith('Tabulating'))+1, own = [1,1,1,1,null,null];
-  for (const text of [lines[top+1],lines.slice(top,top+2).join('\n')]) assert.deepEqual(readPaste(text,given.names).rows,[{voter:null,scores:own}],text);
-  assert.deepEqual(pastedHeading(lines.slice(top,top+2).join('\n')).names,given.names);
-  const full = plainText(textReport(given,make(given)[1])).split('\n'), from = full.findIndex(line => /^ Voter/.test(line)), whole = full.slice(from,full.indexOf('',from)).join('\n');
-  assert.deepEqual(readPaste(whole,given.names).rows.map(({scores}) => scores),[own],whole);
-  // Both reports end with their own address, whole and on one line, and it opens the same ballots.
-  for (const [file,copy] of [['report-style',link => lhText(lhReport(given,make(given)[1]),link)],['report',link => plainText(textReport(given,make(given)[1]),link)]]) {
-    const link = 'https://masiarek.github.io/star-secure-spec/phase1/'+file+'.html'+hash, copied = copy(link);
-    assert.equal(copied,copy()+'\n[Link to this report]\n'+link+'\n',file);
-    assert.deepEqual(readReport(new URL(copied.trimEnd().split('\n').at(-1)).hash),given,file);
-    const html = readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8');
-    assert.ok(html.indexOf('id="address"') > html.lastIndexOf('</pre>') && html.indexOf('id="address"') > html.indexOf('id="told"'),file);
-  }
+  assert.match(mine,/\n Abby +1 +1 +1 +1 +- +- +Equal Support\n/);
+  // The ballots can be pasted back, with or without their heading.
+  const lines = mine.split('\n'), top = lines.findIndex(line => /^ Voter/.test(line)), own = [1,1,1,1,null,null];
+  for (const text of [lines[top+1],lines.slice(top,lines.indexOf('',top)).join('\n')]) assert.deepEqual(readPaste(text,given.names).rows.map(({scores}) => scores),[own],text);
+  // The report ends with its own address, whole and on one line, and it opens the same ballots.
+  const link = 'https://masiarek.github.io/star-secure-spec/phase1/report-style.html'+hash, copied = lhText(lhReport(given,make(given)[1]),link);
+  assert.equal(copied,mine+'\n[Link to this report]\n'+link+'\n');
+  assert.deepEqual(readReport(new URL(copied.trimEnd().split('\n').at(-1)).hash),given);
+  assert.ok(page.indexOf('id="address"') > page.lastIndexOf('</pre>') && page.indexOf('id="address"') > page.indexOf('id="links"'));
+  // BetterVoting's rules get a line at the top only if they end differently. The comparison is always below.
+  assert.ok(code.includes("el('other').hidden = bv?.winner === ours.winner;") && code.includes("['report-bv.html?rule=compare'+location.hash,"));
   for (const [,id] of code.matchAll(/\bel\('([\w-]+)'\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
   console.log('Step by step · '+cases.length+' elections, '+ties+' ties');
 }
@@ -1778,7 +1762,7 @@ Vanilla and Mint advance.
     assert.equal(earlierLab(search,hash,false),'play-classic.html'+search+hash);
   }
   // After an update, a saved copy of a page can meet the new scripts. Every page then reloads itself once.
-  for (const file of ['play','levels','play-classic','report-bv','report','report-style']) {
+  for (const file of ['play','levels','play-classic','report-bv','report-style']) {
     const html = readFileSync(new URL('../'+file+'.html',import.meta.url),'utf8'), script = html.match(/<script type="module" src="(web\/[\w-]+\.mjs)/)[1];
     assert.ok(html.indexOf('web/fresh.js') > 0 && html.indexOf('web/fresh.js') < html.indexOf(script),file);
     const start = readFileSync(new URL('../'+script,import.meta.url),'utf8');
