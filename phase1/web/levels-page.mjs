@@ -2,10 +2,10 @@ import {counter} from './engine.mjs';
 import {closedResults, matchesStartingBallots, randomClearBallot} from './scenarios.mjs?v=34';
 import {winnerLabel} from './tabulation.mjs?v=27';
 import {practiceCount} from './tiebreaks.mjs?v=5';
-import {choiceColor} from './charts.mjs?v=15';
+import {choiceColor} from './charts.mjs?v=17';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=48';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=49';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -126,7 +126,7 @@ const verdict = ({good}) => good ? 'Recommended' : 'Allowed, but not recommended
 let own = null, practice = {at:0,scores:null}, gap = [2,2,null];
 // The names, then the scores in the same order. A name and its score share a color.
 const asText = (names,scores) => h('pre',{},...[names,rowText(scores).split(',')].flatMap((line,l) => [l ? '\n' : '',
-  ...line.flatMap((text,i) => [i ? ',' : '',h('b',{class:choiceColor(names,names[i])},text)])]));
+  ...line.flatMap((text,i) => [i ? ',' : '',h('b',{class:choiceColor(names,names[i])+(l ? ' score' : '')},text)])]));
 const stepName = () => place && levels[place.level-1].parts[place.part].steps[place.step];
 
 // The row in boxes, then as text. A box waits for its score until the score has moved in.
@@ -151,20 +151,23 @@ function drawBlank(names, scores, put) {
     h('p',{class:'tip'},'The ballot doesn’t say why. ',
       h('a',{href:'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/properties_and_limits/abstention_vs_zero_vs_nota.html',...out},'More about blanks ↗')));
 }
-// Send a score from the ballot to its box. The box fills when the score lands.
-function fly(rows) {
+// Send a score from the ballot to its box, or from the row to the ballot. It shows up there when it lands.
+function fly(rows, toBallot = false) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   // The text would give the answer away, so it waits for the last score.
-  const text = rows.length > 1 ? document.querySelector('.as-row .as-text') : null;
+  const text = rows.length > 1 ? document.querySelector(toBallot ? '.as-row .hint' : '.as-row .as-text') : null;
   text?.classList.add('waiting');
   rows.forEach((i,turn) => {
-    const line = ballot.node.querySelectorAll('.choice')[i], box = document.querySelectorAll('.as-row .box')[i];
-    const from = (line.querySelector('input:checked') ?? line.querySelector('input')).nextElementSibling.getBoundingClientRect(), to = box.getBoundingClientRect();
-    const score = h('b',{class:'flying','aria-hidden':'true',style:'left:'+to.left+'px;top:'+to.top+'px;width:'+to.width+'px;height:'+to.height+'px'},box.textContent);
+    const line = ballot.node.querySelectorAll('.choice')[i], mark = (line.querySelector('input:checked') ?? line.querySelector('input')).nextElementSibling;
+    const inRow = document.querySelectorAll(toBallot ? '.as-row .score' : '.as-row .box')[i], [start,box] = toBallot ? [inRow,mark] : [mark,inRow];
+    const from = start.getBoundingClientRect(), to = box.getBoundingClientRect();
+    const score = h('b',{class:'flying'+(toBallot ? ' home '+start.className : ''),'aria-hidden':'true',style:'left:'+to.left+'px;top:'+to.top+'px;width:'+to.width+'px;height:'+to.height+'px'},box.textContent);
     box.classList.add('coming');
     el('stage').append(score);
     const x = from.left+from.width/2-to.left-to.width/2, y = from.top+from.height/2-to.top-to.height/2;
-    score.animate([{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:1},{transform:'none',opacity:1}],
+    // The numbers on the ballot are small, so on the way there a score grows for the back of the room.
+    score.animate(toBallot ? [{transform:'translate('+x+'px,'+y+'px) scale(1.4)'},{transform:'translate('+x/2+'px,'+y/2+'px) scale(2.4)'},{transform:'none'}]
+      : [{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:1},{transform:'none',opacity:1}],
       {duration:rows.length > 1 ? 800 : 450,delay:turn*900,easing:'ease-in-out',fill:'backwards'}).onfinish = () => { score.remove(); box.classList.remove('coming'); if (turn === rows.length-1) text?.classList.remove('waiting'); };
     // A score waiting for its turn stays out of sight.
     if (turn) score.animate([{visibility:'hidden'},{visibility:'hidden'}],{duration:turn*900});
@@ -211,7 +214,14 @@ function drawBallotLevel(data) {
     // A style with other scores isn't that style any more.
     if (style) about.replaceChildren(h('p',{class:'result'},'Now it’s your own ballot.'));
     say(describe().join(' '));
-    if (shown === 'moved') fly(after.flatMap((score,i) => score === before[i] ? [] : [i]));
+    const changed = after.flatMap((score,i) => score === before[i] ? [] : [i]);
+    if (shown === 'moved') fly(changed);
+    // A right score comes over from the row. Space then shows what is left, if anything.
+    if (back) {
+      fly(changed.filter(i => after[i] === target[i]),true);
+      document.querySelector('.top .ask').textContent = markAsk();
+      drawKeys();
+    }
   },!first && !big);
   // This page is about the last flavor, so its row is marked and 0 on the keyboard fills it in.
   if (blank) ballot.fill(gap,names.length-1);
@@ -230,7 +240,7 @@ function drawBallotLevel(data) {
           h('button',{id:'copy',onclick:copyPolls,title:'Copy all four links for a meeting chat (C key)'},'Copy links')),
         h('p',{id:'polls',class:'tip'},'Open on BetterVoting. Votes there are saved and count in public results.'),
         h('div',{class:'real'},realBallots.map(({title,note,href}) => h('a',{href,...out},h('strong',{},title+' ↗'),h('span',{},note),h('span',{},href.replace('https://','')))))))));
-  if (back) return h('div',{},heading({...data,idea:'Now turn a row into a ballot.',ask:'Mark '+rowText(target)+' on this ballot.'}),
+  if (back) return h('div',{},heading({...data,idea:'Now turn a row into a ballot.',ask:markAsk()}),
     h('div',{class:'cols first'},ballot.node,h('div',{class:'stack'},h('div',{class:'card as-row'},h('h2',{},'The row'),
       h('div',{class:'as-text'},asText(names,target)),hint,h('button',{onclick:anotherRow},'Try another row')))));
   if (style) {
@@ -250,6 +260,15 @@ function drawBallotLevel(data) {
   return h('div',{},heading(shown === 'moved' ? {...data,ask:'Read down the ballot. Write across the row.'}
     : blank ? {...data,idea:'A blank and a 0 count the same.',ask:'Why would someone leave a blank?'}
     : data),h('div',{class:'cols first'},ballot.node,row));
+}
+// Space first fills in the scores that are still missing or wrong. They come over from the row, one after another.
+const unmarked = () => stepName() === 'back' ? practiceRows[practice.at].flatMap((score,i) => practice.scores?.[i] === score ? [] : [i]) : [];
+const markAsk = () => 'Mark '+rowText(practiceRows[practice.at])+' on this ballot'+(unmarked().length ? ', or press Space to see how.' : '.');
+function markRow() {
+  const rows = unmarked();
+  practice.scores = practiceRows[practice.at];
+  draw({still:true});
+  fly(rows,true);
 }
 function anotherRow() {
   practice = {at:(practice.at+1)%practiceRows.length,scores:null};
@@ -701,10 +720,12 @@ const onBallot = () => !!(place && levels[place.level-1].ballot), counting = () 
 function nextAction(groupSize) {
   if (place?.level === 3 && place.part === 0 && stepName() === 'finalists') return 'Try Breakfast';
   if (onGrid()) return groupAction(stepName(),groupSize);
+  if (unmarked().length) return 'Show me';
   return stepName() === 'style' && levels[place.level-1].parts[place.part].steps[place.step+1] ? 'Next style' : null;
 }
 function advance() {
   if (voting() && !castBallots(table()).ballots.length) return tell('Score at least one flavor, or press R for a random practice ballot.');
+  if (unmarked().length) return markRow();
   go(nextPlace(place));
 }
 const commands = [

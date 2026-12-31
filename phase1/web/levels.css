@@ -185,10 +185,13 @@ main:has(.turn)~footer button{padding-inline:.72rem}
 .box{display:grid;place-items:center;width:100%;height:4.4rem;border:2px solid currentColor;border-radius:.6rem;font-size:2.6rem;line-height:1}
 .box.guess{border-style:dashed;color:#7f979c}
 .box.coming{color:transparent;border-color:#9fb4b6}
-.flying{position:fixed;z-index:2;display:grid;place-items:center;font-size:2.6rem;line-height:1;color:#132f39;pointer-events:none}
+.flying{position:fixed;z-index:2;display:grid;place-items:center;font-size:2.6rem;line-height:1;pointer-events:none}
+.flying:not(.home){color:#132f39}
+.flying.home{font-size:1.1rem;font-weight:700}
+.ballot input:checked + .coming{background:#fff;color:inherit}
 .as-text{display:grid;gap:.7rem;justify-items:start}
 .as-text pre{margin:0;padding:.5rem 1rem;border:1px solid #b9c8c8;border-radius:.6rem;background:#f8faf9;color:#132f39;font:700 1.5rem/1.4 ui-monospace,Menlo,monospace}
-.as-text.waiting{visibility:hidden}
+:is(.as-text,.hint).waiting{visibility:hidden}
 .as-text p+p{margin-top:.3rem}
 /* Blank or 0. The one on the ballot now is marked. */
 .either{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.6rem 0 1rem}
