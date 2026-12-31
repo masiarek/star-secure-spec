@@ -25,6 +25,7 @@ h2{margin:.1rem 0;font-size:1.9rem;line-height:1.2;letter-spacing:-.02em}
 #count{min-width:0;max-width:100%}
 pre,#count{font:1rem/1.42 ui-monospace,Menlo,Consolas,monospace}
 pre{margin:0;max-width:100%;overflow-x:auto}
+pre .runoff-rule::after{content:' ↗'}
 #ballot-title{font-size:1rem;margin:0}
 .scroll{margin:.9rem 0 1.15rem;overflow-x:auto}
 #ballots{width:max-content;border-spacing:0;background:#fbfdfd;font-variant-numeric:tabular-nums}

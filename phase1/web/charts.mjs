@@ -27,15 +27,18 @@ export function choiceColor(names, name) {
 // The text report in pieces, each with its class. Section names stand out. In a row with columns a choice's name
 // has the color of its bar, and sentences stay plain. The draw order is the one line of a tie that doesn't come
 // from the ballots, so it has a band behind it. The Library's Labs use the same rules (voting_lab/words.mjs).
+// The rule of the runoff opens Level 4, which has the same sentence as its title.
+const runoffRule = /^Each ballot (gives one vote to|is one vote for) the finalist it scored higher\.$/;
 export function reportParts(text, names) {
   const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
   const choice = new RegExp('(?<![\\p{L}\\p{N}])('+exact.join('|')+')(?![\\p{L}\\p{N}])','u');
-  return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']]
+  return text.split(/(\n)/).flatMap(line => /^\[.+\]$/.test(line) ? [[line,'section']] : runoffRule.test(line) ? [[line,'runoff-rule']]
     : names.length && line.startsWith('Draw · ') ? line.split(new RegExp(choice,'gu')).map((part,i) => [part,i%2 ? 'draw '+choiceColor(names,part) : 'draw'])
     : names.length && line.includes('  —  ') ? line.split(choice).map((part,i) => [part,i%2 ? choiceColor(names,part) : '']) : [[line,'']]).filter(([part]) => part);
 }
 export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).map(([part,kind]) =>
-  kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part));
+  kind === 'runoff-rule' ? Object.assign(document.createElement('a'),{className:kind,textContent:part,href:'levels.html?level=4',target:'_blank',rel:'noopener',title:'Try it in Level 4, The automatic runoff'})
+    : kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part));
 
 const smallCount = 24; // Above this, single pieces are too narrow to follow.
 
