@@ -65,17 +65,18 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{border:1px solid #555;padding:.25rem .45rem}
 tbody th{font-weight:400}
 thead{border:2px solid #222}
-.scores tbody tr:nth-child(-n+2),.runoff tbody tr:first-child{background:#ffe156}
+.scores .finalist,.runoff tbody tr:first-child{background:#ffe156}
+.compare .bars .finalist strong{text-decoration:underline 3px #eac324;text-underline-offset:.2em}
 .runoff tr:nth-child(3){background:#ececec}
 .runoff tr:nth-child(4){background:#ccc}
 .runoff{font-size:.9rem}
 .quiet{margin-top:.5rem}
 #empty{padding:3rem 1rem}
 #inputs{border-block:1px solid #bdcccf;padding:.9rem;margin:.8rem auto}
-summary{cursor:pointer;font-weight:bold;color:#0b5956}
-#order{margin:.7rem 0}
-#ballots{overflow:auto;max-height:22rem;margin-bottom:.65rem}
+#order{margin-top:.55rem;font-size:.9rem;color:#354f56}
+#ballots{overflow:auto;max-height:22rem;margin:.65rem 0}
 .input{width:max-content;min-width:66%;margin:auto}
+.input thead{position:sticky;top:0;background:#eef5f5}
 .input th{white-space:nowrap}
 footer p+p{margin-top:.55rem}
 footer a{display:inline-block;margin:0 .55rem;color:#0b5956}
@@ -94,6 +95,10 @@ footer a{display:inline-block;margin:0 .55rem;color:#0b5956}
 @media print{
   html{font-size:10pt}
   header,nav,footer{display:none}
+  #ballots{max-height:none;overflow:visible}
+  .input{width:100%}
+  .input th{white-space:normal}
+  .input thead{position:static}
   .card,.heading{break-inside:avoid;border:1px solid #999;box-shadow:none;position:static}
   *{print-color-adjust:exact}
 }

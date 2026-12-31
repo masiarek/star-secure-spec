@@ -2,9 +2,16 @@
 // BetterVoting reference (Star.ts and Util.ts), including equal-score abstentions:
 // https://github.com/Equal-Vote/bettervoting/tree/4b2d42732587b2c37ae1c08e1ad5a279fb4eead2/packages/backend/src/Tabulators
 import {practiceCount} from './tiebreaks.mjs?v=6';
+import {runoffVote} from './levels.mjs?v=50';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const cutoff = scores => [...scores].sort((a,b) => b-a)[1];
+const uniform = row => row.every(n => n === row[0]);
+
+export function ballotVote(reports, rule, row) {
+  if (rule === 'bv' && uniform(row)) return 'Excluded';
+  return runoffVote(reports[rule],row);
+}
 
 // Project the Lab's count onto the fields needed by the visual report. A runoff
 // on two columns still needs the original field of candidates on the score chart.
@@ -25,7 +32,7 @@ export function compareStar({names,rows,lotOrder}, tally) {
   const library = result(count(names,rows));
   // Test equality across the original ballot just once. A vote can still
   // give Equal Support to the finalists after the other choices drop out.
-  const votes = rows.filter(row => row.some(n => n !== row[0]));
+  const votes = rows.filter(row => !uniform(row));
   if (!votes.length) return {library,bv:null};
   const base = votes.length === rows.length ? library : result(count(names,votes));
   const {scores} = base, at = cutoff(scores);
@@ -72,7 +79,10 @@ export function scoreExplanation({setup:{candidates:names,tie_policy},scores,ste
     } else {
       const tied = tie_policy.lot_order.filter(name => (ids ?? remaining).includes(names.indexOf(name)));
       const picked = tied.filter(name => finalists.includes(name));
-      lines.push('Draw order among those still tied — '+tied.join(' → ')+'. '+list(picked)+(picked.length === 1 ? ' advances' : ' advance')+' by lot.');
+      const skipped = tie_policy.lot_order.slice(0,tie_policy.lot_order.indexOf(picked.at(-1)))
+        .filter(name => scores[names.indexOf(name)] < at);
+      if (skipped.length) lines.push('The draw skips '+list(skipped)+' because '+(skipped.length === 1 ? 'it scored' : 'they scored')+' below the tie.');
+      lines.push('Among those still tied, '+list(picked)+(picked.length === 1 ? ' comes' : ' come')+' first in the draw.');
     }
   }
   return lines;
@@ -84,6 +94,6 @@ export function runoffExplanation({finalists,preferences,decidedBy,scores,setup,
   const [i,j] = finalists.map(name => setup.candidates.indexOf(name));
   const lines = ['Runoff tied '+x+'–'+y+'.', 'Total stars — '+a+' '+scores[i]+', '+b+' '+scores[j]+'.'];
   if (runoffFives) lines.push('Five-star ratings — '+a+' '+runoffFives[0]+', '+b+' '+runoffFives[1]+'.');
-  lines.push(decidedBy === 'lot order' ? winner+' comes first in the saved draw order.' : winner+' wins on '+decidedBy+'.');
+  lines.push(decidedBy === 'lot order' ? winner+' comes before '+(winner === a ? b : a)+' in the saved draw order.' : winner+' wins on '+decidedBy+'.');
   return lines.join(' ');
 }

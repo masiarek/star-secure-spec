@@ -16,7 +16,7 @@ import {plainText, textReport} from './text-report.mjs';
 import {parts, word} from './yaml.mjs';
 import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
-import {compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
+import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
 import {lhReport, lhText} from './lh-report.mjs';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
@@ -1407,7 +1407,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     assert.deepEqual(r.finalists,['Fudge','Rocky']);
     assert.deepEqual(r.preferences,[0,0,1]);
     assert.equal(headline(r),'Fudge wins by lot');
-    assert.match(scoreExplanation(r).join(' '),/Fudge → Rocky → Dark → Vanilla/);
+    assert.match(scoreExplanation(r).join(' '),/skips Mint and Berry.*Fudge and Rocky come first/);
     assert.match(runoffExplanation(r),/Runoff tied 0–0/);
     assert.deepEqual(bvStyle(r).pie.map(p=>p.label),['100%']);
   }
@@ -1424,12 +1424,17 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(bvStyle(bv).runoff[0],['Mint',2,'50%','67%']);
   assert.match(scoreExplanation(bv).join(' '),/Chocolate 2, Vanilla 0, Mint 1/);
   assert.deepEqual(bvStyle(library).pie.map(p=>p.name),['Vanilla','Mint']);
+  assert.deepEqual(examples.three2.rows.map(row => ['library','bv'].map(rule => ballotVote({library,bv},rule,row))),
+    [['Equal Support','Mint'],['Vanilla','Mint'],['Vanilla','Chocolate'],['Mint','Equal Support']]);
   // Only one place open. The certain leader cannot be displaced by the draw.
   const cutoff = read('#rows=51110&choice=A&choice=B&choice=C&choice=D&choice=E&draw=3.2.1.0.4');
   for (const r of Object.values(cutoff)) assert.deepEqual(r.finalists,['A','D']);
   const mixed = read('#rows=555.110&choice=A&choice=B&choice=C&draw=0.1.2');
   assert.deepEqual([mixed.library.scores,mixed.library.preferences],[[6,6,5],[0,0,2]]);
   assert.deepEqual([mixed.bv.scores,mixed.bv.preferences],[[1,1,0],[0,0,1]]);
+  assert.equal(ballotVote(mixed,'bv',[5,5,5]),'Excluded');
+  assert.equal(ballotVote(mixed,'bv',[1,1,0]),'Equal Support');
+  assert.equal(ballotVote(mixed,'library',[5,5,5]),'Equal Support');
   const empty = read('#rows=555.000&choice=A&choice=B&choice=C&draw=0.1.2');
   assert.equal(empty.bv,null);
   assert.equal(empty.library.counted,2);

@@ -25,17 +25,19 @@
   <p id="title"></p>
   <h1 id="outcome"></h1>
   <p id="context"></p>
+  <p id="order"></p>
   <div id="views"></div>
-  <details id="inputs">
-    <summary>Check the ballots and draw order</summary>
-    <p id="order"></p>
-    <div id="ballots" tabindex="0" role="region" aria-label="Scores on the original ballots"></div>
-    <a id="full">Full Library report ↗</a>
-  </details>
+  <section id="inputs">
+    <h2>Ballots and runoff votes</h2>
+    <p id="blanks" class="quiet" hidden>A dash is a blank and counts as 0.</p>
+    <div id="ballots" tabindex="0" role="region" aria-label="Scores and runoff votes on the original ballots"></div>
+    <a id="full" target="_blank" rel="noopener">Full Library report ↗</a>
+  </section>
   <footer>
-    <p>These practice counts use the same saved draw order. A separate election on BetterVoting can draw a different order.</p>
+    <p>The Lab runs both practice counts in your browser with one saved draw order. An election on BetterVoting can draw a different order.</p>
     <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/ice_cream_ties.html#four-ballots-three-winners">Library tie examples</a>
       <a href="https://docs.bettervoting.com/help/ties.html">BetterVoting tie rules</a>
+      <a href="https://github.com/Equal-Vote/bettervoting/blob/4b2d42732587b2c37ae1c08e1ad5a279fb4eead2/packages/backend/src/Tabulators/Star.ts">BetterVoting version used</a>
       <a href="https://www.starvoting.org/star">How STAR Voting works</a></p>
     <p>Try another comparison
       <a href="?rule=compare#rows=111100&amp;choice=Dark&amp;choice=Rocky&amp;choice=Fudge&amp;choice=Vanilla&amp;choice=Mint&amp;choice=Berry&amp;draw=2.4.5.1.0.3">Same winner by lot</a>
@@ -58,7 +60,7 @@
     </section>
     <section class="card runoff-card">
       <h3>Automatic Runoff Round</h3>
-      <p>Each ballot gives one vote to the higher-scored finalist. Equal scores count as Equal Support.</p>
+      <p><a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot">Each ballot gives one vote to the higher-scored finalist.</a> Equal scores count as Equal Support.</p>
       <div class="pie"></div>
       <p class="equal-share"></p>
       <p class="reason"></p>
@@ -68,6 +70,7 @@
     <section class="card">
       <h3>Scores Table</h3>
       <div class="scores-table"></div>
+      <p class="quiet">Yellow marks the two finalists.</p>
     </section>
     <section class="card">
       <h3>Runoff Table</h3>
