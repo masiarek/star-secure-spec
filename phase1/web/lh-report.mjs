@@ -1,8 +1,8 @@
 // LH style. The count as a text report, after the Library's version of Larry Hastings' starvote. It has three parts: the
 // ballots, the count and the tables for checking. The page draws them, and Copy writes them as plain text.
 import {headline} from './glance.mjs?v=19';
-import {why} from './levels.mjs?v=45';
-import {linkText, textReport} from './text-report.mjs?v=25';
+import {why} from './levels.mjs?v=50';
+import {linkText, textReport} from './text-report.mjs?v=26';
 
 const list = names => new Intl.ListFormat('en').format(names);
 const plural = (n,word) => n+' '+word+(n === 1 ? '' : 's');
