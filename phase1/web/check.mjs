@@ -3,7 +3,7 @@ import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, storyTurn, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {ballotGroups, ballotStyle} from './ballot-words.mjs';
 import {practiceCount} from './tiebreaks.mjs';
-import {choiceColor, reportParts} from './charts.mjs';
+import {choiceColor, reportParts, runoffPage} from './charts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
@@ -1280,8 +1280,8 @@ assert.deepEqual(overlap.winners,[0,1]);
   const drawLine = reportParts('Draw · Fudge, Mint.\nFudge comes before Mint.',flavors), fudge = choiceColor(flavors,'Fudge'), mint = choiceColor(flavors,'Mint');
   assert.deepEqual(drawLine,[['Draw · ','draw'],['Fudge','draw '+fudge],[', ','draw'],['Mint','draw '+mint],['.','draw'],['\n',''],['Fudge comes before Mint.','']]);
   assert.match(readFileSync(new URL('./play.css',import.meta.url),'utf8'),/pre \.draw\{background:#fff\}/);
-  // Level 4 has the runoff's rule as its title, so the rule in each report links there.
-  assert.equal(levels.findIndex(({idea}) => reportParts(idea ?? '',[])[0]?.[1] === 'runoff-rule'),3);
+  // The rule of the runoff opens the Library's section with one ballot in both rounds.
+  assert.match(runoffPage,/\/star-voting-library\/01_STAR\/01_Learn\/the_count\/STAR_Automatic_Runoff\.html#first-the-whole-idea-on-one-ballot$/);
   // The runoff's draw doesn't print the order again, unless it is the first one used.
   assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The same draw decides.','Fudge comes before Mint.']);
   const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
@@ -1440,7 +1440,7 @@ assert.deepEqual(overlap.winners,[0,1]);
     const painted = reportParts(told,names), section = painted.findIndex(([part]) => part === '[Automatic runoff]');
     assert.equal(painted.map(([part]) => part).join(''),told,key);
     assert.equal(painted[section][1],'section',key);
-    // The rule of the runoff opens Level 4.
+    // The rule of the runoff is a link.
     assert.deepEqual(painted.slice(section).filter(([,kind]) => kind === 'runoff-rule'),[['Each ballot gives one vote to the finalist it scored higher.','runoff-rule']],key);
     // Each finalist's row has the color of its bar.
     for (const name of report.finalists) assert.ok(painted.slice(section).some(([part,kind],i,rest) => part === name && kind === choiceColor(names,name) && rest[i+1][0].startsWith('  —  ')),key+' '+name);

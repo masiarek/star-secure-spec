@@ -1,6 +1,6 @@
 // The Charts view. Each star total is built from one piece per ballot and each
 // runoff bar from one tile per ballot, so a learner can trace a single voter.
-import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=28';
+import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=29';
 
 const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
 
@@ -27,7 +27,8 @@ export function choiceColor(names, name) {
 // The text report in pieces, each with its class. Section names stand out. In a row with columns a choice's name
 // has the color of its bar, and sentences stay plain. The draw order is the one line of a tie that doesn't come
 // from the ballots, so it has a band behind it. The Library's Labs use the same rules (voting_lab/words.mjs).
-// The rule of the runoff opens Level 4, which has the same sentence as its title.
+// The rule of the runoff opens the Library's page about it, where one ballot goes through both rounds.
+export const runoffPage = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot';
 const runoffRule = /^Each ballot (gives one vote to|is one vote for) the finalist it scored higher\.$/;
 export function reportParts(text, names) {
   const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
@@ -37,7 +38,7 @@ export function reportParts(text, names) {
     : names.length && line.includes('  —  ') ? line.split(choice).map((part,i) => [part,i%2 ? choiceColor(names,part) : '']) : [[line,'']]).filter(([part]) => part);
 }
 export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).map(([part,kind]) =>
-  kind === 'runoff-rule' ? Object.assign(document.createElement('a'),{className:kind,textContent:part,href:'levels.html?level=4',target:'_blank',rel:'noopener',title:'Try it in Level 4, The automatic runoff'})
+  kind === 'runoff-rule' ? Object.assign(document.createElement('a'),{className:kind,textContent:part,href:runoffPage,target:'_blank',rel:'noopener',title:'See how one ballot becomes one vote, in the STAR Library'})
     : kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part));
 
 const smallCount = 24; // Above this, single pieces are too narrow to follow.

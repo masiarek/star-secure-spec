@@ -1,9 +1,9 @@
 // The Full report as text, for people. It follows the Library's tabulation pages: the ballots, each round,
 // each tie step and the winner, then the tables for checking. Other methods come last, and only
 // if they elect somebody else. The YAML file has the same numbers for software.
-import {headline, reportText} from './glance.mjs?v=20';
-import {differs, methods} from './full-report.mjs?v=27';
-import {why} from './levels.mjs?v=50';
+import {headline, reportText} from './glance.mjs?v=21';
+import {differs, methods} from './full-report.mjs?v=28';
+import {why} from './levels.mjs?v=51';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');

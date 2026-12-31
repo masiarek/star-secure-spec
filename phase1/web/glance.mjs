@@ -1,6 +1,6 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {tieText} from './tie-text.mjs?v=2';
-import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=28';
+import {tieText} from './tie-text.mjs?v=3';
+import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=29';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
