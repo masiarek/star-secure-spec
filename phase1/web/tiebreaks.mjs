@@ -1,5 +1,3 @@
-import {tieOpening} from './tie-text.mjs?v=4';
-
 export function headToHead(ballots, a, b) {
   let x = 0, y = 0;
   for (const row of ballots) {
@@ -21,7 +19,7 @@ export function practiceCount(raw, ballots) {
   if (!scoreStep && !voteStep) return raw;
   const names = setup.candidates;
   const scoring = [], runoff = [];
-  // The same steps as numbers, for the short text report (tie-text.mjs).
+  // The same steps as numbers, for the count in words (count-text.mjs).
   const tieSteps = {scoring:[],runoff:[]};
   let drawn = [], tiedForDraw = [];
   const list = ids => new Intl.ListFormat('en').format(ids.map(i => names[i]));
@@ -41,7 +39,6 @@ export function practiceCount(raw, ballots) {
     const settled = step === 'FIVE_STAR_RATINGS', remaining = atCutoff(ids,places,fives,'five-star ratings',settled ? [] : lines);
     told.push({kind:'fives',group:ids,values:fives,through:settled ? [...remaining.chosen,...remaining.ids] : remaining.chosen,out:remaining.out});
     if (settled) return {first:[],tied:[]};
-    const before = lines.length;
     const order = setup.tie_policy.lot_order ?? names;
     const tied = order.filter(name=>remaining.ids.includes(names.indexOf(name)));
     const first = tied.slice(0,remaining.places), and = names => new Intl.ListFormat('en').format(names);
@@ -49,8 +46,7 @@ export function practiceCount(raw, ballots) {
     const shown = tieSteps.scoring.some(({said}) => said);
     if (step === 'LOT_ORDER') lines.push(shown ? 'Still tied. The same draw decides.' : 'Still tied. The order drawn in advance decides.',and(first)+(first.length === 1 ? ' comes' : ' come')+' before '+and(tied.slice(first.length))+'.');
     else lines.push('Still tied. Ballot column order · '+tied.join(' → ')+'.');
-    // The first time, a report prints the whole order.
-    told.push({said:lines.slice(before),order:step === 'LOT_ORDER' && !shown ? order : undefined});
+    told.push({said:true});
     return {first,tied};
   }
 
@@ -58,7 +54,6 @@ export function practiceCount(raw, ballots) {
     const cutoff = [...scores].sort((a,b) => b-a)[1];
     const tied = names.map((_,i) => i).filter(i => scores[i] === cutoff);
     const places = scores.some(x=>x>cutoff) ? 1 : 2;
-    tieSteps.opening = tieOpening(tied.length,places,cutoff);
     scoring.push(list(tied)+' tie at '+cutoff+(cutoff === 1 ? ' star' : ' stars')+
       ' for '+(places === 1 ? 'one spot.' : 'two spots.'));
     // Explain Phase 1's repeated comparison (Q-03). A drawn pair gives
@@ -111,7 +106,6 @@ export function practiceCount(raw, ballots) {
     const [won,lost] = scores[pair[0]] > scores[pair[1]] ? pair : [pair[1],pair[0]], level = scores[won] === scores[lost];
     tieSteps.runoff.push({kind:'stars',group:pair,values:scores,through:level ? [] : [won],out:level ? [] : [lost]});
     if (voteStep !== 'TOTAL_STARS') explainFurther(pair,1,voteStep,runoff,tieSteps.runoff);
-    for (const step of tieSteps.runoff) step.runoff = true;
   }
   const drawnFinalists = drawn.length ? {names:drawn,tied:tiedForDraw,by:scoreStep === 'LOT_ORDER' ? 'by lot' : 'by ballot column order'} : undefined;
   return {...raw,drawnFinalists,decidedBy:reasons[voteStep],tiebreaks:{scoring,runoff},tieSteps};

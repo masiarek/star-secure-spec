@@ -1,9 +1,9 @@
 // One count as a YAML file, with every number the Lab has. Step by step offers it as a download.
-import {comparisons, irvPick, reversal} from './tabulation.mjs?v=30';
-import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=11';
-import {voterName, why} from './levels.mjs?v=53';
-import {headline, tiebreakNote} from './glance.mjs?v=23';
-import {readBallots} from './bv-style.mjs?v=22';
+import {comparisons, irvPick, reversal} from './tabulation.mjs?v=31';
+import {instantRunoff, instantWinner, rankedRobin} from './compare.mjs?v=12';
+import {voterName, why} from './levels.mjs?v=54';
+import {headline, tiebreakNote} from './glance.mjs?v=24';
+import {readBallots} from './bv-style.mjs?v=23';
 import {election, headToHead, most, names, numbers, runoff, sameBallots, say, scores, steps, totals} from './yaml.mjs?v=3';
 
 // The ballots after the # in the link. A dash is a blank. The usual voters don't need their names in the link.
@@ -50,6 +50,26 @@ export function methods(report, rows) {
 
 // The methods that clearly elect somebody else. The same winner again would only be clutter.
 export const differs = report => ({winner}) => report.setup.candidates.includes(winner) && winner !== report.winner;
+
+// The methods in Step by step's list of other winners. Approval is there with 3 or more stars as a yes, and Schulze only
+// if it differs from Ranked Robin too. Score Voting isn't, because the report's first lines explain a runoff reversal.
+export function otherWinners(report, rows) {
+  const {approval:[yes],plurality,irv,robin,schulze} = methods(report,rows), other = differs(report);
+  return [['Approval',yes],['Plurality',plurality],['RCV-IRV',irv],['Ranked Robin',robin],...schulze.winner === robin.winner ? [] : [['Schulze',schulze]]]
+    .filter(([,count]) => other(count)).map(([method,count]) => ({method,...count}));
+}
+
+// The small signs beside the Lab's link to Step by step. ≠ means that the list above isn't empty. IRV has a plus or a
+// minus only if one of the two winners beats every other choice one on one. Without such a choice there is no fair test.
+export function signs(report, rows) {
+  const others = otherWinners(report,rows), irv = others.some(({method}) => method === 'RCV-IRV') && irvPick(report,rows), {winner} = report;
+  const beats = ' beats every other choice one on one.';
+  return [
+    ...others.length ? [{kind:'other',sign:'≠',words:'Another winner · '+others.map(({method,winner}) => method+' elects '+winner).join(', ')+'.'}] : [],
+    ...irv && irv.best === irv.name ? [{kind:'plus',sign:'IRV +',words:'RCV-IRV does better here. It elects '+irv.name+', and '+irv.name+beats+' STAR elects '+winner+'.'}] : [],
+    ...irv && irv.best === winner ? [{kind:'minus',sign:'IRV −',words:'RCV-IRV does worse here. It elects '+irv.name+', but '+winner+beats+' STAR elects '+winner+'.'}] : []
+  ];
+}
 
 function otherMethods(report, rows) {
   const choices = report.setup.candidates, {score,approval,plurality,irv,robin,schulze} = methods(report,rows), other = differs(report);

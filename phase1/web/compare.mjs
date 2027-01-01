@@ -1,7 +1,7 @@
 // Worked examples from the STAR Voting Library, BV2151, BV2150 and BV2225–26.
 // Keep these lessons separate from the practice editor and its Undo stack.
 import {compareSchulze} from './schulze.mjs?v=1';
-import {headToHead} from './tiebreaks.mjs?v=9';
+import {headToHead} from './tiebreaks.mjs?v=10';
 
 const copies = (n,...scores) => Array.from({length:n},()=>[...scores]);
 const names = ['Andy','Beth','Carl'];

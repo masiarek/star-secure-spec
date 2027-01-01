@@ -1,6 +1,6 @@
 // The tables of the Step by step report: the ballots, every pair, the scores given, and the other methods that
 // would elect somebody else. They follow the Library's tabulation pages. The YAML file has the same numbers for software.
-import {differs, methods} from './full-report.mjs?v=31';
+import {otherWinners} from './full-report.mjs?v=32';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
@@ -32,11 +32,6 @@ export function ballotTable({names,cells,voters}, {finalists,scores}) {
   };
 }
 
-// The two rules part ways only when three or more tie for too few places.
-export function tieRule(scores) {
-  const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
-  return 'Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '');
-}
 // One cell of the matrix in words, a line for each of its three numbers, in the same order.
 export function readCell({names,rows}, i, j) {
   const higher = (x,y) => rows.filter(row => row[x] > row[y]).length, mine = higher(i,j), theirs = higher(j,i), equal = rows.length-mine-theirs;
@@ -71,15 +66,15 @@ function distribution({names,cells}) {
 
 // Only the methods that clearly elect somebody else, with the numbers behind each one.
 function divergence({names}, report, rows) {
-  const {approval:[yes],plurality,irv,robin,schulze} = methods(report,rows), other = differs(report);
   const counts = ({values}) => names.map((name,i) => [name,values[i]]).sort((x,y) => y[1]-x[1]).map(([name,n]) => name+' '+n).join(', ')+'.';
-  const seen = [
-    other(yes) && ['Approval',yes.winner,'Approval, if 3 or more stars mean yes · '+counts(yes)],
-    other(plurality) && ['Plurality',plurality.winner,'Plurality, first choices · '+counts(plurality)],
-    other(irv) && ['RCV-IRV',irv.winner,'RCV-IRV, round by round',...irv.rounds.map(({votes,out},i) => ' '+(i+1)+'. '+votes.map(([name,n]) => name+' '+n).join(', ')+'.'+(out ? ' '+out+'.' : '')),...irv.note ? [irv.note] : [],...irv.compare ? [irv.compare] : []],
-    other(robin) && ['Ranked Robin',robin.winner,'Ranked Robin, pairs won, where a tied pair counts as half · '+counts(robin)],
-    other(schulze) && schulze.winner !== robin.winner && ['Schulze',schulze.winner,'Schulze follows chains of wins between the pairs above.']
-  ].filter(Boolean);
+  const lines = {
+    Approval:one => ['Approval, if 3 or more stars mean yes · '+counts(one)],
+    Plurality:one => ['Plurality, first choices · '+counts(one)],
+    'RCV-IRV':({rounds,note,compare}) => ['RCV-IRV, round by round',...rounds.map(({votes,out},i) => ' '+(i+1)+'. '+votes.map(([name,n]) => name+' '+n).join(', ')+'.'+(out ? ' '+out+'.' : '')),...note ? [note] : [],...compare ? [compare] : []],
+    'Ranked Robin':one => ['Ranked Robin, pairs won, where a tied pair counts as half · '+counts(one)],
+    Schulze:() => ['Schulze follows chains of wins between the pairs above.']
+  };
+  const seen = otherWinners(report,rows).map(one => [one.method,one.winner,...lines[one.method](one)]);
   return seen.length ? ['[Divergence from STAR · estimates]','The same scores, counted with other methods. People might vote differently on another ballot.','',
     ...table(['Method','Winner'],[['STAR',report.winner],...seen.map(row => row.slice(0,2))],' l'),...seen.flatMap(([,,...lines]) => ['',...lines])] : null;
 }

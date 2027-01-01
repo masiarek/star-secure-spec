@@ -1,4 +1,4 @@
-import {rankedRobin, instantWinner} from './compare.mjs?v=11';
+import {rankedRobin, instantWinner} from './compare.mjs?v=12';
 
 // Teaching comparisons only. The STAR row uses the same result as the Lab.
 export function comparisons(report, ballots) {

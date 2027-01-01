@@ -1,6 +1,6 @@
 // The new Lab design. One count in two forms, the text report and a few bars with a pie.
-import {tieText} from './tie-text.mjs?v=4';
-import {liveText, runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=30';
+import {joinBlocks, mark, roundBlocks} from './count-text.mjs?v=1';
+import {runoffStats, scoreOrder, winnerLabel} from './tabulation.mjs?v=31';
 
 const share = (n,total) => (100*n/total).toFixed(1).replace('.0','')+'%';
 
@@ -9,14 +9,6 @@ export function headline(report) {
   if (!counted) return 'No ballots yet';
   if (!winner) return 'Tie. No winner yet.';
   return decidedBy ? winnerLabel(report) : winner+' wins '+Math.max(preferences[0],preferences[1])+' to '+Math.min(preferences[0],preferences[1]);
-}
-
-// Add a percentage at the end of each choice's line, in a straight column.
-function addShares(block, names, shareOf) {
-  const lines = block.split('\n'), at = names.map(name => lines.findIndex(line => line.trimStart().startsWith(name+'  —  ')));
-  const width = Math.max(...at.map(i => lines[i].length));
-  at.forEach((i,n) => { lines[i] = lines[i].padEnd(width)+'  —  '+shareOf(names[n]); });
-  return lines.join('\n');
 }
 
 // Two equal totals with only one of them in the runoff look like a mistake, so say why.
@@ -49,29 +41,23 @@ export function bvReport(id, ...ballots) {
   return 'report-bv.html#'+link;
 }
 
-// The Lab's report with percentages in the runoff, where they add up to 100. The scoring round has only
-// star totals, because shares of the stars possible don't add up to 100 and look like a mistake. The screen already
-// shows the method, the scenario, the ballots and why the result reversed, so the text leaves those out.
-// Other methods are in Step by step only. A tie shows what each step found.
-export function reportText(report, ballots) {
-  const {finalists,tieSteps,setup:{candidates:names}} = report, stats = runoffStats(report);
-  const blocks = liveText('',report,ballots).trimEnd().split(/\n\n(?=\[|Tabulating )/).map(block => {
-    // One percentage, the same as in the pie. A second one, of all ballots, needed explaining.
-    if (block.startsWith('[Automatic runoff]') && stats?.expressed) {
-      const {expressed,rows} = stats, votes = name => rows.find(([finalist]) => finalist === name)[1];
-      return addShares(block.replace(/\n\nShare of ballots with a preference\n[^]*$/,''),finalists,name => share(votes(name),expressed))
-        .replace('it scored higher.','it scored higher.\nPercent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.');
-    }
-    // Every ballot shows Equal Support, so there is nothing to give a percentage of.
-    if (block.startsWith('[Automatic runoff]') && stats?.equal) {
-      return block.replace('Majority and percentage shares are unavailable.','Neither finalist gets a vote.');
-    }
-    if (block.startsWith('[Scoring tiebreak]')) return ['[Scoring tiebreak]',tieSteps.opening,...tieText(names,tieSteps.scoring)].join('\n')+block.slice(block.indexOf('\n\n'));
-    if (block.startsWith('[Runoff tiebreak]')) return ['[Runoff tiebreak]',...tieText(names,tieSteps.runoff)].join('\n');
-    return block;
-  });
-  return blocks.slice(1).filter(block => !/^(Tabulating|\[(Runoff reversal|Divergence|Ranked Robin))/.test(block)).join('\n\n')+'\n';
+// The two rules part ways only when three or more tie for too few places.
+function tieRule(scores) {
+  const place = [...scores].sort((x,y) => y-x), three = place[1] === place[2] && scores.filter(score => score === place[1]).length > 2;
+  return 'Tie rule · the STAR Voting Library’s.'+(three ? ' BetterVoting’s is different when three or more tie.' : '');
 }
+
+// The whole count in words, for the Lab's text report and for Step by step, with the lines that the page marks.
+// Step by step adds the ballots above it and the tables for checking below it. The Lab shows the ballots itself and
+// leaves those tables out. Star totals have no percentages, because shares of the stars possible don't add up to 100.
+export function countView(report, wide = false) {
+  const {scores,counted,winner,tieSteps,setup:{candidates:names,tie_policy:policy}} = report, at = name => names.indexOf(name);
+  if (!counted) return {text:'[Scoring round]\nThe two choices with the most stars advance.\nNo ballots yet.\n',marks:[]};
+  const [x,y,equal] = report.preferences, {blocks} = roundBlocks({names,left:names.map((_,i) => i),scores,finalists:report.finalists.map(at),winner:at(winner),votes:[x,y],equal,
+    scoring:tieSteps?.scoring,runoff:tieSteps?.runoff,lot:policy?.lot_order,tieRule:tieRule(scores),wide});
+  return joinBlocks([...blocks,['[Winner]',mark(winner,'elected')]]);
+}
+export const reportText = report => countView(report).text;
 
 // What the bars and the pie show. A bar's size is its share of the longest one.
 export function glance(report) {
