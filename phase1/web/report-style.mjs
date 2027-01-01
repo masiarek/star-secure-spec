@@ -1,13 +1,13 @@
 // report-style.html · Step by step, the Lab's report. The link brings the ballots.
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=10';
-import {readReport, yamlReport} from './full-report.mjs?v=32';
+import {readReport, yamlReport} from './full-report.mjs?v=33';
 import {choiceColor, paintReport} from './charts.mjs?v=22';
-import {lhReport, lhText} from './lh-report.mjs?v=14';
+import {lhReport, lhText} from './lh-report.mjs?v=15';
 import {markLines} from './count-text.mjs?v=1';
-import {readCell, runoffCell} from './text-report.mjs?v=33';
-import {compareStar} from './compare-star.mjs?v=4';
-import {examples} from './scenarios.mjs?v=36';
+import {readCell, runoffCell} from './text-report.mjs?v=34';
+import {compareStar} from './compare-star.mjs?v=5';
+import {examples} from './scenarios.mjs?v=37';
 
 const el = id => document.getElementById(id);
 const library = 'https://masiarek.github.io/star-voting-library/';
@@ -26,8 +26,9 @@ function read() {
 }
 // Other counts of the same ballots. The comparison is there only if the two rules count these ballots differently.
 // The link has an ID only while nobody has changed them.
+const scenario = id => id && Object.values(examples).find(({betterVotingId}) => betterVotingId === id);
 function otherCounts(id, differ) {
-  const example = id && Object.values(examples).find(({betterVotingId}) => betterVotingId === id);
+  const example = scenario(id);
   const path = example && (example.libraryPath ?? '01_STAR/02_Examples/voting_lab/cases/cases_pages/'+example.libraryCase);
   return [[differ && 'report-bv.html?rule=compare'+location.hash,'Compare Library and BetterVoting ↗'],
     [id && 'https://bettervoting.com/'+id+'/results','BetterVoting results ↗'],[path && library+path+'.html#what-the-engine-says','STAR Library count ↗'],
@@ -122,6 +123,10 @@ function render() {
   // The comparison stands at the top only if BetterVoting's rules elect somebody else.
   el('other').hidden = bv?.winner === ours.winner;
   el('other').replaceChildren('BetterVoting’s rules '+(bv ? 'elect '+bv.winner : 'have no result')+' on these ballots. ',away('report-bv.html?rule=compare'+location.hash,'See why ↗'));
+  // The Library's commentary is about these ballots only, so a changed ballot takes its link away.
+  const commentary = scenario(given.id)?.commentary;
+  el('better').hidden = !commentary;
+  el('better').replaceChildren(...commentary ? ['Is '+ours.winner+' the better winner? ',away(library+commentary,'Read the commentary ↗')] : []);
   showBallots(view.ballots,given,view.roles);
   paintReport(el('count'),view.count,given.names);
   markLines(el('count'),view.marks);

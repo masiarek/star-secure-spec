@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Report · STAR Voting Lab</title>
 <meta name="description" content="The Lab’s ballots, every step of the count with its rule, and the tables for checking it.">
-<link rel="stylesheet" href="web/report.css?v=16">
+<link rel="stylesheet" href="web/report.css?v=17">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/report-style.mjs?v=19"></script>
+<script type="module" src="web/report-style.mjs?v=20"></script>
 </head>
 <body>
 <header>
@@ -25,6 +25,7 @@
   <h2 id="result"></h2>
   <p id="why"></p>
   <p id="other" hidden></p>
+  <p id="better" hidden></p>
   <div id="told">
     <section aria-label="Ballots">
       <h3 id="ballot-title"></h3>
@@ -38,7 +39,17 @@
   </div>
   <section id="again">
     <h3>[Other counts of these ballots]</h3>
-    <p id="links"></p>
+    <p id="links" class="links"></p>
+  </section>
+  <section id="methods">
+    <h3>[More voting methods examples]</h3>
+    <p>The same voters, counted by several methods on BetterVoting.</p>
+    <p class="links">
+      <a href="https://bettervoting.com/rwmmxr/results" target="_blank" rel="noopener">Love or hate · 5 methods, 2 winners ↗</a>
+      <a href="https://bettervoting.com/ykjjhy/results" target="_blank" rel="noopener">Pets · 4 methods, 3 winners ↗</a>
+      <a href="https://bettervoting.com/dyxrbr/results" target="_blank" rel="noopener">Pet poll II · 4 methods, 4 winners ↗</a>
+      <a href="https://bettervoting.com/v8r66y/results" target="_blank" rel="noopener">Four colors · 7 methods, 4 winners ↗</a>
+    </p>
   </section>
   <footer>
     <h3>[Link to this report]</h3>

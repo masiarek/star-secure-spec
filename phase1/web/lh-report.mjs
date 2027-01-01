@@ -2,8 +2,8 @@
 // It has three parts: the ballots, the count and the tables for checking. The page draws them, and Copy writes them as
 // plain text. It took over what only the Full report had, so the Lab has one report.
 import {countView, headline} from './glance.mjs?v=24';
-import {why} from './levels.mjs?v=54';
-import {ballotTable, ballotText, checkTables, linkText} from './text-report.mjs?v=33';
+import {why} from './levels.mjs?v=55';
+import {ballotTable, ballotText, checkTables, linkText} from './text-report.mjs?v=34';
 
 // The count comes first and the tables for checking it come last. In a table the names stay dark, like the
 // headings above them. Only the finalists' headings over the ballots have their colors.
