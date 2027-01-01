@@ -1,5 +1,5 @@
 // The lesson plan behind levels.html. Nothing here touches the page, so check.mjs can test it.
-import {examples} from './scenarios.mjs?v=34';
+import {examples} from './scenarios.mjs?v=37';
 import {runoffStats, scoreOrder, stars} from './tabulation.mjs?v=31';
 import {voterNames} from './charts.mjs?v=22';
 import {plainTable} from './paste-text.mjs?v=1';

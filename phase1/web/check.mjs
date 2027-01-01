@@ -1679,6 +1679,17 @@ Vanilla and Mint advance.
   // the two counts differ, and without any link its heading goes too.
   assert.ok(code.includes("el('other').hidden = bv?.winner === ours.winner;") && code.includes("[differ && 'report-bv.html?rule=compare'+location.hash,"));
   assert.ok(code.includes('otherCounts(given.id,bv !== ours)') && code.includes("el('again').hidden = !links.length;"));
+  // The commentaries on who is the better winner. Each is about one scenario, so the link needs that scenario's ID.
+  const commented = Object.entries(examples).filter(([,{commentary}]) => commentary);
+  assert.deepEqual(commented.map(([key]) => key).sort(),['chocolate','love','lunch','party','pets','rest','second','surprise']);
+  for (const [key,{commentary,betterVotingId}] of commented) {
+    assert.ok(/^[\w/]+\.html(#[\w-]+)?$/.test(commentary) && (key === 'chocolate' || commentary.includes('_'+betterVotingId+'_')),key);
+    assert.equal(Object.values(examples).filter(item => item.betterVotingId === betterVotingId).length,1,key);
+  }
+  assert.ok(code.includes("scenario(given.id)?.commentary") && code.includes("el('better').hidden = !commentary;"));
+  // Elections where the methods disagree stand in a section of their own, on every report.
+  const methods = page.slice(page.indexOf('id="methods"'),page.indexOf('<footer>'));
+  assert.deepEqual([...methods.matchAll(/bettervoting\.com\/(\w{6})\/results"/g)].map(([,id]) => id),['rwmmxr','ykjjhy','dyxrbr','v8r66y']);
   let same = 0;
   for (const {names,rows,lotOrder} of cases) {
     const {library,bv} = compareStar({names,rows,lotOrder},run), totals = names.map((_,i) => rows.reduce((sum,row) => sum+row[i],0)), at = [...totals].sort((x,y) => y-x)[1];
