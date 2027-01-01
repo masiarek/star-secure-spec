@@ -1,6 +1,6 @@
-import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=11';
-import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=30';
-import {choiceColor} from './charts.mjs?v=21';
+import {lessons, support, irvTrial, ranking, rankedRobin, instantRunoff} from './compare.mjs?v=12';
+import {comparisons, patterns, stars, winnerLabel} from './tabulation.mjs?v=31';
+import {choiceColor} from './charts.mjs?v=22';
 import {closedResults, examples} from './scenarios.mjs?v=34';
 
 const el = id => document.getElementById(id);

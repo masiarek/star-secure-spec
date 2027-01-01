@@ -1,11 +1,12 @@
 // report-style.html · Step by step, the Lab's report. The link brings the ballots.
 import {counter} from './engine.mjs?v=2';
-import {practiceCount} from './tiebreaks.mjs?v=9';
-import {readReport, yamlReport} from './full-report.mjs?v=31';
-import {choiceColor, paintReport} from './charts.mjs?v=21';
-import {lhReport, lhText} from './lh-report.mjs?v=13';
-import {readCell, runoffCell} from './text-report.mjs?v=32';
-import {compareStar} from './compare-star.mjs?v=3';
+import {practiceCount} from './tiebreaks.mjs?v=10';
+import {readReport, yamlReport} from './full-report.mjs?v=32';
+import {choiceColor, paintReport} from './charts.mjs?v=22';
+import {lhReport, lhText} from './lh-report.mjs?v=14';
+import {markLines} from './count-text.mjs?v=1';
+import {readCell, runoffCell} from './text-report.mjs?v=33';
+import {compareStar} from './compare-star.mjs?v=4';
 import {examples} from './scenarios.mjs?v=36';
 
 const el = id => document.getElementById(id);
@@ -57,19 +58,6 @@ function showBallots({title,summary,head,body,total}, {names}, roles) {
   const rows = table.createTBody();
   for (const values of body) row(rows,values);
   row(table.createTFoot(),total);
-}
-
-// Put each marked line of the count in a box of its own. The spaces before a row stay outside it.
-function markLines(box, marks) {
-  const lines = [[]];
-  for (const node of box.childNodes) node.data === '\n' ? lines.push([]) : lines.at(-1).push(node);
-  for (const {at,role,badge} of marks) {
-    const line = lines[at], span = Object.assign(document.createElement('span'),{className:'mark '+role});
-    if (badge) span.dataset.badge = badge;
-    const words = line[0].textContent.trim() ? line : line.slice(1);
-    words[0].before(span);
-    span.append(...words);
-  }
 }
 
 // The preference matrix explains one cell in words, first the runoff's. A click on another cell explains that one.
@@ -155,7 +143,11 @@ try {
   const response = await fetch(new URL('./counter.wasm?v=3',import.meta.url));
   if (!response.ok) throw new Error('counter '+response.status);
   tally = await counter(await response.arrayBuffer());
+  // The Lab's signs open the report at the other methods. The address the report prints leaves that out.
+  const others = new URLSearchParams(location.search).get('see') === 'others';
+  if (others) history.replaceState(null,'',location.pathname+location.hash);
   render();
+  if (others) [...el('tables').querySelectorAll('.section')].find(({textContent}) => textContent.startsWith('[Divergence'))?.scrollIntoView();
   addEventListener('hashchange',render);
   window.started = true;
 } catch (error) {

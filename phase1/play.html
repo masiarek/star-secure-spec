@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Single Winner STAR · STAR Voting Lab</title>
 <meta name="description" content="Type the scores, read the count and see it as bars on one screen.">
-<link rel="stylesheet" href="web/play.css?v=38">
+<link rel="stylesheet" href="web/play.css?v=39">
 <script src="web/fresh.js?v=1"></script>
-<script type="module" src="web/play.mjs?v=81"></script>
+<script type="module" src="web/play.mjs?v=82"></script>
 </head>
 <body>
 <header>
@@ -88,7 +88,7 @@
   <section id="report" aria-labelledby="result">
     <div class="line">
       <h2 id="result" aria-live="polite" aria-atomic="true">Loading…</h2>
-      <span class="files"><a id="full" target="_blank" rel="noopener" title="Every step under its own heading, with its rule, then the tables for checking the count (F key)">Step by step ↗</a></span>
+      <span class="files"><span id="signs"></span><a id="full" target="_blank" rel="noopener" title="Every step under its own heading, with its rule, then the tables for checking the count (F key)">Step by step ↗</a></span>
     </div>
     <p id="why"></p>
     <p id="flag" hidden></p>
@@ -120,7 +120,14 @@
     <li><strong>Find the finalists.</strong> Add up each choice’s stars. The two highest totals advance.</li>
     <li><strong>Compare the finalists.</strong> Each ballot is one vote for the finalist it scored higher. The same score for both shows Equal Support. The finalist with more votes wins.</li>
   </ol>
-  <p>If there’s a tie, the text report lists each step that breaks it. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Read the tie rules ↗</a></p>
+  <p>If there’s a tie, the text report shows each step that breaks it, in order. <a href="https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/Tie_Breaking_STAR/tie_breaking.html" target="_blank" rel="noopener noreferrer">Read the tie rules ↗</a></p>
+  <p>Small signs beside <strong>Step by step</strong> say when it’s worth opening. Click one to see why.</p>
+  <ul>
+    <li><strong>≠</strong> Another voting method elects somebody else.</li>
+    <li><strong>IRV +</strong> RCV-IRV’s different winner beats every other choice one on one.</li>
+    <li><strong>IRV −</strong> STAR’s winner does, and RCV-IRV misses it.</li>
+  </ul>
+  <p>If a ballot gives its top choices the same score, RCV-IRV has no order to count, so there may be no IRV sign.</p>
     <p>The page address keeps your ballots, what you hid, what the pie counts and whose ballot is open. Bookmark it, or use <strong>Copy link</strong> in the yellow box to save or share them. Whoever opens the link gets their own copy to change.</p>
   </div>
   <table>

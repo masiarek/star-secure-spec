@@ -1,16 +1,18 @@
 import {counter} from './engine.mjs?v=2';
 import {closedResults, examples, matchesStartingBallots, menu as groups, publishedBallots, randomClearBallot, storyTurn} from './scenarios.mjs?v=36';
-import {practiceCount} from './tiebreaks.mjs?v=9';
-import {choiceColor, paintReport} from './charts.mjs?v=21';
-import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=53';
-import {irvPick} from './tabulation.mjs?v=30';
+import {practiceCount} from './tiebreaks.mjs?v=10';
+import {choiceColor, paintReport} from './charts.mjs?v=22';
+import {ballotTitle, castBallots, copyTable, nextVoter, pasteRows, readPaste, runoffVote, runoffWords, scenarioLink, voterName, why} from './levels.mjs?v=54';
+import {markLines} from './count-text.mjs?v=1';
+import {irvPick} from './tabulation.mjs?v=31';
 import {earlierLab} from './earlier.mjs?v=1';
 import {ballotInWords} from './ballot-words.mjs?v=2';
 import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
-import {fullReport, glance, headline, reportText, tiebreakNote} from './glance.mjs?v=23';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=53';
-import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=24';
+import {countView, fullReport, glance, headline, tiebreakNote} from './glance.mjs?v=24';
+import {signs} from './full-report.mjs?v=32';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=54';
+import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=25';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=10';
 
 const el = id => document.getElementById(id);
@@ -174,7 +176,9 @@ function render() {
   const irv = ballots.length ? irvPick(report,ballots) : null;
   el('flag').hidden = !irv;
   el('flag').replaceChildren(...(irv ? [h('a',{href:rcvName,target:'_blank',rel:'noopener'},'RCV-IRV ↗'),' would pick '+irv.name+' from the same order of choices. '+irv.words] : []));
-  paintReport(el('text'),reportText(report,ballots),names);
+  const {text,marks} = countView(report);
+  paintReport(el('text'),text,names);
+  markLines(el('text'),marks);
   el('earlier').href = 'play-classic.html'+(ballots.length ? '?ballots=mine' : '');
   for (const id of ['full','compare-star']) el(id).hidden = !ballots.length;
   // The public reports describe the starting ballots, so they go away after an edit.
@@ -183,6 +187,8 @@ function render() {
   el('original').hidden = !same;
   el('bettervoting').hidden = !results;
   el('full').href = fullReport({title,names,lotOrder:example.lotOrder,cells:cast.at.map(row => state.ballots[row]),voters:cast.voters,id:results && example.betterVotingId},voterName);
+  // A sign for each reason to open the report. It goes to the part about other methods, which is the last one.
+  el('signs').replaceChildren(...(ballots.length ? signs(report,ballots) : []).map(({kind,sign,words}) => h('a',{class:'sign '+kind,href:el('full').href.replace('#','?see=others#'),target:'_blank',rel:'noopener',title:words,'aria-label':words},sign)));
   el('compare-star').href = 'report-bv.html?rule=compare'+new URL(el('full').href).hash;
   el('plurality').hidden = !example.plurality;
   if (results) el('bettervoting').href = results;

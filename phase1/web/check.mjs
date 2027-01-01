@@ -11,13 +11,13 @@ import {parsePractice} from './practice-file.mjs';
 import {earlierLab} from './earlier.mjs';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs';
 import {choicesFor, fewest, flavorNames, gridLink, longest, most, pastedHeading, readChoices, readNames, rename, resize, startingNames} from './blank-grid.mjs';
-import {methods, readReport, yamlReport} from './full-report.mjs';
+import {methods, readReport, signs, yamlReport} from './full-report.mjs';
 import {parts, word} from './yaml.mjs';
-import {bvReport, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
+import {bvReport, countView, fullReport as fullLink, glance, headline, reportText, tiebreakNote} from './glance.mjs';
 import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
 import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
 import {lhReport, lhText} from './lh-report.mjs';
-import {readCell, runoffCell} from './text-report.mjs';
+import {checkTables, readCell, runoffCell} from './text-report.mjs';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
@@ -1214,12 +1214,12 @@ assert.deepEqual(overlap.winners,[0,1]);
   console.log('Blank grid · '+fewest+' to '+most+' choices, with any names');
 }
 
-// play.html · The text gives every star total, and every runoff count with its percentage. The bars and the pie show the same counts.
+// play.html · The text is the count of Step by step: every star total, every runoff vote and the percentages. The bars and the pie show the same counts.
 {
   const record = ({names,rows,lotOrder},ballots = rows) => practiceCount(count(names,ballots,{rule:'STAR',lot_order:lotOrder}),ballots);
   const lines = text => text.split('\n').map(line => line.trim().replace(/\s+/g,' '));
   for (const [key,scenario] of Object.entries(examples)) {
-    const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(report,rows));
+    const {names,rows} = scenario, report = record(scenario), view = glance(report), text = lines(reportText(report));
     assert.equal(Math.max(...view.scoring.map(({size}) => size)),1,key);
     for (const {name,n,size,out} of view.scoring) {
       const total = rows.reduce((sum,row) => sum+row[names.indexOf(name)],0);
@@ -1229,7 +1229,7 @@ assert.deepEqual(overlap.winners,[0,1]);
       assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ')),key+' '+name);
     }
     // Shares of the stars possible don't add up to 100, so the scoring round has none.
-    assert.ok(!reportText(report,rows).split('[Automatic runoff]')[0].split('[Scoring round]')[1].includes('%'),key);
+    assert.ok(!reportText(report).split('[Automatic runoff]')[0].split('[Scoring round]')[1].includes('%'),key);
     const {votes,equal,expressed} = view.runoff, [a,b] = votes.map(({name}) => names.indexOf(name));
     assert.deepEqual(votes.map(({n}) => n),[rows.filter(row => row[a] > row[b]).length,rows.filter(row => row[b] > row[a]).length],key);
     // The winner leads the key, also after a tie.
@@ -1239,44 +1239,45 @@ assert.deepEqual(overlap.winners,[0,1]);
     // With Equal Support as a slice, the pie holds every ballot.
     assert.ok(Math.abs(votes[0].all.part+votes[1].all.part+(equal?.part ?? 0)-1) < 1e-9,key);
     for (const {n,all} of votes) assert.equal(all.part,n/rows.length,key);
-    // The text has the pie's percentages, and Equal Support is a plain count.
-    for (const {name,n,share} of votes) {
-      assert.ok(text.some(line => line.startsWith(name+' — '+n+' — ') && line.endsWith(' — '+share) && line.split('%').length === 2),key+' '+name);
-    }
+    // The text has the runoff votes in rows, and the pie's percentages in one sentence below them.
+    const second = text.slice(text.indexOf('[Automatic runoff]'));
+    for (const {name,n,share} of votes) assert.ok(second.some(line => line.startsWith(name+' — '+n+' — ')) && second.some(line => line.includes(' with a preference') && line.includes(name+' '+share)),key+' '+name);
     assert.ok(text.includes('Equal Support — '+(equal?.n ?? 0)),key);
-    assert.ok(text.includes('Percent of the '+expressed+(expressed === 1 ? ' ballot' : ' ballots')+' with a preference.'),key);
     assert.ok(!text.some(line => /undefined|NaN|null/.test(line)),key);
     // The text starts with the count and ends with the result. Other methods are in Step by step only.
     assert.equal(text[0],'[Scoring round]',key);
-    assert.equal(text.filter(line => line.startsWith('[')).at(-1),'[Result]',key);
+    assert.equal(text.filter(line => line.startsWith('[')).at(-1),'[Winner]',key);
     assert.ok(!text.some(line => /^Tabulating|^\[Runoff reversal/.test(line)) && !text.includes(names.join(', ')),key);
   }
   assert.equal(headline(record(examples.surprise)),'Vanilla wins 3 to 2');
   assert.equal(headline(record(examples.gelato)),'Coffee wins on total stars');
   assert.equal(headline(record(examples.first,[])),'No ballots yet');
   assert.equal(glance(record(examples.first,[])),null);
-  assert.ok(reportText(record(examples.first,[]),[]).includes('No ballots yet.'));
+  assert.ok(reportText(record(examples.first,[])).includes('No ballots yet.'));
   // The two percentages add up to 100, and Equal Support is a count.
-  const {rows:six} = examples.six, sixText = reportText(record(examples.six),six).match(/\[Automatic runoff\][^]*?\n\n/)[0].trimEnd().split('\n').slice(-3);
-  assert.deepEqual(sixText.map(line => line.slice(line.lastIndexOf('  —  ')+5).trim()),['66.7%','33.3%','1']);
-  // A tied runoff has the longest lines. They still fit the 58 characters a 1440-pixel window shows.
-  const tied = [...Array(9).fill([5,3,0]),...Array(9).fill([3,5,0]),...Array(4).fill([4,4,0])];
-  const tiedText = reportText(record(examples.first,tied),tied).split('\n').filter(line => /^ *(Chocolate|Vanilla|Equal Support)  —  /.test(line)).slice(-3);
-  assert.deepEqual(tiedText.map(line => line.trim().split(/ +— +/).slice(-1)[0]),['50%','50%','4']);
-  assert.ok(tiedText.every(line => line.length <= 58),tiedText.join('\n'));
+  // A tied row has the longest line, and the page adds a badge to it. Together they fit the 58 characters a 1440-pixel window shows.
+  const badge = 9, tied = [...Array(9).fill([5,3,0]),...Array(9).fill([3,5,0]),...Array(4).fill([4,4,0])];
+  const tiedText = reportText(record(examples.first,tied)), tiedRows = tiedText.slice(tiedText.indexOf('[Automatic runoff]')).split('\n').filter(line => /^ *(Chocolate|Vanilla|Equal Support) +—/.test(line)).slice(0,3);
+  assert.deepEqual(tiedRows.map(line => line.trim().split(/ +— +/).slice(1).join(' ')),['9 Tied for 1st','9 Tied for 1st','4']);
+  assert.ok(tiedRows.every(line => line.length+badge <= 58),tiedRows.join('\n'));
+  assert.ok(tiedText.includes('\nOf the 18 ballots with a preference (22 in all) · '));
   // Nobody prefers a finalist. There is no percentage to give, so none is made up.
   const even = [[5,5,0],[3,3,1]], level = record(examples.first,even);
   assert.deepEqual(glance(level).runoff.votes.map(({share,part}) => [share,part]),[[null,0],[null,0]]);
   assert.equal(glance(level).runoff.equal.share,'100%');
-  const evenText = reportText(level,even);
-  assert.ok(!/NaN|null|unavailable/.test(evenText));
-  assert.match(evenText,/^Equal Support  —  +2$/m);
-  assert.match(reportText(record(examples.first,[[1,1,1]]),[[1,1,1]]),/^Equal Support  —  +1$/m);
-  // A tie on the screen is short. A step that leaves everybody tied has one line, and a step that separates them has
-  // a row for each choice, in the columns of the scoring round.
-  const tie = (names,rows,lotOrder,round = 'Scoring') => { const text = reportText(record({names,rows,lotOrder}),rows), from = text.indexOf('['+round+' tiebreak]\n'); return from < 0 ? '' : text.slice(from).split('\n\n')[0].split('\n').slice(1); };
+  const evenText = reportText(level);
+  assert.ok(!/NaN|null|unavailable|%/.test(evenText));
+  assert.match(evenText,/^ +Equal Support  —  +2$/m);
+  assert.match(reportText(record(examples.first,[[1,1,1]])),/^ +Equal Support  —  +1$/m);
+  // A tie on the screen has the steps of Step by step: a heading and a rule, a row for each choice, and where it stands.
+  const blocks = ({names,rows,lotOrder}) => reportText(record({names,rows,lotOrder})).trimEnd().split('\n\n').map(block => block.split('\n'));
+  const ties = (scenario,round) => blocks(scenario).filter(([title]) => title.startsWith('['+round+' · '));
   const flavors = ['Dark','Rocky','Fudge','Vanilla','Mint','Berry'], drawnFirst = ['Fudge','Mint','Berry','Rocky','Dark','Vanilla'];
-  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst),['Five choices tie at 3 stars for two spots.','One on one · Nobody lost a matchup.','Five-star ratings · 0 each.','Still tied. The order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Fudge and Mint come before Rocky, Dark, and Vanilla.']);
+  // One ballot, and a runoff that ties on every count. He asked for these steps on the Lab's screen.
+  assert.deepEqual(ties({names:flavors,rows:[[5,4,5,0,0,0]],lotOrder:drawnFirst},'Automatic runoff'),[
+    ['[Automatic runoff · First tiebreaker]','Tie rule · the STAR Voting Library’s.','Compare the total stars. The finalist with more stars wins.','   Dark           —    5  —  Tied for 1st','   Fudge          —    5  —  Tied for 1st','There’s still a two-way tie for first.'],
+    ['[Automatic runoff · Second tiebreaker]','Count the five-star ratings. More is better.','   Dark           —    1  —  Tied for 1st','   Fudge          —    1  —  Tied for 1st','There’s still a two-way tie for first.'],
+    ['[Automatic runoff · The draw]','The ballots don’t break this tie, so the order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Still tied · Dark and Fudge.','Fudge wins by lot.']]);
   // The draw is set before the ballots, so its line has a band, and each name has its color.
   const drawLine = reportParts('Draw · Fudge, Mint.\nFudge comes before Mint.',flavors), fudge = choiceColor(flavors,'Fudge'), mint = choiceColor(flavors,'Mint');
   assert.deepEqual(drawLine,[['Draw · ','draw'],['Fudge','draw '+fudge],[', ','draw'],['Mint','draw '+mint],['.','draw'],['\n',''],['Fudge comes before Mint.','']]);
@@ -1285,32 +1286,66 @@ assert.deepEqual(overlap.winners,[0,1]);
   assert.deepEqual(Object.entries(roundPages).map(([title,page]) => [title,page.split('/01_STAR/01_Learn/the_count/')[1]]),
     [['[Scoring round]','STAR_Scoring_Round.html#what-the-round-does'],['[Automatic runoff]','STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot']]);
   // The runoff's draw doesn't print the order again, unless it is the first one used.
-  assert.deepEqual(tie(flavors,[[3,3,3,3,3,0]],drawnFirst,'Runoff'),['Total stars · 3 each.','Five-star ratings · 0 each.','Still tied. The same draw decides.','Fudge comes before Mint.']);
-  const shown = (key,round) => tie(examples[key].names,examples[key].rows,examples[key].lotOrder,round);
-  assert.deepEqual(shown('three2'),['Three choices tie at 10 stars for two spots.','One on one · Fewer matchups lost is better.','      Vanilla  —    0 lost  —  Advances','    Chocolate  —    1 lost  —  Still tied','         Mint  —    1 lost  —  Still tied',
-    'Again, the two still tied · More votes is better.','         Mint  —    2  —  Advances','    Chocolate  —    1  —  Out','Equal Support  —    1']);
-  assert.deepEqual(shown('place2'),['Two choices tie at 5 stars for one spot.','One on one · 1 to 1.','Five-star ratings · More is better.','      Vanilla  —    1  —  Advances','         Mint  —    0  —  Out']);
-  assert.deepEqual(shown('breakfast').slice(1,3),['One on one · 1 to 1, Equal Support 1.','Five-star ratings · 0 each.']);
-  assert.deepEqual(shown('runoff1','Runoff'),['Total stars · More is better.','    Chocolate  —    7  —  1st','      Vanilla  —    6  —  2nd']);
-  assert.deepEqual(shown('runoff3','Runoff').slice(-3),['Still tied. The order drawn in advance decides.','Draw · '+examples.runoff3.lotOrder.join(', ')+'.','Vanilla comes before Chocolate.']);
+  const everyone = {names:flavors,rows:[[3,3,3,3,3,0]],lotOrder:drawnFirst};
+  assert.deepEqual(ties(everyone,'Scoring round').at(-1),['[Scoring round · The draw]','The ballots don’t break this tie, so the order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Still tied · Dark, Rocky, Fudge, Vanilla, and Mint.','Fudge and Mint advance by lot.']);
+  assert.deepEqual(ties(everyone,'Automatic runoff').at(-1).slice(1),['The ballots don’t break this tie, so the same draw decides.','Still tied · Fudge and Mint.','Fudge wins by lot.']);
+  // Without a recorded draw, the order of the columns decides, and nothing says lot.
+  const columns = countView(practiceCount(count(flavors,everyone.rows,{rule:'STAR'}),everyone.rows)).text;
+  assert.match(columns,/\[Scoring round · Column order\]\nThe ballots don’t break this tie, so the order of the columns decides\.\nStill tied · .*\nDark and Rocky advance by column order\./);
+  assert.doesNotMatch(columns,/by lot|Draw ·|drawn|undefined/);
+  assert.deepEqual(ties(examples.three2,'Scoring round'),[['[Scoring round · First tiebreaker]','Tie rule · the STAR Voting Library’s. BetterVoting’s is different when three or more tie.','Compare the tied choices one on one.','The choice with the fewest matchups lost comes first.',
+    '   Vanilla        —  0 lost  —  1st','   Chocolate      —  1 lost  —  Tied for 2nd','   Mint           —  1 lost  —  Tied for 2nd','Vanilla advances, but there’s still a two-way tie for second.',
+    'Now compare only Chocolate and Mint, on the same ballots.','   Mint           —    2  —  2nd','   Chocolate      —    1  —  Out','   Equal Support  —    1','Vanilla and Mint advance.']]);
+  assert.deepEqual(ties(examples.runoff1,'Automatic runoff').map(block => block.slice(-3)),[['   Chocolate      —    7  —  1st','   Vanilla        —    6  —  2nd','Chocolate wins.']]);
+  assert.deepEqual(blocks(examples.first).map(([title]) => title),['[Scoring round]','[Automatic runoff]','[Winner]']);
+  // The Lab's text and Step by step come from one place. They differ only in how long a row is.
+  for (const [key,scenario] of Object.entries(examples)) {
+    const report = record(scenario), short = countView(report), long = countView(report,true), places = {first:'1st',second:'2nd',third:'3rd',fourth:'4th',fifth:'5th',sixth:'6th',seventh:'7th'};
+    if (!scenario.rows.length) { assert.deepEqual(short,long,key); continue; }
+    const shorter = long.text.replace(/  —  (Tied for )?(\w+) place$/gm,(_,tie = '',place) => '  —  '+(tie ? tie+places[place] : places[place.toLowerCase()]));
+    assert.equal(short.text,shorter,key);
+    assert.deepEqual(short.marks,long.marks.map(one => ({...one,badge:one.badge.replace(' (Advances)','')})),key);
+  }
   // Every small election with a tie. Whoever the steps say advances or wins is who the counter picked.
-  let ties = 0;
+  let seen = 0;
   for (let n = 0; n < 4000; n++) {
     let x = n*2654435761%4294967296;
     const next = () => (x = (x*1103515245+12345)%2147483648)>>>16, size = 3+next()%3, names = flavors.slice(0,size);
     const rows = Array.from({length:1+next()%5},() => names.map(() => next()%6)), report = record({names,rows,lotOrder:drawnFirst.filter(name => names.includes(name))});
     if (!report.tieSteps) continue;
-    ties++;
+    seen++;
     const {scoring,runoff} = report.tieSteps, cutoff = [...report.scores].sort((a,b) => b-a)[1], who = steps => steps.flatMap(({through = []}) => through.map(i => names[i]));
     if (scoring.length) {
       const got = [...names.filter((_,i) => report.scores[i] > cutoff),...who(scoring),...report.drawnFinalists?.names ?? []];
       assert.deepEqual(got.sort(),[...report.finalists].sort(),JSON.stringify(rows));
     }
     if (runoff.length) assert.deepEqual(who(runoff),report.decidedBy === 'lot order' ? [] : [report.winner],JSON.stringify(rows));
-    const text = reportText(report,rows);
-    assert.ok(!/undefined|NaN|null|Head-to-head/.test(text) && text.split('\n').every(line => line.length <= 60),text);
+    const text = reportText(report);
+    // A row never wraps. Long sentences may, between two words.
+    assert.ok(!/undefined|NaN|null|Head-to-head/.test(text) && text.split('\n').every(line => line.length+badge <= 58 || !line.includes('  —  ')),text);
   }
-  assert.ok(ties > 500,'only '+ties+' ties');
+  assert.ok(seen > 500,'only '+seen+' ties');
+  // The signs beside Step by step. ≠ is there exactly when that report has its part about other methods. The plus and the
+  // minus need a choice that beats every other one on one, counted here again from the ballots.
+  const marksOf = {};
+  for (const [key,scenario] of [...Object.entries(examples),...Array.from({length:3000},(_,n) => {
+    let x = (n+1)*2654435761%4294967296;
+    const next = () => (x = (x*1103515245+12345)%2147483648)>>>16, names = flavors.slice(0,3+next()%3);
+    // Every other election has no equal scores on a ballot. RCV-IRV needs an order, so the others often leave it undecided.
+    const ballot = () => { const scores = [5,4,3,2,1,0]; return names.map(() => n%2 ? scores.splice(next()%scores.length,1)[0] : next()%6); };
+    return ['random '+n,{names,rows:Array.from({length:2+next()%9},ballot),lotOrder:drawnFirst.filter(name => names.includes(name))}];
+  })]) {
+    const {names,rows} = scenario;
+    if (!rows.length) continue;
+    const report = record(scenario), shown = signs(report,rows), kinds = marksOf[key] = shown.map(({kind}) => kind), other = checkTables({names,rows,cells:rows},report).split('[Divergence from STAR')[1];
+    assert.equal(kinds.includes('other'),!!other,key);
+    const irv = other?.match(/^ RCV-IRV +(.+)$/m)?.[1], beats = names.find((_,i) => names.every((__,j) => i === j || rows.filter(row => row[i] > row[j]).length > rows.filter(row => row[j] > row[i]).length));
+    assert.equal(kinds.includes('plus'),!!irv && irv === beats,key);
+    assert.equal(kinds.includes('minus'),!!irv && report.winner === beats,key);
+    for (const {words} of shown) assert.ok(!/undefined|null/.test(words),words);
+  }
+  assert.deepEqual([marksOf.love,marksOf.second,marksOf.rest,marksOf.first],[['other','plus'],['other','minus'],['other'],[]]);
+  assert.ok(['plus','minus'].every(kind => Object.entries(marksOf).some(([key,kinds]) => key.startsWith('random') && kinds.includes(kind))));
   console.log('Lab · '+Object.keys(examples).length+' scenarios, text and bars agree');
 }
 
