@@ -260,7 +260,7 @@ export function scoreGrid(box, {commit, tell, onPick, onRow, onRename, color}) {
     else if (key === 'Delete' || key === 'Backspace' && (state.ballots[at.row]?.[at.col] ?? null) !== null) enter(null);
     else if (key === 'Backspace') step(-1);
     else if (/^[6-9]$/.test(key)) tell('Scores go from 0 to 5.',true);
-    else if (key.length !== 1 || /[abncderfghlmst?]/i.test(key) || event.shiftKey && /^Digit/.test(event.code)) return; // The page's own shortcuts.
+    else if (key.length !== 1 || /[abncderfghlmstw?]/i.test(key) || event.shiftKey && /^Digit/.test(event.code)) return; // The page's own shortcuts.
     event.preventDefault();
   });
   // Another voter's row is chosen without the cursor.
