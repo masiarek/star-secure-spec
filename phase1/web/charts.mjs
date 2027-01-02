@@ -28,10 +28,14 @@ export function choiceColor(names, name) {
 // has the color of its bar, and sentences stay plain. The draw order is the one line of a tie that doesn't come
 // from the ballots, so it has a band behind it. The Library's Labs use the same rules (voting_lab/words.mjs).
 // Beside the title of each round, a small link opens the Library's page about it. The rule under the title stays plain.
-const countPages = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/the_count/';
+const learnPages = 'https://masiarek.github.io/star-voting-library/01_STAR/01_Learn/', countPages = learnPages+'the_count/';
 export const roundPages = {
   '[Scoring round]':countPages+'STAR_Scoring_Round.html#what-the-round-does',
   '[Automatic runoff]':countPages+'STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot'
+};
+// The line that says BetterVoting breaks this tie differently has the same small link, to the page that compares the two rules.
+export const rulePages = {
+  'Tie rule · the STAR Voting Library’s. BetterVoting’s is different when three or more tie.':learnPages+'Tie_Breaking_STAR/three_way_tie_rules.html'
 };
 export function reportParts(text, names) {
   const exact = [...names].sort((a,b) => b.length-a.length).map(name => name.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&'));
@@ -42,9 +46,10 @@ export function reportParts(text, names) {
 }
 export const paintReport = (box, text, names) => box.replaceChildren(...reportParts(text,names).flatMap(([part,kind]) => {
   const piece = kind ? Object.assign(document.createElement('b'),{className:kind,textContent:part}) : part;
-  if (kind !== 'section' || !roundPages[part]) return [piece];
-  const link = Object.assign(document.createElement('a'),{className:'learn-more',textContent:'learn more',href:roundPages[part],target:'_blank',rel:'noopener',title:'How this round works, in the STAR Library'});
-  link.setAttribute('aria-label','Learn more about the '+part.slice(1,-1).toLowerCase());
+  const round = kind === 'section' && roundPages[part], href = round || rulePages[part];
+  if (!href) return [piece];
+  const link = Object.assign(document.createElement('a'),{className:'learn-more',textContent:'learn more',href,target:'_blank',rel:'noopener',title:round ? 'How this round works, in the STAR Library' : 'The two tie rules on the same ballots, in the STAR Library'});
+  link.setAttribute('aria-label','Learn more about '+(round ? 'the '+part.slice(1,-1).toLowerCase() : 'the two tie rules'));
   return [piece,link];
 }));
 
