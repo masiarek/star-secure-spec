@@ -4,8 +4,8 @@ import {winnerLabel} from './tabulation.mjs?v=31';
 import {practiceCount} from './tiebreaks.mjs?v=10';
 import {choiceColor} from './charts.mjs?v=23';
 import {star} from './bv-parts.mjs?v=7';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=56';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, labLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=57';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
@@ -97,8 +97,9 @@ function count(names, ballots, lotOrder) {
 }
 
 const learnMore = level => h('a',{class:'learn',href:guideLink(level),'aria-label':'Learn more about level '+level,...out},'Learn more ↗');
+const openLab = () => h('a',{class:'learn',href:labLink(place),'aria-label':'STAR Voting Lab, with the ballots of level '+place.level,...out},'STAR Voting Lab ↗');
 function heading(data) {
-  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title,learnMore(place.level)),
+  return h('div',{class:'top'},h('p',{class:'level'},'Level '+place.level+' · '+data.title,learnMore(place.level),openLab()),
     h('h1',{},data.idea),h('p',{class:'ask'},data.ask));
 }
 

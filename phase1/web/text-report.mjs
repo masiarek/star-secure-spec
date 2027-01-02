@@ -1,6 +1,6 @@
 // The tables of the Step by step report: the ballots, every pair, the scores given, and the other methods that
 // would elect somebody else. They follow the Library's tabulation pages. The YAML file has the same numbers for software.
-import {otherWinners} from './full-report.mjs?v=34';
+import {otherWinners} from './full-report.mjs?v=35';
 
 const width = 72;
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');

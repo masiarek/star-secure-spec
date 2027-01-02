@@ -1,12 +1,12 @@
 // report-style.html · Step by step, the Lab's report. The link brings the ballots.
 import {counter} from './engine.mjs?v=2';
 import {practiceCount} from './tiebreaks.mjs?v=10';
-import {readReport, yamlReport} from './full-report.mjs?v=34';
+import {readReport, yamlReport} from './full-report.mjs?v=35';
 import {choiceColor, paintReport} from './charts.mjs?v=23';
-import {lhReport, lhText} from './lh-report.mjs?v=16';
+import {lhReport, lhText} from './lh-report.mjs?v=17';
 import {markLines} from './count-text.mjs?v=1';
-import {readCell, runoffCell} from './text-report.mjs?v=35';
-import {compareStar} from './compare-star.mjs?v=6';
+import {readCell, runoffCell} from './text-report.mjs?v=36';
+import {compareStar} from './compare-star.mjs?v=7';
 import {examples} from './scenarios.mjs?v=37';
 
 const el = id => document.getElementById(id);
