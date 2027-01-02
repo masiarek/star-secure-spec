@@ -3,7 +3,7 @@ import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, storyTurn, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {ballotGroups, ballotStyle} from './ballot-words.mjs';
 import {practiceCount} from './tiebreaks.mjs';
-import {choiceColor, reportParts, roundPages} from './charts.mjs';
+import {choiceColor, reportParts, roundPages, rulePages} from './charts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {counter} from './engine.mjs';
@@ -1285,6 +1285,11 @@ assert.deepEqual(overlap.winners,[0,1]);
   // The title of each round has a link to the Library's section about it.
   assert.deepEqual(Object.entries(roundPages).map(([title,page]) => [title,page.split('/01_STAR/01_Learn/the_count/')[1]]),
     [['[Scoring round]','STAR_Scoring_Round.html#what-the-round-does'],['[Automatic runoff]','STAR_Automatic_Runoff.html#first-the-whole-idea-on-one-ballot']]);
+  // So does the line about BetterVoting's tie rule, which is there only when three or more tie for too few places.
+  const [[twoRules,rulePage]] = Object.entries(rulePages), ruleLine = scenario => reportParts(reportText(record(scenario)),scenario.names).filter(([part]) => part.startsWith('Tie rule · '));
+  assert.equal(rulePage.split('/01_STAR/01_Learn/')[1],'Tie_Breaking_STAR/three_way_tie_rules.html');
+  for (const key of ['three1','three2']) assert.deepEqual(ruleLine(examples[key]),[[twoRules,'']],key);
+  assert.deepEqual(ruleLine(examples.runoff1),[['Tie rule · the STAR Voting Library’s.','']]);
   // The runoff's draw doesn't print the order again, unless it is the first one used.
   const everyone = {names:flavors,rows:[[3,3,3,3,3,0]],lotOrder:drawnFirst};
   assert.deepEqual(ties(everyone,'Scoring round').at(-1),['[Scoring round · The draw]','The ballots don’t break this tie, so the order drawn in advance decides.','Draw · Fudge, Mint, Berry, Rocky, Dark, Vanilla.','Still tied · Dark, Rocky, Fudge, Vanilla, and Mint.','Fudge and Mint advance by lot.']);

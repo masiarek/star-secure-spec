@@ -2,10 +2,10 @@ import {counter} from './engine.mjs';
 import {closedResults, matchesStartingBallots, randomClearBallot} from './scenarios.mjs?v=37';
 import {winnerLabel} from './tabulation.mjs?v=31';
 import {practiceCount} from './tiebreaks.mjs?v=10';
-import {choiceColor} from './charts.mjs?v=22';
+import {choiceColor} from './charts.mjs?v=23';
 import {star} from './bv-parts.mjs?v=7';
 import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guidedStep, guideLink, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords,
-  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=55';
+  runoffRows, runoffVote, runoffWords, sampleRow, scoreWords, scoringBars, smallCount, styles, stylesPage, tieChecks, tries, voterName, why} from './levels.mjs?v=56';
 
 const el = id => document.getElementById(id);
 const maxBallots = 100;
