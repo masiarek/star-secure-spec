@@ -170,6 +170,8 @@ export function readPlace(search) {
 const library = 'https://masiarek.github.io/star-voting-library/01_STAR/';
 export const guide = library+'01_Learn/hands_on/star_levels.html';
 export const guideLink = level => guide+'#level-'+level+'-'+levels[level-1].title.toLowerCase().replaceAll(' ','-');
+// The Lab opens with the ballots of the level: its example, one ballot on levels 1 and 2, or an empty grid on level 6.
+export const labLink = place => 'play.html?scenario='+(levels[place.level-1].parts[place.part].example ?? (levels[place.level-1].grid ? 'blank&choices='+flavors.length : 'one'));
 // The Library also has a section on each of the Lab's scenarios, with a part for students and a part for teachers.
 // Its heading is the first part of the scenario's title. The blank grid has none.
 export const scenarioLink = key => key === 'blank' ? null : library+'02_Examples/voting_lab/#'+examples[key].title.split(' · ')[0].toLowerCase().replaceAll(' ','-');

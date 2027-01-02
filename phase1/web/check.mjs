@@ -18,7 +18,7 @@ import {bvStyle, drawLine, leftOut, readBallots} from './bv-style.mjs';
 import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs';
 import {lhReport, lhText} from './lh-report.mjs';
 import {checkTables, readCell, runoffCell} from './text-report.mjs';
-import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
+import {ballotRules, ballotTitle, ballotWords, boxWords, castBallots, copyTable, duplicateBallot, groupAction, guide, guideLink, labLink, guidedStep, levels, markedRow, practiceCopy, tableKey, moreOn, nextBlankRow, nextPlace, nextVoter, partData, pasteRows, placeLink, practiceRows, previousPlace, readPaste, readPlace, pollLinks, realBallots, rowCheck, rowText, rowWords, runoffRows, runoffVote, runoffWords, sampleRow, scenarioLink, scoreWords, scoringBars, styles, tieChecks, tries, voterName, why} from './levels.mjs';
 
 const run = await counter(readFileSync(new URL('./counter.wasm',import.meta.url)));
 const record = JSON.parse(readFileSync('examples/record.json'));
@@ -925,6 +925,10 @@ assert.deepEqual(overlap.winners,[0,1]);
   // Learn more goes to a heading in the Library's guide. A new title here needs the same title there.
   assert.deepEqual(levels.map((_,i) => guideLink(i+1).replace(guide+'#','')),['level-1-meet-the-ballot','level-2-from-ballot-to-row','level-3-add-up-the-stars',
     'level-4-the-automatic-runoff','level-5-equal-support','level-6-your-turn','level-7-a-big-crowd','level-8-ties','level-9-other-voting-methods']);
+  // The Lab opens with the level's own ballots.
+  assert.deepEqual([...new Set(walk.map(place => place.level+(place.part ? 'b' : '')+' '+labLink(place).replace('play.html?scenario=','')))],
+    ['1 one','2 one','3 first','3b breakfast','4 first','4b surprise','5 quiz','6 blank&choices=3']);
+  for (const {example} of levels.flatMap(({parts}) => parts ?? [])) assert.ok(!example || Object.hasOwn(examples,example),example);
   // About this scenario does the same in the Library's page about the Lab.
   assert.deepEqual(Object.keys(examples).map(key => scenarioLink(key)?.replace(/^.*#/,'')),['start-here','voting-styles','five-friends','ice-cream','chocolate','chocolate-against-the-rest','guess-the-winner','your-turn',
     'nine-friends','six-flavors','ice-cream-party','love-or-hate','lunch','dessert','puzzle','fruit',

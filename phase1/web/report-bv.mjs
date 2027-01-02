@@ -1,10 +1,10 @@
 import {counter} from './engine.mjs?v=2';
 import {headline} from './glance.mjs?v=24';
-import {why} from './levels.mjs?v=56';
+import {why} from './levels.mjs?v=57';
 import {pie, pieKey, scoringBars} from './bv-parts.mjs?v=7';
 import {bvStyle} from './bv-style.mjs?v=24';
-import {readReport} from './full-report.mjs?v=34';
-import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs?v=6';
+import {readReport} from './full-report.mjs?v=35';
+import {ballotVote, compareStar, scoreExplanation, runoffExplanation} from './compare-star.mjs?v=7';
 
 const el = id => document.getElementById(id);
 function h(tag, props, ...children) {
