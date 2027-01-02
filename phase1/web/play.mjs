@@ -11,8 +11,9 @@ import {pie, pieKey, scoringBars, star} from './bv-parts.mjs?v=7';
 import {keyButtons, notice} from './key-buttons.mjs?v=1';
 import {countView, fullReport, glance, headline, tiebreakNote} from './glance.mjs?v=24';
 import {signs} from './full-report.mjs?v=35';
-import {maxBallots, scoreGrid} from './score-grid.mjs?v=57';
+import {maxBallots, scoreGrid} from './score-grid.mjs?v=58';
 import {ballotsHash, layoutLink, linkedBallots, linkedLayout} from './lab-link.mjs?v=28';
+import {surpriseBallots} from './surprise.mjs?v=1';
 import {choicesFor, fewest, flavorNames, gridLink, most, pastedHeading, readChoices, rename, resize, startingNames} from './blank-grid.mjs?v=10';
 
 const el = id => document.getElementById(id);
@@ -198,7 +199,7 @@ function render() {
   drawGlance(report,mine < 0 ? null : ballots[mine]);
   const onTry = document.activeElement?.id === 'try';
   const used = document.activeElement?.closest('#side') && document.activeElement.getAttribute('aria-label');
-  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots,turn) : ownBallots(ballots.length) : paper(report,mine < 0 ? null : ballots[mine]));
+  el('side').replaceChildren(picked === null ? example.lesson ? lesson(report,ballots,turn) : ownBallots(ballots.length,report) : paper(report,mine < 0 ? null : ballots[mine]));
   if (onTry) (el('side').querySelector('#try') ?? el('side').querySelector('h3:not(.spare)'))?.focus({preventScroll:true});
   if (used) el('side').querySelector('[aria-label="'+CSS.escape(used)+'"]')?.focus();
   drawWords(report,mine < 0 ? null : ballots[mine]);
@@ -312,10 +313,19 @@ function changed(report, ballots) {
     +(report.winner && stars(loser) > stars(report.winner) ? ' '+loser+' has more stars and still loses.' : '')+' Reset brings the example back.';
 }
 const nextLesson = (name,label = 'Next · ') => h('button',{onclick:() => { open(name); startTyping(); }},label+lessons[name].title.split(' · ')[0]+' →');
-const ownBallots = size => h('div',{class:'lesson'},
-  h('div',{class:'line'},h('h3',{},size ? shared() ? 'Ballots from a link' : 'Your own ballots' : 'End of the basics'),size ? linkButton() : null),
-  h('p',{},size ? 'Save or share these ballots with a link, or try the next example.' : 'Type your own scores here, or go on to Nine friends to see how second choices count.'),
-  nextLesson('second'));
+// The choice with the most stars, when it loses the runoff without any tie.
+function upset({winner,finalists,scores,decidedBy,drawnFinalists,setup:{candidates:names}}) {
+  const stars = name => scores[names.indexOf(name)], loser = winner && !decidedBy && !drawnFinalists && finalists.find(name => name !== winner);
+  return loser && stars(loser) > stars(winner) ? loser : null;
+}
+function ownBallots(size, report) {
+  const loser = size && !shared() ? upset(report) : null;
+  return h('div',{class:'lesson'},
+    h('div',{class:'line'},h('h3',{},loser ? 'Runoff surprise' : size ? shared() ? 'Ballots from a link' : 'Your own ballots' : 'End of the basics'),size ? linkButton() : null),
+    h('p',{},loser ? loser+' has the most stars. Why does it lose the runoff? Look at each ballot’s runoff vote.'
+      : size ? 'Save or share these ballots with a link, or try the next example.' : 'Type your own scores here, or go on to Nine friends to see how second choices count.'),
+    loser ? h('button',{title:'Make another one (W key)',onclick:surprise},'Another surprise') : null,nextLesson('second'));
+}
 function guidedTurn(ballots) {
   // Scores alone can’t identify a story about Cara if the names or rows have changed.
   const usual = state.voters.length === ballots.length && state.voters.every((name,i) => name === voterName(i));
@@ -449,6 +459,19 @@ el('add-random').onclick = () => {
   commit(now => { now.voters.push(nextVoter(now.voters)); now.ballots.push(scores); });
   grid.end();
 };
+// W makes a small election where the choice with the most stars loses. It goes into the blank grid, so the scenarios keep
+// their ballots. Your own names stay if there are three or more. Otherwise it has the usual three flavors.
+function surprise() {
+  const from = key === 'blank' ? null : example.title.split(' · ')[0];
+  if (from) open('blank');
+  const had = state.ballots.length, names = state.names.length > 2 && gridLink(state.names).hash ? state.names : flavorNames(3);
+  const ballots = surpriseBallots(names,state.ballots);
+  picked = null;
+  // Out of the boxes, so that the up arrow is Undo.
+  if (document.activeElement?.matches('.cell')) document.activeElement.blur();
+  commit(now => Object.assign(now,{names,ballots,voters:ballots.map((_,i) => voterName(i))}));
+  tell('A new runoff surprise. '+(from ? 'Your ballots in '+from+' are still there.' : had ? 'Undo brings the last ballots back.' : 'Press W for another one.'));
+}
 el('copy').onclick = async () => {
   const {at} = castBallots(state);
   try {
@@ -475,7 +498,7 @@ addEventListener('resize',() => {
 // Up and down go through the changes. With a ballot in plain words, they go from voter to voter.
 const up = () => reading() ? read(-1) : undo(), down = () => reading() ? read(1) : forward();
 // The one-letter keys. A key without anything to do says so.
-const press = {a:about,b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),s:startOver,c:copy,l:copyLink,f:report,'?':() => el('help').click()};
+const press = {a:about,b:flipBallot,n:() => grid.nextBlank(),d:() => grid.duplicate(),t:flipText,h:flipText,g:flipGraph,e:flipEqual,m:more,r:() => el('add-random').click(),s:startOver,w:surprise,c:copy,l:copyLink,f:report,'?':() => el('help').click()};
 function about() {
   const page = scenarioLink(key);
   if (page) window.open(page,'_blank','noopener');

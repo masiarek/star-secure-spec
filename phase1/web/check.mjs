@@ -3,6 +3,7 @@ import {icecream, otherCounts} from './compare-view.mjs';
 import {closedResults, examples, matchesStartingBallots, oppositeBallots, publishedBallots, randomBallot, randomClearBallot, storyStep, storyTurn, suggestedBallot, tieExamples, menu} from './scenarios.mjs';
 import {ballotGroups, ballotStyle} from './ballot-words.mjs';
 import {practiceCount} from './tiebreaks.mjs';
+import {surpriseBallots} from './surprise.mjs';
 import {choiceColor, reportParts, roundPages, rulePages} from './charts.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -1824,6 +1825,32 @@ Vanilla and Mint advance.
   assert.equal(storyTurn('quiz',[...examples.quiz.rows,examples.quiz.add]).next,'blank');
   assert.match(storyTurn('worst',[...examples.worst.rows,examples.worst.add]).lesson,/last tie/);
   console.log('Stories · '+told+' added ballots');
+}
+
+// play.html · W makes a small election where the choice with the most stars loses the runoff. The counter has the last word.
+{
+  let seed = 7;
+  const next = () => (seed = seed*16807%2147483647)/2147483647, seen = new Set();
+  for (const names of [['Chocolate','Vanilla','Mint'],['Pizza','Tacos','Soup','Salad'],[...'ABCDEFGHIJ']]) {
+    let before = [];
+    for (let i = 0; i < 100; i++) {
+      const rows = surpriseBallots(names,before,next), report = practiceCount(count(names,rows,{rule:'STAR',lot_order:names}),rows), at = JSON.stringify(rows);
+      const {winner,finalists,scores,preferences,tiebreaks} = report, loser = finalists.find(name => name !== winner), stars = name => scores[names.indexOf(name)];
+      assert.ok([3,5].includes(rows.length) && rows.every(row => row.length === names.length && Math.max(...row) === 5 && Math.min(...row) === 0),at);
+      assert.ok(winner && !tiebreaks && stars(loser) > stars(winner) && scores.every((total,j) => finalists.includes(names[j]) || total < stars(winner)),at);
+      assert.equal(preferences[0]+preferences[1],rows.length,at);
+      assert.equal(irvPick(report,rows),null,at);
+      for (const other of names) assert.ok(other === winner || rows.filter(row => row[names.indexOf(winner)] > row[names.indexOf(other)]).length > rows.length/2-rows.filter(row => row[names.indexOf(winner)] === row[names.indexOf(other)]).length/2,at);
+      assert.notEqual(at,JSON.stringify(before));
+      seen.add(at);
+      before = rows;
+    }
+  }
+  assert.ok(seen.size > 250,'only '+seen.size+' different surprises');
+  // If no draw works, it still shows one.
+  const last = surpriseBallots(['A','B','C','D'],[],() => 0), {winner,tiebreaks} = practiceCount(count(['A','B','C','D'],last,{rule:'STAR',lot_order:[...'ABCD']}),last);
+  assert.deepEqual([last,winner,!!tiebreaks],[[[5,4,0,0],[5,4,0,0],[0,5,0,0]],'A',false]);
+  console.log('Runoff surprises · '+seen.size+' different ones');
 }
 
 // play.html · The links people need are one click away, and old links keep working.
